@@ -5,6 +5,7 @@ import com.minephone.client.web.WebBrowser;
 import com.minephone.MinePhone;
 import com.minephone.client.ClientPhone;
 import com.minephone.client.gui.App;
+import com.minephone.client.gui.Icons;
 import com.minephone.client.gui.TextField;
 import com.minephone.client.gui.Ui;
 import net.minecraft.client.Minecraft;
@@ -84,11 +85,16 @@ public class BrowserApp extends App {
         else pending = u;
     }
 
+    /** Haut du message posé sur la page, au-dessus de la barre d'adresse. */
+    private int noteY() {
+        return y + h - (appMode ? 34 : 68);
+    }
+
     private void layout() {
         bx = x;
         by = y + TOP;
         bw = w;
-        bh = h - TOP - (appMode ? 12 : 34);
+        bh = h - TOP - (appMode ? 12 : 46);
     }
 
     private void ensure() {
@@ -217,9 +223,13 @@ public class BrowserApp extends App {
         } else {
             String msg = !ClientPhone.internet() ? "Pas de connexion Internet"
                     : !Web.isInitialized() ? "Préparation du navigateur…" : "Chargement…";
-            Ui.centered(g, msg, x + w / 2, y + h / 2, Ui.sub());
-            if (!ClientPhone.internet())
-                Ui.centered(g, "Active le Wi-Fi dans Réglages", x + w / 2, y + h / 2 + 12, Ui.sub());
+            int col = appMode ? 0xFFAEAEB2 : Ui.sub();
+            if (ClientPhone.internet()) loading(g, msg, y + h / 2, col);
+            else {
+                Icons.draw(g, "wifi", x + w / 2f, y + h / 2f - 18, 26, Ui.alpha(col, 0.5f));
+                Ui.fit(g, msg, x + w / 2f, y + h / 2f, w - 16, 1f, col, true);
+                Ui.fit(g, "Active le Wi-Fi dans Réglages", x + w / 2f, y + h / 2f + 13, w - 16, Ui.SMALL, col, true);
+            }
         }
         // Zone navigateur (clics transmis à Chromium)
         os.hit(bx, by, bw, bh, () -> {});
@@ -227,12 +237,12 @@ public class BrowserApp extends App {
         // Google refuse les navigateurs pilotés : connexion dans une vraie fenêtre du navigateur, même profil
         String cu = browser == null ? null : browser.getURL();
         if (com.minephone.client.web.Web.loggingIn()) {
-            Ui.roundRect(g, x + 6, y + h - 56, w - 12, 18, 9, 0xEE1C1C1E);
-            Ui.fit(g, "Connecte-toi dans la fenêtre, puis ferme-la", x + w / 2f, y + h - 51, w - 20, 1f, 0xFFFFFFFF, true);
+            Ui.roundRect(g, x + 6, noteY(), w - 12, 18, 9, 0xEE1C1C1E);
+            Ui.fit(g, "Connecte-toi, puis ferme la fenêtre", x + w / 2f, noteY() + 6, w - 16, Ui.SMALL, 0xFFFFFFFF, true);
         } else if (cu != null && cu.contains("accounts.google.com")) {
-            Ui.roundRect(g, x + 6, y + h - 56, w - 12, 18, 9, Ui.BLUE);
-            Ui.fit(g, "Connexion bloquée ? Ouvrir dans le navigateur", x + w / 2f, y + h - 51, w - 20, 1f, 0xFFFFFFFF, true);
-            os.hit(x + 6, y + h - 56, w - 12, 18, () -> {
+            Ui.roundRect(g, x + 6, noteY(), w - 12, 18, 9, Ui.BLUE);
+            Ui.fit(g, "Bloqué ? Ouvrir dans le navigateur", x + w / 2f, noteY() + 6, w - 16, Ui.SMALL, 0xFFFFFFFF, true);
+            os.hit(x + 6, noteY(), w - 12, 18, () -> {
                 com.minephone.client.web.Web.login(cu);
                 close();
             });
@@ -241,15 +251,15 @@ public class BrowserApp extends App {
             g.fill(x, y + h - 12, x + w, y + h, 0xFF0F0F0F);
             return;
         }
-        int ty = y + h - 34;
-        g.fill(x, ty, x + w, y + h, Ui.dark() ? 0xFF1C1C1E : 0xFFF2F2F7);
-        url.render(os, g, x + 6, ty + 3, w - 12, 16, Ui.dark() ? 0xFF2C2C2E : 0xFFE3E3E8);
-        String[] icons = {"‹", "›", "⟳", "⌂"};
+        int ty = y + h - 46;
+        g.fill(x, ty, x + w, y + h, bar());
+        url.render(os, g, x + 6, ty + 3, w - 12, 16, Ui.field());
+        String[] icons = {"left", "right", "refresh", "home"};
         for (int i = 0; i < 4; i++) {
             int cx = x + w * (2 * i + 1) / 8;
-            Ui.centered(g, icons[i], cx, ty + 22, Ui.BLUE);
+            Icons.draw(g, icons[i], cx, ty + 28, 11, browser == null ? Ui.GRAY : Ui.BLUE);
             int k = i;
-            os.hit(cx - w / 8, ty + 20, w / 4, 12, () -> {
+            os.hit(cx - w / 8, ty + 20, w / 4, 16, () -> {
                 if (browser == null) return;
                 switch (k) {
                     case 0 -> browser.goBack();
@@ -303,10 +313,11 @@ public class BrowserApp extends App {
         Ui.roundRect(g, x + 6, sy, w - 12, sh, 12, Ui.dark() ? 0xFF2C2C2E : 0xFFFFFFFF);
         os.hit(x + 6, sy, w - 12, sh, () -> {});
         castIcon(g, x + 16, sy + 10, Ui.fg());
-        Ui.text(g, "§lDiffuser sur un écran", x + 34, sy + 11, Ui.fg());
+        Ui.fit(g, "§lDiffuser sur un écran", x + 34, sy + 11, w - 48, 1f, Ui.fg(), false);
         int ry = sy + 28;
         if (com.minephone.client.Cast.loading) {
-            Ui.text(g, "Recherche des écrans…", x + 16, ry + 6, Ui.sub());
+            spinner(g, x + 22, ry + 9, 5, Ui.sub());
+            Ui.fit(g, "Recherche des écrans…", x + 34, ry + 6, w - 48, Ui.SMALL, Ui.sub(), false);
         } else if (list.isEmpty()) {
             Ui.text(g, "Aucun écran à proximité", x + 16, ry + 6, Ui.sub());
         }
@@ -317,13 +328,12 @@ public class BrowserApp extends App {
             Ui.roundRect(g, x + 14, ry + 4, 16, 11, 2, cur ? Ui.BLUE : (s.getBoolean("on") ? 0xFF34C759 : 0xFF8E8E93));
             g.fill(x + 19, ry + 15, x + 25, ry + 16, Ui.sub());
             Ui.text(g, Ui.clip(Ui.font(), s.getString("name"), w - 90), x + 36, ry + 3, Ui.fg());
-            Ui.scaled(g, s.getInt("d") + " m" + (cur ? " · diffusion en cours" : ""), x + 36, ry + 12, 0.7f, Ui.sub(), false);
+            Ui.fit(g, s.getInt("d") + " m" + (cur ? " · diffusion en cours" : ""), x + 36, ry + 12, w - 44, Ui.SMALL, Ui.sub(), false);
             if (video) os.hit(x + 10, ry, w - 20, 20, () -> com.minephone.client.Cast.send(browser, pos));
             ry += 22;
         }
         if (casting) {
-            Ui.roundRect(g, x + 14, ry + 2, w - 28, 18, 9, 0xFFFF3B30);
-            Ui.centered(g, "Arrêter la diffusion", x + w / 2, ry + 7, 0xFFFFFFFF);
+            Ui.pill(g, "Arrêter la diffusion", x + 14, ry + 2, w - 28, 18, 0xFFFF3B30, 0xFFFFFFFF);
             os.hit(x + 14, ry + 2, w - 28, 18, com.minephone.client.Cast::stop);
         }
     }
@@ -370,13 +380,14 @@ public class BrowserApp extends App {
         Ui.scaled(g, d, barX + barW - (int) (Ui.font().width(d) * 0.6f), barY + 6, 0.6f, 0xFFBDC1C6, false);
         // boutons
         int cy = py + ph - 16, mid = px + pw / 2;
-        String[][] b = {{"« 10", "-10"}, {com.minephone.client.Cast.tvPaused ? "▶" : "❚❚", "pp"}, {"10 »", "10"}};
+        String[][] b = {{"« 10", "-10"}, {com.minephone.client.Cast.tvPaused ? "play" : "pause", "pp"}, {"10 »", "10"}};
         for (int i = 0; i < 3; i++) {
             int bxx = mid + (i - 1) * 40 - 15;
             boolean hov = Ui.in(mx, my, bxx, cy - 8, 30, 16);
             if (i == 1) Ui.circle(g, bxx + 15, cy, 9, 0xFFFFFFFF);
             else if (hov) Ui.roundRect(g, bxx, cy - 8, 30, 16, 8, 0x33FFFFFF);
-            Ui.centered(g, b[i][0], bxx + 15, cy - 4, i == 1 ? 0xFF202124 : 0xFFFFFFFF);
+            if (i == 1) Icons.draw(g, b[i][0], bxx + 15, cy, 11, 0xFF202124);
+            else Ui.fit(g, b[i][0], bxx + 15, cy - 3, 30, Ui.SMALL, 0xFFFFFFFF, true);
             String k = b[i][1];
             os.hit(bxx, cy - 8, 30, 16, () -> {
                 if (k.equals("pp")) com.minephone.client.Cast.togglePause();
@@ -385,7 +396,7 @@ public class BrowserApp extends App {
         }
         // arrêter
         Ui.roundRect(g, px + pw - 30, cy - 7, 22, 14, 7, 0xFFFF3B30);
-        Ui.centered(g, "■", px + pw - 19, cy - 4, 0xFFFFFFFF);
+        Icons.draw(g, "stop", px + pw - 19, cy - 4 + 4, 10, 0xFFFFFFFF);
         os.hit(px + pw - 30, cy - 7, 22, 14, com.minephone.client.Cast::stop);
     }
 
@@ -415,7 +426,7 @@ public class BrowserApp extends App {
         // Bouton « Ouvrir dans le navigateur » posé sur la page : il passe avant le clic dans la page
         String cu = browser.getURL();
         if (cu != null && cu.contains("accounts.google.com") && !com.minephone.client.web.Web.loggingIn()
-                && mx >= x + 6 && mx < x + w - 6 && my >= y + h - 56 && my < y + h - 38) {
+                && mx >= x + 6 && mx < x + w - 6 && my >= noteY() && my < noteY() + 18) {
             com.minephone.client.web.Web.login(cu);
             close();
             return true;

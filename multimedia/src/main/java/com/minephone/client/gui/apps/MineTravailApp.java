@@ -4,6 +4,7 @@ import com.minephone.client.ClientEco;
 import com.minephone.client.ClientJobs;
 import com.minephone.client.gui.App;
 import com.minephone.client.gui.TextField;
+import com.minephone.client.gui.Icons;
 import com.minephone.client.gui.Ui;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.nbt.CompoundTag;
@@ -41,6 +42,11 @@ public class MineTravailApp extends App {
     }
 
     @Override
+    public boolean lightHome() {
+        return Ui.dark();
+    }
+
+    @Override
     public boolean lightStatus() {
         return true;
     }
@@ -53,10 +59,10 @@ public class MineTravailApp extends App {
         g.fill(x + w / 3, y + TOP + 32, x + 2 * w / 3, y + TOP + 34, ORANGE);
         g.fill(x + 2 * w / 3, y + TOP + 32, x + w, y + TOP + 34, 0xFFFFC300);
         Ui.scaled(g, "§lMine§6§lTravail", x + 10, y + TOP + 6, 1.3f, 0xFFFFFFFF, false);
-        Ui.scaled(g, "Les métiers de la ville", x + 10, y + TOP + 20, 0.7f, 0xFFB8C4D9, false);
+        Ui.fit(g, "Les métiers de la ville", x + 10, y + TOP + 20, w - 18, Ui.SMALL, 0xFFB8C4D9, false);
         int top = y + TOP + 34;
         if (!ClientJobs.loaded || !ClientEco.loaded) {
-            Ui.centered(g, "Chargement…", x + w / 2, y + h / 2, Ui.sub());
+            loading(g, "Chargement des offres…", y + h / 2, Ui.sub());
             return;
         }
         if (!ClientEco.logged()) {
@@ -89,9 +95,9 @@ public class MineTravailApp extends App {
             CompoundTag o = ClientJobs.offer(ClientJobs.myJob.getLong("job"));
             card(cy, 40);
             g.fill(x + 8, cy + 4, x + 11, cy + 36, TEAL);
-            Ui.scaled(g, "MON POSTE", x + 16, cy + 6, 0.6f, TEAL, false);
+            Ui.fit(g, "MON POSTE", x + 16, cy + 6, w - 24, Ui.SMALL, TEAL, false);
             Ui.text(g, "§l" + (o == null ? "Métier" : o.getString("name")), x + 16, cy + 15, Ui.fg());
-            if (o != null) Ui.scaled(g, ClientEco.money(o.getLong("salary")) + " / jour travaillé", x + 16, cy + 27, 0.7f, Ui.sub(), false);
+            if (o != null) Ui.fit(g, ClientEco.money(o.getLong("salary")) + " / jour travaillé", x + 16, cy + 27, w - 24, Ui.SMALL, Ui.sub(), false);
             cy += 46;
         }
         long n = ClientJobs.myApps.size();
@@ -104,16 +110,18 @@ public class MineTravailApp extends App {
         }
         Ui.text(g, "§lOffres d'emploi", x + 10, cy, Ui.fg());
         cy += 13;
-        if (ClientJobs.offers.isEmpty()) Ui.centered(g, "Aucune offre pour le moment", x + w / 2, cy + 6, Ui.sub());
+        if (ClientJobs.offers.isEmpty()) {
+            empty(g, "briefcase", "Aucune offre", "Les entreprises de la ville publient leurs offres ici", cy + 50);
+            cy += 90;
+        }
         for (CompoundTag o : ClientJobs.offers) {
             card(cy, 34);
-            Ui.roundRect(g, x + 14, cy + 6, 22, 22, 6, TEAL);
-            Ui.centered(g, "§l" + o.getString("name").substring(0, 1).toUpperCase(), x + 25, cy + 13, 0xFFFFFFFF);
-            Ui.text(g, "§l" + Ui.clip(font, o.getString("name"), w - 110), x + 42, cy + 7, Ui.fg());
-            Ui.scaled(g, o.getString("place").isEmpty() ? "En ville" : o.getString("place"), x + 42, cy + 20, 0.7f, Ui.sub(), false);
+            Ui.pill(g, "§l" + o.getString("name").substring(0, 1).toUpperCase(), x + 14, cy + 6, 22, 22, TEAL, 0xFFFFFFFF);
             String sal = ClientEco.money(o.getLong("salary"));
-            Ui.scaled(g, "§l" + sal, x + w - 14 - font.width("§l" + sal) * 0.8f, cy + 9, 0.8f, ORANGE, false);
-            Ui.scaled(g, "/jour", x + w - 14 - font.width("/jour") * 0.6f, cy + 20, 0.6f, Ui.sub(), false);
+            sal = "§l" + sal + "/j";
+            Ui.label(g, "§l" + o.getString("name"), x + 42, cy + 9, w - 56, Ui.fg());
+            Ui.small(g, o.getString("place").isEmpty() ? "En ville" : o.getString("place"), x + 42, cy + 20, (int) (w - 62 - font.width(sal) * Ui.snap(g, Ui.SMALL)), Ui.sub());
+            Ui.smallRight(g, sal, x + w - 14, cy + 20, ORANGE);
             long id = o.getLong("id");
             os.hit(x + 8, cy, w - 16, 34, () -> {
                 view = id;
@@ -126,24 +134,28 @@ public class MineTravailApp extends App {
 
     private int offer(GuiGraphics g, int cy) {
         CompoundTag o = ClientJobs.offer(view);
-        Ui.text(g, "‹ Offres", x + 8, cy, TEAL);
+        Icons.draw(g, "left", x + 12, cy + 3, 10, TEAL);
+        Ui.fit(g, "Offres", x + 19, cy, 60, 1f, TEAL, false);
         os.hit(x, cy - 3, 60, 14, this::back);
         cy += 16;
         if (o == null) return cy;
-        Ui.scaled(g, "§l" + o.getString("name"), x + 10, cy, 1.3f, Ui.fg(), false);
+        Ui.fit(g, "§l" + o.getString("name"), x + 10, cy, w - 20, 1.3f, Ui.fg(), false);
         cy += 16;
-        Ui.scaled(g, "§6" + ClientEco.money(o.getLong("salary")) + "/jour §7· #" + o.getString("tag")
-                + (o.getString("place").isEmpty() ? "" : " · " + o.getString("place")), x + 10, cy, 0.75f, Ui.sub(), false);
+        Ui.small(g, "§6" + ClientEco.money(o.getLong("salary")) + " par jour", x + 10, cy, w - 20, Ui.sub());
+        cy += 10;
+        Ui.label(g, "#" + o.getString("tag") + (o.getString("place").isEmpty() ? "" : " · " + o.getString("place")), x + 10, cy, w - 20, Ui.sub());
         cy += 12;
-        for (String l : Ui.wrap(font, o.getString("desc"), (int) ((w - 20) / 0.8f))) {
-            Ui.scaled(g, l, x + 10, cy, 0.8f, Ui.fg(), false);
+        for (String l : Ui.wrap(font, o.getString("desc"), (int) ((w - 20) / Ui.snap(g, Ui.SMALL)))) {
+            Ui.fit(g, l, x + 10, cy, w - 18, Ui.SMALL, Ui.fg(), false);
             cy += 9;
         }
         cy += 8;
         boolean employed = ClientJobs.myJob.getLong("job") == o.getLong("id");
         boolean waiting = ClientJobs.myApps.stream().anyMatch(a -> a.getLong("job") == o.getLong("id") && a.getString("status").equals("wait"));
-        if (employed) Ui.text(g, "✔ Tu occupes ce poste", x + 10, cy, OK);
-        else if (waiting) Ui.text(g, "⏳ Candidature envoyée", x + 10, cy, 0xFFB36B00);
+        if (employed || waiting) {
+            Icons.draw(g, employed ? "check" : "hourglass", x + 15, cy + 3, 11, employed ? OK : 0xFFB36B00);
+            Ui.fit(g, employed ? "Tu occupes ce poste" : "Candidature envoyée", x + 24, cy, w - 34, 1f, employed ? OK : 0xFFB36B00, false);
+        }
         else {
             motiv.render(os, g, x + 8, cy, w - 16, 16, Ui.dark() ? 0xFF1B2236 : 0xFFFFFFFF);
             cy += 22;
@@ -167,7 +179,8 @@ public class MineTravailApp extends App {
 
     private int myApps(GuiGraphics g, int cy) {
         g0 = g;
-        Ui.text(g, "‹ Offres", x + 8, cy, TEAL);
+        Icons.draw(g, "left", x + 12, cy + 3, 10, TEAL);
+        Ui.fit(g, "Offres", x + 19, cy, 60, 1f, TEAL, false);
         os.hit(x, cy - 3, 60, 14, this::back);
         cy += 16;
         for (int i = ClientJobs.myApps.size() - 1; i >= 0; i--) {
@@ -175,11 +188,10 @@ public class MineTravailApp extends App {
             CompoundTag o = ClientJobs.offer(ap.getLong("job"));
             String st = ap.getString("status");
             card(cy, 28);
-            Ui.text(g, Ui.clip(font, o == null ? "Offre retirée" : o.getString("name"), w - 90), x + 14, cy + 6, Ui.fg());
-            Ui.scaled(g, Ui.dateNum(ap.getLong("ts")), x + 14, cy + 17, 0.65f, Ui.sub(), false);
+            Ui.label(g, o == null ? "Offre retirée" : o.getString("name"), x + 14, cy + 7, w - 78, Ui.fg());
+            Ui.fit(g, Ui.dateNum(ap.getLong("ts")), x + 14, cy + 17, w - 22, Ui.SMALL, Ui.sub(), false);
             String s = ClientJobs.status(st);
-            Ui.scaled(g, "§l" + s, x + w - 14 - font.width("§l" + s) * 0.75f, cy + 10, 0.75f,
-                    st.equals("ok") ? OK : st.equals("no") ? NO : 0xFFB36B00, false);
+            Ui.smallRight(g, "§l" + s, x + w - 14, cy + 11, st.equals("ok") ? OK : st.equals("no") ? NO : 0xFFB36B00);
             cy += 32;
         }
         return cy;

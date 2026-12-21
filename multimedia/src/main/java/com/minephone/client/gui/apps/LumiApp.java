@@ -41,30 +41,34 @@ public class LumiApp extends App {
             case "error" -> Lumi.error;
             default -> Lumi.enabled() ? "Dis « Lumi » ou touche l'orbe" : "Touche l'orbe pour parler";
         };
-        int ly = cy + 40;
-        for (String l : Ui.wrap(font, label, (int) ((w - 20) / 0.75f))) {
-            Ui.scaled(g, l, x + w / 2f, ly, 0.75f, 0xFFB8B8D0, true);
+        int ly = cy + 40, wrapW = (int) ((w - 20) / Ui.snap(g, Ui.SMALL));
+        for (String l : Ui.wrap(font, label, wrapW)) {
+            Ui.fit(g, l, x + w / 2f, ly, w - 12, Ui.SMALL, 0xFFB8B8D0, true);
             ly += 9;
         }
         if (!Lumi.heard.isEmpty()) {
-            for (String l : Ui.wrap(font, "« " + Lumi.heard + " »", (int) ((w - 20) / 0.7f))) {
-                Ui.scaled(g, l, x + w / 2f, ly, 0.7f, 0xFF8E8EA8, true);
+            for (String l : Ui.wrap(font, "« " + Lumi.heard + " »", wrapW)) {
+                Ui.fit(g, l, x + w / 2f, ly, w - 12, Ui.SMALL, 0xFF8E8EA8, true);
                 ly += 8;
             }
         }
-        if (!Lumi.answer.isEmpty() && !st.equals("listening") && !st.equals("error")) {
+        // Une réponse affichée prend la place des exemples
+        boolean answered = !Lumi.answer.isEmpty() && !st.equals("listening") && !st.equals("error");
+        int lines = 0;
+        for (String e : EXAMPLES) lines += Ui.wrap(font, e, wrapW).size();
+        int by = answered ? y + h - 38 : y + h - 24 - lines * 8 - EXAMPLES.length * 3 - 36;
+        if (answered) {
             ly += 3;
-            int limit = y + h - 30 - EXAMPLES.length * 11 - 26 - 10;
-            for (String l : Ui.wrap(font, Lumi.answer, (int) ((w - 20) / 0.7f))) {
+            int limit = by - 12;
+            for (String l : Ui.wrap(font, Lumi.answer, wrapW)) {
                 if (ly > limit) break;
-                Ui.scaled(g, l, x + w / 2f, ly, 0.7f, 0xFFFFFFFF, true);
-                ly += 8;
+                Ui.fit(g, l, x + w / 2f, ly, w - 12, Ui.SMALL, 0xFFFFFFFF, true);
+                ly += 9;
             }
         }
         // Activation de « Lumi »
-        int by = y + h - 30 - EXAMPLES.length * 11 - 26;
         Ui.roundRect(g, x + 8, by, w - 16, 20, 8, 0x40FFFFFF);
-        Ui.scaled(g, "Écouter « Lumi »", x + 14, by + 7, 0.75f, 0xFFFFFFFF, false);
+        Ui.fit(g, "Écouter « Lumi »", x + 14, by + 7, w - 22, Ui.SMALL, 0xFFFFFFFF, false);
         boolean on = Lumi.enabled();
         int tx = x + w - 34;
         Ui.roundRect(g, tx, by + 4, 22, 12, 6, on ? 0xFF34C759 : 0xFF3A3A3C);
@@ -73,15 +77,16 @@ public class LumiApp extends App {
             ClientPhone.settings().putBoolean("lumiOff", on);
             ClientPhone.saveSettings();
         });
-        int ey = by + 26;
-        Ui.scaled(g, "§lEssaie :", x + 10, ey, 0.7f, 0xFFB8B8D0, false);
-        ey += 9;
+        if (answered) return;
+        int ey = by + 27;
+        Ui.fit(g, "§lEssaie :", x + 10, ey, w - 18, Ui.SMALL, 0xFFB8B8D0, false);
+        ey += 11;
         for (String e : EXAMPLES) {
-            for (String l : Ui.wrap(font, e, (int) ((w - 20) / 0.6f))) {
-                Ui.scaled(g, l, x + 10, ey, 0.6f, 0xFF9A9AB8, false);
-                ey += 7;
+            for (String l : Ui.wrap(font, e, wrapW)) {
+                Ui.fit(g, l, x + 10, ey, w - 18, Ui.SMALL, 0xFF9A9AB8, false);
+                ey += 8;
             }
-            ey += 2;
+            ey += 3;
         }
     }
 

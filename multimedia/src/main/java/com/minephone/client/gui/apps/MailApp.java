@@ -3,6 +3,7 @@ package com.minephone.client.gui.apps;
 import com.minephone.client.ClientPhone;
 import com.minephone.client.ClientEco;
 import com.minephone.client.gui.App;
+import com.minephone.client.gui.Icons;
 import com.minephone.client.gui.TextField;
 import com.minephone.client.gui.Ui;
 import net.minecraft.client.gui.GuiGraphics;
@@ -16,7 +17,7 @@ public class MailApp extends App {
     private String page = "list";
     private boolean sentBox, create;
     private CompoundTag open;
-    private int scroll;
+    private int scroll, readY;
     private final TextField email = new TextField("adresse@minemail.fr"), pass = new TextField("Mot de passe"),
             user = new TextField("prenom.nom"), pass1 = new TextField("Mot de passe (4 min.)"),
             to = new TextField("À"), subj = new TextField("Objet"), body = new TextField("Message").emoji();
@@ -43,7 +44,8 @@ public class MailApp extends App {
 
     @Override
     public boolean scroll(double mx, double my, double d) {
-        scroll = Math.max(0, scroll - (int) (d * 14));
+        if (page.equals("read")) readY = Math.max(0, readY - (int) (d * 14));
+        else scroll = Math.max(0, scroll - (int) (d * 14));
         return true;
     }
 
@@ -67,7 +69,7 @@ public class MailApp extends App {
         cy += 46;
         Ui.centered(g, create ? "Créer une adresse MineMail" : "Connexion à MineMail", x + w / 2, cy, Ui.fg());
         cy += 16;
-        int fb = Ui.dark() ? 0xFF2C2C2E : 0xFFFFFFFF;
+        int fb = Ui.field();
         if (!create) {
             email.render(os, g, x + 10, cy, w - 20, 18, fb);
             pass.render(os, g, x + 10, cy + 22, w - 20, 18, fb);
@@ -88,8 +90,8 @@ public class MailApp extends App {
             });
             Ui.centered(g, "J'ai déjà un compte", x + w / 2, cy + 82, BLUE);
             os.hit(x + 10, cy + 78, w - 20, 14, () -> create = false);
-            for (String l : Ui.wrap(font, "Les comptes pro (agent, banquier) se créent depuis les sites, sur ordinateur.", w - 20)) {
-                Ui.scaled(g, l, x + 10, cy + 100, 0.7f, Ui.sub(), false);
+            for (String l : Ui.wrap(font, "Les comptes pro (agent, banquier) se créent depuis les sites, sur ordinateur.", (int) ((w - 20) / Ui.snap(g, Ui.SMALL)))) {
+                Ui.scaled(g, l, x + 10, cy + 100, Ui.SMALL, Ui.sub(), false);
                 cy += 8;
             }
         }
@@ -108,23 +110,24 @@ public class MailApp extends App {
     }
 
     private void list(GuiGraphics g) {
-        int top = y + TOP + 40;
+        int top = y + TOP + 54;
         List<CompoundTag> l = sentBox ? ClientEco.sent : ClientEco.inbox;
         os.pushClip(g, x, top, x + w, y + h - 10);
-        int cy = top - scroll;
+        int cy = top + 2 - scroll;
         for (CompoundTag m : l) {
             boolean unread = !sentBox && !m.getBoolean("read");
             if (unread) Ui.circle(g, x + 6, cy + 9, 2, BLUE);
             String who = sentBox ? "À " + m.getString("to") : m.getString("from");
             String d = Ui.day(m.getLong("ts"));
             String bold = unread || ClientPhone.flag("bold") ? "§l" : "";
-            g.drawString(font, Ui.clip(font, bold + who, w - 24 - font.width(d)), x + 12, cy + 3, Ui.fg(), false);
-            g.drawString(font, d, x + w - 6 - font.width(d), cy + 3, Ui.sub(), false);
-            g.drawString(font, Ui.clip(font, m.getString("subj"), w - 18), x + 12, cy + 14, Ui.sub(), false);
+            Ui.label(g, bold + who, x + 12, cy + 4, w - 24 - font.width(d), Ui.fg());
+            Ui.smallRight(g, d, x + w - 8, cy + 4, Ui.sub());
+            Ui.small(g, m.getString("subj"), x + 12, cy + 15, w - 18, Ui.sub());
             g.fill(x + 12, cy + 25, x + w, cy + 26, Ui.sep());
             os.hit(x, cy, w, 26, () -> {
                 open = m;
                 page = "read";
+                readY = 0;
                 if (unread) {
                     CompoundTag t = new CompoundTag();
                     t.putLong("id", m.getLong("id"));
@@ -133,26 +136,25 @@ public class MailApp extends App {
             });
             cy += 27;
         }
-        if (l.isEmpty()) Ui.centered(g, "Aucun message", x + w / 2, top + 20, Ui.sub());
+        if (l.isEmpty()) empty(g, "mail", "Aucun message", sentBox ? "Les messages envoyés s'afficheront ici" : "Les messages reçus s'afficheront ici", y + h / 2 + 10);
         int content = cy + scroll - top;
         os.popClip(g);
         scroll = Math.max(0, Math.min(scroll, content - (y + h - 10 - top)));
         g.fill(x, y + TOP, x + w, top, Ui.bg());
         largeTitle(g, sentBox ? "Envoyés" : "Réception", y + TOP + 4);
-        Ui.scaled(g, Ui.clip(font, ClientEco.email, (int) ((w - 16) / 0.65f)), x + 8, y + TOP + 20, 0.65f, Ui.sub(), false);
-        Ui.text(g, sentBox ? "Réception" : "Envoyés", x + 8, y + TOP + 29, BLUE);
-        os.hit(x, y + TOP + 26, 60, 12, () -> {
-            sentBox = !sentBox;
+        float ow = font.width("Déconnexion") * Ui.snap(g, Ui.SMALL);
+        Ui.small(g, ClientEco.email, x + 9, y + TOP + 22, (int) (w - 26 - ow), Ui.sub());
+        segmented(g, new String[]{"Reçus", "Envoyés"}, sentBox ? 1 : 0, x + 8, y + TOP + 34, w - 16, i -> {
+            sentBox = i == 1;
             scroll = 0;
         });
-        Ui.scaled(g, "✎", x + w - 14, y + TOP + 4, 1.3f, BLUE, true);
-        os.hit(x + w - 24, y + TOP, 22, 18, () -> {
+        titleButton(g, "compose", 0, () -> {
             to.value = subj.value = body.value = "";
             page = "compose";
             os.focused = to;
         });
-        Ui.text(g, "Déconnexion", x + w - 8 - font.width("Déconnexion"), y + TOP + 29, Ui.sub());
-        os.hit(x + w - 70, y + TOP + 26, 66, 12, () -> ClientEco.send("mail_logout", new CompoundTag()));
+        Ui.smallRight(g, "Déconnexion", x + w - 9, y + TOP + 22, Ui.RED);
+        os.hit((int) (x + w - 13 - ow), y + TOP + 19, (int) ow + 10, 12, () -> ClientEco.send("mail_logout", new CompoundTag()));
     }
 
     private void read(GuiGraphics g) {
@@ -163,19 +165,23 @@ public class MailApp extends App {
             page = "compose";
             os.focused = body;
         });
-        int cy = y + TOP + 24;
+        // Le message défile : un long texte ne passe plus sous le bouton
+        int top = y + TOP + 20, bot = y + h - (sentBox ? 12 : 38);
+        os.pushClip(g, x, top, x + w, bot);
+        int cy = top + 4 - readY;
         for (String l : Ui.wrap(font, open.getString("subj"), w - 16)) {
             Ui.text(g, "§l" + l, x + 8, cy, Ui.fg());
             cy += 10;
         }
-        Ui.scaled(g, (sentBox ? "À " + open.getString("to") : "De " + open.getString("from")) + " · " + Ui.day(open.getLong("ts")),
-                x + 8, cy + 2, 0.7f, Ui.sub(), false);
+        Ui.fit(g, (sentBox ? "À " + open.getString("to") : "De " + open.getString("from")) + " · " + Ui.day(open.getLong("ts")), x + 8, cy + 2, w - 16, Ui.SMALL, Ui.sub(), false);
         cy += 14;
         for (String para : open.getString("body").split("\n", -1))
             for (String l : Ui.wrap(font, para.isEmpty() ? " " : para, w - 16)) {
                 g.drawString(font, l, x + 8, cy, Ui.fg(), false);
                 cy += 10;
             }
+        os.popClip(g);
+        readY = Math.max(0, Math.min(readY, cy + readY + 6 - bot));
         if (!sentBox) {
             long id = open.getLong("id");
             button(g, "Supprimer", x + 8, y + h - 34, w - 16, 18, Ui.RED, () -> {
@@ -198,7 +204,7 @@ public class MailApp extends App {
             page = "list";
             os.focused = null;
         });
-        int fb = Ui.dark() ? 0xFF2C2C2E : 0xFFFFFFFF;
+        int fb = Ui.field();
         int cy = y + TOP + 24;
         to.render(os, g, x + 6, cy, w - 12, 16, fb);
         subj.render(os, g, x + 6, cy + 20, w - 12, 16, fb);

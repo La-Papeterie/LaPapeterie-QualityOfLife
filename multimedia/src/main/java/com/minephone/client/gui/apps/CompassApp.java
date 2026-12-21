@@ -37,7 +37,7 @@ public class CompassApp extends App {
         int ty = cy + r + 14;
         Ui.scaled(g, heading + "° " + dir, x + w / 2f, ty, 2.6f, 0xFFFFFFFF, true);
         Ui.centered(g, "X " + pos.getX() + "   Z " + pos.getZ(), x + w / 2, ty + 30, 0xFFC8C8CC);
-        Ui.centered(g, "Altitude " + pos.getY() + " m", x + w / 2, ty + 42, 0xFF8E8E93);
+        Ui.fit(g, "Altitude " + pos.getY() + " m", x + w / 2, ty + 43, w - 16, Ui.SMALL, 0xFF8E8E93, true);
     }
 
     @Override

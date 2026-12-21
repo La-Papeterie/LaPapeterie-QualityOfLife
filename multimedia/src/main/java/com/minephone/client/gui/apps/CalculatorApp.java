@@ -108,8 +108,9 @@ public class CalculatorApp extends App {
         String[][] rows = {{"AC", "±", "%", "÷"}, {"7", "8", "9", "×"}, {"4", "5", "6", "−"}, {"1", "2", "3", "+"}, {"0", ",", "="}};
         int gap = 5, bs = (w - gap * 5) / 4;
         int ky = y + h - 14 - rows.length * (bs + gap);
-        float sc = display.length() > 8 ? 2f : 3f;
-        Ui.scaled(g, display, x + w - 8 - font.width(display) * sc, ky - 10 - 8 * sc, sc, 0xFFFFFFFF, false);
+        float sc = 3f; // un grand nombre est réduit pour tenir à l'écran
+        while (sc > 0.75f && font.width(display) * Ui.snap(g, sc) > w - 18) sc -= 0.25f;
+        Ui.scaled(g, display, x + w - 9 - font.width(display) * Ui.snap(g, sc), ky - 10 - 8 * sc, sc, 0xFFFFFFFF, false);
         for (int r = 0; r < rows.length; r++) {
             int cx = x + gap;
             for (String k : rows[r]) {

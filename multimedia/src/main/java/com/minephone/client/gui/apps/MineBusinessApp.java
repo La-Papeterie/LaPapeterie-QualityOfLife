@@ -4,6 +4,7 @@ import com.minephone.client.ClientBiz;
 import com.minephone.client.ClientEco;
 import com.minephone.client.gui.App;
 import com.minephone.client.gui.TextField;
+import com.minephone.client.gui.Icons;
 import com.minephone.client.gui.Ui;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.nbt.CompoundTag;
@@ -63,6 +64,11 @@ public class MineBusinessApp extends App {
     }
 
     @Override
+    public boolean lightHome() {
+        return Ui.dark();
+    }
+
+    @Override
     public boolean lightStatus() {
         return true;
     }
@@ -77,7 +83,7 @@ public class MineBusinessApp extends App {
         g.fill(x, y, x + w, y + TOP + 24, MAIN);
         Ui.scaled(g, "§lMineBusiness", x + 10, y + TOP + 6, 1.2f, 0xFFFFFFFF, false);
         if (!ClientBiz.loaded) {
-            Ui.centered(g, "Chargement…", x + w / 2, y + h / 2, Ui.sub());
+            loading(g, "Chargement…", y + h / 2, Ui.sub());
             return;
         }
         int top = y + TOP + 24;
@@ -95,15 +101,16 @@ public class MineBusinessApp extends App {
     }
 
     private int backLink(GuiGraphics g, int cy) {
-        Ui.text(g, "‹ Retour", x + 8, cy, Ui.BLUE);
+        Icons.draw(g, "left", x + 12, cy + 3, 10, Ui.BLUE);
+        Ui.fit(g, "Retour", x + 19, cy, 60, 1f, Ui.BLUE, false);
         os.hit(x, cy - 3, 60, 14, this::back);
         return cy + 16;
     }
 
     private int small(GuiGraphics g, String text, int cy) {
-        for (String l : Ui.wrap(font, text, (int) ((w - 16) / 0.75f))) {
-            Ui.scaled(g, l, x + 8, cy, 0.75f, Ui.sub(), false);
-            cy += 8;
+        for (String l : Ui.wrap(font, text, (int) ((w - 18) / Ui.snap(g, Ui.SMALL)))) {
+            Ui.fit(g, l, x + 8, cy, w - 16, Ui.SMALL, Ui.sub(), false);
+            cy += 9;
         }
         return cy;
     }
@@ -112,7 +119,7 @@ public class MineBusinessApp extends App {
 
     private int home(GuiGraphics g, int cy) {
         int bw = (w - 24) / 2;
-        button(g, "+ Créer", x + 8, cy, ClientBiz.mod ? bw : w - 16, 20, LIGHT, () -> {
+        button(g, ClientBiz.mod ? "Créer" : "Créer une entreprise", x + 8, cy, ClientBiz.mod ? bw : w - 16, 20, LIGHT, () -> {
             go("request");
             os.focused = name;
         });
@@ -128,11 +135,10 @@ public class MineBusinessApp extends App {
         }
         for (CompoundTag b : ClientBiz.mine) {
             Ui.roundRect(g, x + 6, cy, w - 12, 30, 7, Ui.card());
-            g.drawString(font, Ui.clip(font, "§l" + b.getString("name"), w - 90), x + 12, cy + 5, Ui.fg(), false);
-            Ui.scaled(g, Ui.clip(font, b.getString("act") + (b.getBoolean("boss") ? " · Patron" : " · Membre"), (int) ((w - 90) / 0.65f)),
-                    x + 12, cy + 18, 0.65f, Ui.sub(), false);
+            Ui.label(g, "§l" + b.getString("name"), x + 12, cy + 6, (int) (w - 30 - font.width(ClientEco.money(b.getLong("bal"))) * Ui.snap(g, Ui.SMALL)), Ui.fg());
+            Ui.fit(g, Ui.clip(font, b.getString("act") + (b.getBoolean("boss") ? " · Patron" : " · Membre"), (int) ((w - 24) / Ui.SMALL)), x + 12, cy + 18, w - 20, Ui.SMALL, Ui.sub(), false);
             String m = ClientEco.money(b.getLong("bal"));
-            g.drawString(font, m, x + w - 12 - font.width(m), cy + 11, 0xFF17A35E, false);
+            Ui.smallRight(g, m, x + w - 12, cy + 7, 0xFF17A35E);
             String id = b.getString("id");
             os.hit(x + 6, cy, w - 12, 30, () -> {
                 bizId = id;
@@ -148,11 +154,11 @@ public class MineBusinessApp extends App {
             for (CompoundTag r : ClientBiz.reqs) {
                 boolean refused = r.getString("status").equals("refused");
                 Ui.roundRect(g, x + 6, cy, w - 12, 26, 7, Ui.card());
-                g.drawString(font, Ui.clip(font, r.getString("name"), w - 80), x + 12, cy + 4, Ui.fg(), false);
+                Ui.label(g, r.getString("name"), x + 12, cy + 5, w - 80, Ui.fg());
                 String st = refused ? "Refusée" : "En attente";
-                g.drawString(font, st, x + w - 12 - font.width(st), cy + 4, refused ? Ui.RED : Ui.ORANGE, false);
+                Ui.smallRight(g, st, x + w - 12, cy + 5, refused ? Ui.RED : Ui.ORANGE);
                 String sub = refused && !r.getString("reason").isEmpty() ? "Motif : " + r.getString("reason") : r.getString("act");
-                Ui.scaled(g, Ui.clip(font, sub, (int) ((w - 24) / 0.65f)), x + 12, cy + 16, 0.65f, Ui.sub(), false);
+                Ui.fit(g, Ui.clip(font, sub, (int) ((w - 24) / 0.65f)), x + 12, cy + 16, w - 20, Ui.SMALL, Ui.sub(), false);
                 cy += 30;
             }
         }
@@ -202,12 +208,12 @@ public class MineBusinessApp extends App {
         cy += 16;
         reason.render(os, g, x + 8, cy, w - 16, 18, fieldBg());
         cy += 24;
-        if (ClientBiz.pending.isEmpty()) Ui.text(g, "Aucune demande en attente", x + 10, cy + 2, Ui.sub());
+        if (ClientBiz.pending.isEmpty()) empty(g, "building", "Rien à traiter", "Les demandes de création arrivent ici", cy + 50);
         for (CompoundTag r : ClientBiz.pending) {
             Ui.roundRect(g, x + 6, cy, w - 12, 52, 7, Ui.card());
-            g.drawString(font, Ui.clip(font, "§l" + r.getString("name"), w - 24), x + 12, cy + 4, Ui.fg(), false);
-            Ui.scaled(g, Ui.clip(font, r.getString("act"), (int) ((w - 24) / 0.7f)), x + 12, cy + 15, 0.7f, Ui.sub(), false);
-            Ui.scaled(g, Ui.clip(font, "Par " + r.getString("owner"), (int) ((w - 24) / 0.7f)), x + 12, cy + 24, 0.7f, Ui.sub(), false);
+            Ui.label(g, "§l" + r.getString("name"), x + 12, cy + 5, w - 24, Ui.fg());
+            Ui.fit(g, Ui.clip(font, r.getString("act"), (int) ((w - 24) / 0.7f)), x + 12, cy + 15, w - 20, Ui.SMALL, Ui.sub(), false);
+            Ui.fit(g, Ui.clip(font, "Par " + r.getString("owner"), (int) ((w - 24) / 0.7f)), x + 12, cy + 24, w - 20, Ui.SMALL, Ui.sub(), false);
             int bw = (w - 30) / 2;
             String id = r.getString("id");
             button(g, "Accepter", x + 12, cy + 33, bw, 15, Ui.GREEN, () -> decide(id, true));
@@ -236,10 +242,9 @@ public class MineBusinessApp extends App {
         }
         cy = backLink(g, cy);
         Ui.roundRectV(g, x + 8, cy, w - 16, 54, 10, LIGHT, MAIN);
-        Ui.scaled(g, Ui.clip(font, b.getString("name"), (int) ((w - 32) / 0.85f)), x + 16, cy + 7, 0.85f, 0xFFD6DEFF, false);
+        Ui.fit(g, Ui.clip(font, b.getString("name"), (int) ((w - 32) / 0.85f)), x + 16, cy + 7, w - 24, Ui.SMALL, 0xFFD6DEFF, false);
         Ui.fit(g, "§l" + ClientEco.money(b.getLong("bal")), x + 16, cy + 20, w - 40, 1.5f, 0xFFFFFFFF, false);
-        Ui.scaled(g, Ui.clip(font, b.getString("iban").isEmpty() ? b.getString("act") : b.getString("iban"), (int) ((w - 32) / 0.6f)),
-                x + 16, cy + 40, 0.6f, 0xFFD6DEFF, false);
+        Ui.fit(g, b.getString("iban").isEmpty() ? b.getString("act") : b.getString("iban"), x + 16, cy + 40, w - 32, Ui.SMALL, 0xFFD6DEFF, false);
         cy += 60;
         String[][] tabs = {{"compte", "Compte"}, {"membres", "Membres"}, {"ventes", "Ventes"}};
         int tw = (w - 16) / 3;
@@ -247,8 +252,7 @@ public class MineBusinessApp extends App {
             String id = tabs[i][0];
             boolean on = tab.equals(id);
             int tx = x + 8 + i * tw;
-            Ui.roundRect(g, tx + 1, cy, tw - 2, 16, 6, on ? LIGHT : Ui.card());
-            Ui.centered(g, tabs[i][1], tx + tw / 2, cy + 4, on ? 0xFFFFFFFF : Ui.fg());
+            Ui.pill(g, tabs[i][1], tx + 1, cy, tw - 2, 16, on ? LIGHT : Ui.card(), on ? 0xFFFFFFFF : Ui.fg());
             os.hit(tx, cy, tw, 16, () -> {
                 tab = id;
                 error = "";
@@ -281,7 +285,7 @@ public class MineBusinessApp extends App {
         Ui.text(g, "Opérations", x + 8, cy, Ui.fg());
         cy += 12;
         ListTag h = b.getList("hist", Tag.TAG_COMPOUND);
-        if (h.isEmpty()) Ui.text(g, "Aucune opération", x + 10, cy + 2, Ui.sub());
+        if (h.isEmpty()) empty(g, "list", "Aucune opération", null, cy + 40);
         for (int i = h.size() - 1; i >= 0 && i >= h.size() - 50; i--) cy = line(g, h.getCompound(i), cy);
         return cy + 12;
     }
@@ -304,11 +308,12 @@ public class MineBusinessApp extends App {
     private int line(GuiGraphics g, CompoundTag hh, int cy) {
         long amt = hh.getLong("amt");
         Ui.roundRect(g, x + 6, cy, w - 12, 24, 6, Ui.card());
-        g.drawString(font, Ui.clip(font, hh.getString("label"), w - 80), x + 12, cy + 4, Ui.fg(), false);
+        String ms = (amt > 0 ? "+" : "") + ClientEco.money(amt);
+        Ui.label(g, hh.getString("label"), x + 12, cy + 5, (int) (w - 30 - font.width(ms) * Ui.snap(g, Ui.SMALL)), Ui.fg());
         String date = Ui.dateTime(hh.getLong("ts"));
-        Ui.scaled(g, date, x + 12, cy + 15, 0.65f, Ui.sub(), false);
+        Ui.fit(g, date, x + 12, cy + 15, w - 20, Ui.SMALL, Ui.sub(), false);
         String m = (amt > 0 ? "+" : "") + ClientEco.money(amt);
-        g.drawString(font, m, x + w - 12 - font.width(m), cy + 8, amt > 0 ? 0xFF17A35E : Ui.fg(), false);
+        Ui.smallRight(g, m, x + w - 12, cy + 5, amt > 0 ? 0xFF17A35E : Ui.fg());
         return cy + 27;
     }
 
@@ -319,13 +324,13 @@ public class MineBusinessApp extends App {
         for (Tag x0 : b.getList("members", Tag.TAG_COMPOUND)) {
             CompoundTag m = (CompoundTag) x0;
             Ui.roundRect(g, x + 6, cy, w - 12, 20, 6, Ui.card());
-            g.drawString(font, Ui.clip(font, m.getString("name"), w - 90), x + 12, cy + 6, Ui.fg(), false);
+            Ui.label(g, m.getString("name"), x + 12, cy + 7, w - 90, Ui.fg());
             java.util.UUID who = m.getUUID("id");
             if (m.getBoolean("boss")) {
-                g.drawString(font, "Patron", x + w - 12 - font.width("Patron"), cy + 6, Ui.sub(), false);
+                Ui.smallRight(g, "Patron", x + w - 12, cy + 7, Ui.sub());
             } else if (boss || who.equals(me)) {
                 String l = boss ? "Retirer" : "Quitter";
-                g.drawString(font, l, x + w - 12 - font.width(l), cy + 6, Ui.RED, false);
+                Ui.smallRight(g, l, x + w - 12, cy + 7, Ui.RED);
                 os.hit(x + w - 16 - font.width(l), cy, font.width(l) + 10, 20, () -> {
                     CompoundTag t = new CompoundTag();
                     t.putString("id", b.getString("id"));
@@ -369,12 +374,13 @@ public class MineBusinessApp extends App {
             total += c.getLong("amt");
             if (c.getLong("ts") > dayStart) today += c.getLong("amt");
         }
-        Ui.text(g, "⛽ Stations-service", x + 8, cy, Ui.fg());
+        Icons.draw(g, "fuel", x + 14, cy + 3, 12, Ui.fg());
+        Ui.text(g, "Stations-service", x + 23, cy, Ui.fg());
         cy += 12;
         Ui.roundRect(g, x + 6, cy, w - 12, 30, 7, Ui.card());
-        Ui.scaled(g, "24 h", x + 12, cy + 5, 0.65f, Ui.sub(), false);
+        Ui.fit(g, "24 h", x + 12, cy + 5, w - 20, Ui.SMALL, Ui.sub(), false);
         Ui.fit(g, ClientEco.money(today), x + 12, cy + 15, w / 2 - 16, 1f, Ui.fg(), false);
-        Ui.scaled(g, "Total (" + stations + " ventes)", x + w / 2, cy + 5, 0.65f, Ui.sub(), false);
+        Ui.fit(g, "Total (" + stations + (stations > 1 ? " ventes)" : " vente)"), x + w / 2, cy + 5, (int) (x + w - 8 - (x + w / 2)), Ui.SMALL, Ui.sub(), false);
         Ui.fit(g, ClientEco.money(total), x + w / 2, cy + 15, w / 2 - 12, 1f, Ui.fg(), false);
         cy += 36;
         if (stations == 0) {
