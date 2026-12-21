@@ -109,7 +109,7 @@ public class HealthApp extends App {
                 {"+" + (int) Math.round(ClientSkills.speed * 100) + " %", "Vitesse"}};
         for (int i = 0; i < 3; i++) {
             float cx = left + col * (i + 0.5f);
-            text(g, cells[i][0], cx, cy + 21, 1.35f, Ui.fg(), 0.5f);
+            fit(g, cells[i][0], cx, cy + 21, 1.35f, col - 4, Ui.fg(), 0.5f);
             fit(g, cells[i][1], cx, cy + 34, 0.7f, col - 2, Ui.sub(), 0.5f);
         }
         bar(g, left, cy + 46, right - left, Skill.progress(xp), GREEN);
@@ -131,7 +131,7 @@ public class HealthApp extends App {
             text(g, s.label, tx, ry + 1, 0.9f, Ui.fg(), 0);
             text(g, l >= Skill.MAX ? "Max" : "Niv. " + l, right, ry + 1, 0.9f, s.color, 1);
             fit(g, bonus(s, l), tx, ry + 11, 0.68f, right - tx, Ui.fg(), 0);
-            fit(g, s.how, tx, ry + 18.5f, 0.6f, right - tx, Ui.sub(), 0);
+            fit(g, s.how, tx, ry + 18.5f, 0.62f, right - tx, Ui.sub(), 0);
             ry += row;
         }
         return cy + ch + PAD;
@@ -162,7 +162,7 @@ public class HealthApp extends App {
             case FORCE -> String.format("+%.1f dégâts au corps à corps", l * 0.03);
             case ENDURANCE -> "Soif ralentie de " + (int) (40 * l / 100f) + " %";
             case INTELLIGENCE -> ClientSkills.books + (ClientSkills.books > 1 ? " livres étudiés" : " livre étudié");
-            case SOCIABILITE -> "Reconnu(e) en ville (bonus à venir)";
+            case SOCIABILITE -> "Bonus à venir";
             case AGILITE -> String.format("+%.1f %% de vitesse", l * 0.08);
         };
     }

@@ -135,7 +135,10 @@ public final class ClientSetup implements ClientModInitializer {
     }
 
     // Appelés par les mixins (com.minephone.mixin).
-    public static void frameStart() { CameraMode.frameStart(); }
+    public static void frameStart() {
+        CameraMode.frameStart();
+        FaceTime.frameStart();
+    }
     public static void frameEnd() { CameraMode.frameEnd(); }
     public static void guiPre() { CameraMode.guiPre(); }
 
@@ -147,7 +150,7 @@ public final class ClientSetup implements ClientModInitializer {
     }
 
     public static double fov(double fov) {
-        return CameraMode.active && CameraMode.zoom > 1f ? fov / CameraMode.zoom : fov;
+        return CameraMode.active && CameraMode.zoom > 1f ? fov / CameraMode.zoom : FaceTime.fov(fov);
     }
 
     /** true = molette consommée. */
@@ -184,6 +187,7 @@ public final class ClientSetup implements ClientModInitializer {
         GameNet.reset();
         CameraMode.active = false;
         Faces.reset();
+        FaceTime.reset();
         fr.lapapeterie.qualityoflife.Musculature.clearClient();
         ClientPhone.callState = "";
         ClientPhone.id = null;

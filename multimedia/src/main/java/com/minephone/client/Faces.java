@@ -142,8 +142,14 @@ public final class Faces {
     public static boolean drawPerso(GuiGraphics g, UUID id, float cx, float cy, float w) {
         ResourceLocation tex = head(id);
         if (tex == null) return false;
-        g.flush();
         float r = w * SCALE / 2;
+        quad(g, tex, cx - r, cy - r, r * 2, r * 2, 0, 1, 1, 0);
+        return true;
+    }
+
+    /** Texture entière ou en partie, à des coordonnées non entières ; (u0, v0) = coin haut gauche. */
+    static void quad(GuiGraphics g, ResourceLocation tex, float x, float y, float w, float h, float u0, float v0, float u1, float v1) {
+        g.flush();
         RenderSystem.setShaderTexture(0, tex);
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.enableBlend();
@@ -151,12 +157,11 @@ public final class Faces {
         Matrix4f m = g.pose().last().pose();
         var b = Tesselator.getInstance().getBuilder();
         b.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        b.vertex(m, cx - r, cy - r, 0).uv(0, 1).endVertex();
-        b.vertex(m, cx - r, cy + r, 0).uv(0, 0).endVertex();
-        b.vertex(m, cx + r, cy + r, 0).uv(1, 0).endVertex();
-        b.vertex(m, cx + r, cy - r, 0).uv(1, 1).endVertex();
+        b.vertex(m, x, y, 0).uv(u0, v0).endVertex();
+        b.vertex(m, x, y + h, 0).uv(u0, v1).endVertex();
+        b.vertex(m, x + w, y + h, 0).uv(u1, v1).endVertex();
+        b.vertex(m, x + w, y, 0).uv(u1, v0).endVertex();
         BufferUploader.drawWithShader(b.end());
-        return true;
     }
 
     /** Fin d'image : (re)dessine au plus une tête, hors écran, seulement si l'apparence a changé. */

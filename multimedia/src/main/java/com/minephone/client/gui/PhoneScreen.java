@@ -230,6 +230,11 @@ public class PhoneScreen extends Screen {
         mode = "app";
     }
 
+    /** L'appel occupe l'écran (ni réduit, ni terminé). */
+    public boolean callShown() {
+        return !ClientPhone.callState.isEmpty() && !callHidden;
+    }
+
     public void home() {
         if (app != null) app.close();
         app = null;

@@ -148,6 +148,21 @@ public final class PhotoCache {
         return bytes;
     }
 
+    /** Image vidéo : taille gardée, qualité baissée jusqu'à tenir dans {@code max} octets. */
+    static byte[] small(NativeImage ni, int max) {
+        BufferedImage out = new BufferedImage(ni.getWidth(), ni.getHeight(), BufferedImage.TYPE_INT_RGB);
+        for (int y = 0; y < out.getHeight(); y++)
+            for (int x = 0; x < out.getWidth(); x++) {
+                int c = ni.getPixelRGBA(x, y); // ABGR
+                out.setRGB(x, y, (c & 0xFF) << 16 | c & 0xFF00 | c >> 16 & 0xFF);
+            }
+        for (float q = 0.65f; q > 0.1f; q -= 0.17f) {
+            byte[] b = jpeg(out, q);
+            if (b.length <= max) return b;
+        }
+        return new byte[0];
+    }
+
     private static byte[] jpeg(BufferedImage img, float quality) {
         try {
             ImageWriter wr = ImageIO.getImageWritersByFormatName("jpeg").next();

@@ -2,13 +2,15 @@ package com.minephone.skills;
 
 /** Compétences du joueur : niveau 0 à 100, gagné en pratiquant. */
 public enum Skill {
-    FORCE("Force", 0xFFE05A47, "Miner, sac de frappe, banc, tractions et haltères."),
-    ENDURANCE("Endurance", 0xFF43B581, "Courir (sprint) et s'entraîner sur le tapis de course."),
-    INTELLIGENCE("Intelligence", 0xFF4F8EF7, "Lire des livres de savoir, en bibliothèque ou au pupitre."),
-    SOCIABILITE("Sociabilité", 0xFFF0A63A, "Discuter dans le chat avec des joueurs proches de toi."),
-    AGILITE("Agilité", 0xFFB06AE8, "Sauter, nager et faire des tractions.");
+    FORCE("Force", 0xFFE05A47, "Miner, soulever, frapper"),
+    ENDURANCE("Endurance", 0xFF43B581, "Courir, tapis de course"),
+    INTELLIGENCE("Intelligence", 0xFF4F8EF7, "Lire des livres de savoir"),
+    SOCIABILITE("Sociabilité", 0xFFF0A63A, "Discuter avec ses voisins"),
+    AGILITE("Agilité", 0xFFB06AE8, "Sauter, nager, tractions");
 
-    public final String label, how;
+    public final String label;
+    /** Comment progresser, en quelques mots (appli Santé). */
+    public final String how;
     public final int color;
 
     Skill(String label, int color, String how) {

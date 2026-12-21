@@ -84,6 +84,7 @@ public final class CameraMode {
     /** Juste avant le dessin de l'interface : image du monde seule (pas besoin de cacher le HUD). */
     static void guiPre() {
         VideoRecorder.capture();
+        FaceTime.capture();
     }
 
     private CameraMode() {}

@@ -452,6 +452,8 @@ public final class ClientPhone {
             case "eco" -> ClientEco.update(t);
             case "wx_zones" -> ClientWeather.receive(t);
             case "airpods" -> AirPods.handle(t);
+            case "ft_frame" -> FaceTime.receive(t);
+            case "ft_states" -> FaceTime.states(t);
             case "look" -> Faces.receive(t);
             case "held_screen" -> HeldPhoneScreen.remote(t.getUUID("p"), t.getByteArray("img"));
             case "store_reviews" -> {

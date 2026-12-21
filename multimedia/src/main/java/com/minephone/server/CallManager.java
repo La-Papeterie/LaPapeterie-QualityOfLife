@@ -99,9 +99,54 @@ public final class CallManager {
             }
             case "off" -> {
                 c.ft = false;
+                stopFilming(c);
                 ftSync(p.server, c);
             }
             default -> {}
+        }
+    }
+
+    private static final int FRAME_BYTES = 16_000, FRAME_MIN_MS = 80;
+    /** Joueurs en train de filmer : heure de leur dernière image (bras tendu chez les autres joueurs). */
+    private static final java.util.Map<UUID, Long> FILMING = new java.util.HashMap<>();
+    private static boolean announced;
+
+    /** Image FaceTime : relayée au seul correspondant. Vide = le joueur filme mais son jeu ne peut pas donner l'image. */
+    public static void frame(ServerPlayer p, byte[] img, boolean front) {
+        long now = System.currentTimeMillis();
+        if (img.length > FRAME_BYTES || now - FILMING.getOrDefault(p.getUUID(), 0L) < FRAME_MIN_MS) return;
+        for (Call c : CALLS) {
+            boolean from = p.getUUID().equals(c.fromPlayer);
+            if (!c.active || !c.ft || !from && !p.getUUID().equals(c.toPlayer)) continue;
+            FILMING.put(p.getUUID(), now);
+            UUID other = from ? c.toPlayer : c.fromPlayer;
+            ServerPlayer o = other == null || img.length == 0 ? null : p.server.getPlayerList().getPlayer(other);
+            if (o == null) return;
+            CompoundTag t = new CompoundTag();
+            t.putByteArray("img", img);
+            t.putBoolean("front", front);
+            ServerPhone.send(o, "ft_frame", t);
+            return;
+        }
+    }
+
+    private static void stopFilming(Call c) {
+        FILMING.remove(c.fromPlayer);
+        FILMING.remove(c.toPlayer);
+    }
+
+    /** Deux fois par seconde tant que quelqu'un filme (un joueur qui arrive est donc au courant), puis une dernière fois. */
+    private static void filming(MinecraftServer s) {
+        long now = System.currentTimeMillis();
+        FILMING.values().removeIf(at -> now - at > 2500);
+        if (FILMING.isEmpty() && !announced) return;
+        announced = !FILMING.isEmpty();
+        net.minecraft.nbt.ListTag l = new net.minecraft.nbt.ListTag();
+        for (UUID u : FILMING.keySet()) l.add(net.minecraft.nbt.NbtUtils.createUUID(u));
+        for (ServerPlayer o : s.getPlayerList().getPlayers()) {
+            CompoundTag t = new CompoundTag();
+            t.put("l", l.copy());
+            ServerPhone.send(o, "ft_states", t);
         }
     }
 
@@ -211,6 +256,7 @@ public final class CallManager {
 
     private static void end(MinecraftServer s, Call c, String status) {
         CALLS.remove(c);
+        stopFilming(c);
         com.minephone.compat.PhoneVoice.end(c.id);
         int secs = c.active ? (s.getTickCount() - c.answered) / 20 : 0;
         PhoneData.get(s).addCall(c.from, c.to, status, secs);
@@ -282,6 +328,7 @@ public final class CallManager {
 
     public static void tick(MinecraftServer s) {
         GroupCalls.tick(s);
+        if (s.getTickCount() % 10 == 0) filming(s);
         if (CALLS.isEmpty()) return;
         int now = s.getTickCount();
         for (Call c : new ArrayList<>(CALLS)) {

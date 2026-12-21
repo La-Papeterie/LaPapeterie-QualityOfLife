@@ -258,6 +258,10 @@ public final class ServerPhone {
             ServerStore.handle(p, t);
             return;
         }
+        if (a.equals("ft_frame")) {
+            CallManager.frame(p, t.getByteArray("img"), t.getBoolean("front"));
+            return;
+        }
         if (a.equals("held_screen")) {
             ServerHeldScreen.relay(p, t.getByteArray("img"));
             return;
