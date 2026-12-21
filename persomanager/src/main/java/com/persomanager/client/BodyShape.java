@@ -15,20 +15,25 @@ final class BodyShape {
     /** Tombé du tissu : 0 = peau, 1 = armure (surface plus lisse, creux comblés). Jamais plus creux que la couche du dessous. */
     final float drape;
 
+    /** @param bust réglage du personnage ; en dessous de 10 %, pas de poitrine (comme avant) */
     BodyShape(float arms, float shoulders, float pecs, float back, float legs, float glutes, float bust, boolean female, float drape) {
+        this(arms, shoulders, pecs, back, legs, glutes, female && bust > 0.1f ? bust : 0f, female, drape, true);
+    }
+
+    private BodyShape(float arms, float shoulders, float pecs, float back, float legs, float glutes, float bust, boolean female, float drape, boolean checked) {
         this.arms = q(arms); this.shoulders = q(shoulders); this.pecs = q(pecs); this.back = q(back);
-        this.legs = q(legs); this.glutes = q(glutes); this.bust = female && bust > 0.1f ? q(bust) : 0f;
+        this.legs = q(legs); this.glutes = q(glutes); this.bust = q(bust);
         this.female = female; this.drape = Math.round(drape * 10) / 10f;
     }
 
     private static float q(float v) { return Math.round(Math.max(0f, Math.min(1f, v)) * STEPS) / (float) STEPS; }
 
-    BodyShape draped(float d) { return new BodyShape(arms, shoulders, pecs, back, legs, glutes, bust, female, d); }
+    BodyShape draped(float d) { return new BodyShape(arms, shoulders, pecs, back, legs, glutes, bust, female, d, true); }
 
     /** Volume réduit sous une armure au modèle spécial, qui ne peut pas prendre la forme du corps. */
     BodyShape reduced(boolean upper, boolean lower) {
         float u = upper ? 0.3f : 1f, l = lower ? 0.3f : 1f;
-        return new BodyShape(arms * u, shoulders * u, pecs * u, back * u, legs * l, glutes * l, bust <= 0 ? 0 : upper ? 0.11f : bust, female, drape);
+        return new BodyShape(arms * u, shoulders * u, pecs * u, back * u, legs * l, glutes * l, upper ? Math.min(bust, 0.1f) : bust, female, drape, true);
     }
 
     boolean flat(int zone) {
@@ -104,7 +109,7 @@ final class BodyShape {
     }
 
     /** Montée vers les hanches, avec un palier : haut du pantalon et bas du t-shirt s'y recouvrent sans se traverser. */
-    private static float seat(float y) { return y > 10.6f ? 1 : bump(y, 10.6f, 3f); }
+    private static float seat(float y) { return y > 10 ? 1 : bump(y, 10, 3f); }
 
     private float hips(float y) { return glutes == 0 ? 0 : glutes * (female ? 0.4f : 0.12f) * (y < 13 ? seat(y) : bump(y, 13f, 3f)); }
 

@@ -11,7 +11,7 @@ Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de c
 - Prévu pour Sodium (mixin de priorité 500, donc avant le sien) et pour les emotes d'Emotecraft (pliage de bendy-lib repris dans `Bend`).
 - Commun : trois lignes de plus dans l'accesswidener (faces des boîtes de modèle).
 - Contrôle hors jeu : `persomanager/tools/apercu_corps` dessine le corps avec les mêmes calculs et compte ce qui traverse dans 8 poses. **Non testé en jeu** : ni les mixins, ni Sodium, Iris ou Emotecraft.
-- Connu : avec une jupe ou une robe, les jambes dépassent toujours en courant, comme avant.
+- Jupes, robes et bas de manteau suivent maintenant les cuisses (`Skirt`) en courant, accroupi, assis ou en nageant. Restent de petits bouts de cuisse visibles assis jambes écartées ou en pleine course, surtout avec un manteau court.
 
 ## 21/12/2026 - Version 2.0.1 (Yahiito, avec Claude) : une touche par action
 

@@ -15,7 +15,7 @@ final class BodyMesh {
     private static final float[][] CENTER = {{0, 0, 0}, {0, 6, 0}, {-1, 4, 0}, {1, 4, 0}, {0, 6, 0}, {0, 6, 0}};
 
     private static final float[][] CUT_X = {{-1, -0.75f, -0.5f, -0.25f, 0, 0.25f, 0.5f, 0.75f, 1}, {-1, -0.5f, 0, 0.5f, 1}};
-    private static final float[][] CUT_Y = {{0, 1, 2, 3, 4, 5, 6, 7, 8.5f, 10, 11, 12}, {0, 2, 4, 6, 8.5f, 12}};
+    private static final float[][] CUT_Y = {{0, 1, 2, 3, 4, 5, 6, 7, 8.5f, 10, 11, 12}, {0, 2, 4, 6, 8, 10, 12}};
     private static final float[] LIMB_X = {-1, -0.5f, 0, 0.5f, 1}, FAR_X = {-1, 0, 1};
     private static final float[][] LIMB_Y = {{0, 1, 2, 3.2f, 4.5f, 5.8f, 7, 8.2f, 9.5f, 12}, {0, 2, 4.5f, 7, 9.5f, 12}};
 
@@ -43,8 +43,9 @@ final class BodyMesh {
         int lod = far ? 1 : 0;
         float[] ys = (body ? CUT_Y : LIMB_Y)[lod], ny = new float[ys.length];
         for (int i = 0; i < ys.length; i++) ny[i] = ys[i] / 6 - 1;
-        float[][] cuts = {body ? CUT_X[lod] : far ? FAR_X : LIMB_X, ny, body || far ? FAR_X : LIMB_X};
+        float[][] cuts = {body ? CUT_X[lod] : LIMB_X, ny, body || far ? FAR_X : LIMB_X};
 
+        boolean skirt = loose && body && max[1] > Skirt.FROM; // sera pliée par les jambes : garde sa grille
         float[] out = new float[1024];
         int n = 0;
         for (int f = 0; f < quads.length; f++) {
@@ -55,9 +56,10 @@ final class BodyMesh {
             float most = 0;
             for (int j = 0; j < l; j++) for (int i = 0; i < w; i++) {
                 float[] g = p[j * w + i] = bilinear(q, s[i], t[j]);
-                most = Math.max(most, move(g, c, h, zone, shape, layer));
+                most = Math.max(most, move(g, c, h, zone, shape, layer, cuts));
             }
-            if (most < 0.004f) { // face restée plate : inutile de la découper
+            boolean flat = most < 0.004f;
+            if (flat && !skirt) { // face restée plate : inutile de la découper
                 p = new float[][]{bilinear(q, 0, 0), bilinear(q, 1, 0), bilinear(q, 0, 1), bilinear(q, 1, 1)};
                 w = l = 2;
             }
@@ -65,7 +67,7 @@ final class BodyMesh {
             for (int j = 0; j < l; j++) for (int i = 0; i < w; i++) {
                 float[] a = p[j * w + Math.max(0, i - 1)], b = p[j * w + Math.min(w - 1, i + 1)];
                 float[] d = p[Math.max(0, j - 1) * w + i], e = p[Math.min(l - 1, j + 1) * w + i];
-                nn[j * w + i] = most < 0.004f ? normals[f] : normal(a, b, d, e, normals[f]);
+                nn[j * w + i] = flat ? normals[f] : normal(a, b, d, e, normals[f]);
             }
             for (int j = 0; j + 1 < l; j++) for (int i = 0; i + 1 < w; i++)
                 for (int k : new int[]{j * w + i, j * w + i + 1, (j + 1) * w + i + 1, (j + 1) * w + i}) {
@@ -79,14 +81,32 @@ final class BodyMesh {
     }
 
     /** Déplace le point, renvoie la distance parcourue. */
-    private static float move(float[] g, float[] c, float[] h, int zone, BodyShape shape, boolean layer) {
+    private static float move(float[] g, float[] c, float[] h, int zone, BodyShape shape, boolean layer, float[][] cuts) {
+        if (zone == BodyShape.NONE) return 0;
         float nx = clamp((g[0] - c[0]) / h[0]), nz = clamp((g[2] - c[2]) / h[2]), y = ((g[1] - c[1]) / h[1] + 1) * 6;
         if (layer) y = Math.max(0, Math.min(12, y)); else if (zone != BodyShape.BODY) y = Math.min(12, y);
         y = Math.max(0, y);
         float[] d = new float[3];
-        shape.displace(zone, nx, y, nz, d);
+        if (layer || y > 12) shape.displace(zone, nx, y, nz, d);
+        else { // posé sur une couche : suit ses facettes, pas la courbe exacte, sinon il la traverserait
+            float[] e = new float[3];
+            float[] a = cell(cuts[0], nx), b = cell(cuts[1], y / 6 - 1), k = cell(cuts[2], nz);
+            for (int i = 0; i < 8; i++) {
+                float w = ((i & 1) == 0 ? 1 - a[2] : a[2]) * ((i & 2) == 0 ? 1 - b[2] : b[2]) * ((i & 4) == 0 ? 1 - k[2] : k[2]);
+                if (w == 0) continue;
+                shape.displace(zone, a[i & 1], (b[i >> 1 & 1] + 1) * 6, k[i >> 2], e);
+                for (int j = 0; j < 3; j++) d[j] += w * e[j];
+            }
+        }
         g[0] += d[0]; g[1] += d[1]; g[2] += d[2];
         return Math.abs(d[0]) + Math.abs(d[1]) + Math.abs(d[2]);
+    }
+
+    /** Bornes de la maille qui contient v, et position dedans (0 à 1). */
+    private static float[] cell(float[] cuts, float v) {
+        int i = 0;
+        while (i < cuts.length - 2 && v > cuts[i + 1]) i++;
+        return new float[]{cuts[i], cuts[i + 1], Math.max(0, Math.min(1, (v - cuts[i]) / (cuts[i + 1] - cuts[i])))};
     }
 
     private static float clamp(float v) { return Math.max(-1, Math.min(1, v)); }
@@ -133,5 +153,19 @@ final class BodyMesh {
         if (l < 1e-6f) return ref;
         if (x * ref[0] + y * ref[1] + z * ref[2] < 0) l = -l;
         return new float[]{x / l, y / l, z / l};
+    }
+
+    /** Normale d'une face pliée ou déplacée après coup, orientée comme avant. */
+    static void refold(float[] rest, float[] out, int q) {
+        float[] a = cross(rest, 8, q), b = cross(out, 6, q);
+        float side = a[0] * rest[q * 8 + 5] + a[1] * rest[q * 8 + 6] + a[2] * rest[q * 8 + 7] < 0 ? -1 : 1;
+        float l = (float) Math.sqrt(b[0] * b[0] + b[1] * b[1] + b[2] * b[2]);
+        for (int i = q; i < q + 4; i++) for (int k = 0; k < 3; k++) out[i * 6 + 3 + k] = l < 1e-6f ? rest[i * 8 + 5 + k] : side * b[k] / l;
+    }
+
+    private static float[] cross(float[] v, int size, int q) {
+        int a = q * size, b = (q + 1) * size, c = (q + 2) * size, d = (q + 3) * size;
+        float ux = v[c] - v[a], uy = v[c + 1] - v[a + 1], uz = v[c + 2] - v[a + 2], wx = v[d] - v[b], wy = v[d + 1] - v[b + 1], wz = v[d + 2] - v[b + 2];
+        return new float[]{uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx};
     }
 }

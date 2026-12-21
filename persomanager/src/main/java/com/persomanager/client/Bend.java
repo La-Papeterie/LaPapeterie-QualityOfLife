@@ -61,26 +61,12 @@ final class Bend {
                 org.joml.Vector3f v = (org.joml.Vector3f) pos.invoke(pts[i]);
                 out[i * 6] = v.x; out[i * 6 + 1] = v.y; out[i * 6 + 2] = v.z;
             }
-            for (int q = 0; q < n; q += 4) normal(mesh.v, out, q);
+            for (int q = 0; q < n; q += 4) BodyMesh.refold(mesh.v, out, q);
             return out;
         } catch (Throwable e) {
             off = true;
             com.mojang.logging.LogUtils.getLogger().warn("Emotes : corps non plié ({})", e.toString());
             return null;
         }
-    }
-
-    /** Normale de la face pliée, orientée comme avant le pliage. */
-    private static void normal(float[] rest, float[] out, int q) {
-        float[] a = cross(rest, 8, q), b = cross(out, 6, q);
-        float side = a[0] * rest[q * 8 + 5] + a[1] * rest[q * 8 + 6] + a[2] * rest[q * 8 + 7] < 0 ? -1 : 1;
-        float l = (float) Math.sqrt(b[0] * b[0] + b[1] * b[1] + b[2] * b[2]);
-        for (int i = q; i < q + 4; i++) for (int k = 0; k < 3; k++) out[i * 6 + 3 + k] = l < 1e-6f ? rest[i * 8 + 5 + k] : side * b[k] / l;
-    }
-
-    private static float[] cross(float[] v, int size, int q) {
-        int a = q * size, b = (q + 1) * size, c = (q + 2) * size, d = (q + 3) * size;
-        float ux = v[c] - v[a], uy = v[c + 1] - v[a + 1], uz = v[c + 2] - v[a + 2], wx = v[d] - v[b], wy = v[d + 1] - v[b + 1], wz = v[d + 2] - v[b + 2];
-        return new float[]{uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx};
     }
 }

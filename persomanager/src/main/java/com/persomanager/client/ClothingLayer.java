@@ -223,7 +223,7 @@ public class ClothingLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
                 holder.resetPose();
                 int c = x.color();
                 float r = ((c >> 16) & 255) / 255f, g = ((c >> 8) & 255) / 255f, b = (c & 255) / 255f;
-                if (!Morph.drawExtra(holder.getChild("x"), src, ps, fv, light, overlay, r, g, b))
+                if (!Morph.drawExtra(holder.getChild("x"), src, parent, x.box()[1] + x.box()[4], ps, fv, light, overlay, r, g, b))
                     holder.render(ps, fv, light, overlay, r, g, b, 1f);
                 ps.popPose();
             }

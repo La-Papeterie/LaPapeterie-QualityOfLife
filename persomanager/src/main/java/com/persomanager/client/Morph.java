@@ -147,10 +147,14 @@ public final class Morph {
     }
 
     /** Volume d'un vêtement (col, ceinture, jupe…) posé sur un membre : il suit la surface. false = pas de forme à suivre. */
-    static boolean drawExtra(ModelPart box, ModelPart support, PoseStack ps, VertexConsumer vc, int light, int overlay, float r, float g, float b) {
+    static boolean drawExtra(ModelPart box, ModelPart support, HumanoidModel<?> body, float bottom, PoseStack ps, VertexConsumer vc, int light, int overlay, float r, float g, float b) {
         BodyShape s = shape;
         int zone = ((MorphPart) (Object) support).persomanager$zone();
-        if (s == null || zone == BodyShape.NONE || s.flat(zone) && !(zone == BodyShape.BODY && s.legs > 0)) return false;
+        boolean skirt = zone == BodyShape.BODY && bottom > Skirt.FROM;
+        if (zone == BodyShape.NONE || !skirt && (s == null || s.flat(zone))) return false;
+        if (s == null) s = PLAIN;
+        float[][] legs = skirt ? new float[][]{leg(body.body, body.rightLeg), leg(body.body, body.leftLeg)} : null;
+        float[] angles = {body.rightLeg.xRot - body.body.xRot, body.leftLeg.xRot - body.body.xRot};
         long key = s.key(zone);
         for (ModelPart.Cube c : ((MorphPart) (Object) box).persomanager$cubes()) {
             BodyMesh m = MESHES.get(new Key(c, key, far));
@@ -158,10 +162,20 @@ public final class Morph {
                 Matrix4f rot = new Matrix4f().rotationZYX(box.zRot, box.yRot, box.xRot);
                 MESHES.put(new Key(c, key, far), m = mesh(c, zone, s, rot));
             }
-            emit(ps.last(), vc, m, null, light, overlay, r, g, b, 1f);
+            emit(ps.last(), vc, m, skirt ? Skirt.follow(m, legs, angles) : null, light, overlay, r, g, b, 1f);
         }
         return true;
     }
+
+    private static final BodyShape PLAIN = new BodyShape(0, 0, 0, 0, 0, 0, 0, false, 0);
+
+    /** Position d'une jambe dans le repère du tronc. */
+    private static float[] leg(ModelPart body, ModelPart leg) {
+        Matrix4f m = place(body).invert().mul(place(leg));
+        return new float[]{m.m00(), m.m10(), m.m20(), m.m30(), m.m01(), m.m11(), m.m21(), m.m31(), m.m02(), m.m12(), m.m22(), m.m32()};
+    }
+
+    private static Matrix4f place(ModelPart p) { return new Matrix4f().translation(p.x, p.y, p.z).rotateZYX(p.zRot, p.yRot, p.xRot); }
 
     /** @param rot rotation propre d'un volume rapporté, null pour un membre */
     private static BodyMesh mesh(ModelPart.Cube c, int zone, BodyShape s, Matrix4f rot) {
@@ -182,7 +196,7 @@ public final class Morph {
         return BodyMesh.build(quads, normals, zone, s, rot != null, far);
     }
 
-    /** @param bent positions et normales pliées par une emote, null sinon */
+    /** @param bent positions et normales pliées (emote, jupe), null sinon */
     private static void emit(PoseStack.Pose pose, VertexConsumer vc, BodyMesh mesh, float[] bent, int light, int overlay, float r, float g, float b, float a) {
         Matrix4f m = pose.pose();
         Matrix3f n = pose.normal();
