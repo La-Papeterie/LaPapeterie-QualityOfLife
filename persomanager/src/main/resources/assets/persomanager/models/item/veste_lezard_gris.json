@@ -1,0 +1,7 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "persomanager:item/veste_lezard_vert_d",
+    "layer1": "persomanager:item/veste_lezard_vert_t"
+  }
+}

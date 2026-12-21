@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "lapapeterie_qualityoflife",
+  "version": "${version}",
+  "name": "La Papeterie - Quality of Life",
+  "description": "Multimédia and More, PersoManager, Économie, Véhicules et Temps réunis en un seul mod : téléphones et cinéma, personnage et vêtements, euros et banques, stations-service et radars, saisons et météo.",
+  "authors": ["Bready", "Yahiito"],
+  "contact": {
+    "sources": "https://github.com/La-Papeterie/LaPapeterie-QualityOfLife",
+    "issues": "https://github.com/La-Papeterie/LaPapeterie-QualityOfLife/issues"
+  },
+  "license": "All Rights Reserved",
+  "environment": "*",
+  "provides": ["multimedia", "minephone", "cinematv", "persomanager", "lapapeterie_economie", "lapapeterie_vehicules", "lapapeterie_temps"],
+  "entrypoints": {
+    "main": [
+      "fr.lapapeterie.temps.LaPapeterieTemps",
+      "fr.lapapeterie.economie.LaPapeterieEconomie",
+      "com.persomanager.PersoManager",
+      "com.minephone.MinePhone",
+      "com.cinematv.CinemaTV",
+      "fr.lapapeterie.vehicules.LaPapeterieVehicules"
+    ],
+    "client": [
+      "fr.lapapeterie.temps.LaPapeterieTemps::client",
+      "fr.lapapeterie.economie.client.ClientEvents",
+      "com.persomanager.client.ClientModEvents",
+      "com.minephone.client.ClientSetup",
+      "com.cinematv.client.ClientSetup",
+      "fr.lapapeterie.vehicules.client.ClientEvents"
+    ],
+    "voicechat": [
+      "com.persomanager.voice.VoiceMouth",
+      "com.minephone.compat.VoicePlugin",
+      "com.cinematv.compat.VoiceMicPlugin"
+    ]
+  },
+  "accessWidener": "lapapeterie_qualityoflife.accesswidener",
+  "mixins": [
+    "lapapeterie_temps.fabric.mixins.json",
+    "persomanager.mixins.json",
+    "multimedia_phone.mixins.json",
+    "multimedia_tv.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "fabric-api": "*",
+    "minecraft": "~1.20.1",
+    "java": ">=17",
+    "trinkets": "*",
+    "mts": "*"
+  },
+  "suggests": { "voicechat": "*" },
+  "custom": {
+    "lapapeterie:modules": {
+      "multimedia": "1.1.0",
+      "minephone": "1.1.0",
+      "cinematv": "1.1.0",
+      "persomanager": "1.10.4",
+      "lapapeterie_economie": "1.6.5",
+      "lapapeterie_vehicules": "1.9.0",
+      "lapapeterie_temps": "1.0.4"
+    }
+  }
+}

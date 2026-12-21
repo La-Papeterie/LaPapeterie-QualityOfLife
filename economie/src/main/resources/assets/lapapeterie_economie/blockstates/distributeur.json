@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"lapapeterie_economie:block/distributeur"},"facing=east":{"model":"lapapeterie_economie:block/distributeur","y":90},"facing=south":{"model":"lapapeterie_economie:block/distributeur","y":180},"facing=west":{"model":"lapapeterie_economie:block/distributeur","y":270}}}

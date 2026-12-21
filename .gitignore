@@ -1,4 +1,13 @@
 build/
+.gradle/
+out/
+bin/
+run/
+libs/
 *.log
 .idea/
 .vscode/
+*.iml
+lumi_assets/
+lumi_dl/
+__pycache__/

@@ -1,0 +1,7 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "persomanager:item/cardigan_rivage_d",
+    "layer1": "persomanager:item/cardigan_rivage_t"
+  }
+}

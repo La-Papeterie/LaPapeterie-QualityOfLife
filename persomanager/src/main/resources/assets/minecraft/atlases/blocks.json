@@ -1,0 +1,8 @@
+{
+  "sources": [
+    {"type": "single", "resource": "persomanager:slot/clothing_head"},
+    {"type": "single", "resource": "persomanager:slot/clothing_top"},
+    {"type": "single", "resource": "persomanager:slot/clothing_legs"},
+    {"type": "single", "resource": "persomanager:slot/clothing_feet"}
+  ]
+}

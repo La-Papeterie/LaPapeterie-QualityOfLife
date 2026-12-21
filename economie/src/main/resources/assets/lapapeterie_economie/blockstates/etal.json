@@ -1,0 +1,1 @@
+{"multipart":[{"when":{"facing":"north"},"apply":{"model":"lapapeterie_economie:block/etal"}},{"when":{"facing":"east"},"apply":{"model":"lapapeterie_economie:block/etal","y":90}},{"when":{"facing":"south"},"apply":{"model":"lapapeterie_economie:block/etal","y":180}},{"when":{"facing":"west"},"apply":{"model":"lapapeterie_economie:block/etal","y":270}}]}

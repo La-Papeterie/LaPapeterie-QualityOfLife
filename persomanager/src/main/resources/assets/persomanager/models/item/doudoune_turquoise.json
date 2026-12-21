@@ -1,0 +1,7 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "persomanager:item/doudoune_rouge_d",
+    "layer1": "persomanager:item/doudoune_rouge_t"
+  }
+}

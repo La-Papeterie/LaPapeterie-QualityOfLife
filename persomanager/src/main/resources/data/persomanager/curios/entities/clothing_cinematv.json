@@ -1,0 +1,5 @@
+{
+  "conditions": [{"type": "forge:mod_loaded", "modid": "cinematv"}],
+  "entities": ["cinematv:club_npc"],
+  "slots": ["clothing_head", "clothing_top", "clothing_legs", "clothing_feet"]
+}

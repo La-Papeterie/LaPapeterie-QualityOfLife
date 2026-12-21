@@ -1,0 +1,8 @@
+{
+  "size": 1,
+  "order": 2,
+  "icon": "persomanager:slot/clothing_head",
+  "drop_rule": "ALWAYS_KEEP",
+  "add_cosmetic": false,
+  "validators": ["curios:tag"]
+}

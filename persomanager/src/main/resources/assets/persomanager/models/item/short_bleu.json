@@ -1,0 +1,7 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "persomanager:item/short_jean_d",
+    "layer1": "persomanager:item/short_jean_t"
+  }
+}

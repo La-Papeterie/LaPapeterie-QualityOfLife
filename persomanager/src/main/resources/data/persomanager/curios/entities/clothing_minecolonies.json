@@ -1,0 +1,5 @@
+{
+  "conditions": [{"type": "forge:mod_loaded", "modid": "minecolonies"}],
+  "entities": ["minecolonies:citizen", "minecolonies:visitor"],
+  "slots": ["clothing_head", "clothing_top", "clothing_legs", "clothing_feet"]
+}

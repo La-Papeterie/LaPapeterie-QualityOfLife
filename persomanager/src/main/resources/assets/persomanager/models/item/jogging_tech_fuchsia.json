@@ -1,0 +1,7 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "persomanager:item/jogging_tech_rose_d",
+    "layer1": "persomanager:item/jogging_tech_rose_t"
+  }
+}

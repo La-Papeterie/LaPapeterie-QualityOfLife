@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "multimedia:airpods",
+    {
+      "id": "multimedia:headset",
+      "required": false
+    },
+    "multimedia:headset",
+    {
+      "id": "multimedia:airpods",
+      "required": false
+    }
+  ]
+}

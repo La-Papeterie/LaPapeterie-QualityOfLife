@@ -1,33 +1,40 @@
 # La Papeterie - Quality of Life
 
-Un seul fichier à installer à la place de cinq mods La Papeterie, pour **Minecraft 1.20.1 (Fabric)**.
+Un seul mod pour **Minecraft 1.20.1 (Fabric)**, qui réunit cinq anciens mods La Papeterie : un seul projet, un seul jar.
 
-| Module | Contenu | Version incluse (1.0.0) |
-|---|---|---|
-| [Multimédia and More](https://github.com/La-Papeterie/LaPapeterie-MultimediaAndMore) | Téléphones, ordinateurs, télévisions, cinéma, métiers, compétences et sport | 1.1.0 |
-| [PersoManager](https://github.com/La-Papeterie/LaPapeterie-PersoManager) | Création du personnage, vêtements, armoire | 1.10.4 |
-| [Économie](https://github.com/La-Papeterie/LaPapeterie-Economie) | Euros, comptes et cartes bancaires, distributeurs | 1.6.5 |
-| [Véhicules](https://github.com/La-Papeterie/LaPapeterie-Vehicules) | Stations-service, radars, amendes, préfecture | 1.9.0 |
-| [Temps](https://github.com/La-Papeterie/LaPapeterie-Temps) | Durée des journées, saisons, météo, calendrier | 1.0.4 |
+| Module | Contenu | Version | Code et documentation |
+|---|---|---|---|
+| Multimédia and More | Téléphones, ordinateurs, télévisions, cinéma, métiers, compétences et sport | 1.1.0 | [`multimedia/`](multimedia/README.md) |
+| PersoManager | Création du personnage, vêtements, armoire | 1.10.4 | [`persomanager/`](persomanager/README.md) |
+| Économie | Euros, comptes et cartes bancaires, distributeurs | 1.6.5 | [`economie/`](economie/README.md) |
+| Véhicules | Stations-service, radars, amendes, préfecture | 1.9.0 | [`vehicules/`](vehicules/README.md) |
+| Temps | Durée des journées, saisons, météo, calendrier | 1.0.4 | [`temps/`](temps/README.md) |
 
 ## Les données du monde sont gardées
 
-Les cinq mods sont inclus tels quels. Chacun garde son nom, sa page, son identifiant, ses blocs, ses objets, ses réglages et ses sauvegardes. Un monde créé avec les mods séparés s'ouvre avec Quality of Life sans conversion.
+Chaque module garde ses blocs, ses objets, ses onglets, ses commandes, ses réglages et ses sauvegardes, avec les mêmes identifiants qu'avant. Un monde créé avec les mods séparés s'ouvre sans conversion. Les autres mods qui demandent Économie, Temps, MinePhone ou un autre des anciens mods trouvent Quality of Life à la place.
 
-## Installation (joueurs et serveur)
+## Installation (joueurs et serveur, en même temps)
 
 1. Faire une sauvegarde du monde.
-2. Retirer du dossier `mods` les jars séparés de Multimédia, PersoManager, Économie, Véhicules et Temps.
+2. Retirer du dossier `mods` les anciens jars Multimédia, PersoManager, Économie, Véhicules et Temps, et l'ancien jar Quality of Life.
 3. Ajouter `lapapeterie_qualityoflife-fabric-<version>.jar`.
 
-Il faut aussi, dans le dossier `mods` : Fabric API, Trinkets et Immersive Vehicles (MTS). S'il en manque un, le jeu refuse de démarrer et l'indique, au lieu de charger le monde avec des blocs en moins.
+Il faut aussi : Fabric API, Trinkets et Immersive Vehicles (MTS). Le chat vocal (Simple Voice Chat) est facultatif. Il n'y a pas de version Forge.
 
-Il n'existe pas de version Forge, car Multimédia n'est plus disponible que sur Fabric.
+## Compiler
 
-## Modifier un module
+JDK 17, puis `gradlew build`. Le jar est dans `build/libs/`. Deux choses ne sont pas dans Git :
 
-Le code de chaque module reste dans son propre dépôt (liens ci-dessus). Pour livrer un changement :
+- **Mods tiers :** Immersive Vehicles, chat vocal, player-animation-lib et Emotecraft, cherchés dans `../../Modpacks/Fabric/Client`. Autre dossier : `gradlew build -Ptiers=chemin`.
+- **Voix de Lumi :** les 5 fichiers de `assets/multimedia/lumi/` (dans le jar publié), à mettre dans `lumi_assets/assets/multimedia/lumi/` à la racine du projet. La compilation s’arrête s’ils manquent. Attention : l’ancien dossier `lumi_assets` les rangeait sous `assets/minephone/`, ce qui ne marche plus.
 
-1. Publier la nouvelle version du module dans son dépôt.
-2. Ici, augmenter `version` dans `modules.json`, puis lancer `python tools/construire.py` (il faut `gh` connecté). Le script prend la dernière release Fabric de chaque module et vérifie son identifiant.
-3. Mettre à jour ce README et `JOURNAL.md`, pousser, et publier le jar de `build/`.
+## Publier une version
+
+1. Augmenter `mod_version` dans `gradle.properties`, et la version du module modifié dans `src/main/resources/fabric.mod.json` (`lapapeterie:modules`) et dans le tableau ci-dessus.
+2. `gradlew build`, puis `python tools/comparer.py nouveau.jar ancien.jar` : rien ne doit être perdu sans le vouloir.
+3. Mettre à jour `JOURNAL.md`, pousser, et publier le jar.
+
+## Anciens dépôts
+
+L'historique d'avant la fusion et les dernières versions Forge restent consultables : [Multimédia](https://github.com/La-Papeterie/LaPapeterie-MultimediaAndMore), [PersoManager](https://github.com/La-Papeterie/LaPapeterie-PersoManager), [Économie](https://github.com/La-Papeterie/LaPapeterie-Economie), [Véhicules](https://github.com/La-Papeterie/LaPapeterie-Vehicules), [Temps](https://github.com/La-Papeterie/LaPapeterie-Temps).

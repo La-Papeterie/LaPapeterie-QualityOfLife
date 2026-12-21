@@ -1,0 +1,4 @@
+{
+  "entities": ["player", "minecraft:zombie", "minecraft:husk", "minecraft:drowned", "minecraft:zombie_villager"],
+  "slots": ["clothing_head", "clothing_top", "clothing_legs", "clothing_feet"]
+}

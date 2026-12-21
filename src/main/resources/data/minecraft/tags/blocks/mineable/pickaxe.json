@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    "lapapeterie_economie:distributeur",
+    "lapapeterie_economie:borne_dab",
+    "lapapeterie_economie:caisse",
+    "lapapeterie_economie:caisse_tpe",
+    "lapapeterie_economie:tpe",
+    "lapapeterie_economie:monnayeur",
+    "lapapeterie_economie:portique_antivol",
+    "lapapeterie_economie:gondole",
+    "lapapeterie_economie:rayonnage_mural",
+    "lapapeterie_economie:portant",
+    "lapapeterie_economie:frigo",
+    "lapapeterie_economie:caisse_auto",
+    "lapapeterie_vehicules:pompe_a_essence",
+    "lapapeterie_vehicules:radar_fixe",
+    "lapapeterie_vehicules:radar_tourelle",
+    "lapapeterie_vehicules:radar_double",
+    "lapapeterie_vehicules:radar_pedagogique",
+    "lapapeterie_vehicules:borne_prefecture",
+    "lapapeterie_vehicules:totem_prix",
+    "lapapeterie_vehicules:partie_structure"
+  ]
+}

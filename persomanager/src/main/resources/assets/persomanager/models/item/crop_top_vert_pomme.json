@@ -1,0 +1,7 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "persomanager:item/crop_top_blanc_d",
+    "layer1": "persomanager:item/crop_top_blanc_t"
+  }
+}

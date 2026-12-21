@@ -1,0 +1,1 @@
+{"type":"minecraft:block","pools":[{"rolls":1,"entries":[{"type":"minecraft:item","name":"lapapeterie_vehicules:radar_fixe"}],"conditions":[{"condition":"minecraft:survives_explosion"}]}]}

@@ -1,0 +1,19 @@
+{
+  "itemGroup.lapapeterie_vehicules": "La Papeterie - Véhicules",
+  "block.lapapeterie_vehicules.pompe_a_essence": "Pompe à essence",
+  "block.lapapeterie_vehicules.radar_tourelle": "Radar automatique tourelle",
+  "block.lapapeterie_vehicules.radar_double": "Radar automatique double caisson",
+  "block.lapapeterie_vehicules.radar_pedagogique": "Radar pédagogique",
+  "block.lapapeterie_vehicules.radar_fixe": "Radar automatique",
+  "block.lapapeterie_vehicules.borne_prefecture": "Borne de la préfecture",
+  "block.lapapeterie_vehicules.totem_prix": "Totem de prix (station-service)",
+  "block.lapapeterie_vehicules.partie_structure": "Structure de station",
+  "item.lapapeterie_vehicules.outil_liaison": "Outil de liaison de station",
+  "item.lapapeterie_vehicules.carte_grise": "Carte grise",
+  "item.lapapeterie_vehicules.radar_mobile": "Radar mobile (jumelles laser)",
+  "key.categories.lapapeterie_vehicules": "La Papeterie - Véhicules",
+  "key.lapapeterie_vehicules.cruise": "Régulateur de vitesse",
+  "key.lapapeterie_vehicules.limit": "Limiteur de vitesse",
+  "key.lapapeterie_vehicules.speed_up": "Consigne +5 km/h",
+  "key.lapapeterie_vehicules.speed_down": "Consigne -5 km/h"
+}
