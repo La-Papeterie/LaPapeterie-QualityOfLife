@@ -8,7 +8,6 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.PlayerFaceRenderer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.BlockHitResult;
@@ -151,7 +150,7 @@ public final class SkillHud {
         disc(g, cx, cy, 17, mix(PANEL, 0xD0601014, hit));
         ring(g, cx, cy, 15.4f, 1.8f, 1, TRACK);
         ring(g, cx, cy, 15.4f, 1.8f, level, 0xFF9BE84F);
-        PlayerFaceRenderer.draw(g, p.getSkinTextureLocation(), Math.round(cx) - 9, Math.round(cy) - 9, 18);
+        com.minephone.client.Faces.draw(g, p.getUUID(), cx, cy, 18);
         String lv = String.valueOf(p.experienceLevel);
         float lw = Math.max(11, width(lv, 0.75f) + 6);
         round(g, cx - lw / 2, h - 11.5f, lw, 8, 4, 0xFF9BE84F, 0xFF6FC22E);

@@ -206,6 +206,10 @@ public final class ServerPhone {
             com.minephone.block.PhotoFrameBlock.size(p, t);
             return;
         }
+        if (a.equals("look_get")) {
+            if (t.hasUUID("id")) ServerLooks.send(p, t.getUUID("id"));
+            return;
+        }
         if (a.equals("gym_input")) {
             com.minephone.skills.ServerSkills.input(p, t);
             return;

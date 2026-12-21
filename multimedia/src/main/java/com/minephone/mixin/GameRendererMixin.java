@@ -15,6 +15,7 @@ public class GameRendererMixin {
     private void minephone$end(float pt, long nanos, boolean render, CallbackInfo ci) {
         com.minephone.client.ClientSetup.frameEnd();
         com.minephone.client.HeldPhoneScreen.refresh();
+        com.minephone.client.Faces.refresh();
     }
 
     // sur la matrice de projection plutôt que getFov : d'autres mods du pack réécrivent getFov après nous

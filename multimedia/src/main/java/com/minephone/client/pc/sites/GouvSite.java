@@ -218,18 +218,11 @@ public class GouvSite implements BrowserWin.Site {
         return y + h;
     }
 
-    /** Photo du personnage PersoManager du titulaire ; false sans PersoManager ou s'il n'a jamais été vu. */
+    /** Photo du personnage PersoManager du titulaire ; false s'il n'a pas de personnage. */
     private static boolean portrait(GuiGraphics g, CompoundTag card, int x, int y, int size) {
-        if (!com.minephone.Plat.loaded("persomanager")) return false;
         var mc = Minecraft.getInstance();
         java.util.UUID owner = card.hasUUID("owner") ? card.getUUID("owner") : mc.player.getUUID();
-        try {
-            return (Boolean) Class.forName("com.persomanager.client.PersoClientApi")
-                    .getMethod("portrait", GuiGraphics.class, java.util.UUID.class, float.class, float.class, float.class)
-                    .invoke(null, g, owner, x + size / 2f, y + size * 0.625f, size * 0.75f);
-        } catch (ReflectiveOperationException e) {
-            return false; // PersoManager trop ancien
-        }
+        return com.minephone.client.Faces.drawPerso(g, owner, x + size / 2f, y + size * 0.625f, size * 0.75f);
     }
 
     /** Carte d'identité dessinée (avec la tête du skin du joueur). */

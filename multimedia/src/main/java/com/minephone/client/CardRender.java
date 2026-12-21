@@ -29,7 +29,7 @@ public final class CardRender {
     private static final float[] BASE = {213, 251, 289, 327, 365};
     private static final int INK = 0xFF222C46;
 
-    private static final Map<java.util.UUID, ResourceLocation> SKINS = new HashMap<>();
+    private static final ResourceLocation WHITE = new ResourceLocation("textures/misc/white.png");
 
     private CardRender() {}
 
@@ -75,9 +75,9 @@ public final class CardRender {
 
     /** Photo (tête et buste du titulaire) et texte, en coordonnées de la texture 512x512 de la carte. */
     static void overlay(PoseStack pose, MultiBufferSource buf, CompoundTag d, boolean license, int light) {
-        ResourceLocation skin = skin(d);
-        portrait(pose, buf, skin, texture(license), 50, 182, 122, 195, 0, light);
-        portrait(pose, buf, skin, texture(license), 126, 304, 42, 73, 0.6f, light);
+        java.util.UUID owner = owner(d);
+        portrait(pose, buf, owner, texture(license), 50, 182, 122, 195, 0, light);
+        portrait(pose, buf, owner, texture(license), 126, 304, 42, 73, 0.6f, light);
         Font font = Minecraft.getInstance().font;
         String[] lines = lines(d, license);
         float s = BODY / 8f;
@@ -97,23 +97,29 @@ public final class CardRender {
         return new ResourceLocation(MinePhone.MODID, "textures/item/" + (license ? "permis_conduire" : "carte_identite") + ".png");
     }
 
-    /** Skin du titulaire : gardé en mémoire tant qu'on l'a vu connecté, sinon skin par défaut. */
-    private static ResourceLocation skin(CompoundTag d) {
-        var mc = Minecraft.getInstance();
-        if (!d.hasUUID("owner")) return mc.player != null ? mc.player.getSkinTextureLocation() : net.minecraft.client.resources.DefaultPlayerSkin.getDefaultSkin();
-        java.util.UUID id = d.getUUID("owner");
-        var info = mc.getConnection() == null ? null : mc.getConnection().getPlayerInfo(id);
-        if (info != null) SKINS.put(id, info.getSkinLocation());
-        return SKINS.getOrDefault(id, net.minecraft.client.resources.DefaultPlayerSkin.getDefaultSkin(id));
+    /** Titulaire (une carte sans titulaire montre le joueur local). */
+    private static java.util.UUID owner(CompoundTag d) {
+        var p = Minecraft.getInstance().player;
+        return d.hasUUID("owner") ? d.getUUID("owner") : p != null ? p.getUUID() : net.minecraft.Util.NIL_UUID;
     }
 
-    /** Fond de photo (repris de la texture de la carte), puis tête + chapeau, torse et bras de face. */
-    private static void portrait(PoseStack pose, MultiBufferSource buf, ResourceLocation skin, ResourceLocation card,
+    /** Fond de photo (repris de la texture de la carte), puis le personnage PersoManager en buste, ou le skin Minecraft s'il n'en a pas. */
+    private static void portrait(PoseStack pose, MultiBufferSource buf, java.util.UUID owner, ResourceLocation card,
                                  float x, float y, float w, float h, float z, int light) {
         quad(pose, buf, card, x, y, w, h, z, 56, 190, 2, 2, 512, light);
         float u = w / 12.2f;                 // taille d'un pixel de skin
         float hx = x + (w - 8 * u) / 2, hy = y + h * 0.1f;
         float ty = hy + 8 * u, th = Math.min(12 * u, y + h - ty), tv = th / u;
+        ResourceLocation face = Faces.head(owner);
+        if (face != null) {
+            // le corps généré n'a pas de vêtements : pull uni, comme sur la version PC de la carte
+            quad(pose, buf, WHITE, x, ty, w, th, z + 0.1f, 0, 0, 1, 1, 1, light, 0xFF2A3A55);
+            quad(pose, buf, WHITE, hx, ty, 8 * u, th, z + 0.15f, 0, 0, 1, 1, 1, light, 0xFF34476A);
+            float s = 8 * u * Faces.SCALE;
+            quad(pose, buf, face, hx + 4 * u - s / 2, hy + 4 * u - s / 2, s, s, z + 0.25f, 0, 1, 1, -1, 1, light);
+            return;
+        }
+        ResourceLocation skin = Faces.vanilla(owner);
         quad(pose, buf, skin, hx, ty, 8 * u, th, z + 0.1f, 20, 20, 8, tv, 64, light);
         quad(pose, buf, skin, hx, ty, 8 * u, th, z + 0.15f, 20, 36, 8, tv, 64, light);
         float aw = hx - x, au = aw / u;      // bras coupés au bord de la photo
@@ -125,13 +131,18 @@ public final class CardRender {
 
     static void quad(PoseStack pose, MultiBufferSource buf, ResourceLocation tex, float x, float y, float w, float h, float z,
                      float u, float v, float uw, float vh, float size, int light) {
+        quad(pose, buf, tex, x, y, w, h, z, u, v, uw, vh, size, light, -1);
+    }
+
+    private static void quad(PoseStack pose, MultiBufferSource buf, ResourceLocation tex, float x, float y, float w, float h, float z,
+                             float u, float v, float uw, float vh, float size, int light, int color) {
         var vc = buf.getBuffer(net.minecraft.client.renderer.RenderType.text(tex));
         var m = pose.last().pose();
         float u0 = u / size, v0 = v / size, u1 = (u + uw) / size, v1 = (v + vh) / size;
-        vc.vertex(m, x, y, z).color(255, 255, 255, 255).uv(u0, v0).uv2(light).endVertex();
-        vc.vertex(m, x, y + h, z).color(255, 255, 255, 255).uv(u0, v1).uv2(light).endVertex();
-        vc.vertex(m, x + w, y + h, z).color(255, 255, 255, 255).uv(u1, v1).uv2(light).endVertex();
-        vc.vertex(m, x + w, y, z).color(255, 255, 255, 255).uv(u1, v0).uv2(light).endVertex();
+        vc.vertex(m, x, y, z).color(color).uv(u0, v0).uv2(light).endVertex();
+        vc.vertex(m, x, y + h, z).color(color).uv(u0, v1).uv2(light).endVertex();
+        vc.vertex(m, x + w, y + h, z).color(color).uv(u1, v1).uv2(light).endVertex();
+        vc.vertex(m, x + w, y, z).color(color).uv(u1, v0).uv2(light).endVertex();
     }
 
     /** Les 5 lignes du titulaire. */

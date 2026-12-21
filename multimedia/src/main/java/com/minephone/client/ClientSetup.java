@@ -95,6 +95,7 @@ public final class ClientSetup implements ClientModInitializer {
             ducked = duck;
             BackgroundMedia.applyVolumeAll();
         }
+        if (volTick % 5 == 0) Faces.tick();
         if (volTick % 5 == 0) Gps.tick();
         ClientBt.tick();
         Lumi.tick();
@@ -186,6 +187,7 @@ public final class ClientSetup implements ClientModInitializer {
         AirPods.reset();
         GameNet.reset();
         CameraMode.active = false;
+        Faces.reset();
         fr.lapapeterie.qualityoflife.Musculature.clearClient();
         ClientPhone.callState = "";
         ClientPhone.id = null;
