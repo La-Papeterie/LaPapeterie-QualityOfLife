@@ -1,6 +1,7 @@
 package com.minephone.client;
 
 import com.minephone.client.gui.PhoneScreen;
+import com.minephone.client.gui.Icons;
 import com.minephone.client.gui.TextField;
 import com.minephone.client.gui.Ui;
 import com.minephone.network.Net;
@@ -178,18 +179,19 @@ public final class Groups {
         public void render(PhoneScreen os, GuiGraphics g, String app, int x, int y, int w, int h, String me,
                            List<String> candidates, Function<String, String> label, int accent, Runnable onLeave) {
             var font = Ui.font();
-            int field = Ui.dark() ? 0xFF2C2C2E : 0xFFEFEFF4;
+            int field = Ui.field();
             if (get(app, gid) == null) {
-                Ui.centered(g, "Tu ne fais plus partie de ce groupe", x + w / 2, y + 30, Ui.sub());
+                Ui.fit(g, "Tu ne fais plus partie de ce groupe", x + w / 2f, y + 30, w - 16, Ui.SMALL, Ui.sub(), true);
                 return;
             }
             List<String> members = members(app, gid);
             if (picking) {
                 // Choix de la photo du groupe dans la galerie
-                Ui.text(g, "‹ Photo du groupe", x + 8, y + 6, accent);
+                Icons.draw(g, "left", x + 9, y + 9, 10, accent);
+                Ui.small(g, "Photo du groupe", x + 16, y + 6, w - 60, accent);
                 os.hit(x, y, w / 2, 18, () -> picking = false);
                 if (get(app, gid).getLong("pic") > 0) {
-                    Ui.text(g, "Retirer", x + w - 8 - font.width("Retirer"), y + 6, Ui.RED);
+                    Ui.smallRight(g, "Retirer", x + w - 8, y + 6, Ui.RED);
                     os.hit(x + w - 50, y, 50, 18, () -> {
                         pic(app, gid, 0);
                         picking = false;
@@ -199,14 +201,14 @@ public final class Groups {
                     pic(app, gid, pid);
                     picking = false;
                 });
-                if (ClientPhone.gallery.length == 0) Ui.centered(g, "Galerie vide : prends une photo d'abord", x + w / 2, y + h / 2, Ui.sub());
+                if (ClientPhone.gallery.length == 0) Ui.fit(g, "Galerie vide : prends une photo d'abord", x + w / 2f, y + h / 2f, w - 16, Ui.SMALL, Ui.sub(), true);
                 return;
             }
             // Photo du groupe
             int ps = 22;
             if (!drawPic(g, app, gid, x + 8, y + 2, ps)) {
                 Ui.circle(g, x + 8 + ps / 2, y + 2 + ps / 2, ps / 2, accent);
-                Ui.centered(g, "📷", x + 8 + ps / 2, y + 2 + ps / 2 - 4, 0xFFFFFFFF);
+                Icons.draw(g, "camera", x + 8 + ps / 2, y + 2 + ps / 2 - 4 + 4, 10, 0xFFFFFFFF);
             }
             os.hit(x + 8, y + 2, ps, ps, () -> {
                 picking = true;
@@ -216,8 +218,7 @@ public final class Groups {
             name.onEnter = v -> saveName(app);
             name.render(os, g, x + 8 + ps + 4, y + 4, w - 56 - ps - 4, 16, field);
             boolean changed = !name.value.trim().isEmpty() && !name.value.trim().equals(Groups.name(app, gid));
-            Ui.roundRect(g, x + w - 46, y + 4, 38, 16, 8, changed ? accent : 0xFF8E8E93);
-            Ui.centered(g, "OK", x + w - 27, y + 8, 0xFFFFFFFF);
+            Ui.pill(g, "OK", x + w - 46, y + 4, 38, 16, changed ? accent : 0xFF8E8E93, 0xFFFFFFFF);
             if (changed) os.hit(x + w - 46, y + 4, 38, 16, () -> saveName(app));
             int top = y + 26, bot = y + h - 28;
             os.pushClip(g, x, top, x + w, bot);
@@ -229,9 +230,9 @@ public final class Groups {
                     if (ry + 20 > top && ry < bot) {
                         String n = k.equals(me) ? "Toi" : label.apply(k);
                         if (k.equals(owner(app, gid))) n += " · créateur";
-                        g.drawString(font, Ui.clip(font, n, w - 70), x + 12, ry + 5, Ui.fg(), false);
+                        Ui.label(g, n, x + 12, ry + 6, w - 70, Ui.fg());
                         if (!k.equals(me)) {
-                            Ui.text(g, "Retirer", x + w - 8 - font.width("Retirer"), ry + 5, Ui.RED);
+                            Ui.smallRight(g, "Retirer", x + w - 8, ry + 6, Ui.RED);
                             os.hit(x + w - 50, Math.max(ry, top), 46, 18, () -> kick(app, gid, k));
                         }
                     }
@@ -239,7 +240,8 @@ public final class Groups {
                 }
                 int addY = ry;
                 if (members.size() < 16) {
-                    Ui.text(g, "+ Ajouter des membres", x + 12, addY + 5, accent);
+                    Icons.draw(g, "plus", x + 16, addY + 9, 9, accent);
+                    Ui.small(g, "Ajouter des membres", x + 24, addY + 6, w - 32, accent);
                     os.hit(x, Math.max(addY, top), w, 18, () -> {
                         adding = true;
                         picked.clear();
@@ -255,9 +257,9 @@ public final class Groups {
                 for (String k : who) {
                     if (ry + 20 > top && ry < bot) {
                         boolean on = picked.contains(k);
-                        Ui.circle(g, x + 16, ry + 9, 6, on ? accent : (Ui.dark() ? 0xFF3A3A3C : 0xFFD1D1D6));
-                        if (on) Ui.centered(g, "✔", x + 16, ry + 5, 0xFFFFFFFF);
-                        g.drawString(font, Ui.clip(font, label.apply(k), w - 40), x + 28, ry + 5, Ui.fg(), false);
+                        Ui.circle(g, x + 16, ry + 9, 6, on ? accent : Ui.field());
+                        if (on) Icons.draw(g, "check", x + 16, ry + 9, 10, 0xFFFFFFFF);
+                        Ui.label(g, label.apply(k), x + 28, ry + 6, w - 40, Ui.fg());
                         os.hit(x, Math.max(ry, top), w, 20, () -> {
                             if (!picked.remove(k)) picked.add(k);
                         });
@@ -265,7 +267,7 @@ public final class Groups {
                     ry += 20;
                 }
                 if (who.isEmpty()) {
-                    Ui.centered(g, "Personne d'autre à ajouter", x + w / 2, ry + 10, Ui.sub());
+                    Ui.fit(g, "Personne d'autre à ajouter", x + w / 2f, ry + 10, w - 16, Ui.SMALL, Ui.sub(), true);
                     ry += 24;
                 }
             }
@@ -274,19 +276,16 @@ public final class Groups {
             scroll = Math.max(0, Math.min(scroll, content - (bot - top)));
             if (adding) {
                 int half = (w - 22) / 2;
-                Ui.roundRect(g, x + 8, bot + 6, half, 18, 9, 0xFF8E8E93);
-                Ui.centered(g, "Annuler", x + 8 + half / 2, bot + 11, 0xFFFFFFFF);
+                Ui.pill(g, "Annuler", x + 8, bot + 6, half, 18, 0xFF8E8E93, 0xFFFFFFFF);
                 os.hit(x + 8, bot + 6, half, 18, () -> adding = false);
                 boolean ok = !picked.isEmpty();
-                Ui.roundRect(g, x + 14 + half, bot + 6, half, 18, 9, ok ? accent : 0xFF8E8E93);
-                Ui.centered(g, "Ajouter", x + 14 + half + half / 2, bot + 11, 0xFFFFFFFF);
+                Ui.pill(g, "Ajouter", x + 14 + half, bot + 6, half, 18, ok ? accent : 0xFF8E8E93, 0xFFFFFFFF);
                 if (ok) os.hit(x + 14 + half, bot + 6, half, 18, () -> {
                     add(app, gid, picked);
                     adding = false;
                 });
             } else {
-                Ui.roundRect(g, x + 8, bot + 6, w - 16, 18, 9, Ui.RED);
-                Ui.centered(g, "Quitter le groupe", x + w / 2, bot + 11, 0xFFFFFFFF);
+                Ui.pill(g, "Quitter le groupe", x + 8, bot + 6, w - 16, 18, Ui.RED, 0xFFFFFFFF);
                 os.hit(x + 8, bot + 6, w - 16, 18, () -> {
                     leave(app, gid);
                     onLeave.run();
@@ -328,7 +327,7 @@ public final class Groups {
         public void render(PhoneScreen os, GuiGraphics g, String app, int x, int y, int w, int h,
                            List<String> who, Function<String, String> label, int accent, Runnable onDone) {
             var font = Ui.font();
-            int field = Ui.dark() ? 0xFF2C2C2E : 0xFFEFEFF4;
+            int field = Ui.field();
             name.render(os, g, x + 8, y + 4, w - 16, 16, field);
             Ui.scaled(g, "MEMBRES (" + picked.size() + ")", x + 10, y + 26, 0.7f, Ui.sub(), false);
             int top = y + 36, bot = y + h - 28;
@@ -337,21 +336,20 @@ public final class Groups {
             for (String k : who) {
                 if (ry + 20 > top && ry < bot) {
                     boolean on = picked.contains(k);
-                    Ui.circle(g, x + 16, ry + 9, 6, on ? accent : (Ui.dark() ? 0xFF3A3A3C : 0xFFD1D1D6));
-                    if (on) Ui.centered(g, "✔", x + 16, ry + 5, 0xFFFFFFFF);
-                    g.drawString(font, Ui.clip(font, label.apply(k), w - 40), x + 28, ry + 5, Ui.fg(), false);
+                    Ui.circle(g, x + 16, ry + 9, 6, on ? accent : Ui.field());
+                    if (on) Icons.draw(g, "check", x + 16, ry + 9, 10, 0xFFFFFFFF);
+                    Ui.label(g, label.apply(k), x + 28, ry + 6, w - 40, Ui.fg());
                     os.hit(x, Math.max(ry, top), w, 20, () -> {
                         if (!picked.remove(k)) picked.add(k);
                     });
                 }
                 ry += 20;
             }
-            if (who.isEmpty()) Ui.centered(g, "Personne à ajouter", x + w / 2, top + 20, Ui.sub());
+            if (who.isEmpty()) Ui.fit(g, "Personne à ajouter", x + w / 2f, top + 20, w - 16, Ui.SMALL, Ui.sub(), true);
             os.popClip(g);
             scroll = Math.max(0, Math.min(scroll, who.size() * 20 - (bot - top)));
             boolean ok = !picked.isEmpty();
-            Ui.roundRect(g, x + 8, bot + 6, w - 16, 18, 9, ok ? accent : 0xFF8E8E93);
-            Ui.centered(g, "Créer le groupe", x + w / 2, bot + 11, 0xFFFFFFFF);
+            Ui.pill(g, "Créer le groupe", x + 8, bot + 6, w - 16, 18, ok ? accent : 0xFF8E8E93, 0xFFFFFFFF);
             if (ok) os.hit(x + 8, bot + 6, w - 16, 18, () -> {
                 create(app, name.value.trim(), picked);
                 os.focused = null;

@@ -4,6 +4,7 @@ import com.minephone.client.CameraMode;
 import com.minephone.client.ClientPhone;
 import com.minephone.client.PhotoCache;
 import com.minephone.client.gui.App;
+import com.minephone.client.gui.Icons;
 import com.minephone.client.gui.Apps;
 import com.minephone.client.gui.TextField;
 import com.minephone.client.gui.Ui;
@@ -165,7 +166,7 @@ public class MineGramApp extends App {
             g.fill(x, cy, x + w, cy + 4 + cl.size() * 10, 0x90000000);
             for (int i = 0; i < cl.size(); i++) Ui.centered(g, cl.get(i), x + w / 2, cy + 3 + i * 10, 0xFFFFFFFF);
         }
-        Ui.text(g, "✕", x + w - 14, y + TOP + 8, 0xFFFFFFFF);
+        Icons.draw(g, "close", x + w - 14 + 4, y + TOP + 12, 10, 0xFFFFFFFF);
         os.hit(x, y, w, h, this::nextStory);
         os.hit(x + w - 20, y + TOP + 4, 18, 16, () -> {
             storyQueue.clear();
@@ -378,13 +379,12 @@ public class MineGramApp extends App {
         who.removeIf(k -> GramStars.isStar(k) || k.equals(me));
         for (String k : who) {
             avatar(g, k, null, x + 8, py + 2, 22);
-            Ui.text(g, Ui.clip(font, name(k), w - 90), x + 36, py + 9, Ui.fg());
-            Ui.roundRect(g, x + w - 52, py + 5, 46, 14, 7, 0xFF0095F6);
-            Ui.centered(g, "Envoyer", x + w - 29, py + 8, 0xFFFFFFFF);
+            Ui.label(g, name(k), x + 36, py + 10, w - 90, Ui.fg());
+            Ui.pill(g, "Envoyer", x + w - 52, py + 5, 46, 14, 0xFF0095F6, 0xFFFFFFFF);
             os.hit(x, py, w, 26, () -> share(k));
             py += 28;
         }
-        if (who.isEmpty()) Ui.centered(g, "Abonne-toi à quelqu'un pour partager", x + w / 2, py + 20, Ui.sub());
+        if (who.isEmpty()) empty(g, "people", "Personne à qui envoyer", "Suis d'abord un joueur.", y + h / 2);
         int content = py + scroll - top;
         os.popClip(g);
         scroll = Math.max(0, Math.min(scroll, content - (y + h - top)));
@@ -394,7 +394,7 @@ public class MineGramApp extends App {
     private void verified(GuiGraphics g, String num, int bx, int by) {
         if (!GramStars.isStar(num)) return;
         Ui.circle(g, bx + 4, by + 4, 4, 0xFF0095F6);
-        Ui.scaled(g, "✔", bx + 4, by + 1.5f, 0.6f, 0xFFFFFFFF, true);
+        Icons.draw(g, "check", bx + 4, by + 1.5f + 2, 6, 0xFFFFFFFF);
     }
 
     private static long followers(String num) {
@@ -496,8 +496,8 @@ public class MineGramApp extends App {
         g.fill(x, y, x + w, y + h, Ui.dark() ? 0xFF000000 : 0xFFFFFFFF);
         if (!ClientPhone.internet() && !ClientPhone.gramMe.isEmpty()) {
             logo(g);
-            Ui.centered(g, "Connexion impossible", x + w / 2, y + h / 2 - 6, Ui.sub());
-            Ui.centered(g, "Insère une SIM active", x + w / 2, y + h / 2 + 6, Ui.sub());
+            Ui.fit(g, "Connexion impossible", x + w / 2, y + h / 2 - 6 + 1, w - 16, Ui.SMALL, Ui.sub(), true);
+            Ui.fit(g, "Insère une SIM active", x + w / 2, y + h / 2 + 7, w - 16, Ui.SMALL, Ui.sub(), true);
             return;
         }
         if (ClientPhone.gramMe.isEmpty()) {
@@ -514,7 +514,7 @@ public class MineGramApp extends App {
             case "inbox" -> renderInbox(g);
             case "group" -> {
                 g.fill(x, y, x + w, y + h, Ui.dark() ? 0xFF000000 : 0xFFFFFFFF);
-                navBar(g, "Nouveau groupe", "‹", this::back, null, null);
+                navBar(g, "Nouveau groupe", "", this::back, null, null);
                 picker.render(os, g, "gram", x, y + TOP + 20, w, h - TOP - 20, new ArrayList<>(ClientPhone.gramFollowing),
                         MineGramApp::name, 0xFF0095F6, () -> page = "inbox");
             }
@@ -523,7 +523,7 @@ public class MineGramApp extends App {
             case "pfp" -> renderPfp(g);
             case "ginfo" -> {
                 g.fill(x, y, x + w, y + h, Ui.dark() ? 0xFF000000 : 0xFFFFFFFF);
-                navBar(g, "Infos du groupe", "‹", this::back, null, null);
+                navBar(g, "Infos du groupe", "", this::back, null, null);
                 manager.render(os, g, "gram", x, y + TOP + 20, w, h - TOP - 20, ClientPhone.gramKey,
                         new ArrayList<>(ClientPhone.gramFollowing), MineGramApp::name, 0xFF0095F6, () -> {
                             ClientPhone.viewing = "";
@@ -556,12 +556,12 @@ public class MineGramApp extends App {
         int ty = bottom();
         g.fill(x, ty, x + w, y + h, Ui.dark() ? 0xFF000000 : 0xFFFFFFFF);
         g.fill(x, ty, x + w, ty + 1, Ui.sep());
-        String[][] tabs = {{"feed", "⌂"}, {"explore", "⌕"}, {"new", "⊞"}, {"activity", "♡"}, {"profile", "☺"}};
+        String[][] tabs = {{"feed", "home"}, {"explore", "search"}, {"new", "plus"}, {"activity", "heart"}, {"profile", "person"}};
         for (int i = 0; i < tabs.length; i++) {
             String id = tabs[i][0];
             int cx = x + w * (2 * i + 1) / 10;
             boolean sel = tab.equals(id) && (!id.equals("profile") || profile.equals(ClientPhone.gramKey));
-            Ui.scaled(g, tabs[i][1], cx, ty + 6, 1.5f, sel ? Ui.fg() : Ui.GRAY, true);
+            Icons.draw(g, sel && id.equals("activity") ? "heart_fill" : tabs[i][1], cx, ty + 12, 15, sel ? Ui.fg() : Ui.GRAY);
             os.hit(cx - w / 10, ty, w / 5, 24, () -> {
                 if (id.equals("profile")) openProfile(ClientPhone.gramKey);
                 else {
@@ -583,12 +583,10 @@ public class MineGramApp extends App {
             Ui.circle(g, x + 14, py + 10, 8, 0xFFE1306C);
             Ui.circle(g, x + 14, py + 10, 7, Ui.dark() ? 0xFF000000 : 0xFFFFFFFF);
             avatar(g, author, null, x + 8, py + 4, 12);
-            String an = Ui.clip(font, name(author), w - 60);
-            Ui.text(g, an, x + 26, py + 6, Ui.fg());
-            verified(g, author, x + 28 + font.width(an), py + 6);
+            handle(g, author, x + 26, py + 7, w - 60);
             os.hit(x, py, w - 30, 20, () -> openProfile(author));
             if (author.equals(ClientPhone.gramKey)) {
-                g.drawString(font, "•••", x + w - 20, py + 6, Ui.fg(), false);
+                Icons.draw(g, "trash", x + w - 13, py + 10, 11, Ui.sub());
                 long id = p.getLong("id");
                 os.hit(x + w - 24, py, 24, 20, () -> {
                     CompoundTag t = ClientPhone.action("gram_del");
@@ -606,11 +604,14 @@ public class MineGramApp extends App {
             if (fake) GramStars.photo(g, p.getString("img"), x, py, w, ih);
             else if (p.contains("item")) itemCard(g, p, x, py, w, ih);
             else if (ph != null) g.blit(ph.tex(), x, py, w, ih, 0, 0, ph.w(), ph.h(), ph.w(), ph.h());
-            else g.fill(x, py, x + w, py + ih, 0xFF2C2C2E);
+            else {
+                g.fill(x, py, x + w, py + ih, Ui.field());
+                spinner(g, x + w / 2f, py + ih / 2f, 7, Ui.GRAY);
+            }
             long id = p.getLong("id");
             if (heartPost == id && System.currentTimeMillis() - heartAt < 800) {
                 float a = 1 - (System.currentTimeMillis() - heartAt) / 800f;
-                Ui.scaled(g, "❤", x + w / 2f, py + ih / 2f - 14, 3.5f, ((int) (a * 255) << 24) | 0xFFFFFF, true);
+                Icons.draw(g, "heart_fill", x + w / 2f, py + ih / 2f - 14 + 14, 33, ((int) (a * 255) << 24) | 0xFFFFFF);
             }
             os.hit(x, py, w, ih, () -> {
                 long now = System.currentTimeMillis();
@@ -628,9 +629,9 @@ public class MineGramApp extends App {
         py += ih + 3;
         boolean liked = liked(p);
         if (draw) {
-            Ui.scaled(g, liked ? "❤" : "♡", x + 12, py, 1.4f, liked ? PINK : Ui.fg(), true);
+            Icons.draw(g, liked ? "heart_fill" : "heart", x + 13, py + 5, 13, liked ? PINK : Ui.fg());
             os.hit(x + 2, py - 2, 18, 16, () -> like(p, false));
-            Ui.scaled(g, "✉", x + 32, py, 1.3f, Ui.fg(), true);
+            Icons.draw(g, "comment", x + 33, py + 5, 13, Ui.fg());
             long id = p.getLong("id");
             os.hit(x + 22, py - 2, 20, 16, () -> {
                 postId = id;
@@ -638,25 +639,25 @@ public class MineGramApp extends App {
                 scroll = 0;
                 os.focused = comment;
             });
-            Ui.scaled(g, "➤", x + 52, py, 1.2f, Ui.fg(), true);
+            Icons.draw(g, "send", x + 53, py + 5, 12, Ui.fg());
             if (p.getBoolean("star")) os.hit(x + 44, py - 2, 18, 16, () -> openInbox());
             else os.hit(x + 44, py - 2, 18, 16, () -> openShare(id));
         }
         py += 15;
-        if (draw) Ui.text(g, GramStars.count(likeCount(p)) + " J'aime", x + 8, py, Ui.fg());
+        if (draw) Ui.label(g, GramStars.count(likeCount(p)) + " J'aime", x + 8, py + 1, w - 16, Ui.fg());
         py += 11;
         String cap = p.getString("cap");
         if (!cap.isEmpty()) {
-            List<String> lines = Ui.wrap(font, "§l" + name(author) + "§r " + mentions(cap, ""), w - 16);
-            for (String l : lines) {
-                if (draw) g.drawString(font, l, x + 8, py, Ui.fg(), false);
-                py += 10;
+            float k = Ui.snap(g, Ui.SMALL);
+            for (String l : Ui.wrap(font, "§l" + name(author) + "§r " + mentions(cap, ""), (int) ((w - 16) / k))) {
+                if (draw) Ui.scaled(g, l, x + 8, py + 1, Ui.SMALL, Ui.fg(), false);
+                py += 9;
             }
         }
         int ncom = p.getList("com", Tag.TAG_COMPOUND).size() + p.getInt("fakeCom");
         if (ncom > 0) {
             if (draw) {
-                g.drawString(font, "Voir les " + GramStars.count(ncom) + " commentaire" + (ncom > 1 ? "s" : ""), x + 8, py, Ui.sub(), false);
+                Ui.scaled(g, "Voir les " + GramStars.count(ncom) + " commentaire" + (ncom > 1 ? "s" : ""), x + 8, py + 1, Ui.SMALL, Ui.sub(), false);
                 long id = p.getLong("id");
                 os.hit(x, py - 1, w, 10, () -> {
                     postId = id;
@@ -666,9 +667,17 @@ public class MineGramApp extends App {
             }
             py += 10;
         }
-        if (draw) g.drawString(font, ago(p.getLong("ts")), x + 8, py, Ui.sub(), false);
+        if (draw) Ui.scaled(g, ago(p.getLong("ts")), x + 8, py + 1, Ui.SMALL, Ui.sub(), false);
         py += 16;
         return py - start;
+    }
+
+    /** Nom d'un compte, coupé s'il est trop long, suivi du badge vérifié. */
+    private void handle(GuiGraphics g, String num, int nx, int ny, int maxW) {
+        float k = Ui.snap(g, Ui.SMALL);
+        String n = Ui.cut(font, num.equals(ClientPhone.gramKey) ? ClientPhone.gramMe : name(num), (int) (maxW / k));
+        Ui.scaled(g, n, nx, ny, Ui.SMALL, Ui.fg(), false);
+        verified(g, num, nx + 3 + (int) (font.width(n) * k), ny - 1);
     }
 
     private static String ago(long ts) {
@@ -698,11 +707,11 @@ public class MineGramApp extends App {
             List<CompoundTag> st = storiesOf(n);
             storyRing(g, cx + 11, py + 13, 12, st);
             avatar(g, n, null, cx + 2, py + 4, 18);
-            Ui.scaled(g, Ui.clip(font, i == 0 ? "Ta story" : name(n), 36), cx + 11, py + 28, 0.6f, Ui.fg(), true);
+            Ui.scaled(g, Ui.cut(font, i == 0 ? "Toi" : name(n), 40), cx + 11, py + 29, 0.66f, Ui.fg(), true);
             if (i == 0) {
                 // « + » pour publier une story
                 Ui.circle(g, cx + 18, py + 20, 4, 0xFF0095F6);
-                Ui.scaled(g, "+", cx + 18, py + 17, 0.7f, 0xFFFFFFFF, true);
+                Icons.draw(g, "plus", cx + 18, py + 20, 7, 0xFFFFFFFF);
             }
             if (!st.isEmpty()) os.hit(cx, py, 24, 34, () -> openStories(st));
             else if (i == 0) os.hit(cx, py, 24, 34, () -> {
@@ -734,20 +743,24 @@ public class MineGramApp extends App {
             if (count == 2) py += suggestStrip(g, py);
         }
         if (count < 2) py += suggestStrip(g, py);
+        if (count == 0) {
+            Ui.fit(g, "Ton fil est vide : suis des comptes !", x + w / 2f, py + 4, w - 16, Ui.SMALL, Ui.sub(), true);
+            py += 16;
+        }
         if (count == 0) py += drawAd(g, GramStars.ADS.get(0), py, true);
         int content = py + scroll - top;
         os.popClip(g);
         scroll = Math.max(0, Math.min(scroll, content - (bottom() - top)));
         g.fill(x, y + TOP, x + w, top, Ui.dark() ? 0xFF000000 : 0xFFFFFFFF);
         logo(g);
-        Ui.scaled(g, "☆", x + w - 52, y + TOP + 2, 1.3f, Ui.fg(), true);
+        Icons.draw(g, "people", x + w - 52, y + TOP + 8, 13, Ui.fg());
         os.hit(x + w - 62, y + TOP, 18, 16, () -> {
             tab = "suggest";
             scroll = 0;
         });
-        Ui.scaled(g, "♡", x + w - 32, y + TOP + 2, 1.3f, Ui.fg(), true);
+        Icons.draw(g, "heart", x + w - 32, y + TOP + 8, 13, Ui.fg());
         os.hit(x + w - 42, y + TOP, 18, 16, () -> tab = "activity");
-        Ui.scaled(g, "✉", x + w - 12, y + TOP + 2, 1.3f, Ui.fg(), true);
+        Icons.draw(g, "message", x + w - 12, y + TOP + 8, 13, Ui.fg());
         int ur = unreadDms();
         if (ur > 0) {
             Ui.circle(g, x + w - 6, y + TOP + 3, 4, PINK);
@@ -766,21 +779,21 @@ public class MineGramApp extends App {
             List<String> nums = new ArrayList<>();
             for (var st : GramStars.STARS) nums.add(st.num());
             nums.addAll(ClientPhone.gramNames.getAllKeys());
+            int found = 0;
             for (String num : nums) {
                 String n = name(num);
                 if (!n.toLowerCase().contains(q) || num.equals(ClientPhone.gramKey)) continue;
                 avatar(g, num, n, x + 8, py + 3, 20);
-                String cn = Ui.clip(font, n, w - 110);
-                Ui.text(g, cn, x + 34, py + 4, Ui.fg());
-                verified(g, num, x + 36 + font.width(cn), py + 4);
-                g.drawString(font, GramStars.count(followers(num)) + " abonnés", x + 34, py + 14, Ui.sub(), false);
+                handle(g, num, x + 34, py + 6, w - 110);
+                found++;
+                Ui.scaled(g, GramStars.count(followers(num)) + " abonnés", x + 34, py + 15, Ui.SMALL, Ui.sub(), false);
                 followButton(g, num, x + w - 62, py + 6, 56);
                 os.hit(x, py, w - 66, 26, () -> openProfile(num));
                 py += 28;
             }
+            if (found == 0) empty(g, "search", "Aucun résultat", "Vérifie l'orthographe du nom.", y + h / 2);
         } else {
-            Ui.roundRect(g, x + 6, py + 2, w - 12, 16, 6, Ui.dark() ? 0xFF262626 : 0xFFEFEFEF);
-            Ui.centered(g, "☆ Suggestions de comptes", x + w / 2, py + 6, Ui.fg());
+            Ui.pill(g, "Suggestions de comptes", x + 6, py + 2, w - 12, 16, Ui.dark() ? 0xFF262626 : 0xFFEFEFEF, Ui.fg());
             os.hit(x + 6, py + 2, w - 12, 16, () -> {
                 tab = "suggest";
                 scroll = 0;
@@ -790,7 +803,7 @@ public class MineGramApp extends App {
             all.addAll(GramStars.posts());
             all.sort((a, b) -> Long.compare(b.getLong("ts"), a.getLong("ts")));
             py = grid(g, all, py);
-            if (all.isEmpty()) Ui.centered(g, "Aucune publication pour l'instant", x + w / 2, py + 20, Ui.sub());
+            if (all.isEmpty()) empty(g, "photo", "Aucune publication", null, y + h / 2);
         }
         int content = py + scroll - top;
         os.popClip(g);
@@ -812,7 +825,10 @@ public class MineGramApp extends App {
                     if (ph != null) {
                         int side = Math.min(ph.w(), ph.h());
                         g.blit(ph.tex(), cx, cy, cell, cell, (ph.w() - side) / 2f, (ph.h() - side) / 2f, side, side, ph.w(), ph.h());
-                    } else g.fill(cx, cy, cx + cell, cy + cell, 0xFF2C2C2E);
+                    } else {
+                        g.fill(cx, cy, cx + cell, cy + cell, Ui.field());
+                        spinner(g, cx + cell / 2f, cy + cell / 2f, 5, Ui.GRAY);
+                    }
                 }
                 long id = p.getLong("id");
                 os.hit(cx, cy, cell, cell, () -> openPost(id));
@@ -823,8 +839,7 @@ public class MineGramApp extends App {
 
     private void followButton(GuiGraphics g, String num, int bx, int by, int bw) {
         boolean f = follows(num);
-        Ui.roundRect(g, bx, by, bw, 14, 4, f ? (Ui.dark() ? 0xFF363636 : 0xFFEFEFEF) : 0xFF0095F6);
-        Ui.centered(g, f ? "Abonné(e)" : "Suivre", bx + bw / 2, by + 3, f ? Ui.fg() : 0xFFFFFFFF);
+        Ui.pill(g, f ? "Abonné(e)" : "Suivre", bx, by, bw, 14, f ? (Ui.dark() ? 0xFF363636 : 0xFFEFEFEF) : 0xFF0095F6, f ? Ui.fg() : 0xFFFFFFFF);
         os.hit(bx, by, bw, 14, () -> {
             if (GramStars.isStar(num)) {
                 GramStars.toggleFollow(num);
@@ -844,8 +859,7 @@ public class MineGramApp extends App {
         for (int i = 0; i < 2; i++) {
             boolean st = i == 1, sel = storyMode == st;
             int bx = x + 8 + i * half;
-            Ui.roundRect(g, bx, y + TOP + 2, half, 14, 7, sel ? Ui.fg() : (Ui.dark() ? 0xFF262626 : 0xFFEFEFEF));
-            Ui.centered(g, st ? "Story" : "Publication", bx + half / 2, y + TOP + 5, sel ? (Ui.dark() ? 0xFF000000 : 0xFFFFFFFF) : Ui.fg());
+            Ui.pill(g, st ? "Story" : "Publication", bx, y + TOP + 2, half, 14, sel ? Ui.fg() : (Ui.dark() ? 0xFF262626 : 0xFFEFEFEF), sel ? (Ui.dark() ? 0xFF000000 : 0xFFFFFFFF) : Ui.fg());
             os.hit(bx, y + TOP + 2, half, 14, () -> storyMode = st);
         }
         button(g, "Prendre une photo", x + 8, y + TOP + 20, w - 16, 18, 0xFF0095F6, () -> {
@@ -853,7 +867,7 @@ public class MineGramApp extends App {
             ctx.putString("kind", storyMode ? "gramstory" : "gram");
             CameraMode.enter(ctx);
         });
-        g.drawString(font, "Ou choisis dans ta galerie :", x + 8, y + TOP + 44, Ui.sub(), false);
+        Ui.scaled(g, "Ou choisis dans ta galerie :", x + 8, y + TOP + 45, Ui.SMALL, Ui.sub(), false);
         PhotosApp.grid(this, os, g, x, y + TOP + 56, w, bottom() - y - TOP - 58, scroll, pid -> {
             composePid = pid;
             caption.value = "";
@@ -861,7 +875,7 @@ public class MineGramApp extends App {
             storyPub = false;
             os.focused = caption;
         });
-        if (ClientPhone.gallery.length == 0) Ui.centered(g, "Galerie vide", x + w / 2, y + h / 2, Ui.sub());
+        if (ClientPhone.gallery.length == 0) empty(g, "photo", "Galerie vide", "Prends une photo avec le bouton ci-dessus.", y + h / 2);
     }
 
     private void renderCompose(GuiGraphics g) {
@@ -893,7 +907,7 @@ public class MineGramApp extends App {
         CompoundTag p = find(postId);
         navBar(g, "Publication", "", this::back, null, null);
         if (p == null) {
-            Ui.centered(g, "Publication supprimée", x + w / 2, y + h / 2, Ui.sub());
+            empty(g, "photo", "Publication supprimée", null, y + h / 2);
             return;
         }
         int top = y + TOP + 20;
@@ -931,7 +945,7 @@ public class MineGramApp extends App {
                 if (r.contains("rts") && (r.getLong("rts") + "|" + r.getString("rf")).equals(key))
                     py = comment(g, r.getString("f"), r.getString("name"), r.getString("tx"), r.getLong("ts"), py, star ? null : r, p.getLong("id"), 22);
         }
-        if (list.isEmpty()) Ui.centered(g, "Aucun commentaire. Lance la discussion !", x + w / 2, py + 10, Ui.sub());
+        if (list.isEmpty()) empty(g, "comment", "Aucun commentaire", "Lance la discussion !", (top + bot) / 2);
         int content = py + scroll - top;
         os.popClip(g);
         scroll = Math.max(0, Math.min(scroll, content - (bot - top)));
@@ -941,14 +955,14 @@ public class MineGramApp extends App {
             // Bandeau « Réponse à @… » au-dessus de la saisie
             g.fill(x, bot - 13, x + w, bot, Ui.dark() ? 0xFF1C1C1E : 0xFFF2F2F2);
             Ui.scaled(g, "Réponse à " + replyName, x + 8, bot - 9, 0.75f, Ui.sub(), false);
-            Ui.text(g, "✕", x + w - 12, bot - 11, Ui.sub());
+            Icons.draw(g, "close", x + w - 12 + 4, bot - 11 + 4, 10, Ui.sub());
             os.hit(x + w - 18, bot - 13, 18, 13, () -> {
                 replyTs = 0;
                 comment.value = "";
             });
         }
         comment.render(os, g, x + 6, bot + 4, w - 46, 16, Ui.dark() ? 0xFF262626 : 0xFFEFEFEF);
-        Ui.text(g, "Publier", x + w - 38, bot + 8, comment.value.isBlank() ? 0xFF7FC8F8 : 0xFF0095F6);
+        Ui.fit(g, "Publier", x + w - 21, bot + 9, 36, Ui.SMALL, comment.value.isBlank() ? 0xFF7FC8F8 : 0xFF0095F6, true);
         os.hit(x + w - 40, bot + 4, 38, 16, this::sendComment);
         tagSuggest(g, comment, x + 6, bot - (replyTs > 0 ? 13 : 0), w - 12, true);
     }
@@ -966,25 +980,26 @@ public class MineGramApp extends App {
         int ax = x + 6 + indent, tx = ax + (indent > 0 ? 16 : 20), tw = x + w - tx - (c == null ? 6 : 20);
         avatar(g, who, n, ax, py, indent > 0 ? 12 : 14);
         if (!who.equals(num)) num = who;
-        g.drawString(font, "§l" + Ui.clip(font, n, tw), tx, py + 1, Ui.fg(), false);
-        int ly = py + 11;
-        for (String l : Ui.wrap(font, mentions(text, ""), tw)) {
-            g.drawString(font, l, tx, ly, Ui.fg(), false);
-            ly += 10;
+        Ui.label(g, "§l" + n, tx, py + 1, tw, Ui.fg());
+        int ly = py + 10;
+        float k = Ui.snap(g, Ui.SMALL);
+        for (String l : Ui.wrap(font, mentions(text, ""), (int) (tw / k))) {
+            Ui.scaled(g, l, tx, ly, Ui.SMALL, Ui.fg(), false);
+            ly += 9;
         }
         int infoX = tx;
-        g.drawString(font, ago(ts), infoX, ly + 1, Ui.sub(), false);
-        infoX += font.width(ago(ts)) + 8;
+        Ui.scaled(g, ago(ts), infoX, ly + 2, Ui.SMALL, Ui.sub(), false);
+        infoX += (int) (font.width(ago(ts)) * k) + 7;
         if (c != null) {
             var likes = c.getList("likes", Tag.TAG_STRING);
             boolean mine = false;
             for (Tag t : likes) if (t.getAsString().equals(ClientPhone.gramKey)) mine = true;
             if (!likes.isEmpty()) {
                 String lk = likes.size() + " J'aime";
-                g.drawString(font, lk, infoX, ly + 1, Ui.sub(), false);
-                infoX += font.width(lk) + 8;
+                Ui.scaled(g, lk, infoX, ly + 2, Ui.SMALL, Ui.sub(), false);
+                infoX += (int) (font.width(lk) * k) + 7;
             }
-            Ui.scaled(g, mine ? "❤" : "♡", x + w - 12, py + 6, 0.9f, mine ? PINK : Ui.sub(), true);
+            Icons.draw(g, mine ? "heart_fill" : "heart", x + w - 12, py + 9, 9, mine ? PINK : Ui.sub());
             String f = c.getString("f");
             os.hit(x + w - 20, py + 2, 18, 14, () -> {
                 CompoundTag t = ClientPhone.action("gram_com_like");
@@ -994,9 +1009,9 @@ public class MineGramApp extends App {
                 Net.toServer(t);
             });
             // Répondre : la saisie se remplit avec @pseudo
-            g.drawString(font, "Répondre", infoX, ly + 1, Ui.sub(), false);
+            Ui.scaled(g, "Répondre", infoX, ly + 2, Ui.SMALL, Ui.sub(), false);
             String handle = n;
-            os.hit(infoX - 2, ly - 1, font.width("Répondre") + 4, 11, () -> {
+            os.hit(infoX - 2, ly - 1, (int) (font.width("Répondre") * k) + 4, 11, () -> {
                 replyTs = ts;
                 replyF = f;
                 replyName = "@" + handle;
@@ -1015,8 +1030,8 @@ public class MineGramApp extends App {
         int start = py;
         if (draw) {
             Ui.roundRectV(g, x + 8, py + 4, 12, 12, 6, 0xFF833AB4, 0xFFFCAF45);
-            Ui.text(g, Ui.clip(font, ad.brand(), w - 50), x + 26, py + 3, Ui.fg());
-            Ui.scaled(g, "Sponsorisé", x + 26, py + 12, 0.7f, Ui.sub(), false);
+            Ui.label(g, ad.brand(), x + 26, py + 4, w - 50, Ui.fg());
+            Ui.scaled(g, "Sponsorisé", x + 26, py + 13, 0.7f, Ui.sub(), false);
         }
         py += 22;
         int ih = w * 5 / 4;
@@ -1024,14 +1039,14 @@ public class MineGramApp extends App {
         py += ih;
         if (draw) {
             g.fill(x, py, x + w, py + 16, 0xFF0095F6);
-            Ui.text(g, ad.cta(), x + 8, py + 4, 0xFFFFFFFF);
-            Ui.text(g, "›", x + w - 12, py + 4, 0xFFFFFFFF);
+            Ui.label(g, ad.cta(), x + 8, py + 5, w - 30, 0xFFFFFFFF);
+            Icons.draw(g, "right", x + w - 12 + 4, py + 8, 10, 0xFFFFFFFF);
             os.hit(x, py - ih, w, ih + 16, () -> os.launch("internet", ad.url()));
         }
         py += 20;
-        for (String l : Ui.wrap(font, "§l" + ad.brand() + "§r " + ad.text(), w - 16)) {
-            if (draw) g.drawString(font, l, x + 8, py, Ui.fg(), false);
-            py += 10;
+        for (String l : Ui.wrap(font, "§l" + ad.brand() + "§r " + ad.text(), (int) ((w - 16) / Ui.snap(g, Ui.SMALL)))) {
+            if (draw) Ui.scaled(g, l, x + 8, py, Ui.SMALL, Ui.fg(), false);
+            py += 9;
         }
         return py + 10 - start;
     }
@@ -1041,21 +1056,21 @@ public class MineGramApp extends App {
         List<GramStars.Star> list = new ArrayList<>();
         for (var st : GramStars.STARS) if (!GramStars.following(st.num())) list.add(st);
         if (list.isEmpty()) return 0;
-        Ui.text(g, "Suggestions pour toi", x + 8, py + 4, Ui.fg());
-        Ui.text(g, "Voir tout", x + w - 8 - font.width("Voir tout"), py + 4, 0xFF0095F6);
+        Ui.label(g, "§lSuggestions pour toi", x + 8, py + 5, w - 60, Ui.fg());
+        Ui.smallRight(g, "Voir tout", x + w - 8, py + 5, 0xFF0095F6);
         os.hit(x + w - 60, py, 60, 14, () -> {
             tab = "suggest";
             scroll = 0;
         });
-        int cw = 64, cy = py + 16;
-        for (int i = 0; i < list.size() && i < 3; i++) {
+        int cw = (w - 16) / 2, cy = py + 16;
+        for (int i = 0; i < list.size() && i < 2; i++) {
             var st = list.get(i);
             int cx = x + 6 + i * (cw + 4);
             if (cx + cw > x + w) break;
             Ui.roundRect(g, cx, cy, cw, 74, 6, Ui.dark() ? 0xFF1C1C1E : 0xFFF2F2F2);
             avatar(g, st.num(), null, cx + cw / 2 - 14, cy + 6, 28);
-            Ui.centered(g, Ui.clip(font, st.name(), cw - 4), cx + cw / 2, cy + 38, Ui.fg());
-            Ui.scaled(g, GramStars.count(st.followers()) + " abonnés", cx + cw / 2f, cy + 48, 0.6f, Ui.sub(), true);
+            Ui.fit(g, st.name(), cx + cw / 2f, cy + 38, cw - 6, Ui.SMALL, Ui.fg(), true);
+            Ui.fit(g, GramStars.count(st.followers()) + " abonnés", cx + cw / 2f, cy + 47, cw - 6, Ui.SMALL, Ui.sub(), true);
             followButton(g, st.num(), cx + 4, cy + 56, cw - 8);
             os.hit(cx, cy, cw, 54, () -> openProfile(st.num()));
         }
@@ -1074,28 +1089,26 @@ public class MineGramApp extends App {
                 pub.computeIfAbsent(f, k -> new ArrayList<>()).add(s);
         }
         if (!pub.isEmpty()) {
-            Ui.text(g, "Stories publiques", x + 8, py, Ui.sub());
+            sectionTitle(g, "Stories publiques", py);
             py += 12;
             int i = 0;
             for (var e : pub.entrySet()) {
                 int cx = x + 8 + (i % 5) * 32, cy = py + (i / 5) * 40;
                 storyRing(g, cx + 13, cy + 13, 13, e.getValue());
                 avatar(g, e.getKey(), null, cx + 3, cy + 3, 20);
-                Ui.scaled(g, Ui.clip(font, name(e.getKey()), 40), cx + 13, cy + 29, 0.6f, Ui.fg(), true);
+                Ui.scaled(g, Ui.cut(font, name(e.getKey()), 42), cx + 13, cy + 29, 0.66f, Ui.fg(), true);
                 List<CompoundTag> l = e.getValue();
                 os.hit(cx, cy, 28, 36, () -> openStories(l));
                 i++;
             }
             py += ((i + 4) / 5) * 40 + 4;
         }
-        Ui.text(g, "Comptes populaires", x + 8, py, Ui.sub());
+        sectionTitle(g, "Comptes populaires", py);
         py += 12;
         for (var st : GramStars.STARS) {
             avatar(g, st.num(), null, x + 8, py + 2, 26);
-            String cn = Ui.clip(font, st.name(), w - 110);
-            Ui.text(g, cn, x + 40, py + 4, Ui.fg());
-            verified(g, st.num(), x + 42 + font.width(cn), py + 4);
-            g.drawString(font, Ui.clip(font, GramStars.count(followers(st.num())) + " abonnés", w - 110), x + 40, py + 16, Ui.sub(), false);
+            handle(g, st.num(), x + 40, py + 7, w - 110);
+            Ui.small(g, GramStars.count(followers(st.num())) + " abonnés", x + 40, py + 17, w - 110, Ui.sub());
             followButton(g, st.num(), x + w - 62, py + 8, 56);
             os.hit(x, py, w - 66, 30, () -> openProfile(st.num()));
             py += 32;
@@ -1106,13 +1119,13 @@ public class MineGramApp extends App {
             if (num.equals(ClientPhone.gramKey) || ClientPhone.gramFollowing.contains(num)) continue;
             if (!header) {
                 py += 4;
-                Ui.text(g, "Joueurs du serveur", x + 8, py, Ui.sub());
+                sectionTitle(g, "Joueurs du serveur", py);
                 py += 12;
                 header = true;
             }
             avatar(g, num, null, x + 8, py + 2, 26);
-            Ui.text(g, Ui.clip(font, name(num), w - 110), x + 40, py + 4, Ui.fg());
-            g.drawString(font, GramStars.count(followers(num)) + " abonnés", x + 40, py + 16, Ui.sub(), false);
+            Ui.label(g, name(num), x + 40, py + 5, w - 110, Ui.fg());
+            Ui.scaled(g, GramStars.count(followers(num)) + " abonnés", x + 40, py + 17, Ui.SMALL, Ui.sub(), false);
             followButton(g, num, x + w - 62, py + 8, 56);
             os.hit(x, py, w - 66, 30, () -> openProfile(num));
             py += 32;
@@ -1121,16 +1134,16 @@ public class MineGramApp extends App {
         os.popClip(g);
         scroll = Math.max(0, Math.min(scroll, content - (bottom() - top)));
         g.fill(x, y + TOP, x + w, top, Ui.dark() ? 0xFF000000 : 0xFFFFFFFF);
-        Ui.text(g, "‹", x + 6, y + TOP + 5, Ui.fg());
+        Icons.draw(g, "left", x + 10, y + TOP + 9, 10, Ui.fg());
         os.hit(x, y + TOP, 16, 18, () -> {
             tab = "feed";
             scroll = 0;
         });
-        Ui.centered(g, "§lSuggestions", x + w / 2, y + TOP + 5, Ui.fg());
+        Ui.fit(g, "§lSuggestions", x + w / 2f, y + TOP + 5, w - 40, 1f, Ui.fg(), true);
     }
 
     private void renderActivity(GuiGraphics g) {
-        Ui.scaled(g, "Notifications", x + 8, y + TOP + 4, 1.3f, Ui.fg(), false);
+        Ui.scaled(g, "Notifications", x + 8, y + TOP + 5, 1.3f, Ui.fg(), false);
         int top = y + TOP + 20;
         os.pushClip(g, x, top, x + w, bottom());
         int py = top + 2 - scroll;
@@ -1154,13 +1167,13 @@ public class MineGramApp extends App {
             avatar(g, fk, who, x + 6, py + 2, 18);
             if (!fk.isEmpty()) os.hit(x, py, 26, 22, () -> openProfile(acct));
             boolean followNotif = ty.equals("follow") && !fk.isEmpty() && !fk.equals(ClientPhone.gramKey);
-            List<String> lines = Ui.wrap(font, "§l" + who + "§r " + txt, w - (followNotif ? 90 : 60));
-            int ly = py + 2;
+            List<String> lines = Ui.wrap(font, "§l" + who + "§r " + txt, (int) ((w - (followNotif ? 94 : 58)) / Ui.snap(g, Ui.SMALL)));
+            int ly = py + 3;
             for (String l : lines) {
-                g.drawString(font, l, x + 28, ly, Ui.fg(), false);
-                ly += 10;
+                Ui.scaled(g, l, x + 28, ly, Ui.SMALL, Ui.fg(), false);
+                ly += 9;
             }
-            g.drawString(font, ago(a.getLong("ts")), x + 28, ly, Ui.sub(), false);
+            Ui.scaled(g, ago(a.getLong("ts")), x + 28, ly + 1, Ui.SMALL, Ui.sub(), false);
             CompoundTag post = find(a.getLong("post"));
             if (post != null) {
                 var ph = PhotoCache.get(post.getLong("p"));
@@ -1175,12 +1188,10 @@ public class MineGramApp extends App {
                 // Abonné que je ne suis pas : « Suivre en retour » ; déjà suivi : « Message ».
                 int bx = x + w - 62, by = py + 4;
                 if (ClientPhone.gramFollowing.contains(acct)) {
-                    Ui.roundRect(g, bx, by, 56, 14, 4, Ui.dark() ? 0xFF363636 : 0xFFEFEFEF);
-                    Ui.centered(g, "Message", bx + 28, by + 3, Ui.fg());
+                    Ui.pill(g, "Message", bx, by, 56, 14, Ui.dark() ? 0xFF363636 : 0xFFEFEFEF, Ui.fg());
                     os.hit(bx, by, 56, 14, () -> openDm(acct));
                 } else {
-                    Ui.roundRect(g, bx, by, 56, 14, 4, 0xFF0095F6);
-                    Ui.scaled(g, "Suivre en retour", bx + 28, by + 4, 0.65f, 0xFFFFFFFF, true);
+                    Ui.pill(g, "Suivre aussi", bx, by, 56, 14, 0xFF0095F6, 0xFFFFFFFF);
                     os.hit(bx, by, 56, 14, () -> {
                         CompoundTag t = ClientPhone.action("gram_follow");
                         t.putString("num", acct);
@@ -1191,7 +1202,7 @@ public class MineGramApp extends App {
             }
             py = Math.max(ly + 14, py + 26);
         }
-        if (ClientPhone.gramActivity.isEmpty()) Ui.centered(g, "Aucune activité pour l'instant", x + w / 2, top + 30, Ui.sub());
+        if (ClientPhone.gramActivity.isEmpty()) empty(g, "heart", "Aucune activité", "Les J'aime, commentaires et abonnés apparaîtront ici.", y + h / 2);
         int content = py + scroll - top;
         os.popClip(g);
         scroll = Math.max(0, Math.min(scroll, content - (bottom() - top)));
@@ -1215,29 +1226,26 @@ public class MineGramApp extends App {
         // Nom affiché : l'identifiant (@) MineGram choisi, jamais le pseudo Minecraft.
         String n = me ? ClientPhone.gramMe : name(num);
         avatar(g, num, n, x + 8, py, 40);
-        String[][] stats = {{String.valueOf(mine.size()), "publications"}, {GramStars.count(followers(num)), "abonnés"},
-                {String.valueOf(star && st != null ? st.following() : ClientPhone.gramFollowingCount.getInt(num)), "abonnements"}};
+        String[][] stats = {{String.valueOf(mine.size()), "posts"}, {GramStars.count(followers(num)), "abonnés"},
+                {String.valueOf(star && st != null ? st.following() : ClientPhone.gramFollowingCount.getInt(num)), "suivis"}};
         for (int i = 0; i < 3; i++) {
             int cx = x + 56 + (w - 60) * (2 * i + 1) / 6;
             Ui.centered(g, stats[i][0], cx, py + 10, Ui.fg());
-            Ui.scaled(g, stats[i][1], cx, py + 22, 0.6f, Ui.fg(), true);
+            Ui.fit(g, stats[i][1], cx, py + 22, (w - 62) / 3, 0.66f, Ui.sub(), true);
         }
         py += 44;
-        String pn = Ui.clip(font, n, w - 30);
-        Ui.text(g, pn, x + 8, py, Ui.fg());
-        verified(g, num, x + 10 + font.width(pn), py);
+        handle(g, num, x + 8, py + 1, w - 30);
         py += 11;
         String b = star && st != null ? st.bio() : ClientPhone.gramBios.getString(num);
         if (!b.isEmpty()) {
-            for (String l : Ui.wrap(font, b, w - 16)) {
-                g.drawString(font, l, x + 8, py, Ui.fg(), false);
-                py += 10;
+            for (String l : Ui.wrap(font, b, (int) ((w - 16) / Ui.snap(g, Ui.SMALL)))) {
+                Ui.scaled(g, l, x + 8, py + 1, Ui.SMALL, Ui.fg(), false);
+                py += 9;
             }
         }
         py += 4;
         if (me) {
-            Ui.roundRect(g, x + 8, py, w - 16, 14, 4, Ui.dark() ? 0xFF363636 : 0xFFEFEFEF);
-            Ui.centered(g, "Modifier le profil", x + w / 2, py + 3, Ui.fg());
+            Ui.pill(g, "Modifier le profil", x + 8, py, w - 16, 14, Ui.dark() ? 0xFF363636 : 0xFFEFEFEF, Ui.fg());
             os.hit(x + 8, py, w - 16, 14, () -> {
                 bio.value = ClientPhone.gramBios.getString(ClientPhone.gramKey);
                 account.open(ClientPhone.gramMe);
@@ -1248,27 +1256,26 @@ public class MineGramApp extends App {
             followButton(g, num, x + 8, py, w - 16);
         } else {
             followButton(g, num, x + 8, py, (w - 20) / 2);
-            Ui.roundRect(g, x + 12 + (w - 20) / 2, py, (w - 20) / 2, 14, 4, Ui.dark() ? 0xFF363636 : 0xFFEFEFEF);
-            Ui.centered(g, "Message", x + 12 + (w - 20) * 3 / 4, py + 3, Ui.fg());
+            Ui.pill(g, "Message", x + 12 + (w - 20) / 2, py, (w - 20) / 2, 14, Ui.dark() ? 0xFF363636 : 0xFFEFEFEF, Ui.fg());
             os.hit(x + 12 + (w - 20) / 2, py, (w - 20) / 2, 14, () -> openDm(num));
         }
         py += 20;
         g.fill(x, py, x + w, py + 1, Ui.sep());
         py += 2;
         py = grid(g, mine, py);
-        if (mine.isEmpty()) Ui.centered(g, "Aucune publication", x + w / 2, py + 16, Ui.sub());
+        if (mine.isEmpty()) empty(g, "camera", "Aucune publication", me ? "Touche + pour partager ta première photo." : null, (py + bottom()) / 2);
         int content = py + scroll - top + 30;
         os.popClip(g);
         scroll = Math.max(0, Math.min(scroll, content - (bottom() - top)));
         g.fill(x, y + TOP, x + w, top, Ui.dark() ? 0xFF000000 : 0xFFFFFFFF);
         if (!me) {
-            Ui.text(g, "‹", x + 6, y + TOP + 4, Ui.fg());
+            Icons.draw(g, "left", x + 10, y + TOP + 8, 10, Ui.fg());
             os.hit(x, y + TOP, 16, 16, () -> {
                 tab = "feed";
                 scroll = 0;
             });
         }
-        Ui.centered(g, "§l" + Ui.clip(font, n, w - 40), x + w / 2, y + TOP + 4, Ui.fg());
+        Ui.fit(g, "§l" + n, x + w / 2f, y + TOP + 5, w - 40, 1f, Ui.fg(), true);
     }
 
     // ---------- Messages privés (Direct) ----------
@@ -1326,13 +1333,12 @@ public class MineGramApp extends App {
     }
 
     private void renderInbox(GuiGraphics g) {
-        navBar(g, ClientPhone.gramMe, "‹", this::back, null, null);
+        navBar(g, ClientPhone.gramMe, "", this::back, null, null);
         int top = y + TOP + 20;
         os.pushClip(g, x, top, x + w, y + h);
         int py = top + 4 - scroll;
         Ui.text(g, "§lMessages", x + 8, py, Ui.fg());
-        String ng = "👥 Nouveau groupe";
-        Ui.scaled(g, ng, x + w - 8 - font.width(ng) * 0.75f, py + 1, 0.75f, 0xFF0095F6, false);
+        Ui.smallRight(g, "Nouveau groupe", x + w - 8, py + 1, 0xFF0095F6);
         os.hit(x + w / 2, py - 2, w / 2, 12, () -> {
             picker.reset();
             page = "group";
@@ -1345,7 +1351,7 @@ public class MineGramApp extends App {
             String n = people.get(i);
             int cx = x + 8 + i * 30;
             avatar(g, n, null, cx + 2, py, 22);
-            Ui.scaled(g, Ui.clip(font, name(n), 40), cx + 13, py + 25, 0.55f, Ui.sub(), true);
+            Ui.scaled(g, Ui.cut(font, name(n), 42), cx + 13, py + 25, 0.66f, Ui.sub(), true);
             os.hit(cx, py, 26, 32, () -> openDm(n));
         }
         if (!people.isEmpty()) py += 36;
@@ -1355,18 +1361,16 @@ public class MineGramApp extends App {
             String o = com.minephone.client.Groups.is(m.getString("t")) || m.getString("f").equals(me) ? m.getString("t") : m.getString("f");
             boolean unread = m.getString("t").equals(me) && !m.getBoolean("r");
             avatar(g, o, null, x + 8, py + 2, 26);
-            Ui.text(g, (unread ? "§l" : "") + Ui.clip(font, name(o), w - 70), x + 40, py + 4, Ui.fg());
+            int dw = Ui.smallRight(g, Ui.when(m.getLong("ts")), x + w - 8, py + 6, unread ? 0xFF0095F6 : Ui.sub());
+            Ui.label(g, (unread ? "§l" : "") + name(o), x + 40, py + 6, w - 54 - dw, Ui.fg());
             String prev = (m.getString("f").equals(me) ? "Vous : " : "") + m.getString("tx");
-            Ui.scaled(g, Ui.clip(font, prev, (int) ((w - 70) / 0.75f)) + " · " + ago(m.getLong("ts")), x + 40, py + 16, 0.75f,
-                    unread ? Ui.fg() : Ui.sub(), false);
-            if (unread) Ui.circle(g, x + w - 12, py + 15, 3, 0xFF0095F6);
+            Ui.small(g, prev, x + 40, py + 17, w - 60, unread ? Ui.fg() : Ui.sub());
+            if (unread) Ui.circle(g, x + w - 11, py + 20, 3, 0xFF0095F6);
             os.hit(x, py, w, 30, () -> openDm(o));
             py += 32;
         }
         if (th.isEmpty()) {
-            Ui.centered(g, "Aucun message", x + w / 2, py + 20, Ui.sub());
-            Ui.centered(g, "Ouvre un profil puis « Message »", x + w / 2, py + 32, Ui.sub());
-            py += 48;
+            empty(g, "message", "Aucun message", "Ouvre un profil puis touche « Message ».", (py + y + h) / 2);
         }
         int content = py + scroll - top;
         os.popClip(g);
@@ -1376,20 +1380,20 @@ public class MineGramApp extends App {
     private void renderDm(GuiGraphics g) {
         ClientPhone.viewing = "mg:" + dmWith;
         String me = ClientPhone.gramKey;
-        int bot = y + h - 26, top = y + TOP + 24;
+        int bot = y + h - 30, top = y + TOP + 24;
         // En-tête : avatar + nom
         g.fill(x, y + TOP, x + w, top, Ui.dark() ? 0xFF000000 : 0xFFFFFFFF);
-        Ui.text(g, "‹", x + 6, y + TOP + 6, Ui.fg());
+        Icons.draw(g, "left", x + 10, y + TOP + 10, 10, Ui.fg());
         os.hit(x, y + TOP, 16, 20, this::back);
         avatar(g, dmWith, null, x + 18, y + TOP + 3, 16);
-        Ui.text(g, Ui.clip(font, name(dmWith), w - 50), x + 38, y + TOP + 7, Ui.fg());
+        Ui.label(g, name(dmWith), x + 38, y + TOP + 8, w - 50, Ui.fg());
         if (com.minephone.client.Groups.is(dmWith)) {
-            Ui.scaled(g, "ⓘ", x + w - 12, y + TOP + 5, 1.3f, Ui.fg(), true);
+            Icons.draw(g, "info", x + w - 12, y + TOP + 10, 12, Ui.fg());
             os.hit(x + w - 22, y + TOP, 22, 20, () -> {
                 manager.open("gram", dmWith);
                 page = "ginfo";
             });
-            Ui.scaled(g, "☎", x + w - 32, y + TOP + 5, 1.3f, Ui.fg(), true);
+            Icons.draw(g, "phone", x + w - 32, y + TOP + 10, 12, Ui.fg());
             os.hit(x + w - 42, y + TOP, 20, 20, () -> com.minephone.client.Groups.call("gram", dmWith));
         } else os.hit(x + 18, y + TOP, w - 40, 20, () -> openProfile(dmWith));
         g.fill(x, top - 1, x + w, top, Ui.sep());
@@ -1400,7 +1404,7 @@ public class MineGramApp extends App {
                 conv.add(m);
         // On empile depuis le bas.
         os.pushClip(g, x, top, x + w, bot);
-        int py = bot - 4 + dmScroll;
+        int py = bot - (!conv.isEmpty() && conv.get(conv.size() - 1).getString("f").equals(me) ? 11 : 4) + dmScroll;
         boolean markRead = false;
         for (int i = conv.size() - 1; i >= 0; i--) {
             CompoundTag m = conv.get(i);
@@ -1410,7 +1414,7 @@ public class MineGramApp extends App {
             List<String> lines = new ArrayList<>(Ui.wrap(font, mtx, w * 2 / 3));
             boolean gpsMsg = com.minephone.client.GpsShare.parse(mtx) != null;
             if (!mine && com.minephone.client.Groups.is(dmWith)) lines.add(0, "§l" + Ui.clip(font, name(m.getString("f")), w * 2 / 3));
-            if (gpsMsg) lines.add("§n▶ Y aller avec le GPS");
+            if (gpsMsg) lines.add("§nY aller avec le GPS");
             // Publication partagée : vignette + auteur, cliquable.
             CompoundTag shared = m.getLong("post") != 0 ? find(m.getLong("post")) : null;
             if (m.getLong("post") != 0) {
@@ -1449,12 +1453,12 @@ public class MineGramApp extends App {
                 if (spid > 0) os.rhit(bx, py, bw, bh, () -> ClientPhone.keepPhotoMenu(os, spid));
             }
             if (i == conv.size() - 1 && mine)
-                Ui.scaled(g, m.getBoolean("r") ? "Vu" : "Envoyé", x + w - 8, py + bh + 1, 0.6f, Ui.sub(), false);
+                Ui.smallRight(g, m.getBoolean("r") ? "Vu" : "Envoyé", x + w - 8, py + bh + 2, Ui.sub());
         }
         if (conv.isEmpty()) {
             avatar(g, dmWith, null, x + w / 2 - 20, top + 20, 40);
-            Ui.centered(g, name(dmWith), x + w / 2, top + 66, Ui.fg());
-            Ui.centered(g, "Dites bonjour 👋", x + w / 2, top + 80, Ui.sub());
+            Ui.fit(g, name(dmWith), x + w / 2f, top + 66, w - 16, 1f, Ui.fg(), true);
+            Ui.fit(g, "Dites bonjour !", x + w / 2f, top + 80, w - 16, Ui.SMALL, Ui.sub(), true);
         }
         int contentTop = py - dmScroll;
         os.popClip(g);
@@ -1467,7 +1471,7 @@ public class MineGramApp extends App {
         }
         g.fill(x, bot, x + w, y + h, Ui.dark() ? 0xFF000000 : 0xFFFFFFFF);
         dmInput.render(os, g, x + 6, bot + 4, w - 46, 16, Ui.dark() ? 0xFF262626 : 0xFFEFEFEF);
-        Ui.text(g, "Envoyer", x + w - 40, bot + 8, dmInput.value.isBlank() ? 0xFF7FC8F8 : 0xFF0095F6);
+        Ui.fit(g, "Envoyer", x + w - 21, bot + 9, 38, Ui.SMALL, dmInput.value.isBlank() ? 0xFF7FC8F8 : 0xFF0095F6, true);
         os.hit(x + w - 42, bot + 4, 40, 16, this::sendDm);
     }
 
@@ -1478,13 +1482,13 @@ public class MineGramApp extends App {
         // Photo de profil
         avatar(g, ClientPhone.gramKey, ClientPhone.gramMe, x + w / 2 - 18, cy, 36);
         cy += 40;
-        Ui.centered(g, "Modifier la photo", x + w / 2, cy, 0xFF0095F6);
+        Ui.fit(g, "Modifier la photo", x + w / 2f, cy, w - 16, Ui.SMALL, 0xFF0095F6, true);
         os.hit(x + 8, cy - 2, w - 16, 12, () -> {
             page = "pfp";
             scroll = 0;
         });
         cy += 14;
-        Ui.scaled(g, "BIO", x + 10, cy, 0.7f, Ui.sub(), false);
+        sectionTitle(g, "Bio", cy);
         cy += 9;
         bio.render(os, g, x + 6, cy, w - 12, 16, field);
         bio.onEnter = v -> saveBio();
@@ -1494,9 +1498,9 @@ public class MineGramApp extends App {
 
     /** Choix de la photo de profil dans la galerie. */
     private void renderPfp(GuiGraphics g) {
-        navBar(g, "Photo de profil", "‹", this::back, ClientPhone.gramPfp.getLong(ClientPhone.gramKey) > 0 ? "Retirer" : null, () -> setPfp(0));
+        navBar(g, "Photo de profil", "", this::back, ClientPhone.gramPfp.getLong(ClientPhone.gramKey) > 0 ? "Retirer" : null, () -> setPfp(0));
         PhotosApp.grid(this, os, g, x, y + TOP + 22, w, h - TOP - 24, scroll, this::setPfp);
-        if (ClientPhone.gallery.length == 0) Ui.centered(g, "Galerie vide : prends une photo d'abord", x + w / 2, y + h / 2, Ui.sub());
+        if (ClientPhone.gallery.length == 0) empty(g, "photo", "Galerie vide", "Prends d'abord une photo.", y + h / 2);
     }
 
     private void setPfp(long pid) {

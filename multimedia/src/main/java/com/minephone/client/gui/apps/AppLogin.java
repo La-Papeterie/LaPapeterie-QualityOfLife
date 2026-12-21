@@ -36,8 +36,8 @@ public class AppLogin {
     public void render(PhoneScreen os, GuiGraphics g, Font font, int x, int y, int w, int accent, int fg, int sub, int field) {
         int cy = y;
         if (!ClientPhone.internet()) {
-            Ui.centered(g, "Pas de connexion internet", x + w / 2, cy, Ui.RED);
-            Ui.centered(g, "Wi-Fi ou données mobiles requis", x + w / 2, cy + 12, sub);
+            Ui.fit(g, "Pas de connexion internet", x + w / 2f, cy, w - 16, 1f, Ui.RED, true);
+            Ui.fit(g, "Wi-Fi ou données mobiles requis", x + w / 2f, cy + 13, w - 16, Ui.SMALL, sub, true);
             return;
         }
         Ui.centered(g, create ? "Créer un compte" : "Se connecter", x + w / 2, cy, fg);
@@ -60,11 +60,10 @@ public class AppLogin {
             pass2.render(os, g, x + 8, cy, w - 16, 16, field);
             cy += 20;
         }
-        Ui.roundRect(g, x + 8, cy, w - 16, 18, 9, accent);
-        Ui.centered(g, create ? "S'inscrire" : "Se connecter", x + w / 2, cy + 5, 0xFFFFFFFF);
+        Ui.pill(g, create ? "S'inscrire" : "Se connecter", x + 8, cy, w - 16, 18, accent, 0xFFFFFFFF);
         os.hit(x + 8, cy, w - 16, 18, this::submit);
         cy += 24;
-        Ui.centered(g, create ? "J'ai déjà un compte" : "Créer un compte", x + w / 2, cy, accent);
+        Ui.fit(g, create ? "J'ai déjà un compte" : "Créer un compte", x + w / 2f, cy, w - 16, Ui.SMALL, accent, true);
         os.hit(x + 8, cy - 3, w - 16, 14, () -> create = !create);
         cy += 14;
         if (!create) {
@@ -73,9 +72,9 @@ public class AppLogin {
             cy += 12;
         }
         cy += 2;
-        for (String l : Ui.wrap(font, create ? "L'adresse MineMail (appli Mail) sert uniquement à l'inscription." : "Connecte-toi avec ton identifiant et ton mot de passe, ici ou sur l'ordinateur.", w - 16)) {
-            Ui.scaled(g, l, x + 8, cy, 0.7f, sub, false);
-            cy += 8;
+        for (String l : Ui.wrap(font, create ? "L'adresse MineMail (appli Mail) sert uniquement à l'inscription." : "Connecte-toi avec ton identifiant et ton mot de passe, ici ou sur l'ordinateur.", (int) ((w - 20) / Ui.snap(g, Ui.SMALL)))) {
+            Ui.scaled(g, l, x + w / 2f, cy, Ui.SMALL, sub, true);
+            cy += 9;
         }
     }
 
@@ -132,11 +131,10 @@ public class AppLogin {
             Ui.text(g, "@", x + 8, cy + 4, sub);
             handle.onEnter = v -> saveHandle();
             handle.render(os, g, x + 16, cy, w - 64, 16, field);
-            Ui.roundRect(g, x + w - 46, cy, 38, 16, 8, accent);
-            Ui.centered(g, "OK", x + w - 27, cy + 4, 0xFFFFFFFF);
+            Ui.pill(g, "OK", x + w - 46, cy, 38, 16, accent, 0xFFFFFFFF);
             os.hit(x + w - 46, cy, 38, 16, this::saveHandle);
             cy += 20;
-            Ui.scaled(g, "3 à 16 caractères : a-z, 0-9, point et _", x + 10, cy, 0.65f, sub, false);
+            Ui.fit(g, "3 à 16 caractères : a-z, 0-9, point et _", x + 10, cy, w - 18, Ui.SMALL, sub, false);
             cy += 14;
             Ui.scaled(g, "MOT DE PASSE", x + 10, cy, 0.7f, sub, false);
             cy += 9;
@@ -145,8 +143,7 @@ public class AppLogin {
             neu.onEnter = v -> savePass();
             neu.render(os, g, x + 8, cy, w - 16, 16, field);
             cy += 20;
-            Ui.roundRect(g, x + 8, cy, w - 16, 16, 8, accent);
-            Ui.centered(g, "Changer le mot de passe", x + w / 2, cy + 4, 0xFFFFFFFF);
+            Ui.pill(g, "Changer le mot de passe", x + 8, cy, w - 16, 16, accent, 0xFFFFFFFF);
             os.hit(x + 8, cy, w - 16, 16, this::savePass);
             return cy + 20 - y;
         }

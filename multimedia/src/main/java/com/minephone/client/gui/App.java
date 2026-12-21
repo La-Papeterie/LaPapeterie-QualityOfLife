@@ -278,8 +278,7 @@ public abstract class App {
     }
 
     protected void button(GuiGraphics g, String label, int bx, int by, int bw, int bh, int color, Runnable click) {
-        Ui.roundRect(g, bx, by, bw, bh, Math.min(8, bh / 2), color);
-        Ui.fit(g, label, bx + bw / 2f, by + (bh - 8) / 2, bw - 6, 1f, 0xFFFFFFFF, true);
+        Ui.pill(g, label, bx, by, bw, bh, color, 0xFFFFFFFF);
         os.hit(bx, by, bw, bh, click);
     }
 

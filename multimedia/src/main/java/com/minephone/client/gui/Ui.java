@@ -263,6 +263,12 @@ public final class Ui {
         return (int) Math.ceil(tw);
     }
 
+    /** Bouton arrondi avec son texte centré (sans zone de clic). */
+    public static void pill(GuiGraphics g, String s, int x, int y, int w, int h, int bg, int fg) {
+        roundRect(g, x, y, w, h, Math.min(9, h / 2), bg);
+        fit(g, s, x + w / 2f, y + (h - 6) / 2f, w - 6, SMALL, fg, true);
+    }
+
     /** Texte à l'échelle {@code scale}, réduite si besoin pour tenir dans {@code maxW} pixels. */
     public static void fit(GuiGraphics g, String s, float x, float y, int maxW, float scale, int color, boolean center) {
         int tw = font().width(s);
