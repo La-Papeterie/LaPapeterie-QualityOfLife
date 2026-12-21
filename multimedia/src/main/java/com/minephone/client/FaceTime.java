@@ -117,6 +117,12 @@ public final class FaceTime {
         front = !front;
     }
 
+    /** Glisser sur l'image : le joueur tourne, et le téléphone avec lui. */
+    public static void turn(double dx, double dy) {
+        var p = Minecraft.getInstance().player;
+        if (p != null) p.turn(dx * 4, dy * 4);
+    }
+
     // ------------------------------------------------ image envoyée
 
     /** Juste avant l'interface. L'image réduite est relue à l'image suivante : la carte graphique n'est pas bloquée. */
@@ -160,6 +166,11 @@ public final class FaceTime {
         GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, main.frameBufferId);
         GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, small.frameBufferId);
         GL30.glBlitFramebuffer(x0, y0, x0 + bw, y0 + bh, 0, 0, W, H, GL11.GL_COLOR_BUFFER_BIT, GL11.GL_LINEAR);
+        // l'image du monde garde une transparence quelconque (ciel, vitres) : on la rend opaque pour la vignette
+        RenderSystem.colorMask(false, false, false, true);
+        RenderSystem.clearColor(0, 0, 0, 1);
+        RenderSystem.clear(GL11.GL_COLOR_BUFFER_BIT, Minecraft.ON_OSX);
+        RenderSystem.colorMask(true, true, true, true);
         main.bindWrite(true);
         selfReady = true;
     }
@@ -285,7 +296,8 @@ public final class FaceTime {
     /** Bras tendu devant soi à hauteur du regard : le téléphone est droit, écran vers le visage. */
     public static boolean pose(PlayerModel<?> m, LivingEntity e) {
         Long since = FILMING.get(e.getUUID());
-        if (since == null || e.isSleeping()) return false;
+        // pas la vue de secours de l'appel : elle montre un double du joueur, de face
+        if (since == null || e.isSleeping() || e.level().getEntity(e.getId()) != e) return false;
         boolean off = !phone(e.getMainHandItem()) && phone(e.getOffhandItem());
         boolean right = (e.getMainArm() == HumanoidArm.RIGHT) != off;
         ModelPart arm = right ? m.rightArm : m.leftArm;
@@ -301,7 +313,8 @@ public final class FaceTime {
 
     /** Objet dessiné dans la main principale : un joueur qui filme avec le téléphone resté dans l'inventaire en tient quand même un. */
     public static ItemStack hand(LivingEntity e, ItemStack held) {
-        if (!filming(e) || phone(held) || phone(e.getOffhandItem()) || on && e == Minecraft.getInstance().player) return held;
+        if (on && e == Minecraft.getInstance().player) return ItemStack.EMPTY; // rien devant l'objectif
+        if (!filming(e) || phone(held) || phone(e.getOffhandItem())) return held;
         if (shown == null) shown = new ItemStack(MinePhone.PHONES.get(0).get());
         return shown;
     }

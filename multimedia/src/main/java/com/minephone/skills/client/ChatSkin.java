@@ -95,7 +95,9 @@ public final class ChatSkin {
     }
 
     private static void sender(GuiGraphics g, GuiMessage.Line first, float x, float top, int lh, int a) {
-        if (HEADS.size() > 400 || facesVersion != Faces.version()) HEADS.clear();
+        if (HEADS.size() > 400) HEADS.clear();
+        // un nom de personnage vient d'arriver : on cherche à nouveau les auteurs inconnus
+        if (facesVersion != Faces.version()) HEADS.values().removeIf(u -> u == NONE);
         facesVersion = Faces.version();
         UUID head = HEADS.computeIfAbsent(first, ChatSkin::find);
         float hx = x - INDENT + 1, hy = top + (lh - 8) / 2f;

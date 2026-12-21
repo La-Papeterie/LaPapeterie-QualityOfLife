@@ -44,7 +44,8 @@ public final class Faces {
     private static final int SIZE = 128, MAX = 64;
     /** Part de la texture occupée par la tête : le reste est pour les cheveux. */
     private static final float HEAD = 0.62f;
-    private static final long RETRY = 60_000;
+    /** Avant de redemander : sans réponse, joueur sans personnage, apparence reçue. */
+    private static final long LOST = 5_000, NONE = 60_000, KNOWN = 300_000;
 
     private static final class Face {
         final ResourceLocation id;
@@ -58,7 +59,8 @@ public final class Faces {
     }
 
     private static final Map<UUID, Face> FACES = new LinkedHashMap<>(16, 0.75f, true);
-    private static final Map<UUID, Long> ASKED = new HashMap<>();
+    /** Heure à partir de laquelle on peut (re)demander l'apparence d'un joueur. */
+    private static final Map<UUID, Long> NEXT = new HashMap<>();
     /** Apparences posées ici (et non par PersoManager) : elles peuvent être remplacées par une plus récente. */
     private static final Map<UUID, CharacterData> MINE = new HashMap<>();
     private static final Map<UUID, ResourceLocation> SKINS = new HashMap<>();
@@ -77,10 +79,10 @@ public final class Faces {
         CharacterData d = CharacterStore.getClient(id);
         if (d != null && MINE.get(id) != d) return;
         long now = System.currentTimeMillis();
-        if (now - ASKED.getOrDefault(id, 0L) < (d != null ? RETRY * 5 : RETRY) || now - lastAsk < 250) return;
+        if (now < NEXT.getOrDefault(id, 0L) || now - lastAsk < 250) return;
         if (Minecraft.getInstance().getConnection() == null) return;
         lastAsk = now;
-        ASKED.put(id, now);
+        NEXT.put(id, now + LOST);
         CompoundTag t = new CompoundTag();
         t.putString("a", "look_get");
         t.putUUID("id", id);
@@ -90,6 +92,7 @@ public final class Faces {
     static void receive(CompoundTag t) {
         UUID id = t.getUUID("id");
         CharacterData old = CharacterStore.getClient(id), d = CharacterData.load(t.getCompound("look"));
+        NEXT.put(id, System.currentTimeMillis() + (d.created ? KNOWN : NONE));
         if (!d.created || old != null && MINE.get(id) != old) return;
         CharacterStore.putClient(id, d);
         MINE.put(id, d);
@@ -104,7 +107,7 @@ public final class Faces {
     }
 
     static void reset() {
-        ASKED.clear();
+        NEXT.clear();
         MINE.clear();
         SKINS.clear();
     }
