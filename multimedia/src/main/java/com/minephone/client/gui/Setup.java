@@ -65,7 +65,7 @@ public final class Setup {
 
     private static void choice(PhoneScreen os, GuiGraphics g, String label, boolean sel, int x, int y, int w, int h, Runnable r) {
         Ui.roundRect(g, x, y, w, h, 8, sel ? Ui.BLUE : Ui.card());
-        Ui.fit(g, label, x + w / 2f, y + h - 11, w - 16, Ui.SMALL, sel ? 0xFFFFFFFF : Ui.fg(), true);
+        Ui.fit(g, label, x + w / 2f, y + h - 11, w - 4, Ui.SMALL, sel ? 0xFFFFFFFF : Ui.fg(), true);
         os.hit(x, y, w, h, r);
     }
 

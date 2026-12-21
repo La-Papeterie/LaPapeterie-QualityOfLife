@@ -175,9 +175,8 @@ public abstract class GameApp extends App {
         // Tableau des scores
         Ui.roundRect(g, x + 6, hy, w - 12, 22, 8, Ui.card());
         int c0 = turn == me && winner < 0 ? accent : Ui.sub(), c1 = turn != me && winner < 0 ? accent : Ui.sub();
-        Ui.fit(g, you + " " + score0, x + 12, hy + 7, w / 2 - 20, 1f, c0, false);
-        String r = score1 + " " + Ui.clip(font, them, w / 2 - 34);
-        Ui.fit(g, r, x + w - 12 - font.width(r), hy + 7, w / 2, 1f, c1, false);
+        Ui.fit(g, you + " " + score0, x + 13, hy + 8, w / 2 - 20, Ui.SMALL, c0, false);
+        Ui.smallRight(g, score1 + " " + Ui.clip(font, them, (int) ((w / 2 - 30) / Ui.snap(g, Ui.SMALL))), x + w - 13, hy + 8, c1);
         Ui.centered(g, "–", x + w / 2, hy + 7, Ui.sub());
         // Message d'état
         String status = winner < 0 ? (turn == me ? "À toi de jouer" : online ? "Au tour de " + them + "…" : "Le téléphone réfléchit…")
