@@ -58,6 +58,7 @@ Un seul mod, un seul jar. Il réunit cinq mods La Papeterie, qui n'existent plus
 
 **Compétences et sport**
 - Cinq compétences de 0 à 100 : Force, Endurance, Intelligence, Sociabilité et Agilité.
+- Six zones musculaires qui se développent selon l'exercice, avec une limite par jour. Tout se suit dans l'appli **Santé** du téléphone.
 - Salle de sport : tapis de course, sac de frappe, banc de musculation, barre de traction, haltères.
 - Livres de savoir, pupitre, soif et envie pressante. Barres de vie, inventaire et chat redessinés.
 
@@ -162,7 +163,6 @@ Les objets sont dans plusieurs onglets du mode créatif : un pour chaque domaine
 | `N` | Zoom de la mini-carte du GPS |
 | `H` | Capuche |
 | `F8` | Mettre ou enlever le couvre-chef |
-| `F9` | Compétences |
 | `Fin` | Régulateur de vitesse |
 | `Début` | Limiteur de vitesse |
 | `Inser` / `Suppr` | Vitesse du régulateur ou du limiteur : + ou - 5 km/h |

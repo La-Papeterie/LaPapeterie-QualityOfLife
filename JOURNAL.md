@@ -2,6 +2,15 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 22/12/2026 - Multimédia (branche `multimedia`, Yahiito, avec Claude) : muscles, appli Santé, visages, FaceTime
+
+- **Muscles** : 6 zones de 0 à 1, sauvegardées dans `multimedia_skills` (clés `muscles` et `sport_day` ajoutées, rien de perdu). Au plus 2,5 % par zone et par jour du calendrier, soit 40 jours. Force, Endurance et Agilité : 5 000 XP par jour. Vitesse : jambes + 10 %, 15 % au total avec l'Agilité. Valeurs dans `ServerSkills`. Envoyées à tous les clients, puis `Musculature.setClient`.
+- **Appli Santé** (`sante`) ajoutée d'office aux téléphones, anciens compris. Panneau de compétences en bas à droite, écran et touche F9 supprimés (la ligne de `TouchesParDefaut` aussi). L'icône micro de Simple Voice Chat passe dans le coin en bas à droite.
+- **Visages** : `Faces` dessine la tête PersoManager en texture (HUD, chat, cartes, sites ANTS). L'apparence d'un joueur loin ou déconnecté est demandée au serveur (`ServerLooks`, lue dans `playerdata/`, sans état civil).
+- **FaceTime** : pendant l'appel à l'écran, la caméra du jeu devient celle du téléphone (`CameraMixin`, priorité 1500). Image 176 x 352, 8 par seconde, 14 Ko au plus, envoyée au seul correspondant. Bras tendu chez les autres joueurs.
+- Compilé seulement. Rien n'a été testé en jeu, ni avec Iris, Sodium et BetterThirdPerson.
+- Attention : le serveur et les clients doivent avoir la même version.
+
 ## 21/12/2026 - Version 2.0.1 (Yahiito, avec Claude) : une touche par action
 
 - `J` et `K` servaient chacune à deux actions du mod, et aussi à MalisisDoors (verrouiller, toquer). Nouvelles touches par défaut : compétences `F9`, couvre-chef `F8`, régulateur `Fin`, limiteur `Début`, vitesse + et - `Inser` et `Suppr`.
