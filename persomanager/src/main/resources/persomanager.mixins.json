@@ -8,7 +8,14 @@
     "ServerPlayerMixin"
   ],
   "client": [
-    "PlayerRendererMixin"
+    "PlayerRendererMixin",
+    "ModelPartMixin",
+    "HumanoidModelMixin",
+    "PlayerModelMixin",
+    "LivingEntityRendererMixin",
+    "HumanoidArmorLayerMixin",
+    "CapeLayerMixin",
+    "ElytraLayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -28,14 +28,12 @@ public final class ClientModEvents implements ClientModInitializer {
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, ctx) -> {
             if (renderer instanceof PlayerRenderer r) {
                 helper.register(new HeadLayer<>(r));
-                helper.register(new BustLayer(r));
                 helper.register(new HairLayer(r));
                 helper.register(new MouthLayer<>(r));
                 helper.register(new ClothingLayer<>(r, ctx.getModelSet(), r.getModel().slim));
             } else if (type != EntityType.ARMOR_STAND && renderer.getModel() instanceof HumanoidModel) {
                 // Toutes les entités au modèle humanoïde (zombies, PNJ d'autres mods…)
                 LivingEntityRenderer lr = renderer;
-                helper.register(new BustLayer(lr));
                 helper.register(new HairLayer(lr));
                 helper.register(new ClothingLayer(lr, ctx.getModelSet(), false));
             }

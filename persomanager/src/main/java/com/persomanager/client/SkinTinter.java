@@ -23,7 +23,11 @@ public final class SkinTinter {
     private record Entry(String key, ResourceLocation tinted) {}
 
     static final int DEFAULT_TONE = 0xE0AC8A;
-    private static final Map<UUID, Entry> CACHE = new HashMap<>();
+    /** Relief des muscles repeint par paliers : la texture n'est refaite que lorsqu'une zone en change. */
+    private static final int MUSCLE_STEPS = 8;
+    /** Deux textures par joueur au plus : avec et sans sous-vêtements peints (le téléphone lit la première, le corps la seconde). */
+    private record Id(UUID player, int base) {}
+    private static final Map<Id, Entry> CACHE = new HashMap<>();
     private static int counter;
 
     private SkinTinter() {}
@@ -41,8 +45,14 @@ public final class SkinTinter {
 
     /** @return la texture générée, ou null si le skin d'origine n'est pas encore lisible. */
     public static ResourceLocation get(UUID player, ResourceLocation skin, CharacterData d, boolean slim) {
-        String key = (d.headMode == 0 ? skin.toString() : "") + "|" + d.looksKey() + "|" + slim;
-        Entry e = CACHE.get(player);
+        BodyShape m = Morph.muscles(player, d);
+        BodyShape relief = new BodyShape(step(m.arms), step(m.shoulders), step(m.pecs), step(m.back), step(m.legs), 0, d.bust, d.female(), 0);
+        StringBuilder k = new StringBuilder(d.headMode == 0 ? skin.toString() : "").append('|').append(d.looksKey()).append('|').append(slim);
+        if (relief.arms + relief.shoulders + relief.pecs + relief.back + relief.legs > 0)
+            for (int zone = BodyShape.BODY; zone <= BodyShape.LEFT_LEG; zone++) k.append('|').append(relief.key(zone));
+        String key = k.toString();
+        Id id = new Id(player, d.base);
+        Entry e = CACHE.get(id);
         if (e != null && e.key.equals(key)) return e.tinted;
 
         NativeImage img;
@@ -67,13 +77,21 @@ public final class SkinTinter {
             BodyBase.UNDERWEAR = BodyBase.BRA = BodyBase.DEFAULT_UW;
         }
 
+        NativeImage out = img;
+        BodyPaint.relief(relief, slim, img.getWidth() / 64, (x, y, light) -> {
+            int c = out.getPixelRGBA(x, y);
+            out.setPixelRGBA(x, y, (c & 0xFF000000) | (clamp(((c >> 16) & 255) / 255f * light) << 16) | (clamp(((c >> 8) & 255) / 255f * light) << 8) | clamp((c & 255) / 255f * light));
+        });
+
         Minecraft mc = Minecraft.getInstance();
         if (e != null) mc.getTextureManager().release(e.tinted);
         ResourceLocation rl = new ResourceLocation("persomanager", "tinted_skin/" + (counter++));
         mc.getTextureManager().register(rl, new DynamicTexture(img));
-        CACHE.put(player, new Entry(key, rl));
+        CACHE.put(id, new Entry(key, rl));
         return rl;
     }
+
+    private static float step(float v) { return Math.round(v * MUSCLE_STEPS) / (float) MUSCLE_STEPS; }
 
     public static void clear() {
         Minecraft mc = Minecraft.getInstance();
