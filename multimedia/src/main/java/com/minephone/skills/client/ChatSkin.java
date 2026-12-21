@@ -1,19 +1,19 @@
 package com.minephone.skills.client;
 
+import com.minephone.client.Faces;
 import com.minephone.client.Hd;
 import net.minecraft.client.GuiMessage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.PlayerFaceRenderer;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.regex.Pattern;
 
 import static com.minephone.skills.client.HudDraw.*;
@@ -29,8 +29,8 @@ public final class ChatSkin {
     public static final int LEADING = 2;
 
     /** Têtes déjà cherchées, par première ligne de message ; NONE = message sans joueur. */
-    private static final Map<GuiMessage.Line, ResourceLocation> HEADS = new IdentityHashMap<>();
-    private static final ResourceLocation NONE = new ResourceLocation("multimedia", "none");
+    private static final Map<GuiMessage.Line, UUID> HEADS = new IdentityHashMap<>();
+    private static final UUID NONE = net.minecraft.Util.NIL_UUID;
     private static GuiMessage.Line newest;
     private static long newestAt;
 
@@ -96,7 +96,10 @@ public final class ChatSkin {
 
     private static void sender(GuiGraphics g, GuiMessage.Line first, float x, float top, int lh, int a) {
         if (HEADS.size() > 400) HEADS.clear();
-        ResourceLocation head = HEADS.computeIfAbsent(first, ChatSkin::find);
+        // un nom de personnage vient d'arriver : on cherche à nouveau les auteurs inconnus
+        if (facesVersion != Faces.version()) HEADS.values().removeIf(u -> u == NONE);
+        facesVersion = Faces.version();
+        UUID head = HEADS.computeIfAbsent(first, ChatSkin::find);
         float hx = x - INDENT + 1, hy = top + (lh - 8) / 2f;
         if (head == NONE) {
             var tag = first.tag();
@@ -106,12 +109,14 @@ public final class ChatSkin {
         g.flush();
         com.mojang.blaze3d.systems.RenderSystem.enableBlend();
         g.setColor(1, 1, 1, a / 255f);
-        PlayerFaceRenderer.draw(g, head, Math.round(hx), Math.round(hy), 8);
+        Faces.draw(g, head, Math.round(hx) + 4, Math.round(hy) + 4, 8);
         g.setColor(1, 1, 1, 1);
     }
 
     /** Auteur : un joueur connecté dont le nom est suivi de près par « : », « > » ou « » ». */
-    private static ResourceLocation find(GuiMessage.Line line) {
+    private static int facesVersion;
+
+    private static UUID find(GuiMessage.Line line) {
         var net = Minecraft.getInstance().getConnection();
         if (net == null) return NONE;
         StringBuilder sb = new StringBuilder();
@@ -122,12 +127,15 @@ public final class ChatSkin {
         PlayerInfo best = null;
         int at = Integer.MAX_VALUE;
         for (PlayerInfo p : net.getOnlinePlayers()) {
-            var m = Pattern.compile("(?<!\\w)" + Pattern.quote(p.getProfile().getName()) + "(?!\\w)[^:>»]{0,16}[:>»]").matcher(sb);
+            var look = com.persomanager.CharacterStore.getClient(p.getProfile().getId());
+            String rp = look == null ? "" : look.rpName(); // le chat affiche le nom du personnage
+            String name = Pattern.quote(p.getProfile().getName()) + (rp.isBlank() ? "" : "|" + Pattern.quote(rp));
+            var m = Pattern.compile("(?<!\\w)(?:" + name + ")(?!\\w)[^:>»]{0,16}[:>»]").matcher(sb);
             if (m.find() && m.start() < at) {
                 at = m.start();
                 best = p;
             }
         }
-        return best == null ? NONE : best.getSkinLocation();
+        return best == null ? NONE : best.getProfile().getId();
     }
 }

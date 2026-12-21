@@ -276,16 +276,17 @@ public final class HeldPhoneScreen {
             Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels()); }
         @Override
         public void renderByItem(ItemStack stack, ItemDisplayContext ctx, PoseStack pose, MultiBufferSource buf, int light, int overlay) {
+            var me = Minecraft.getInstance().player;
+            boolean own = ctx.firstPerson() || me != null && (stack == me.getMainHandItem() || stack == me.getOffhandItem());
+            boolean third = ctx == ItemDisplayContext.THIRD_PERSON_LEFT_HAND || ctx == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND;
+            if (own && third && FaceTime.on()) return; // l'objectif, c'est lui : il ne se filme pas
             var ir = Minecraft.getInstance().getItemRenderer();
             BakedModel shown = ir.getModel(stack, null, null, 0);
             BakedModel orig = ORIGINAL.getOrDefault(shown, shown);
             // Modèle JSON simple : une passe, type de rendu par défaut de l'objet (comme Forge)
             ir.renderModelLists(orig, stack, light, overlay, pose, buf.getBuffer(ItemBlockRenderTypes.getRenderType(stack, true)));
-            boolean hand = ctx.firstPerson() || ctx == ItemDisplayContext.THIRD_PERSON_LEFT_HAND || ctx == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND;
-            if (!hand) return;
+            if (!ctx.firstPerson() && !third) return;
             // Téléphone du joueur local (1re ou 3e personne) ou celui d'un autre joueur
-            var me = Minecraft.getInstance().player;
-            boolean own = ctx.firstPerson() || me != null && (stack == me.getMainHandItem() || stack == me.getOffhandItem());
             int i = own ? 0 : 1;
             // Autre joueur : son vrai écran reçu du serveur en qualité Réaliste, sinon un écran neutre (repli léger)
             ResourceLocation tex = own ? null : remoteTex(stack);

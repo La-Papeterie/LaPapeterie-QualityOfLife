@@ -21,8 +21,6 @@ public final class ClientSetup implements ClientModInitializer {
     public static final KeyMapping OPEN = new KeyMapping("key.multimedia.open", InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_Y, "key.categories.minephone");
     /** Zoom de la mini-carte du GPS (3 niveaux). */
-    public static final KeyMapping SKILLS = new KeyMapping("key.multimedia.skills", InputConstants.Type.KEYSYM,
-            org.lwjgl.glfw.GLFW.GLFW_KEY_F9, "key.categories.minephone");
     public static final KeyMapping MINIMAP_ZOOM = new KeyMapping("key.multimedia.minimap_zoom", InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_N, "key.categories.minephone");
 
@@ -41,14 +39,12 @@ public final class ClientSetup implements ClientModInitializer {
     public void onInitializeClient() {
         KeyBindingHelper.registerKeyBinding(OPEN);
         KeyBindingHelper.registerKeyBinding(MINIMAP_ZOOM);
-        KeyBindingHelper.registerKeyBinding(SKILLS);
         // cases Trinkets sombres : au-dessus des ressources des mods, d'où le pack intégré
         net.fabricmc.fabric.api.resource.ResourceManagerHelper.registerBuiltinResourcePack(new net.minecraft.resources.ResourceLocation("multimedia", "hud"),
                 net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("multimedia").orElseThrow(), net.fabricmc.fabric.api.resource.ResourcePackActivationType.ALWAYS_ENABLED);
         net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlocks(net.minecraft.client.renderer.RenderType.cutout(),
                 com.minephone.skills.Skills.LED_HEX.get(), com.minephone.skills.Skills.LED_SPOT.get());
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-            while (SKILLS.consumeClick()) if (mc.screen == null) mc.setScreen(new com.minephone.skills.client.SkillsScreen());
             if (mc.screen == null) com.minephone.skills.client.GymInput.tick(mc);
         });
         net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(com.minephone.skills.Skills.GYM_BE.get(), com.minephone.skills.client.GymRenderer::new);
@@ -95,6 +91,7 @@ public final class ClientSetup implements ClientModInitializer {
             ducked = duck;
             BackgroundMedia.applyVolumeAll();
         }
+        if (volTick % 5 == 0) Faces.tick();
         if (volTick % 5 == 0) Gps.tick();
         ClientBt.tick();
         Lumi.tick();
@@ -138,7 +135,10 @@ public final class ClientSetup implements ClientModInitializer {
     }
 
     // Appelés par les mixins (com.minephone.mixin).
-    public static void frameStart() { CameraMode.frameStart(); }
+    public static void frameStart() {
+        CameraMode.frameStart();
+        FaceTime.frameStart();
+    }
     public static void frameEnd() { CameraMode.frameEnd(); }
     public static void guiPre() { CameraMode.guiPre(); }
 
@@ -150,7 +150,7 @@ public final class ClientSetup implements ClientModInitializer {
     }
 
     public static double fov(double fov) {
-        return CameraMode.active && CameraMode.zoom > 1f ? fov / CameraMode.zoom : fov;
+        return CameraMode.active && CameraMode.zoom > 1f ? fov / CameraMode.zoom : FaceTime.fov(fov);
     }
 
     /** true = molette consommée. */
@@ -186,6 +186,9 @@ public final class ClientSetup implements ClientModInitializer {
         AirPods.reset();
         GameNet.reset();
         CameraMode.active = false;
+        Faces.reset();
+        FaceTime.reset();
+        fr.lapapeterie.qualityoflife.Musculature.clearClient();
         ClientPhone.callState = "";
         ClientPhone.id = null;
         ClientPhone.unlocked = false;

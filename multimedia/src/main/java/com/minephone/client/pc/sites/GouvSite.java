@@ -180,11 +180,7 @@ public class GouvSite implements BrowserWin.Site {
         g.fill(px, py, px + ps, py + ps * 5 / 4, 0xFFEFE4E8);
         var mc = Minecraft.getInstance();
         if (mc.player != null) {
-            var skin = mc.player.getSkinTextureLocation();
-            if (pm.hasUUID("owner") && mc.getConnection() != null) {
-                var info = mc.getConnection().getPlayerInfo(pm.getUUID("owner"));
-                if (info != null) skin = info.getSkinLocation();
-            }
+            var skin = com.minephone.client.Faces.vanilla(owner(pm));
             int fs = ps * 3 / 4, fx = px + (ps - fs) / 2, fy = py + 4;
             if (!portrait(g, pm, fx, fy, fs)) {
                 g.blit(skin, fx, fy, fs, fs, 8, 8, 8, 8, 64, 64);
@@ -218,18 +214,14 @@ public class GouvSite implements BrowserWin.Site {
         return y + h;
     }
 
-    /** Photo du personnage PersoManager du titulaire ; false sans PersoManager ou s'il n'a jamais été vu. */
+    /** Titulaire de la carte (le joueur local si elle n'en a pas). */
+    private static java.util.UUID owner(CompoundTag card) {
+        return card.hasUUID("owner") ? card.getUUID("owner") : Minecraft.getInstance().player.getUUID();
+    }
+
+    /** Photo du personnage PersoManager du titulaire ; false s'il n'a pas de personnage. */
     private static boolean portrait(GuiGraphics g, CompoundTag card, int x, int y, int size) {
-        if (!com.minephone.Plat.loaded("persomanager")) return false;
-        var mc = Minecraft.getInstance();
-        java.util.UUID owner = card.hasUUID("owner") ? card.getUUID("owner") : mc.player.getUUID();
-        try {
-            return (Boolean) Class.forName("com.persomanager.client.PersoClientApi")
-                    .getMethod("portrait", GuiGraphics.class, java.util.UUID.class, float.class, float.class, float.class)
-                    .invoke(null, g, owner, x + size / 2f, y + size * 0.625f, size * 0.75f);
-        } catch (ReflectiveOperationException e) {
-            return false; // PersoManager trop ancien
-        }
+        return com.minephone.client.Faces.drawPerso(g, owner(card), x + size / 2f, y + size * 0.625f, size * 0.75f);
     }
 
     /** Carte d'identité dessinée (avec la tête du skin du joueur). */
@@ -246,11 +238,7 @@ public class GouvSite implements BrowserWin.Site {
         g.fill(px, py, px + ps, py + ps * 5 / 4, 0xFFDDE3EA);
         var p = Minecraft.getInstance().player;
         if (p != null) {
-            var skin = p.getSkinTextureLocation();
-            if (id.hasUUID("owner") && Minecraft.getInstance().getConnection() != null) {
-                var info = Minecraft.getInstance().getConnection().getPlayerInfo(id.getUUID("owner"));
-                if (info != null) skin = info.getSkinLocation();
-            }
+            var skin = com.minephone.client.Faces.vanilla(owner(id));
             int fs = ps * 3 / 4, fx = px + (ps - fs) / 2, fy = py + 4;
             if (!portrait(g, id, fx, fy, fs)) {
                 g.blit(skin, fx, fy, fs, fs, 8, 8, 8, 8, 64, 64);

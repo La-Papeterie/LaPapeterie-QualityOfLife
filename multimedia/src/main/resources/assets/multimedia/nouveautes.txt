@@ -1,4 +1,5 @@
 - MineTravail, nouvelle appli du Store : offres d'emploi, candidatures et suivi de tes réponses.
 - Ton métier s'affiche devant ton pseudo, et ton salaire est versé sur ton compte.
 - Texte de tout le téléphone mieux espacé (« le joueur » ne se colle plus en « lejoueur »).
-- Nouveau HUD autour du téléphone : portrait, vie, faim, soif, envie pressante et 5 compétences (touche F9).
+- Santé, nouvelle appli installée d'office : tes muscles, ton cardio, tes compétences et ta limite du jour.
+- FaceTime en vrai : ton correspondant voit ce que filme ton téléphone. Touche ta vignette pour retourner la caméra, glisse sur l'image pour viser.

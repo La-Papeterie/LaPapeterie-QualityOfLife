@@ -17,7 +17,6 @@ import net.minecraft.client.Minecraft;
  */
 public final class TouchesParDefaut implements ClientModInitializer {
     private static final Map<String, String> ANCIENNES = Map.of(
-            "key.multimedia.skills", "key.keyboard.k",
             "key.persomanager.cap", "key.keyboard.j",
             "key.lapapeterie_vehicules.cruise", "key.keyboard.j",
             "key.lapapeterie_vehicules.limit", "key.keyboard.k",

@@ -3,7 +3,7 @@ package com.minephone.compat;
 import com.minephone.skills.client.SkillHud;
 import de.maxhenkel.voicechat.VoicechatClient;
 
-/** Icône micro de Simple Voice Chat : par défaut en bas à gauche, sous notre HUD ; elle est dessinée près des compétences. */
+/** Icône micro de Simple Voice Chat : par défaut en bas à gauche, sous notre HUD ; elle est dessinée en bas à droite. */
 public final class VoiceHud {
     private VoiceHud() {}
 
@@ -14,7 +14,7 @@ public final class VoiceHud {
     }
 
     public static int x(int x) {
-        return covered() ? -Math.round(127 * SkillHud.zoom()) : x;
+        return covered() ? -6 : x;
     }
 
     public static int y(int y) {

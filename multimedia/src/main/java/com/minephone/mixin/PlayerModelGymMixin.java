@@ -18,7 +18,7 @@ public class PlayerModelGymMixin {
         // le modèle est partagé par tous les joueurs : longueurs remises à zéro à chaque fois
         for (ModelPart part : new ModelPart[]{m.rightArm, m.leftArm, m.rightLeg, m.leftLeg, m.rightSleeve, m.leftSleeve, m.rightPants, m.leftPants})
             part.yScale = 1;
-        if (!GymAnim.apply(m, e, age)) return;
+        if (!GymAnim.apply(m, e, age) && !com.minephone.client.FaceTime.pose(m, e)) return;
         copy(m.rightSleeve, m.rightArm);
         copy(m.leftSleeve, m.leftArm);
         copy(m.rightPants, m.rightLeg);

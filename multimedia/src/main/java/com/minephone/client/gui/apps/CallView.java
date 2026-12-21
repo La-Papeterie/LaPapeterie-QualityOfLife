@@ -2,6 +2,7 @@ package com.minephone.client.gui.apps;
 
 import com.minephone.MinePhone;
 import com.minephone.client.ClientPhone;
+import com.minephone.client.FaceTime;
 import com.minephone.client.VoiceClient;
 import com.minephone.client.gui.App;
 import com.minephone.client.gui.Ui;
@@ -14,14 +15,15 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.UUID;
 
 /**
- * Écran d'appel : entrant, sortant, en cours. Appel audio ou FaceTime : en FaceTime, la « caméra frontale »
- * montre le correspondant de face, son téléphone à la main, et soi-même en vignette.
+ * Écran d'appel : entrant, sortant, en cours. Appel audio ou FaceTime : en FaceTime, l'image vient du
+ * téléphone du correspondant ({@link FaceTime}), avec la nôtre en vignette. Sans image, on le montre en 3D, de face.
  */
 public class CallView extends App {
     private static RemotePlayer peerModel;
@@ -112,8 +114,10 @@ public class CallView extends App {
         g.fillGradient(x, vy, x + w, vy + vh * 2 / 3, 0xFF6E8FB8, 0xFFB9C9DA);
         g.fillGradient(x, vy + vh * 2 / 3, x + w, vy + vh, 0xFF8C7A62, 0xFF4E4234);
         AbstractClientPlayer main = st.equals("active") ? peer() : mc.player;
+        ResourceLocation live = st.equals("active") ? FaceTime.peerImage() : null;
         os.pushClip(g, x, vy, x + w, vy + vh);
-        if (main != null) camera(g, main, x + w / 2, vy + 12, vh * 0.42f, pt);
+        if (live != null) FaceTime.draw(g, live, x, vy, w, vh, false);
+        else if (main != null) camera(g, main, x + w / 2, vy + 12, vh * 0.42f, pt);
         else Ui.centered(g, "Connexion vidéo…", x + w / 2, vy + vh / 2, 0xFFFFFFFF);
         os.popClip(g);
         // Bandeau du haut
@@ -121,14 +125,23 @@ public class CallView extends App {
         Ui.scaled(g, Ui.clip(font, ClientPhone.callName(), (int) ((w - 70) / 1.2f)), x + 8, y + TOP + 18, 1.2f, 0xFFFFFFFF, false);
         String sub = st.equals("active") ? "FaceTime · " + Ui.duration(System.currentTimeMillis() - ClientPhone.callSince) : "FaceTime…";
         Ui.scaled(g, sub, x + 8, y + TOP + 31, 0.75f, 0xFFE0E0E0, false);
+        String cam = !st.equals("active") ? "" : live == null ? "Caméra en pause" : FaceTime.peerFront() ? "" : "Caméra arrière";
+        if (!cam.isEmpty()) Ui.scaled(g, cam, x + 8, y + TOP + 40, 0.75f, 0xFFFFD60A, false);
         // Vignette : soi-même
         if (st.equals("active") && mc.player != null) {
             int pw = w / 3, ph = pw * 4 / 3, px = x + w - pw - 6, py = y + TOP + 4;
             Ui.roundRect(g, px - 1, py - 1, pw + 2, ph + 2, 6, 0xFFFFFFFF);
             g.fillGradient(px, py, px + pw, py + ph, 0xFF7E9CC4, 0xFF4E4234);
             os.pushClip(g, px, py, px + pw, py + ph);
-            camera(g, mc.player, px + pw / 2, py + 4, ph * 0.42f, pt);
+            ResourceLocation self = FaceTime.selfImage();
+            if (self != null) FaceTime.draw(g, self, px, py, pw, ph, FaceTime.front);
+            else camera(g, mc.player, px + pw / 2, py + 4, ph * 0.42f, pt);
             os.popClip(g);
+            // Retourner la caméra : bouton posé sur la vignette, comme sur iPhone
+            int fx = px + pw - 9, fy = py + ph - 9;
+            Ui.circle(g, fx, fy, 7, 0xB0000000);
+            Ui.scaled(g, "⟲", fx, fy - 5, 1.1f, 0xFFFFFFFF, true);
+            os.hit(px, py, pw, ph, FaceTime::flip);
         }
         // Barre de commandes
         int bs = Math.min(28, w / 6);

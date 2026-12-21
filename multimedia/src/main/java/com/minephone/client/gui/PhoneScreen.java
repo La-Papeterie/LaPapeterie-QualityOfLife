@@ -230,6 +230,11 @@ public class PhoneScreen extends Screen {
         mode = "app";
     }
 
+    /** L'appel occupe l'écran (ni réduit, ni terminé). */
+    public boolean callShown() {
+        return !ClientPhone.callState.isEmpty() && !callHidden;
+    }
+
     public void home() {
         if (app != null) app.close();
         app = null;
@@ -1223,6 +1228,10 @@ public class PhoneScreen extends Screen {
 
     private boolean mouseDragged0(double mx, double my, int button, double dx, double dy) {
         dragButton = button;
+        if (com.minephone.client.FaceTime.on()) {
+            com.minephone.client.FaceTime.turn(dx, dy);
+            return true;
+        }
         if (swipeKey != null) {
             int off = (int) Math.max(-60, Math.min(0, swipeBase + mx - swipeStartX));
             if (Math.abs(mx - swipeStartX) > 3) swipeMoved = true;

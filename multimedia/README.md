@@ -9,7 +9,7 @@
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-DBD0B4)
 ![Java](https://img.shields.io/badge/Java-17-007396)
-![Version](https://img.shields.io/badge/version-1.1.0-6C5CE7)
+![Version](https://img.shields.io/badge/version-1.2.0-6C5CE7)
 ![Licence](https://img.shields.io/badge/licence-All%20Rights%20Reserved-lightgrey)
 
 </div>
@@ -153,10 +153,12 @@ Les enceintes de club (boomer et tweeter) ont leurs propres textures `speaker_co
 - Le métier s'affiche devant le pseudo (« #Policier - pseudo ») et le salaire est versé sur le compte bancaire pour chaque jour travaillé.
 
 ### 💪 Compétences, sport et HUD
-- **5 compétences** de 0 à 100 : Force, Endurance, Intelligence, Sociabilité et Agilité, gagnées en pratiquant. Détail et bonus avec la touche **F9**.
+- **5 compétences** de 0 à 100 : Force, Endurance, Intelligence, Sociabilité et Agilité, gagnées en pratiquant. Force, Endurance et Agilité sont limitées à 5 000 XP par jour du calendrier.
+- **Muscles** : bras, épaules, pectoraux, dos, jambes et fessiers partent de 0. Chaque exercice ne développe que ses zones (banc : pectoraux et bras ; tractions : dos et bras ; haltères : bras et épaules ; sac : épaules et bras ; tapis et course : jambes et fessiers). 2,5 % par zone et par jour du calendrier au plus, donc 40 jours pour le maximum. Les jambes donnent jusqu'à 10 % de vitesse, 15 % au total avec l'Agilité.
+- **Appli Santé**, présente sur tous les téléphones : activité du jour et ce qu'il reste avant la limite, muscles par zone, cardio et compétences.
 - **Salle de sport** (onglet Sport) : tapis de course, sac de frappe, banc de musculation, barre de traction et haltères, avec animations du personnage. Les touches s'affichent à l'écran.
 - **Livres de savoir**, pupitre et toilettes (onglet Compétence). **Soif** et **envie pressante** s'ajoutent à la faim.
-- **HUD** : portrait, vie, armure, faim, soif, envie pressante et compétences. La barre d'inventaire, l'inventaire du joueur (grand aperçu du skin) et le chat sont au même style.
+- **HUD** : portrait du personnage PersoManager, vie, armure, faim, soif et envie pressante. La barre d'inventaire, l'inventaire du joueur (grand aperçu du skin) et le chat sont au même style.
 
 ### 🎬 Cinéma, télévision et soirées
 

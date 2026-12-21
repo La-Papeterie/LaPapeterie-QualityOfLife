@@ -18,8 +18,8 @@ Un seul mod, un seul jar. Il réunit cinq mods La Papeterie, qui n'existent plus
 
 | Module | En bref | Version | Guide complet |
 |---|---|---|---|
-| 📱 **Multimédia and More** | Téléphones, ordinateurs, télévisions, cinéma, boîte de nuit, métiers, compétences et sport | 1.1.0 | [multimedia](multimedia/README.md) |
-| 🧍 **PersoManager** | Création du personnage, coiffures, vêtements, armoire et boutiques | 1.10.5 | [persomanager](persomanager/README.md) |
+| 📱 **Multimédia and More** | Téléphones, ordinateurs, télévisions, cinéma, boîte de nuit, métiers, compétences et sport | 1.2.0 | [multimedia](multimedia/README.md) |
+| 🧍 **PersoManager** | Création du personnage, coiffures, vêtements, armoire et boutiques | 1.11.0 | [persomanager](persomanager/README.md) |
 | 💶 **Économie** | Euros, comptes, cartes bancaires, distributeurs et magasins | 1.6.5 | [economie](economie/README.md) |
 | 🚗 **Véhicules** | Stations-service, radars, amendes et cartes grises pour Immersive Vehicles | 1.9.1 | [vehicules](vehicules/README.md) |
 | 🕰️ **Temps** | Durée des journées, saisons, météo et calendrier | 1.0.4 | [temps](temps/README.md) |
@@ -58,6 +58,7 @@ Un seul mod, un seul jar. Il réunit cinq mods La Papeterie, qui n'existent plus
 
 **Compétences et sport**
 - Cinq compétences de 0 à 100 : Force, Endurance, Intelligence, Sociabilité et Agilité.
+- Six zones musculaires qui se développent selon l'exercice, avec une limite par jour. Tout se suit dans l'appli **Santé** du téléphone.
 - Salle de sport : tapis de course, sac de frappe, banc de musculation, barre de traction, haltères.
 - Livres de savoir, pupitre, soif et envie pressante. Barres de vie, inventaire et chat redessinés.
 
@@ -162,7 +163,6 @@ Les objets sont dans plusieurs onglets du mode créatif : un pour chaque domaine
 | `N` | Zoom de la mini-carte du GPS |
 | `H` | Capuche |
 | `F8` | Mettre ou enlever le couvre-chef |
-| `F9` | Compétences |
 | `Fin` | Régulateur de vitesse |
 | `Début` | Limiteur de vitesse |
 | `Inser` / `Suppr` | Vitesse du régulateur ou du limiteur : + ou - 5 km/h |

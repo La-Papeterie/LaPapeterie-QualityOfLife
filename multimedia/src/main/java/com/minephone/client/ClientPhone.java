@@ -452,6 +452,9 @@ public final class ClientPhone {
             case "eco" -> ClientEco.update(t);
             case "wx_zones" -> ClientWeather.receive(t);
             case "airpods" -> AirPods.handle(t);
+            case "ft_frame" -> FaceTime.receive(t);
+            case "ft_states" -> FaceTime.states(t);
+            case "look" -> Faces.receive(t);
             case "held_screen" -> HeldPhoneScreen.remote(t.getUUID("p"), t.getByteArray("img"));
             case "store_reviews" -> {
                 storeAvgs = t.getCompound("avgs");
@@ -475,7 +478,7 @@ public final class ClientPhone {
             case "eco_msg" -> ClientEco.message(t.getString("app").isEmpty() ? "bank" : t.getString("app"), t.getString("text"));
             case "biz" -> ClientBiz.update(t);
             case "jobs" -> ClientJobs.update(t);
-            case "skills", "gym_states" -> com.minephone.skills.client.ClientSkills.receive(a, t);
+            case "skills", "muscles", "gym_states" -> com.minephone.skills.client.ClientSkills.receive(a, t);
             case "job_tags" -> {
                 com.minephone.JobTags.CLIENT.clear();
                 CompoundTag m = t.getCompound("tags");

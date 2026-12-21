@@ -1,5 +1,6 @@
 package com.minephone.skills;
 
+import fr.lapapeterie.qualityoflife.Musculature.Zone;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -46,6 +47,8 @@ public class DumbbellItem extends Item {
         int used = 72000 - left;
         if (used % 40 == 39) {
             ServerSkills.gain(p, Skill.FORCE, 2);
+            ServerSkills.train(p, Zone.BRAS, 2);
+            ServerSkills.train(p, Zone.EPAULES, 1.5);
             p.causeFoodExhaustion(0.2f);
             level.playSound(null, p.blockPosition(), SoundEvents.ARMOR_EQUIP_IRON, SoundSource.PLAYERS, 0.3f, 1.6f);
         }
@@ -53,6 +56,6 @@ public class DumbbellItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack s, @Nullable Level level, List<Component> tip, TooltipFlag f) {
-        tip.add(Component.literal("Clic droit maintenu : flexions (+Force)").withStyle(ChatFormatting.GRAY));
+        tip.add(Component.literal("Clic droit maintenu : flexions (bras et épaules)").withStyle(ChatFormatting.GRAY));
     }
 }

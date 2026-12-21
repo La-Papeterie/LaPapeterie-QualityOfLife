@@ -1,6 +1,7 @@
 package com.minephone.skills;
 
 import com.minephone.network.Net;
+import fr.lapapeterie.qualityoflife.Musculature.Zone;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -70,7 +71,10 @@ public final class ServerSkills {
             CHAT_CD.put(p.getUUID(), now);
             gain(p, Skill.SOCIABILITE, 3);
         });
-        net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> stopGym(h.player, false));
+        net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> {
+            stopGym(h.player, false);
+            SENT.remove(h.player.getUUID());
+        });
         net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((old, p, alive) -> {
             if (alive) return; // retour de l'End
             CompoundTag data = SkillData.get(p.server).of(p.getUUID());
@@ -81,12 +85,77 @@ public final class ServerSkills {
 
     public static void gain(ServerPlayer p, Skill s, double amount) {
         if (amount <= 0) return;
+        if (s.sport()) {
+            CompoundTag day = today(p);
+            amount = Math.min(amount, DAY_XP - day.getDouble(s.key()));
+            if (amount <= 0) return;
+            day.putDouble(s.key(), day.getDouble(s.key()) + amount);
+        }
         int up = SkillData.get(p.server).add(p.getUUID(), s, amount);
         if (up > 0) {
             p.displayClientMessage(Component.literal("⬆ " + s.label + " : niveau " + up).withStyle(ChatFormatting.GOLD), true);
             p.level().playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.12f, 1.4f);
             applyBonuses(p);
         }
+    }
+
+    // ------------------------------------------------ muscles
+
+    /** Limite par jour du calendrier du monde : XP d'une compétence sportive, et points d'une zone du corps. */
+    public static final double DAY_XP = 5000, DAY_POINTS = 100;
+    /** Ce que vaut une journée complète sur une zone : 40 jours du calendrier pour le maximum (48 h de jeu à 72 min par jour). */
+    private static final double DAY_MUSCLE = 0.025;
+    /** Vitesse en plus : jambes au maximum, et total avec l'Agilité. */
+    private static final double LEGS_SPEED = 0.10, MAX_SPEED = 0.15;
+    private static final Map<UUID, int[]> SENT = new HashMap<>();
+
+    private static CompoundTag today(ServerPlayer p) {
+        return SkillData.get(p.server).today(p.getUUID(), fr.lapapeterie.temps.WorldCalendar.today(p.server.overworld()).index());
+    }
+
+    /** Fait travailler une zone du corps : {@link #DAY_POINTS} points par jour au plus. */
+    public static void train(ServerPlayer p, Zone z, double points) {
+        CompoundTag day = today(p);
+        String k = SkillData.key(z);
+        double done = day.getDouble(k), add = Math.min(points, DAY_POINTS - done);
+        SkillData d = SkillData.get(p.server);
+        if (add <= 0 || d.muscle(p.getUUID(), z) >= 1) return;
+        day.putDouble(k, done + add);
+        d.addMuscle(p.getUUID(), z, add / DAY_POINTS * DAY_MUSCLE);
+        if (done + add >= DAY_POINTS)
+            p.displayClientMessage(Component.literal(label(z) + " : limite du jour atteinte, reviens demain").withStyle(ChatFormatting.GREEN), true);
+        int[] now = percent(p);
+        if (!java.util.Arrays.equals(now, SENT.get(p.getUUID()))) {
+            SENT.put(p.getUUID(), now);
+            for (ServerPlayer o : p.server.getPlayerList().getPlayers()) sendMuscles(o, java.util.List.of(p));
+        }
+    }
+
+    public static String label(Zone z) {
+        return switch (z) {
+            case BRAS -> "Bras";
+            case EPAULES -> "Épaules";
+            case PECTORAUX -> "Pectoraux";
+            case DOS -> "Dos";
+            case JAMBES -> "Jambes";
+            case FESSIERS -> "Fessiers";
+        };
+    }
+
+    /** Valeurs d'un joueur en centièmes : on ne prévient les clients que quand le corps change vraiment. */
+    private static int[] percent(ServerPlayer p) {
+        Zone[] zones = Zone.values();
+        int[] v = new int[zones.length];
+        for (int i = 0; i < v.length; i++) v[i] = Math.round(SkillData.get(p.server).muscle(p.getUUID(), zones[i]) * 100);
+        return v;
+    }
+
+    private static void sendMuscles(ServerPlayer to, java.util.Collection<ServerPlayer> of) {
+        CompoundTag t = new CompoundTag(), m = new CompoundTag();
+        t.putString("a", "muscles");
+        for (ServerPlayer p : of) m.putIntArray(p.getUUID().toString(), percent(p));
+        t.put("m", m);
+        Net.toPlayer(to, t);
     }
 
     public static int level(ServerPlayer p, Skill s) {
@@ -109,7 +178,13 @@ public final class ServerSkills {
             SkillData d = SkillData.get(s);
             CompoundTag data = d.of(p.getUUID());
             // gains passifs
-            if (p.isSprinting() && g == null) gain(p, Skill.ENDURANCE, 1);
+            if (p.isSprinting() && g == null) {
+                gain(p, Skill.ENDURANCE, 1);
+                if (!p.isSwimming() && !p.isPassenger() && !p.isFallFlying()) {
+                    train(p, Zone.JAMBES, 0.4);
+                    train(p, Zone.FESSIERS, 0.3);
+                }
+            }
             if (p.isSwimming()) gain(p, Skill.AGILITE, 0.8);
             int jumps = p.getStats().getValue(Stats.CUSTOM.get(Stats.JUMP));
             Integer last = JUMPS.put(p.getUUID(), jumps);
@@ -172,8 +247,13 @@ public final class ServerSkills {
 
     static void applyBonuses(ServerPlayer p) {
         set(p.getAttribute(Attributes.ATTACK_DAMAGE), ATK, "Force", level(p, Skill.FORCE) * 0.03, AttributeModifier.Operation.ADDITION);
-        set(p.getAttribute(Attributes.MOVEMENT_SPEED), SPD, "Agilité", level(p, Skill.AGILITE) * 0.0008, AttributeModifier.Operation.MULTIPLY_BASE);
+        set(p.getAttribute(Attributes.MOVEMENT_SPEED), SPD, "Agilité", speed(p), AttributeModifier.Operation.MULTIPLY_BASE);
         set(p.getAttribute(Attributes.MAX_HEALTH), HP, "Endurance", Math.floor(level(p, Skill.ENDURANCE) / 10.0) * 2, AttributeModifier.Operation.ADDITION);
+    }
+
+    /** Vitesse en plus (0,15 = 15 %) : Agilité et jambes. */
+    private static double speed(ServerPlayer p) {
+        return Math.min(MAX_SPEED, level(p, Skill.AGILITE) * 0.0008 + SkillData.get(p.server).muscle(p.getUUID(), Zone.JAMBES) * LEGS_SPEED);
     }
 
     private static void set(AttributeInstance a, UUID id, String name, double v, AttributeModifier.Operation op) {
@@ -231,8 +311,12 @@ public final class ServerSkills {
             if (g.type.equals("pullup")) {
                 gain(p, Skill.FORCE, 5);
                 gain(p, Skill.AGILITE, 3);
+                train(p, Zone.DOS, 2);
+                train(p, Zone.BRAS, 1);
             } else {
                 gain(p, Skill.FORCE, 6);
+                train(p, Zone.PECTORAUX, 2);
+                train(p, Zone.BRAS, 1);
                 p.level().playSound(null, g.pos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.5f, 0.7f);
             }
             p.causeFoodExhaustion(0.5f);
@@ -243,6 +327,8 @@ public final class ServerSkills {
             g.left = t.getBoolean("left");
             g.count++;
             gain(p, Skill.FORCE, 1.2);
+            train(p, Zone.EPAULES, 0.5);
+            train(p, Zone.BRAS, 0.35);
             p.level().playSound(null, g.pos, SoundEvents.WOOL_HIT, SoundSource.BLOCKS, 1f, 0.6f + p.getRandom().nextFloat() * 0.25f);
             p.level().playSound(null, g.pos, SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.35f, 0.8f);
             p.causeFoodExhaustion(0.15f);
@@ -266,6 +352,8 @@ public final class ServerSkills {
         p.fallDistance = 0;
         if (g.type.equals("treadmill") && (t - g.start) % 20 == 19 && g.phase > 0.05f) {
             gain(p, Skill.ENDURANCE, 6 * g.phase);
+            train(p, Zone.JAMBES, 0.6 * g.phase);
+            train(p, Zone.FESSIERS, 0.5 * g.phase);
             p.causeFoodExhaustion(0.4f * g.phase);
             g.count++;
         }
@@ -298,6 +386,11 @@ public final class ServerSkills {
     public static void join(ServerPlayer p) {
         if (!GYM.containsKey(p.getUUID())) p.setNoGravity(false); // séance coupée par un arrêt du serveur
         broadcast(p.server);
+        SENT.put(p.getUUID(), percent(p));
+        var all = new java.util.LinkedHashSet<>(p.server.getPlayerList().getPlayers());
+        all.add(p); // pas encore dans la liste au moment de la connexion
+        sendMuscles(p, all);
+        for (ServerPlayer o : all) if (o != p) sendMuscles(o, java.util.List.of(p));
         applyBonuses(p);
         sync(p);
     }
@@ -309,6 +402,11 @@ public final class ServerSkills {
         t.put("xp", data.getCompound("xp").copy());
         t.putFloat("thirst", data.getFloat("thirst"));
         t.putFloat("bladder", data.getFloat("bladder"));
+        t.put("muscles", data.getCompound("muscles").copy());
+        t.put("day", today(p).copy());
+        t.putDouble("day_xp", DAY_XP);
+        t.putDouble("day_points", DAY_POINTS);
+        t.putDouble("speed", speed(p));
         t.putInt("books", data.getList("books", 8).size());
         Net.toPlayer(p, t);
     }

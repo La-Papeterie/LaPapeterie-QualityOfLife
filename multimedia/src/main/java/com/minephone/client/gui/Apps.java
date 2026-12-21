@@ -51,6 +51,7 @@ public final class Apps {
                 "Jeux", 3.9f, false, com.minephone.client.gui.apps.games.MorpionApp::new);
         add("envol", "Envol", "Pixel Studio", "Tape pour voler entre les tuyaux. Combien de points ?", "Jeux", 15.4f, false, FlyApp::new);
         add("calendrier", "Calendrier", "Apple", "La date du monde, les mois et tes événements.", "Productivité", 0, true, CalendarApp::new);
+        add("sante", "Santé", "Apple", "Tes muscles, ton cardio, tes compétences et ta limite du jour.", "Forme", 0, true, com.minephone.skills.client.HealthApp::new);
         add("meteo", "Météo", "Apple", "La météo de ton monde Minecraft.", "Utilitaires", 6.3f, false, WeatherApp::new);
         add("gps", "GPS", "MineMaps", "Itinéraire jusqu'à des coordonnées : durée, distance, heure d'arrivée et guidage vocal.",
                 "Navigation", 54.7f, false, GpsApp::new);
@@ -264,6 +265,19 @@ public final class Apps {
                 g.fill(cx - rr, cy, cx, cy + rr, 0xFFF4B400);
                 Ui.circle(g, cx, cy, (int) (6 * k), 0xFFFFFFFF);
                 Ui.circle(g, cx, cy, (int) (4 * k), 0xFF4285F4);
+            }
+            case "sante" -> {
+                Ui.roundRect(g, x, y, s, s, r, 0xFFFFFFFF);
+                // cœur : deux disques et une pointe
+                int hc = 0xFFFF2D55, hr = Math.max(2, Math.round(5 * k));
+                int hx = x + s / 2, hy = y + Math.round(13 * k);
+                Ui.circle(g, hx - Math.round(4.4f * k), hy, hr, hc);
+                Ui.circle(g, hx + Math.round(4.4f * k), hy, hr, hc);
+                int n = Math.round(11 * k), top = hy + Math.round(2 * k);
+                for (int i = 0; i <= n; i++) {
+                    int half = Math.round((n - i) * 8.6f * k / n);
+                    g.fill(hx - half, top + i, hx + half + 1, top + i + 1, hc);
+                }
             }
             case "meteo" -> {
                 Ui.roundRectV(g, x, y, s, s, r, 0xFF4FA3F7, 0xFF1D6FD6);
