@@ -31,7 +31,7 @@ public class HealthApp extends App {
     public void render(GuiGraphics g, int mx, int my, float pt) {
         float old = HudDraw.zoom;
         HudDraw.zoom = Math.max(0.1f, g.pose().last().pose().m00()); // le téléphone est agrandi : bords et texte nets
-        g.fill(x, y, x + w, y + h, Ui.dark() ? 0xFF000000 : 0xFFF2F2F7);
+        g.fill(x, y, x + w, y + h, Ui.bg());
         int y0 = y + TOP;
         os.pushClip(g, x, y0, x + w, y + h);
         float cy = y0 + 6 - (float) scrollY;
@@ -50,13 +50,13 @@ public class HealthApp extends App {
 
     private float header(GuiGraphics g, float cy) {
         fit(g, WorldCalendar.today(Minecraft.getInstance().level).full().toUpperCase(), x + PAD + 2, cy, 0.7f, w - 2 * PAD - 4, Ui.sub(), 0);
-        text(g, "Santé", x + PAD + 2, cy + 8, 1.7f, Ui.fg(), 0);
+        text(g, "Santé", x + PAD + 2, cy + 9, 1.6f, Ui.fg(), 0);
         return cy + 28;
     }
 
     /** Trois anneaux : ce qui a déjà été gagné aujourd'hui, par rapport à la limite. */
     private float today(GuiGraphics g, float cy) {
-        float ch = 74, r = 27, cx = x + PAD + IN + r, my = cy + ch / 2 + 6;
+        float ch = 78, r = 27, cx = x + PAD + IN + r, my = cy + ch / 2 + 6;
         card(g, cy, ch, "Activité du jour", PINK);
         Skill[] s = {Skill.FORCE, Skill.ENDURANCE, Skill.AGILITE};
         String[] names = {"Musculation", "Cardio", "Agilité"};
@@ -67,9 +67,9 @@ public class HealthApp extends App {
             float v = xpToday(s[i]);
             ring(g, cx, my, r - 3 - i * 7.2f, 5.6f, 1, alpha(colors[i], 0.2f));
             ring(g, cx, my, r - 3 - i * 7.2f, 5.6f, v * in, colors[i]);
-            float ty = my - 24 + i * 17;
+            float ty = my - 25 + i * 18;
             fit(g, names[i], tx, ty, 0.75f, room, Ui.sub(), 0);
-            fit(g, v >= 1 ? "Limite atteinte" : "Reste " + Math.round((1 - v) * 100) + " %", tx, ty + 7.5f, 0.85f, room, colors[i], 0);
+            fit(g, v >= 1 ? "Limite atteinte" : "Reste " + Math.round((1 - v) * 100) + " %", tx, ty + 8, 0.85f, room, colors[i], 0);
         }
         return cy + ch + PAD;
     }
@@ -92,9 +92,8 @@ public class HealthApp extends App {
             text(g, pct, right, ry, 0.9f, ORANGE, 1);
             bar(g, left, ry + 9.5f, right - left, v, ORANGE);
             String d = v >= 1 ? "" : full ? "À demain" : "Jour " + Math.round(day * 100) + " %";
-            float dw = width(d, 0.65f);
-            text(g, d, right, ry + 14.5f, 0.65f, full ? GREEN : Ui.sub(), 1);
-            fit(g, how(z), left, ry + 14.5f, 0.65f, right - left - dw - 5, Ui.sub(), 0);
+            text(g, d, right - width(g, pct) - 6, ry, 0.65f, full ? GREEN : Ui.sub(), 1);
+            fit(g, how(z), left, ry + 14.5f, 0.65f, right - left, Ui.sub(), 0);
             ry += row;
         }
         return cy + ch + PAD;
@@ -159,7 +158,7 @@ public class HealthApp extends App {
 
     private static String bonus(Skill s, int l) {
         return switch (s) {
-            case FORCE -> String.format("+%.1f dégâts au corps à corps", l * 0.03);
+            case FORCE -> String.format("+%.1f dégâts en mêlée", l * 0.03);
             case ENDURANCE -> "Soif ralentie de " + (int) (40 * l / 100f) + " %";
             case INTELLIGENCE -> ClientSkills.books + (ClientSkills.books > 1 ? " livres étudiés" : " livre étudié");
             case SOCIABILITE -> "Bonus à venir";
@@ -170,8 +169,8 @@ public class HealthApp extends App {
     // ------------------------------------------------ dessin
 
     private void card(GuiGraphics g, float cy, float ch, String title, int color) {
-        round(g, x + PAD, cy, w - 2 * PAD, ch, 9, Ui.dark() ? 0xFF1C1C1E : 0xFFFFFFFF);
-        text(g, title, x + PAD + IN, cy + 6, 0.9f, color, 0);
+        round(g, x + PAD, cy, w - 2 * PAD, ch, 9, Ui.card());
+        text(g, title, x + PAD + IN, cy + 7, 1f, color, 0);
     }
 
     private static void bar(GuiGraphics g, float bx, float by, float bw, float v, int color) {
@@ -179,10 +178,20 @@ public class HealthApp extends App {
         SkillHud.fill(g, bx, by, bw, 3, v, color, color);
     }
 
-    /** Texte réduit s'il dépasse la largeur donnée. */
+    /** Même police que le reste du téléphone (le HUD, lui, garde sa police lisse). */
+    private static void text(GuiGraphics g, String s, float tx, float ty, float scale, int color, float align) {
+        float sc = scale < 0.95f ? Ui.SMALL : scale;
+        Ui.scaled(g, s, tx - Ui.font().width(s) * Ui.snap(g, sc) * align, ty, sc, color, false);
+    }
+
+    private static float width(GuiGraphics g, String s) {
+        return Ui.font().width(s) * Ui.snap(g, Ui.SMALL);
+    }
+
+    /** Texte réduit s'il dépasse la largeur donnée ; un petit texte trop long défile. */
     private static void fit(GuiGraphics g, String s, float tx, float ty, float scale, float room, int color, float align) {
-        float tw = width(s, scale);
-        text(g, s, tx, ty, tw > room ? Math.max(0.45f, scale * room / tw) : scale, color, align);
+        if (align == 0 && scale < 0.95f) Ui.label(g, s, tx, ty, (int) room, color);
+        else Ui.fit(g, s, tx, ty, (int) room, scale < 0.95f ? Ui.SMALL : scale, color, align > 0);
     }
 
     /** Couleur d'une zone : gris au départ, de plus en plus orange. */

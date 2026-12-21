@@ -65,7 +65,7 @@ public final class Setup {
 
     private static void choice(PhoneScreen os, GuiGraphics g, String label, boolean sel, int x, int y, int w, int h, Runnable r) {
         Ui.roundRect(g, x, y, w, h, 8, sel ? Ui.BLUE : Ui.card());
-        Ui.scaled(g, label, x + w / 2f, y + h - 11, 0.7f, sel ? 0xFFFFFFFF : Ui.fg(), true);
+        Ui.fit(g, label, x + w / 2f, y + h - 11, w - 16, Ui.SMALL, sel ? 0xFFFFFFFF : Ui.fg(), true);
         os.hit(x, y, w, h, r);
     }
 
@@ -85,7 +85,7 @@ public final class Setup {
             float a = (now % 1600) / 1600f;
             int alpha = (int) (255 * Math.min(1, Math.min(a * 4, (1 - a) * 4)));
             Ui.scaled(g, "§l" + HELLO[i], x + w / 2f, y + h / 2f - 20, 2f, (Math.max(8, alpha) << 24), true);
-            Ui.scaled(g, "Touche pour commencer", x + w / 2f, y + h - 50, 0.7f, 0xFF8E8E93, true);
+            Ui.fit(g, "Touche pour commencer", x + w / 2f, y + h - 50, w - 16, Ui.SMALL, 0xFF8E8E93, true);
             os.hit(x, y, w, h, Setup::next);
             return;
         }
@@ -97,10 +97,10 @@ public final class Setup {
                 int ly = top + 18;
                 for (String[] f : FEATURES) {
                     Ui.circle(g, x + 16, ly + 5, 3, Ui.BLUE);
-                    Ui.scaled(g, "§l" + f[0], x + 24, ly, 0.75f, fg, false);
+                    Ui.fit(g, "§l" + f[0], x + 24, ly, w - 34, Ui.SMALL, fg, false);
                     ly += 9;
-                    for (String l : Ui.wrap(font, f[1], (int) ((w - 34) / 0.62f))) {
-                        Ui.scaled(g, l, x + 24, ly, 0.62f, sub, false);
+                    for (String l : Ui.wrap(font, f[1], (int) ((w - 34) / Ui.snap(g, Ui.SMALL)))) {
+                        Ui.fit(g, l, x + 24, ly, w - 34, Ui.SMALL, sub, false);
                         ly += 7;
                     }
                     ly += 4;
@@ -110,7 +110,7 @@ public final class Setup {
             }
             case 3 -> {
                 Ui.scaled(g, "§lApparence", x + w / 2f, top, 1f, fg, true);
-                Ui.scaled(g, "Choisis un thème, modifiable dans Réglages.", x + w / 2f, top + 14, 0.6f, sub, true);
+                Ui.fit(g, "Choisis un thème, modifiable dans Réglages.", x + w / 2f, top + 14, w - 16, Ui.SMALL, sub, true);
                 int cw = (w - 36) / 2, ch = 92, cy = top + 30;
                 boolean dark = ClientPhone.dark();
                 // aperçus
@@ -118,21 +118,21 @@ public final class Setup {
                 Ui.roundRect(g, x + 14, cy + 2, cw - 4, ch - 18, 6, 0xFFF2F2F7);
                 Ui.roundRect(g, x + 20, cy + 10, cw - 16, 8, 3, 0xFFFFFFFF);
                 Ui.roundRect(g, x + 20, cy + 22, cw - 26, 8, 3, 0xFFFFFFFF);
-                Ui.scaled(g, "Clair", x + 12 + cw / 2f, cy + ch - 12, 0.75f, fg, true);
+                Ui.fit(g, "Clair", x + 12 + cw / 2f, cy + ch - 12, cw, Ui.SMALL, fg, true);
                 os.hit(x + 12, cy, cw, ch, () -> setFlag("dark", false));
                 int dx = x + 24 + cw;
                 Ui.roundRect(g, dx, cy, cw, ch, 8, dark ? Ui.BLUE : 0x00000000);
                 Ui.roundRect(g, dx + 2, cy + 2, cw - 4, ch - 18, 6, 0xFF000000);
                 Ui.roundRect(g, dx + 8, cy + 10, cw - 16, 8, 3, 0xFF2C2C2E);
                 Ui.roundRect(g, dx + 8, cy + 22, cw - 26, 8, 3, 0xFF2C2C2E);
-                Ui.scaled(g, "Sombre", dx + cw / 2f, cy + ch - 12, 0.75f, fg, true);
+                Ui.fit(g, "Sombre", dx + cw / 2f, cy + ch - 12, cw, Ui.SMALL, fg, true);
                 os.hit(dx, cy, cw, ch, () -> setFlag("dark", true));
                 button(os, g, "Continuer", bx, by, bw, Setup::next);
             }
             case 4 -> {
                 Ui.scaled(g, "§lAffichage", x + w / 2f, top, 1f, fg, true);
                 int cy = top + 20;
-                Ui.scaled(g, "Taille des icônes", x + 12, cy, 0.75f, fg, false);
+                Ui.fit(g, "Taille des icônes", x + 12, cy, w - 22, Ui.SMALL, fg, false);
                 cy += 11;
                 int size = ClientPhone.setting("iconSize", 1), cw = (w - 32) / 3;
                 String[] names = {"Petites", "Normales", "Grandes"};
@@ -145,21 +145,21 @@ public final class Setup {
                 cy += 50;
                 boolean bold = ClientPhone.flag("bold");
                 Ui.roundRect(g, x + 12, cy, w - 24, 22, 8, Ui.card());
-                Ui.scaled(g, "Texte en gras", x + 18, cy + 8, 0.75f, fg, false);
+                Ui.fit(g, "Texte en gras", x + 18, cy + 8, w - 28, Ui.SMALL, fg, false);
                 int tx = x + w - 40;
                 Ui.roundRect(g, tx, cy + 5, 22, 12, 6, bold ? 0xFF34C759 : 0xFF8E8E93);
                 Ui.circle(g, bold ? tx + 16 : tx + 6, cy + 11, 5, 0xFFFFFFFF);
                 os.hit(x + 12, cy, w - 24, 22, () -> setFlag("bold", !bold));
                 cy += 30;
-                Ui.scaled(g, "Aperçu : Bonjour, voici ton téléphone.", x + 12, cy, 0.75f, sub, false);
+                Ui.fit(g, "Aperçu : Bonjour, voici ton téléphone.", x + 12, cy, w - 22, Ui.SMALL, sub, false);
                 button(os, g, "Continuer", bx, by, bw, Setup::next);
             }
             case 5 -> {
                 com.minephone.client.gui.Apps.drawIcon(g, "mail", x + w / 2 - 14, top - 2, 28);
                 Ui.scaled(g, "§lConnexion au compte", x + w / 2f, top + 32, 0.95f, fg, true);
                 int ly = top + 46;
-                for (String l : Ui.wrap(font, "Utilise l'adresse et le mot de passe choisis à la création de ton personnage. Mail sera déjà connecté.", (int) ((w - 24) / 0.6f))) {
-                    Ui.scaled(g, l, x + w / 2f, ly, 0.6f, sub, true);
+                for (String l : Ui.wrap(font, "Utilise l'adresse et le mot de passe choisis à la création de ton personnage. Mail sera déjà connecté.", (int) ((w - 24) / Ui.snap(g, Ui.SMALL)))) {
+                    Ui.fit(g, l, x + w / 2f, ly, w - 16, Ui.SMALL, sub, true);
                     ly += 7;
                 }
                 ly += 6;
@@ -173,14 +173,14 @@ public final class Setup {
                     return;
                 }
                 button(os, g, waiting ? "Connexion…" : "Se connecter", bx, ly + 48, bw, Setup::login);
-                Ui.scaled(g, "Plus tard", x + w / 2f, by + 8, 0.7f, Ui.BLUE, true);
+                Ui.fit(g, "Plus tard", x + w / 2f, by + 8, w - 16, Ui.SMALL, Ui.BLUE, true);
                 os.hit(x + w / 2 - 30, by + 2, 60, 16, Setup::next);
             }
             default -> {
                 Ui.scaled(g, "§lBienvenue !", x + w / 2f, y + h / 2f - 40, 1.6f, fg, true);
                 String who = ClientEco.logged() ? ClientEco.email : "";
-                if (!who.isEmpty()) Ui.scaled(g, "Connecté : " + who, x + w / 2f, y + h / 2f - 16, 0.6f, sub, true);
-                Ui.scaled(g, "Ton téléphone est prêt.", x + w / 2f, y + h / 2f - 6, 0.75f, sub, true);
+                if (!who.isEmpty()) Ui.fit(g, "Connecté : " + who, x + w / 2f, y + h / 2f - 16, w - 16, Ui.SMALL, sub, true);
+                Ui.fit(g, "Ton téléphone est prêt.", x + w / 2f, y + h / 2f - 6, w - 16, Ui.SMALL, sub, true);
                 button(os, g, "Commencer", bx, by, bw, Setup::finish);
             }
         }

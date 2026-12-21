@@ -207,16 +207,16 @@ public final class OsUpdate {
         int fg = Ui.fg(), sub = Ui.sub();
         if (step == 3) {
             Ui.scaled(g, "§lNouveautés", x + 10, top, 1.4f, fg, false);
-            Ui.scaled(g, osVersion(), x + 10, top + 16, 0.8f, sub, false);
+            Ui.fit(g, osVersion(), x + 10, top + 16, w - 20, Ui.SMALL, sub, false);
             int ly = top + 30 - scroll;
             os.pushClip(g, x, top + 28, x + w, y + h - 40);
             for (String l : news()) {
                 boolean bullet = l.startsWith("-");
                 String t = bullet ? l.substring(1).trim() : l;
-                List<String> lines = Ui.wrap(font, t, (int) ((w - 30) / 0.75f));
+                List<String> lines = Ui.wrap(font, t, (int) ((w - 30) / Ui.snap(g, Ui.SMALL)));
                 if (bullet) Ui.circle(g, x + 13, ly + 3, 2, Ui.BLUE);
                 for (String s : lines) {
-                    Ui.scaled(g, bullet ? s : "§l" + s, x + (bullet ? 20 : 10), ly, 0.75f, fg, false);
+                    Ui.fit(g, bullet ? s : "§l" + s, x + (bullet ? 20 : 10), ly, w - 16, Ui.SMALL, fg, false);
                     ly += 9;
                 }
                 ly += 4;
@@ -241,33 +241,31 @@ public final class OsUpdate {
         // Page « Mise à jour logicielle »
         Ui.scaled(g, installOnly ? "§lInstallation de MineOS" : "§lMise à jour logicielle", x + w / 2f, top, 0.9f, fg, true);
         int cy = top + 22;
-        Ui.roundRect(g, x + 8, cy, w - 16, 112, 10, Ui.card());
+        Ui.roundRect(g, x + 8, cy, w - 16, 114, 10, Ui.card());
         // Icône (engrenage stylisé)
         Ui.roundRect(g, x + 16, cy + 8, 26, 26, 7, 0xFF8E8E93);
         Ui.circle(g, x + 29, cy + 21, 8, 0xFFE5E5EA);
         Ui.circle(g, x + 29, cy + 21, 4, 0xFF8E8E93);
-        float ts = Math.min(0.8f, (w - 60) / (float) font.width("§lNouvelle mise à jour"));
-        Ui.scaled(g, installOnly ? "§lMineOS" : "§lNouvelle mise à jour", x + 48, cy + 9, ts, fg, false);
-        Ui.scaled(g, osVersion(), x + 48, cy + 19, 0.75f, fg, false);
-        Ui.scaled(g, "La Papeterie · 1,4 Go", x + 48, cy + 28, 0.6f, sub, false);
+        Ui.fit(g, installOnly ? "§lMineOS" : "§lNouvelle mise à jour", x + 48, cy + 8, w - 60, 1f, fg, false);
+        Ui.fit(g, osVersion(), x + 48, cy + 19, w - 58, Ui.SMALL, fg, false);
+        Ui.fit(g, "La Papeterie · 1,4 Go", x + 48, cy + 28, w - 58, Ui.SMALL, sub, false);
         int ly = cy + 42;
         int n = 0;
         outer:
         for (String l : news()) {
             String t = l.startsWith("-") ? "• " + l.substring(1).trim() : l;
-            for (String s : Ui.wrap(font, t, (int) ((w - 32) / 0.6f))) {
+            for (String s : Ui.wrap(font, t, (int) ((w - 32) / Ui.snap(g, Ui.SMALL)))) {
                 if (n >= 6) break outer;
-                Ui.scaled(g, s, x + 16, ly, 0.6f, fg, false);
-                ly += 8;
+                Ui.fit(g, s, x + 16, ly, w - 26, Ui.SMALL, fg, false);
+                ly += 9;
                 n++;
             }
         }
-        Ui.scaled(g, installOnly ? "Installation requise pour utiliser le téléphone." : "Mise à jour requise pour utiliser le téléphone.", x + 16, cy + 100, 0.55f, sub, false);
+        Ui.fit(g, installOnly ? "Installation obligatoire" : "Mise à jour obligatoire", x + 16, cy + 100, w - 26, Ui.SMALL, sub, false);
         int by = cy + 122;
         if (step == 0) {
             Ui.roundRect(g, x + 10, by, w - 20, 20, 10, Ui.BLUE);
-            float bs = Math.min(0.85f, (w - 36) / (float) font.width("§lTélécharger et installer"));
-            Ui.scaled(g, "§lTélécharger et installer", x + w / 2f, by + 10 - 4 * bs, bs, 0xFFFFFFFF, true);
+            Ui.fit(g, "§lTélécharger et installer", x + w / 2f, by + 7, w - 30, Ui.SMALL, 0xFFFFFFFF, true);
             os.hit(x + 10, by, w - 20, 20, () -> {
                 step = 1;
                 t0 = System.currentTimeMillis();
@@ -278,7 +276,7 @@ public final class OsUpdate {
             Ui.roundRect(g, x + 10, by + 4, Math.max(5, (int) ((w - 20) * p)), 5, 2, Ui.BLUE);
             String st = p < 0.85f ? String.format("Téléchargement… %.1f Go sur 1,4 Go", 1.4f * p).replace('.', ',')
                     : "Préparation de la mise à jour…";
-            Ui.scaled(g, st, x + w / 2f, by + 14, 0.65f, sub, true);
+            Ui.fit(g, st, x + w / 2f, by + 14, w - 16, Ui.SMALL, sub, true);
             if (p >= 1) {
                 step = 2;
                 t0 = System.currentTimeMillis();
