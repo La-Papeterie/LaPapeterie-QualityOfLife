@@ -37,12 +37,15 @@ import java.util.Map;
  * Dessine les vêtements portés comme une armure, sur les joueurs et sur toute entité au modèle humanoïde
  * (citoyens MineColonies, zombies…) : un modèle de joueur légèrement gonflé par emplacement, texturé au format skin 64x64
  * (textures/clothing/&lt;id&gt;.png, variante _slim pour les hauts sur bras fins), plus des volumes en relief
- * (visière, bord de chapeau, capuche, semelles…) et la poitrine pour les personnages féminins.
+ * (visière, bord de chapeau, capuche, semelles…). La forme du corps (muscles, poitrine, fessiers) est appliquée par {@link Morph}.
  */
 public class ClothingLayer<T extends LivingEntity, M extends HumanoidModel<T>> extends RenderLayer<T, M> {
     /** Gonflement par emplacement (HEAD, TOP, LEGS, FEET) : au-dessus de la couche "veste" du skin (0,25), sous l'armure (≥0,5). */
     private static final float[] INFLATE = {0.62f, 0.36f, 0.28f, 0.32f, 0.43f, 0.49f, 0.12f};
     private static final ResourceLocation FABRIC = new ResourceLocation(PersoManager.MODID, "textures/clothing/_fabric.png");
+
+    /** Tombé du tissu par modèle : un pull ou une doudoune lisse plus les formes qu'un t-shirt. Toujours croissant vers l'extérieur. */
+    private static final float[] DRAPE = {0.5f, 0.5f, 0.3f, 0.3f, 0.7f, 0.9f, 0f};
 
     /** Modèles : un par emplacement, puis le pull (4) et la doudoune (5), un peu plus gonflés que le t-shirt. */
     private static ClothingSlot slotOf(int i) { return i < 4 ? ClothingSlot.values()[i] : ClothingSlot.TOP; }
@@ -155,10 +158,7 @@ public class ClothingLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
                        float limbSwingAmount, float partial, float age, float headYaw, float headPitch) {
         if (entity.isInvisible()) return;
         // Dans l'éditeur, l'aperçu montre la tenue en cours de choix ; sinon, ce qui est dans les emplacements Curios.
-        CharacterData preview = entity.getUUID().equals(CharacterStore.previewOwner) ? CharacterStore.preview : null;
-        if (preview != null && preview.created) preview = null; // en modification, on montre les vrais vêtements
         CharacterData pd = CharacterStore.of(entity);
-        boolean female = pd != null && pd.female();
         M parent = getParentModel();
         int overlay = LivingEntityRenderer.getOverlayCoords(entity, 0f);
         String[] tops = tops(entity, pd);
@@ -170,7 +170,6 @@ public class ClothingLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
             int level = k < 4 ? 0 : k - 3;
             boolean under = e >= 7;
             String id = under ? tops[e - 4] : slot == ClothingSlot.TOP ? tops[level] : wornId(entity, pd, slot);
-            float margin = under ? 0.06f : 0.14f + 0.07f * level;
             if (id == null || id.isEmpty()) continue;
             if (slot == ClothingSlot.HEAD && ClothingItem.stowed(Clothes.worn(entity, slot))) continue; // rangé par la touche
             HumanoidModel<T> rig = SpaCompat.clothing(parent, slot, k, INFLATE[k]);
@@ -183,6 +182,7 @@ public class ClothingLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
                 case TOP -> { m.body.visible = true; m.leftArm.visible = !under; m.rightArm.visible = !under; m.leftLeg.visible = e == 8; m.rightLeg.visible = e == 8; }
                 case LEGS, FEET -> { m.leftLeg.visible = true; m.rightLeg.visible = true; }
             }
+            Morph.drape(DRAPE[k]);
             boolean rev = slot == ClothingSlot.HEAD && ClothingItem.reversed(Clothes.worn(entity, slot)); // casquette tournée
             if (rev) { m.head.yRot += (float) Math.PI; m.head.xRot = -m.head.xRot; } // Rz·Ry(y+π)·Rx(-x) = Rz·Ry(y)·Rx(x)·Ry(π) : suit la tête
             String sfx = slot == ClothingSlot.TOP && slim && rig == null ? "_slim" : ""; // le maillage plié de SPA est à bras larges
@@ -192,14 +192,10 @@ public class ClothingLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
                 VertexConsumer tv = buffers.getBuffer(RenderType.entityTranslucent(new ResourceLocation(PersoManager.MODID, "textures/clothing/" + mdl + "_t" + sfx + ".png")));
                 float r = ((c >> 16) & 255) / 255f, g = ((c >> 8) & 255) / 255f, b = (c & 255) / 255f;
                 m.renderToBuffer(ps, tv, light, overlay, r, g, b, 1f);
-                if (slot == ClothingSlot.TOP && e != 8 && female && pd.bust > 0.1f) Bust.render(parent.body, pd.bust, margin, ps, tv, light, overlay, r, g, b);
             }
             ResourceLocation tex = new ResourceLocation(PersoManager.MODID, "textures/clothing/" + (mdl != null ? mdl + "_d" : id) + sfx + ".png");
             VertexConsumer vc = buffers.getBuffer(RenderType.entityTranslucent(tex));
             m.renderToBuffer(ps, vc, light, overlay, 1f, 1f, 1f, 1f);
-            if (slot == ClothingSlot.TOP && e != 8 && female && pd.bust > 0.1f) { // collée à la poitrine (petite marge) : le haut et son logo suivent le relief
-                Bust.render(parent.body, pd.bust, margin, ps, vc, light, overlay);
-            }
 
             if (slot == ClothingSlot.TOP && ClothingItem.hasHood(id) && hoodUp(entity)) {
                 int c = hoodColor(id);
@@ -226,10 +222,13 @@ public class ClothingLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
                 if (rev) ps.mulPose(com.mojang.math.Axis.YP.rotation((float) Math.PI));
                 holder.resetPose();
                 int c = x.color();
-                holder.render(ps, fv, light, overlay, ((c >> 16) & 255) / 255f, ((c >> 8) & 255) / 255f, (c & 255) / 255f, 1f);
+                float r = ((c >> 16) & 255) / 255f, g = ((c >> 8) & 255) / 255f, b = (c & 255) / 255f;
+                if (!Morph.drawExtra(holder.getChild("x"), src, ps, fv, light, overlay, r, g, b))
+                    holder.render(ps, fv, light, overlay, r, g, b, 1f);
                 ps.popPose();
             }
         }
+        Morph.drape(0f);
     }
 
     /**
@@ -273,6 +272,7 @@ public class ClothingLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
         ModelPart a = right ? m.rightArm : m.leftArm;
         a.copyFrom(skinArm);
         a.visible = true;
+        Morph.drape(DRAPE[k]);
         String mdl = Clothes.MODEL.get(id), sfx = slim ? "_slim" : "";
         if (mdl != null) {
             int c = Clothes.TINT.get(id);

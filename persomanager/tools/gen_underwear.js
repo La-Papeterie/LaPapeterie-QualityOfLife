@@ -3,7 +3,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const root = path.resolve(__dirname, '..');
-const L = require(path.resolve(root, '../LaPapeterie-Qualite-main/tools/scratch/lib.js'));
+const L = require(path.resolve(root, '../../LaPapeterie-Qualite-main/tools/scratch/lib.js'));
 const S = 64;
 
 const WHITE = 0xEDEDEA, BLACK = 0x1F2024, GREY = 0x7F838B, BLUE = 0x34527C, PINK = 0xE6B3C2;
@@ -55,6 +55,10 @@ function skin(type, color, pattern) {
                 if (w === 4 && r > 9) return; // échancrure sur les côtés
                 if (r === 8) set(x, y, type === 'slip' ? dark : light); else fill(x, y, lx, r);
             });
+            // haut des cuisses, derrière et dehors : la pièce couvre aussi les fessiers quand ils prennent du volume
+            for (const [x0, y0] of [[12, 20], [28, 52]]) for (let r = 0; r <= 1; r++) for (let x = 0; x < 4; x++) fill(x0 + x, y0 + r, x, r);
+            for (const x0 of [0, 26]) for (let x = 0; x < 2; x++) fill(x0 + x, x0 ? 52 : 20, x, 0);
+            for (const x0 of [16, 30]) for (let r = 10; r <= 11; r++) for (let x = 0; x < 2; x++) fill(x0 + x, 20 + r, x, r);
             break;
         case 'shorty':
             body(8, 11, (x, y, lx, r) => r === 8 ? set(x, y, light) : fill(x, y, lx, r));
@@ -124,7 +128,7 @@ function icon(type, color, pattern) {
 
 const out = [];
 const json = (f, o) => { fs.mkdirSync(path.dirname(f), {recursive: true}); fs.writeFileSync(f, JSON.stringify(o, null, 2) + '\n'); };
-for (const res of ['src/main/resources', 'fabric/src/main/resources']) {
+for (const res of ['src/main/resources']) {
     const R = path.join(root, res), A = path.join(R, 'assets/persomanager');
     for (const [id, fr, en, sex, type, color, pattern] of ITEMS) {
         const sk = skin(type, color, pattern);

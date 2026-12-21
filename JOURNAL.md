@@ -2,6 +2,17 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 22/12/2026 - PersoManager (Yahiito, avec Claude) : muscles, poitrine, fessiers et armures
+
+- Une seule forme du corps (`BodyShape`), appliquée au moment où un membre est dessiné (`Morph`, mixin sur `ModelPart.render`) à toutes les couches : peau, vêtements, armure, ornements, enchantement. Les couches gardent donc leur écart. `Bust` et `BustLayer` sont supprimés.
+- Muscles lus dans `Musculature.client`, zone par zone ; 0 partout = rendu de Minecraft, inchangé. Relief peint sur la peau par paliers d'un huitième. Fessiers complets pour les personnages féminins, légers pour les autres.
+- Poitrine refaite en deux volumes doux, même réglage de taille ; aussi sur les PNJ. Cape et élytres reculent avec le dos et les fessiers. Culottes et slips couvrent le haut des cuisses, derrière.
+- Armures au modèle spécial (rendu Fabric propre, GeckoLib) : volume réduit dessous.
+- Prévu pour Sodium (mixin de priorité 500, donc avant le sien) et pour les emotes d'Emotecraft (pliage de bendy-lib repris dans `Bend`).
+- Commun : trois lignes de plus dans l'accesswidener (faces des boîtes de modèle).
+- Contrôle hors jeu : `persomanager/tools/apercu_corps` dessine le corps avec les mêmes calculs et compte ce qui traverse dans 8 poses. **Non testé en jeu** : ni les mixins, ni Sodium, Iris ou Emotecraft.
+- Connu : avec une jupe ou une robe, les jambes dépassent toujours en courant, comme avant.
+
 ## 21/12/2026 - Version 2.0.1 (Yahiito, avec Claude) : une touche par action
 
 - `J` et `K` servaient chacune à deux actions du mod, et aussi à MalisisDoors (verrouiller, toquer). Nouvelles touches par défaut : compétences `F9`, couvre-chef `F8`, régulateur `Fin`, limiteur `Début`, vitesse + et - `Inser` et `Suppr`.

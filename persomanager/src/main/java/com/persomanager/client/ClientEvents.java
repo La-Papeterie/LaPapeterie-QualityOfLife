@@ -101,9 +101,14 @@ public final class ClientEvents {
         arm.xRot = 0f; sleeve.xRot = 0f;
         arm.visible = true; sleeve.visible = true;
         int ov = net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
-        arm.render(ps, buf.getBuffer(RenderType.entitySolid(tinted)), light, ov);
-        sleeve.render(ps, buf.getBuffer(RenderType.entityTranslucent(tinted)), light, ov);
-        ClothingLayer.renderArm(ps, buf, light, p, d, slim, arm, right);
+        Morph.begin(p); // muscles du bras visibles aussi à la 1re personne
+        try {
+            arm.render(ps, buf.getBuffer(RenderType.entitySolid(tinted)), light, ov);
+            sleeve.render(ps, buf.getBuffer(RenderType.entityTranslucent(tinted)), light, ov);
+            ClothingLayer.renderArm(ps, buf, light, p, d, slim, arm, right);
+        } finally {
+            Morph.end(p);
+        }
         return true;
     }
 
