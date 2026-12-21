@@ -22,7 +22,7 @@ public final class ServerPhone {
     private static final Map<UUID, Integer> SPAM = new HashMap<>();
 
     public static final List<String> DEFAULT_APPS = List.of("messages", "phone", "internet", "camera", "photos",
-            "settings", "store", "calculator", "notes", "mail", "calendrier", "torch", "lumi");
+            "settings", "store", "calculator", "notes", "mail", "calendrier", "torch", "lumi", "sante");
 
     private ServerPhone() {}
 
@@ -67,6 +67,15 @@ public final class ServerPhone {
             if (!has) apps.add(StringTag.valueOf("calendrier"));
             t.put("apps", apps);
             t.putBoolean("calApp", true);
+        }
+        // Santé ajoutée aux téléphones existants (une seule fois)
+        if (!t.getBoolean("santeApp")) {
+            ListTag apps = t.getList("apps", Tag.TAG_STRING);
+            boolean has = false;
+            for (Tag x : apps) has |= x.getAsString().equals("sante");
+            if (!has) apps.add(StringTag.valueOf("sante"));
+            t.put("apps", apps);
+            t.putBoolean("santeApp", true);
         }
         return t.getUUID("pid");
     }

@@ -15,7 +15,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import static com.minephone.skills.client.HudDraw.*;
 
 /**
- * HUD du joueur : portrait et vitales en bas à gauche, compétences en bas à droite, exercice en cours au-dessus de la
+ * HUD du joueur : portrait et vitales en bas à gauche, exercice en cours au-dessus de la
  * barre d'inventaire (qui reste celle de Minecraft). Tout tient sous la ligne du chat (40 px en bas de l'écran).
  */
 public final class SkillHud {
@@ -33,7 +33,7 @@ public final class SkillHud {
         return lift;
     }
 
-    /** Agrandissement des blocs de gauche et de droite. */
+    /** Agrandissement du bloc de gauche. */
     public static float zoom() {
         return zoom(1.5f);
     }
@@ -59,16 +59,10 @@ public final class SkillHud {
 
     static final int PANEL = 0xB80B0E14, TRACK = 0x30FFFFFF, WHITE = 0xFFF4F6FA, SOFT = 0xFFC3CAD6, ALERT = 0xFFFF4D4F, GOLD = 0xFFFFC94D;
     static final int[] SKILL_ICONS = {DUMBBELL, RUNNER, CAP, CHAT, BOLT}; // même ordre que Skill
-    private static final long POP_MS = 2600;
 
     private static long last;
     private static float hp = -1, trail, food, thirst, bladder, armor, air, level;
     private static long hurtAt;
-    private static final double[] seen = new double[Skill.values().length], gained = new double[seen.length];
-    private static final float[] shown = new float[seen.length];
-    private static boolean primed;
-    private static int pop = -1, popLevel;
-    private static long popAt, popStart;
     private static LocalPlayer owner;
     private static float lift; // chat ouvert : le HUD monte au-dessus de la ligne de saisie
 
@@ -90,7 +84,6 @@ public final class SkillHud {
         lift = Mth.lerp(1 - (float) Math.exp(-dt * 16), lift, mc.screen instanceof net.minecraft.client.gui.screens.ChatScreen ? 15 : 0);
         if (visible()) scaled(g, k, () -> {
             vitals(g, p, (h - lift) / k, now);
-            skills(g, w / k, (h - lift) / k, now);
         });
         float c = zoom(1.25f); // au centre, moins haut : la ligne de message de Minecraft passe juste au-dessus
         base = (h - 24) / c;
@@ -112,31 +105,6 @@ public final class SkillHud {
         armor = Mth.lerp(k, armor, p.getArmorValue() / 20f);
         air = Mth.lerp(k, air, Math.max(0, p.getAirSupply()) / (float) p.getMaxAirSupply());
         level = Mth.lerp(k, level, p.experienceProgress);
-        if (!ClientSkills.loaded) return;
-        for (Skill s : Skill.values()) {
-            int i = s.ordinal();
-            double xp = ClientSkills.xp.getDouble(s.key());
-            double d = xp - seen[i];
-            if (primed && d > 0) {
-                if (pop != i || now - popAt > POP_MS) {
-                    // une autre compétence n'interrompt pas celle qui vient de s'afficher, sauf gain plus gros
-                    if (pop < 0 || now - popAt > POP_MS || d > gained[pop]) {
-                        pop = i;
-                        popStart = now;
-                        gained[i] = 0;
-                        popLevel = 0;
-                    }
-                }
-                if (pop == i) {
-                    gained[i] += d;
-                    popAt = now;
-                    if (Skill.level(xp) > Skill.level(seen[i])) popLevel = Skill.level(xp);
-                }
-            }
-            seen[i] = xp;
-            shown[i] = Mth.lerp(primed ? k : 1, shown[i], Skill.progress(xp));
-        }
-        primed = true;
     }
 
     // ------------------------------------------------------------------ bas gauche
@@ -196,44 +164,6 @@ public final class SkillHud {
         icon(g, icon, cx, cy, alert ? 8 + pulse : 8, alert ? 0xFFFFFFFF : mix(c, WHITE, 0.65f));
     }
 
-    // ------------------------------------------------------------------ bas droite
-
-    private static void skills(GuiGraphics g, float w, float h, long now) {
-        Skill[] all = Skill.values();
-        float pitch = 21, right = w - 6, cy = h - 17.5f;
-        boolean open = pop >= 0 && now - popAt < POP_MS;
-        for (Skill s : all) {
-            int i = s.ordinal();
-            float cx = right - 9 - (all.length - 1 - i) * pitch;
-            boolean hot = open && pop == i;
-            float glow = hot ? ease((now - popStart) / 200f) * ease((POP_MS - (now - popAt)) / 300f) : 0;
-            disc(g, cx, cy, 9 + glow * 0.8f, mix(PANEL, alpha(s.color, 0.55f), glow));
-            ring(g, cx, cy, 7.8f, 1.5f, 1, TRACK);
-            ring(g, cx, cy, 7.8f, 1.5f, shown[i], s.color);
-            icon(g, SKILL_ICONS[i], cx, cy - 0.3f, 8, mix(mix(s.color, WHITE, 0.55f), 0xFFFFFFFF, glow));
-            String lv = String.valueOf(Skill.level(seen[i]));
-            float lw = Math.max(9, width(lv, 0.7f) + 5);
-            round(g, cx - lw / 2, cy + 5.8f, lw, 7, 3.5f, 0xFF171B23);
-            text(g, lv, cx, cy + 6.4f, 0.7f, WHITE, 0.5f);
-        }
-        key(g, com.minephone.client.ClientSetup.SKILLS, right - all.length * pitch - 9, cy, 0.55f);
-        if (!open) return;
-
-        // gain d'expérience : bandeau qui monte au-dessus des pastilles
-        Skill s = all[pop];
-        float in = ease((now - popStart) / 200f) * ease((POP_MS - (now - popAt)) / 300f);
-        float bw = 102, bx = right - bw, by = cy - 13 - 17 + (1 - in) * 5;
-        round(g, bx, by, bw, 16, 5, alpha(PANEL, in));
-        String title = popLevel > 0 ? s.label + " niveau " + popLevel : s.label;
-        text(g, title, bx + 6, by + 2.8f, 0.8f, alpha(popLevel > 0 ? GOLD : WHITE, in), 0);
-        text(g, "+" + Math.max(1, Math.round(gained[pop])), bx + bw - 6, by + 2.8f, 0.8f, alpha(mix(s.color, 0xFFFFFFFF, 0.25f), in), 1);
-        round(g, bx + 6, by + 11.6f, bw - 12, 2, 1, alpha(TRACK, in));
-        round(g, bx + 6, by + 11.6f, (bw - 12) * shown[pop], 2, 1, alpha(popLevel > 0 ? GOLD : s.color, in));
-    }
-
-    private static float ease(float t) {
-        return GymAnim.ease(t);
-    }
 
     // ------------------------------------------------------------------ centre : invite, lecture, sport
 
