@@ -1,4 +1,4 @@
-> Module de [La Papeterie - Quality of Life](../README.md). Il n'a plus de jar séparé : l'installation, la compilation et les versions sont décrites dans le README principal. Les indications d'avant la fusion (Forge, dossier `fabric/`, jars séparés) ne valent plus.
+> Module de **[La Papeterie - Quality of Life](../README.md)**. Installation, touches, compilation et versions : voir le README principal.
 
 <div align="center">
 
@@ -7,26 +7,20 @@
 **Choisissez la durée d'une journée, laissez le soleil suivre les saisons, et partagez un seul calendrier entre tous les mods La Papeterie.**
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
-![Forge](https://img.shields.io/badge/Forge-47.x-E04E14)
-![Fabric](https://img.shields.io/badge/Fabric-0.16-DBD0B4)
+![Fabric](https://img.shields.io/badge/Loader-Fabric-DBD0B4)
 ![Java](https://img.shields.io/badge/Java-17-007396)
 ![Langue](https://img.shields.io/badge/langue-fran%C3%A7ais-1F3E8C)
 
 </div>
-
-> [!IMPORTANT]
 
 ---
 
 ## Sommaire
 
 - [Fonctionnalités](#-fonctionnalités)
-- [Installation](#-installation)
 - [Prise en main](#-prise-en-main)
 - [Commandes et configuration](#-commandes-et-configuration)
 - [Fonctionnement technique](#-fonctionnement-technique)
-- [Compiler depuis les sources](#-compiler-depuis-les-sources)
-- [La suite La Papeterie](#-la-suite-la-papeterie)
 - [Crédits et licence](#-crédits-et-licence)
 
 ## ✨ Fonctionnalités
@@ -57,20 +51,6 @@
 
 ### 🛏️ Sommeil
 - Dormir passe la nuit jusqu'au **lever du soleil du jour**, quelle que soit la saison (règle `playersSleepingPercentage` respectée).
-
-## 📦 Installation
-
-Le mod existe pour **Forge** et pour **Fabric** (Minecraft 1.20.1), avec les mêmes fonctionnalités.
-
-**Forge**
-1. Installer **Minecraft Forge 1.20.1** (47.x).
-2. Placer `lapapeterie_temps-1.0.0.jar` dans le dossier `mods/` **du serveur et des clients** (les clients en ont besoin pour afficher la bonne heure et la date).
-
-**Fabric**
-1. Installer **Fabric Loader** pour Minecraft 1.20.1 et **Fabric API**.
-2. Placer le jar de [Quality of Life](https://github.com/La-Papeterie/LaPapeterie-QualityOfLife), qui contient Temps, dans le dossier `mods/` **du serveur et des clients** (sans le jar Fabric séparé de Temps).
-
-Dans les deux cas, ne pas installer d'autre mod qui change la durée des journées (ex. Time System Overclocked) : ils se gêneraient.
 
 ## 🎮 Prise en main
 
@@ -121,42 +101,6 @@ Dans les deux cas, ne pas installer d'autre mod qui change la durée des journé
 - Météo : le mod coupe `doWeatherCycle` et applique la période prévue. Il remet les compteurs vanilla à 0 : un compteur non nul (ou un changement de pluie/orage) signale un `/weather`, dont la durée remplace la période en cours.
 - Neige d'hiver : un mixin client sur `Biome#getPrecipitationAt` renvoie la neige au lieu de la pluie, uniquement sur le fil de rendu. Le serveur (même intégré en solo) voit toujours de la pluie : `shouldSnow` / `shouldFreeze` ne sont pas touchés, donc aucune neige ni glace ne se forme.
 - Le serveur envoie ses réglages aux clients à la connexion et à chaque changement.
-
-## 🛠️ Compiler depuis les sources
-
-Prérequis : un JDK 17 ou plus récent (Gradle télécharge automatiquement un JDK 17 si besoin).
-
-```bash
-./gradlew build       # → build/libs/lapapeterie_temps-1.0.0.jar (Forge)
-./gradlew -p fabric build   # → fabric/build/libs/lapapeterie_temps-fabric-1.0.0.jar (Fabric)
-./gradlew runClient   # lancer un client de test
-```
-
-Le code commun (horloge, calendrier, saisons, météo, commandes) est dans `src/main/java` et sert aux deux versions. Seuls l'entrée du mod et le réseau sont propres à chaque loader : `src/main/java` pour Forge, `fabric/src/main/java` pour Fabric (`/time set` y est intercepté par un mixin, Fabric n'ayant pas d'événement de commande).
-
-## 🧩 La suite La Papeterie
-
-La Papeterie est une suite de mods développée par **Bready**, en collaboration avec **Yahiito**. Les projets restent indépendants : leurs dépendances sont indiquées dans chaque dépôt.
-
-| Mod | Auteur | Description |
-|---|---|---|
-| [La Papeterie - ArchitectureCraft](https://github.com/Bready214/LaPapeterie-ArchitectureCraft) | Bready | Portage 1.20.1 d'ArchitectureCraft : toits, colonnes, arches, fenêtres, escaliers… |
-| [La Papeterie - Casino](https://github.com/Bready214/LaPapeterie-Casino) | Bready | Jetons de casino et caisse de change pour MineVegas Casino. |
-| [La Papeterie - Multimédia and More](https://github.com/La-Papeterie/LaPapeterie-MultimediaAndMore) | Bready | Téléphones, ordinateurs, télévisions et écrans de cinéma avec un vrai navigateur (ex-MinePhone et CinemaTV). |
-| [La Papeterie - ColonyLife](https://github.com/Bready214/LaPapeterie-ColonyLife) | Bready | Citoyens MineColonies vivants : discussions par IA, mémoire, affinité. |
-| [La Papeterie - EarthHudFix](https://github.com/Bready214/LaPapeterie-EarthHudFix) | Bready | Masque les lignes de debug d'Earth Platform quand l'écran F3 est fermé. |
-| [La Papeterie - Économie](https://github.com/La-Papeterie/LaPapeterie-Economie) | Yahiito | Euros, comptes bancaires, cartes bancaires avec code, distributeurs. |
-| [La Papeterie - Electricity](https://github.com/Bready214/LaPapeterie-Electricity) | Bready | Électricité réaliste : volts, ampères, câbles, générateurs, batteries et machines. |
-| [La Papeterie - EssentialsX](https://github.com/La-Papeterie/LaPapeterie-EssentialsX) | Yahiito | Commandes essentielles (téléportation, admin, chat, modération) avec rôles et permissions. |
-| [La Papeterie - FlenixRoads](https://github.com/Bready214/LaPapeterie-FlenixRoads) | Bready | Portage 1.20.1 de FlenixRoads : routes à hauteur variable, peintures au sol, trottoirs. |
-| [La Papeterie - MalisisDoors](https://github.com/Bready214/LaPapeterie-MalisisDoors) | Bready | Portage 1.20.1 de MalisisDoors : portes animées et coulissantes, rideaux, digicode… |
-| [La Papeterie - MTR](https://github.com/La-Papeterie/LaPapeterie-MTR) | Yahiito | Addon Minecraft Transit Railway : rails tout droit et rapides, styles de voie, rames, écrans et annonces de gare. |
-| [La Papeterie - NoCraft](https://github.com/La-Papeterie/LaPapeterie-NoCraft) | Yahiito | Désactivation des recettes de craft en jeu, par recette ou par mod. |
-| [La Papeterie - PersoManager](https://github.com/Bready214/LaPapeterie-PersoManager) | Bready | Création et personnalisation du personnage (taille, carrure, tête, couleur, nom RP). |
-| [La Papeterie - Qualité](https://github.com/La-Papeterie/LaPapeterie-Qualite) | Yahiito | Un seul écran pour choisir la qualité des textures de chaque mod, de 16x16 à 512x512. |
-| [La Papeterie - Temps](https://github.com/La-Papeterie/LaPapeterie-Temps) | Yahiito | Durée des journées réglable, soleil qui se couche plus tard l'été, calendrier du monde commun aux mods. |
-| [La Papeterie - Véhicules](https://github.com/La-Papeterie/LaPapeterie-Vehicules) | Yahiito | Addon Immersive Vehicles : stations-service, radars, avis de contravention, cartes grises. |
-| [La Papeterie - WorldGuard](https://github.com/La-Papeterie/LaPapeterie-WorldGuard) | Yahiito | Régions protégées avec flags, membres et règles pour chaque mod installé. |
 
 ## 📄 Crédits et licence
 

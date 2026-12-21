@@ -1,4 +1,4 @@
-> Module de [La Papeterie - Quality of Life](../README.md). Il n'a plus de jar séparé : l'installation, la compilation et les versions sont décrites dans le README principal. Les indications d'avant la fusion (Forge, dossier `fabric/`, jars séparés) ne valent plus.
+> Module de **[La Papeterie - Quality of Life](../README.md)**. Installation, touches, compilation et versions : voir le README principal.
 
 <div align="center">
 
@@ -7,27 +7,21 @@
 **Créez votre identité de jeu et un vrai skin sur mesure : visage, coiffure 3D, silhouette homme/femme, vêtements de marque portables par les joueurs comme par les PNJ.**
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
-![Forge](https://img.shields.io/badge/Forge-47.x-E04E14)
+![Fabric](https://img.shields.io/badge/Loader-Fabric-DBD0B4)
 ![Java](https://img.shields.io/badge/Java-17-007396)
 ![Version](https://img.shields.io/badge/version-1.10.4-6C5CE7)
 ![Licence](https://img.shields.io/badge/licence-All%20Rights%20Reserved-lightgrey)
 
 </div>
 
-> [!IMPORTANT]
-> **Sur Forge**, PersoManager reste un mod séparé, à télécharger ici.
-
 ---
 
 ## Sommaire
 
 - [Fonctionnalités](#-fonctionnalités)
-- [Installation](#-installation)
 - [Prise en main](#-prise-en-main)
 - [Commandes et configuration](#-commandes-et-configuration)
 - [Données et compatibilité](#-données-et-compatibilité)
-- [Compiler depuis les sources](#-compiler-depuis-les-sources)
-- [La suite La Papeterie](#-la-suite-la-papeterie)
 - [Crédits et licence](#-crédits-et-licence)
 
 ## ✨ Fonctionnalités
@@ -59,7 +53,7 @@
 - Plus de 130 vêtements (hauts, bas, chaussures, couvre-chefs, robes, crop tops…), dont des marques fictives (Le Lézard, Volta, Félin, Comète, Nordik, Rivage, Urbain).
 - Volumes en relief (visières, bords de chapeau, capuches, semelles) ; les hauts suivent la poitrine et couvrent la tête et les jambes de près.
 - Choix dans l’éditeur par catégorie, avec bouton Aléatoire ; main et manche de la tenue visibles à la première personne.
-- 4 emplacements : tête, haut, bas, pieds (Curios sur Forge, Trinkets sur Fabric). Les vêtements sont gardés à la mort.
+- 4 emplacements : tête, haut, bas, pieds (Trinkets). Les vêtements sont gardés à la mort.
 - PNJ habillables par les admins : zombies, villageois zombies, citoyens MineColonies et PNJ de Multimédia and More. Clic droit avec un vêtement pour habiller, accroupi main vide pour retirer.
 
 ### 🚪 Armoire et dressings
@@ -69,22 +63,13 @@
 - **Ranger un vêtement** : clic droit sur l'armoire (ou dans le vide) avec le vêtement en main ; l'objet est consommé et le vêtement rejoint la collection. S'il est déjà possédé, l'objet est gardé.
 - **Dressings** (hauts, bas, chaussures, chapeaux) : boutiques posées et cassées par les admins seulement, avec aperçu du personnage. Un achat va directement dans l’armoire, sans objet.
 - Réglages admin dans le dressing : prix, catégorie (ville, sport, chic, été, hiver) et mise en vente de chaque modèle ; catégorie vendue par ce dressing.
-- Paiement sur le compte [La Papeterie - Économie](https://github.com/La-Papeterie/LaPapeterie-Economie). Sans ce mod, les dressings sont gratuits.
+- Paiement sur le compte [La Papeterie - Économie](../economie/README.md).
 - Hors de l’armoire, un joueur ne peut ni mettre, ni changer, ni retirer un vêtement. Les vêtements ne se fabriquent plus.
 - Un objet vêtement (créatif, don) rejoint la collection avec un clic droit. À la mise à jour, les vêtements portés, en inventaire et dans le coffre de l’Ender sont repris automatiquement.
 
 ### 🖼️ Qualité des textures
 
 Les textures livrées dans le mod sont en **64x64**. Pour une autre définition, ajoutez un pack de ressources **La Papeterie** (dépôt [LaPapeterie-Packs](https://github.com/La-Papeterie/LaPapeterie-Packs), section Releases) : **Low 32x32**, **High 128x128**, **Very High 256x256** ou **Ultra 512x512**. Ils couvrent tous les mods La Papeterie ; un seul suffit.
-
-## 📦 Installation
-
-1. Préparez **Minecraft 1.20.1 avec Forge 47.x**.
-2. Téléchargez [`lapapeterie_persomanager-1.7.0.jar`](../../releases/latest) depuis les [Releases](../../releases).
-3. Placez le JAR dans `mods/` sur le serveur et les clients.
-4. (Facultatif) Installez [Multimédia and More](https://github.com/La-Papeterie/LaPapeterie-MultimediaAndMore) pour ses fonctions d’identité et de boîte mail.
-
-**[Curios API](https://www.curseforge.com/minecraft/mc-mods/curios) 5.x est requis** (emplacements de vêtements).
 
 ## 🎮 Prise en main
 
@@ -115,47 +100,7 @@ Aucun fichier de configuration : les droits de modification se gèrent avec les 
 - Les données sont enregistrées dans les données persistantes du joueur, sous la clé `persomanager`.
 - Le serveur valide et synchronise les changements; les dimensions affectent notamment la taille de la hitbox et la hauteur des yeux.
 - Les valeurs sont limitées par le mod : taille 70–130 %, carrure 80–125 %, tête 80–130 %.
-- ⚠️ **Incompatible avec Smooth Player Animations** (`spa_packs`) : déclaré dans `mods.toml`, Forge bloque le lancement si les deux sont présents.
-- Multimédia and More est optionnel; sans lui, la création et la personnalisation du personnage restent disponibles.
-- Aucune configuration Forge séparée ni commande de configuration n’est nécessaire.
-
-## 🛠️ Compiler depuis les sources
-
-Prérequis : **JDK 17**.
-
-```bash
-# Windows
-./gradlew.bat build
-
-# Linux / macOS
-./gradlew build
-```
-
-Le JAR est généré dans `build/libs/`.
-
-## 🧩 La suite La Papeterie
-
-La Papeterie est une suite de mods développée par **Bready**, en collaboration avec **Yahiito**. Les projets restent indépendants : leurs dépendances sont indiquées dans chaque dépôt.
-
-| Mod | Auteur | Description |
-|---|---|---|
-| [La Papeterie - ArchitectureCraft](https://github.com/Bready214/LaPapeterie-ArchitectureCraft) | Bready | Portage 1.20.1 d'ArchitectureCraft : toits, colonnes, arches, fenêtres, escaliers… |
-| [La Papeterie - Casino](https://github.com/Bready214/LaPapeterie-Casino) | Bready | Jetons de casino et caisse de change pour MineVegas Casino. |
-| [La Papeterie - Multimédia and More](https://github.com/La-Papeterie/LaPapeterie-MultimediaAndMore) | Bready | Téléphones, ordinateurs, télévisions et écrans de cinéma avec un vrai navigateur (ex-MinePhone et CinemaTV). |
-| [La Papeterie - ColonyLife](https://github.com/Bready214/LaPapeterie-ColonyLife) | Bready | Citoyens MineColonies vivants : discussions par IA, mémoire, affinité. |
-| [La Papeterie - EarthHudFix](https://github.com/Bready214/LaPapeterie-EarthHudFix) | Bready | Masque les lignes de debug d'Earth Platform quand l'écran F3 est fermé. |
-| [La Papeterie - Économie](https://github.com/La-Papeterie/LaPapeterie-Economie) | Yahiito | Euros, comptes bancaires, cartes bancaires avec code, distributeurs. |
-| [La Papeterie - Electricity](https://github.com/Bready214/LaPapeterie-Electricity) | Bready | Électricité réaliste : volts, ampères, câbles, générateurs, batteries et machines. |
-| [La Papeterie - EssentialsX](https://github.com/La-Papeterie/LaPapeterie-EssentialsX) | Yahiito | Commandes essentielles (téléportation, admin, chat, modération) avec rôles et permissions. |
-| [La Papeterie - FlenixRoads](https://github.com/Bready214/LaPapeterie-FlenixRoads) | Bready | Portage 1.20.1 de FlenixRoads : routes à hauteur variable, peintures au sol, trottoirs. |
-| [La Papeterie - MalisisDoors](https://github.com/Bready214/LaPapeterie-MalisisDoors) | Bready | Portage 1.20.1 de MalisisDoors : portes animées et coulissantes, rideaux, digicode… |
-| [La Papeterie - MTR](https://github.com/La-Papeterie/LaPapeterie-MTR) | Yahiito | Addon Minecraft Transit Railway : rails tout droit et rapides, styles de voie, rames, écrans et annonces de gare. |
-| [La Papeterie - NoCraft](https://github.com/La-Papeterie/LaPapeterie-NoCraft) | Yahiito | Désactivation des recettes de craft en jeu, par recette ou par mod. |
-| [La Papeterie - PersoManager](https://github.com/Bready214/LaPapeterie-PersoManager) | Bready | Création et personnalisation du personnage (taille, carrure, tête, couleur, nom RP). |
-| [La Papeterie - Qualité](https://github.com/La-Papeterie/LaPapeterie-Qualite) | Yahiito | Un seul écran pour choisir la qualité des textures de chaque mod, de 16x16 à 512x512. |
-| [La Papeterie - Temps](https://github.com/La-Papeterie/LaPapeterie-Temps) | Yahiito | Durée des journées réglable, soleil qui se couche plus tard l'été, calendrier du monde commun aux mods. |
-| [La Papeterie - Véhicules](https://github.com/La-Papeterie/LaPapeterie-Vehicules) | Yahiito | Addon Immersive Vehicles : stations-service, radars, avis de contravention, cartes grises. |
-| [La Papeterie - WorldGuard](https://github.com/La-Papeterie/LaPapeterie-WorldGuard) | Yahiito | Régions protégées avec flags, membres et règles pour chaque mod installé. |
+- ⚠️ **Incompatible avec Smooth Player Animations** (`spa_packs`) : ne pas installer les deux.
 
 ## 📄 Crédits et licence
 

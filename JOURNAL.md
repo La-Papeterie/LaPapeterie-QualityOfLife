@@ -2,6 +2,11 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 21/12/2026 - Documentation (Yahiito, avec Claude)
+
+- README principal complet (contenu des cinq modules, touches, commandes, réglages, compilation). README des modules nettoyés : plus d'installation séparée ni de Forge, noms de commandes et de fichiers corrigés d'après le code (`/multimedia` au lieu de `/minephone`, `cinematv-common.properties`, `multimedia.dat`). Aucun changement de code.
+- À savoir : les touches `J` et `K` servent chacune à deux actions par défaut (couvre-chef et régulateur, compétences et limiteur).
+
 ## 21/12/2026 - Version 2.0.0 (Yahiito, avec Claude) : vraie fusion
 
 - Le code des cinq mods est réuni dans ce projet, un dossier par module, et compilé en un seul mod et un seul jar. La 1.0.0 emballait encore cinq jars.

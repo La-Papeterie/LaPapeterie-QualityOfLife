@@ -1,40 +1,240 @@
-# La Papeterie - Quality of Life
+<div align="center">
 
-Un seul mod pour **Minecraft 1.20.1 (Fabric)**, qui réunit cinq anciens mods La Papeterie : un seul projet, un seul jar.
+# 🏙️ La Papeterie - Quality of Life
 
-| Module | Contenu | Version | Code et documentation |
+**La vie de tous les jours dans Minecraft : un personnage, un téléphone, un compte en banque, une voiture en règle et des saisons.**
+
+![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
+![Fabric](https://img.shields.io/badge/Loader-Fabric-DBD0B4)
+![Java](https://img.shields.io/badge/Java-17-007396)
+![Langue](https://img.shields.io/badge/langue-fran%C3%A7ais-1F3E8C)
+![Licence](https://img.shields.io/badge/licence-All%20Rights%20Reserved-lightgrey)
+
+### [⬇️ Télécharger la dernière version](https://github.com/La-Papeterie/LaPapeterie-QualityOfLife/releases/latest)
+
+</div>
+
+Un seul mod, un seul jar. Il réunit cinq mods La Papeterie, qui n'existent plus séparément :
+
+| Module | En bref | Version | Guide complet |
 |---|---|---|---|
-| Multimédia and More | Téléphones, ordinateurs, télévisions, cinéma, métiers, compétences et sport | 1.1.0 | [`multimedia/`](multimedia/README.md) |
-| PersoManager | Création du personnage, vêtements, armoire | 1.10.4 | [`persomanager/`](persomanager/README.md) |
-| Économie | Euros, comptes et cartes bancaires, distributeurs | 1.6.5 | [`economie/`](economie/README.md) |
-| Véhicules | Stations-service, radars, amendes, préfecture | 1.9.0 | [`vehicules/`](vehicules/README.md) |
-| Temps | Durée des journées, saisons, météo, calendrier | 1.0.4 | [`temps/`](temps/README.md) |
+| 📱 **Multimédia and More** | Téléphones, ordinateurs, télévisions, cinéma, boîte de nuit, métiers, compétences et sport | 1.1.0 | [multimedia](multimedia/README.md) |
+| 🧍 **PersoManager** | Création du personnage, coiffures, vêtements, armoire et boutiques | 1.10.4 | [persomanager](persomanager/README.md) |
+| 💶 **Économie** | Euros, comptes, cartes bancaires, distributeurs et magasins | 1.6.5 | [economie](economie/README.md) |
+| 🚗 **Véhicules** | Stations-service, radars, amendes et cartes grises pour Immersive Vehicles | 1.9.0 | [vehicules](vehicules/README.md) |
+| 🕰️ **Temps** | Durée des journées, saisons, météo et calendrier | 1.0.4 | [temps](temps/README.md) |
 
-## Les données du monde sont gardées
+## Sommaire
 
-Chaque module garde ses blocs, ses objets, ses onglets, ses commandes, ses réglages et ses sauvegardes, avec les mêmes identifiants qu'avant. Un monde créé avec les mods séparés s'ouvre sans conversion. Les autres mods qui demandent Économie, Temps, MinePhone ou un autre des anciens mods trouvent Quality of Life à la place.
+- [Ce que contient le mod](#ce-que-contient-le-mod)
+  - [Multimédia and More](#-multimédia-and-more) · [PersoManager](#-persomanager) · [Économie](#-économie) · [Véhicules](#-véhicules) · [Temps](#%EF%B8%8F-temps)
+- [Ce que les modules font ensemble](#ce-que-les-modules-font-ensemble)
+- [Installation](#installation)
+- [Premiers pas](#premiers-pas)
+- [Touches](#touches)
+- [Commandes](#commandes)
+- [Réglages et sauvegardes](#réglages-et-sauvegardes)
+- [Compiler et publier](#compiler-et-publier)
+- [La suite La Papeterie](#la-suite-la-papeterie)
 
-## Installation (joueurs et serveur, en même temps)
+## Ce que contient le mod
 
-1. Faire une sauvegarde du monde.
-2. Retirer du dossier `mods` les anciens jars Multimédia, PersoManager, Économie, Véhicules et Temps, et l'ancien jar Quality of Life.
-3. Ajouter `lapapeterie_qualityoflife-fabric-<version>.jar`.
+### 📱 Multimédia and More
 
-Il faut aussi : Fabric API, Trinkets et Immersive Vehicles (MTS). Le chat vocal (Simple Voice Chat) est facultatif. Il n'y a pas de version Forge.
+**Téléphone (MineOS)**
+- iPhone en 5 couleurs, avec carte SIM, numéro, code PIN et PUK, propriétaire, 32 Go de stockage et mises à jour du système.
+- Appels, appels de groupe, SMS, groupes, contacts avec photo et adresse, AirPods visibles sur le joueur.
+- Appareil photo, vraies vidéos avec le son, galerie, impression des photos, cadre photo et album.
+- **MineChats** (snaps, stories, flammes, carte des amis), **MineGram** (publications, commentaires, messages privés) et **MineMail**.
+- **Store** avec notes et avis, navigateurs Safari et Chrome, YouTube, YouTube Music, Notes, Calculatrice, Boussole, Calendrier, Météo et trois jeux.
+- **GPS** : adresses, lieux, itinéraire en voiture ou à pied, guidage vocal, mini-carte, limitations de vitesse et péages.
+- **Lumi**, l'assistante vocale qui fonctionne hors ligne : appels, messages dictés, musique, GPS, météo, calculs.
 
-## Compiler
+**Ordinateur et internet**
+- Ordinateur portable à fenêtres, box Wi-Fi, imprimante avec photocopie.
+- Sites de jeu de rôle : banque **CréditCraft**, ANTS et Info.gouv (carte d'identité, permis à points, amendes), messagerie et réseau social.
+- **MineBusiness** : créer une entreprise validée par la mairie, avec son compte bancaire, ses membres et ses ventes.
+- **MineTravail** : offres d'emploi, candidatures, embauches et salaire versé pour chaque jour travaillé.
 
-JDK 17, puis `gradlew build`. Le jar est dans `build/libs/`. Deux choses ne sont pas dans Git :
+**Compétences et sport**
+- Cinq compétences de 0 à 100 : Force, Endurance, Intelligence, Sociabilité et Agilité.
+- Salle de sport : tapis de course, sac de frappe, banc de musculation, barre de traction, haltères.
+- Livres de savoir, pupitre, soif et envie pressante. Barres de vie, inventaire et chat redessinés.
 
-- **Mods tiers :** Immersive Vehicles, chat vocal, player-animation-lib et Emotecraft, cherchés dans `../../Modpacks/Fabric/Client`. Autre dossier : `gradlew build -Ptiers=chemin`.
-- **Voix de Lumi :** les 5 fichiers de `assets/multimedia/lumi/` (dans le jar publié), à mettre dans `lumi_assets/assets/multimedia/lumi/` à la racine du projet. La compilation s’arrête s’ils manquent. Attention : l’ancien dossier `lumi_assets` les rangeait sous `assets/minephone/`, ce qui ne marche plus.
+**Télévision, cinéma et boîte de nuit**
+- Télévisions et écrans de cinéma avec un vrai navigateur web, fauteuils, médiathèque du monde, diffusion depuis le téléphone.
+- Table de DJ à deux platines avec boucles et effets, enceintes, retours de scène, enceinte Bluetooth, micros.
+- Projecteurs, lyres, lasers, stroboscopes, boule à facettes, dalles et panneaux LED, fumée, flammes, confettis, CO₂.
+- Bar complet : comptoirs, 12 boissons, verres à servir et à poser, ivresse selon l'alcool bu.
+- Personnel : barman et danseuses. Billetterie : tickets, abonnements et scanner d'entrée.
+- Décor : canapés et table VIP, néons, béton ciré, panneaux à lattes, treillis, sanitaires, caméras et moniteurs.
 
-## Publier une version
+### 🧍 PersoManager
 
-1. Augmenter `mod_version` dans `gradle.properties`, et la version du module modifié dans `src/main/resources/fabric.mod.json` (`lapapeterie:modules`) et dans le tableau ci-dessus.
-2. `gradlew build`, puis `python tools/comparer.py nouveau.jar ancien.jar` : rien ne doit être perdu sans le vouloir.
-3. Mettre à jour `JOURNAL.md`, pousser, et publier le jar.
+- **Identité** : prénom et nom RP, date et lieu de naissance, sexe. Le nom RP s'affiche en jeu et dans la liste des joueurs.
+- **Corps** : taille, carrure, tête, poitrine, silhouette homme ou femme. La taille du personnage change aussi l'espace qu'il occupe.
+- **Visage** : couleur de peau, yeux, sourcils, nez, bouche, barbe, taches de rousseur. La bouche bouge quand on parle dans le chat vocal.
+- **Coiffures en 3D**, mèche par mèche, à la couleur de son choix.
+- **Plus de 130 vêtements** : hauts, bas, chaussures, couvre-chefs et robes, avec des marques fictives.
+- **Sous-vêtements** : la couche de base, qu'on change à l'armoire sans pouvoir la retirer.
+- **Armoire** : collection personnelle, couches superposées et 10 tenues enregistrées. Clic droit avec un vêtement en main pour le ranger dedans.
+- **Dressings** : meubles de boutique posés par les admins pour vendre des vêtements.
+- Les admins peuvent aussi habiller les PNJ (zombies, villageois zombies, citoyens MineColonies, barman et danseuses).
 
-## Anciens dépôts
+### 💶 Économie
 
-L'historique d'avant la fusion et les dernières versions Forge restent consultables : [Multimédia](https://github.com/La-Papeterie/LaPapeterie-MultimediaAndMore), [PersoManager](https://github.com/La-Papeterie/LaPapeterie-PersoManager), [Économie](https://github.com/La-Papeterie/LaPapeterie-Economie), [Véhicules](https://github.com/La-Papeterie/LaPapeterie-Vehicules), [Temps](https://github.com/La-Papeterie/LaPapeterie-Temps).
+- **Euros** : toutes les pièces et tous les billets, de 1 centime à 500 €, avec la monnaie rendue automatiquement.
+- **Compte bancaire** ouvert à la première connexion, au centime près, avec historique.
+- **Carte bancaire** à code secret : bloquée après 3 codes faux, opposition possible.
+- **Distributeurs de billets**, muraux ou sur pied : carte, retrait, dépôt et dernières opérations.
+- **Magasins** : caisse avec TPE intégré, caisse automatique, TPE, monnayeur, étiqueteuse, portique antivol, employés et compte d'entreprise.
+- **Rayons** : étagère, gondole, rayonnage mural, portant à vêtements, étal à fruits et frigo vitré. Les articles et les prix se voient en rayon.
+- **Administration** : ajouter, retirer ou fixer l'argent d'un joueur, même hors ligne.
+
+### 🚗 Véhicules
+
+- **Stations-service** : pompe avec écran animé, plein progressif, paiement par carte ou en espèces, totem de prix réglable en taille et en couleur, stations reliées entre elles.
+- **Carburants** : gazole, SP95-E10, SP98, E85 et recharge électrique. Chaque station fixe ses prix et encaisse ses ventes.
+- **Radars** : fixe, tourelle, double caisson, pédagogique, et jumelles laser pour la police. Photo d'infraction et barème inspiré du barème français.
+- **Amendes** : payer, désigner le conducteur, majoration puis prélèvement automatique si on ne paie pas.
+- **Préfecture** : immatriculation, plaques posées sur le véhicule, carte grise, duplicata et vente à un autre joueur.
+- **Conduite** : régulateur et limiteur de vitesse, autoradio relié au téléphone.
+
+### 🕰️ Temps
+
+- **Durée d'une journée** au choix, de 1 à 10 000 minutes réelles (72 par défaut), avec pause.
+- **Saisons** : le jour dure de 6 h à 22 h en été, et de 8 h 30 à 18 h en hiver.
+- **Météo** prévue environ 5 jours à l'avance, selon la saison. En hiver il neige, sans que rien ne reste au sol.
+- **Calendrier du monde** utilisé par les téléphones, les amendes, les tickets et les cartes grises.
+- **Sommeil** : dormir mène au lever du soleil du jour.
+
+## Ce que les modules font ensemble
+
+| Situation | Ce qui se passe |
+|---|---|
+| Acheter un vêtement, un verre, un ticket ou de l'essence | Paiement depuis le compte bancaire d'Économie |
+| Recevoir une amende | Notification sur le téléphone, paiement dans l'appli « Amendes » |
+| Créer une entreprise | Elle encaisse les ventes de ses magasins et de ses stations-service |
+| Changer de nom RP | Le téléphone, l'adresse mail et la carte d'identité suivent |
+| Monter en voiture | La musique du téléphone sort de l'autoradio, le GPS affiche la vitesse et débite les péages |
+| Regarder l'heure ou la météo | Le téléphone affiche l'heure, la date et les prévisions du monde |
+
+Les joueurs gèrent leur argent et leurs amendes depuis le téléphone : `/solde`, `/virement`, `/amendes` et `/mescartesgrises` sont donc désactivées pour eux.
+
+## Installation
+
+À installer **chez les joueurs et sur le serveur**, dans la même version.
+
+| Il faut | Détail |
+|---|---|
+| Minecraft 1.20.1 | Fabric Loader 0.15 ou plus récent, Java 17. Il n'y a pas de version Forge. |
+| Fabric API | Obligatoire |
+| Trinkets | Obligatoire (emplacements de vêtements) |
+| Immersive Vehicles (MTS) | Obligatoire, dans sa version Fabric |
+| Chrome, Edge, Brave, Opera ou Vivaldi | Sur le PC du joueur, pour les pages web des téléphones, ordinateurs et télévisions |
+
+**Facultatif :** Simple Voice Chat (appels, micros), Xaero's Minimap et World Map (carte du GPS), FlenixRoads (routes du GPS), Emotecraft (danses), Croptopia (ingrédients des boissons).
+
+1. **Faites une sauvegarde du monde.**
+2. Retirez du dossier `mods` les anciens jars Multimédia, PersoManager, Économie, Véhicules et Temps, et l'ancien jar Quality of Life.
+3. Ajoutez `lapapeterie_qualityoflife-fabric-<version>.jar`.
+
+**Les données du monde sont gardées.** Chaque module a les mêmes blocs, objets et sauvegardes qu'avant, avec les mêmes identifiants : un monde créé avec les mods séparés s'ouvre sans conversion. Les mods qui demandent Économie, Temps ou MinePhone (Casino, MTR…) trouvent Quality of Life à la place.
+
+**À éviter avec ce mod :** Smooth Player Animations, et tout autre mod qui change la durée des journées.
+
+**Textures :** elles sont en 64x64. D'autres définitions, dont un pack Réaliste, sont dans [LaPapeterie-Packs](https://github.com/La-Papeterie/LaPapeterie-Packs).
+
+## Premiers pas
+
+1. À la première connexion, créez votre personnage et choisissez ses premiers vêtements.
+2. À un distributeur, choisissez un code secret et commandez votre carte bancaire.
+3. Mettez une carte SIM dans un téléphone, puis ouvrez-le avec **Y**.
+4. Conduisez votre véhicule jusqu'à la borne de la préfecture pour l'immatriculer.
+
+Les objets sont dans plusieurs onglets du mode créatif : un pour chaque domaine (téléphones, cinéma, sport, compétences, vêtements, économie, véhicules). Les objets d'Économie et de Véhicules n'ont pas de recette : c'est l'admin qui les fournit.
+
+## Touches
+
+| Touche | Action |
+|---|---|
+| `Y` | Ouvrir le téléphone |
+| `N` | Zoom de la mini-carte du GPS |
+| `K` | Compétences, et limiteur de vitesse |
+| `J` | Régulateur de vitesse, et mettre ou enlever le couvre-chef |
+| `H` | Capuche |
+| `Page haut` / `Page bas` | Régler la vitesse du régulateur ou du limiteur |
+
+> `J` et `K` servent par défaut à deux actions chacune. Changez-en une dans *Options › Contrôles* si l'une des deux ne répond pas.
+
+## Commandes
+
+**Tous les joueurs**
+
+| Commande | Effet |
+|---|---|
+| `/date` | Date, heure, lever et coucher du soleil |
+| `/meteo` | Prévisions météo |
+| `/perso` | Modifier son personnage, si un admin l'a autorisé |
+
+**Administrateurs** (permission 2)
+
+| Commande | Effet |
+|---|---|
+| `/perso autoriser`, `retirer`, `ouvrir`, `reset`, `voir <joueur>` | Gérer les personnages |
+| `/eco ajouter`, `retirer`, `definir`, `voir`, `classement`, `carte`, `liquide` | Gérer l'argent |
+| `/immat <plaque>`, `/immat duplicata`, `/immat supprimer` | Fichier des immatriculations |
+| `/amendes impayees`, `voir`, `attribuer`, `delai`, `annuler`, `police` | Gérer les amendes et les policiers |
+| `/multimedia mail`, `pro`, `sim`, `revoquer` | Comptes professionnels, carte SIM perdue, identité à révoquer |
+| `/creditcraft donner`, `amende` | Banque du téléphone |
+| `/minebusiness mairie ajouter`, `retirer <joueur>` | Qui valide les entreprises |
+| `/temps <minutes>`, `pause`, `reprendre`, `date set`, `reload` | Temps et calendrier |
+
+Le détail de chaque commande est dans le guide de son module.
+
+## Réglages et sauvegardes
+
+| Fichier dans `config/` | Contenu |
+|---|---|
+| `lapapeterie_economie.json` | Solde de départ, prix de la carte, plafond de retrait |
+| `lapapeterie_vehicules.json` | Carburants, prix, radars, montants et délais des amendes |
+| `lapapeterie-temps.json` | Durée des journées, saisons, calendrier, météo |
+| `cinematv-common.properties` | Effets de l'ivresse |
+| `multimedia_navigateur.txt` | Chemin du navigateur, seulement s'il n'est pas trouvé tout seul |
+
+Dans le dossier du monde, à inclure dans les sauvegardes : `data/` (comptes, téléphones, amendes, immatriculations, compétences, boutiques), `minephone_photos/` (photos et vidéos), `cinematv_media/` (médiathèque) et `lapapeterie_photos/` (photos des radars). Les personnages sont enregistrés avec les joueurs, dans `playerdata/`.
+
+## Compiler et publier
+
+Le projet a un dossier de code par module. Les fichiers communs sont dans `src/main/resources/`.
+
+*Cette partie ne concerne que les développeurs. Les joueurs installent seulement le jar publié.*
+
+Pour récupérer le projet : `git clone https://github.com/La-Papeterie/LaPapeterie-QualityOfLife.git`, puis `git pull` avant chaque séance de travail.
+
+Il faut un JDK 17, puis `gradlew build`. Le jar est créé dans `build/libs/`. Deux choses ne sont pas dans Git :
+
+- **Quatre mods avec lesquels le code communique.** Ils servent à compiler et ne sont pas mis dans notre jar. Ils sont cherchés dans `../../Modpacks/Fabric/Client`. Pour un autre dossier : `gradlew build -Ptiers=chemin`.
+  - `Immersive Vehicles Fabric-1.20.1-25.0.0.jar`
+  - `player-animation-lib-fabric-1.0.2-rc1+1.20.jar`
+  - `emotecraft-for-MC1.20.1-2.2.7-b.build.50-fabric.jar`
+  - `voicechat-fabric-1.20.1-2.6.27.jar`
+- **Voix de Lumi :** les 5 fichiers de `assets/multimedia/lumi/` (à reprendre dans le jar publié), à mettre dans `lumi_assets/assets/multimedia/lumi/`. La compilation s'arrête s'ils manquent.
+
+Pour publier une version :
+
+1. Augmenter `mod_version` dans `gradle.properties`, et la version du module modifié dans `src/main/resources/fabric.mod.json` (`lapapeterie:modules`) et dans le tableau en haut de cette page.
+2. Lancer `gradlew build`, puis `python tools/comparer.py nouveau.jar ancien.jar` : rien ne doit être perdu sans le vouloir.
+3. Mettre à jour [JOURNAL.md](JOURNAL.md), pousser, et publier le jar.
+
+L'historique d'avant la fusion et les dernières versions Forge restent consultables dans les dépôts archivés : [Multimédia](https://github.com/La-Papeterie/LaPapeterie-MultimediaAndMore), [PersoManager](https://github.com/La-Papeterie/LaPapeterie-PersoManager), [Économie](https://github.com/La-Papeterie/LaPapeterie-Economie), [Véhicules](https://github.com/La-Papeterie/LaPapeterie-Vehicules), [Temps](https://github.com/La-Papeterie/LaPapeterie-Temps).
+
+## La suite La Papeterie
+
+Tous les mods de la suite sont présentés sur la [page de La Papeterie](https://github.com/La-Papeterie).
+
+## Crédits
+
+Mods de **Bready** (Multimédia and More, PersoManager) et de **Yahiito** (Économie, Véhicules, Temps). Tous droits réservés.
+
+Immersive Vehicles est la propriété de don_bruce et n'est pas inclus dans ce mod. Lumi utilise [Vosk](https://alphacephei.com/vosk/) et [Piper](https://github.com/rhasspy/piper).

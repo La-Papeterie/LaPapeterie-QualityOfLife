@@ -1,4 +1,4 @@
-> Module de [La Papeterie - Quality of Life](../README.md). Il n'a plus de jar séparé : l'installation, la compilation et les versions sont décrites dans le README principal. Les indications d'avant la fusion (Forge, dossier `fabric/`, jars séparés) ne valent plus.
+> Module de **[La Papeterie - Quality of Life](../README.md)**. Installation, touches, compilation et versions : voir le README principal.
 
 <div align="center">
 
@@ -7,25 +7,20 @@
 **Un vrai système bancaire en euros pour Minecraft : pièces, billets, cartes bancaires, distributeurs et gestion admin.**
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
-![Forge](https://img.shields.io/badge/Forge-47.x-E04E14)
+![Fabric](https://img.shields.io/badge/Loader-Fabric-DBD0B4)
 ![Java](https://img.shields.io/badge/Java-17-007396)
 ![Langue](https://img.shields.io/badge/langue-fran%C3%A7ais-1F3E8C)
 
 </div>
-
-> [!IMPORTANT]
 
 ---
 
 ## Sommaire
 
 - [Fonctionnalités](#-fonctionnalités)
-- [Installation](#-installation)
 - [Prise en main](#-prise-en-main)
 - [Commandes et configuration](#-commandes-et-configuration)
 - [API pour les autres mods](#-api-pour-les-autres-mods)
-- [Compiler depuis les sources](#-compiler-depuis-les-sources)
-- [La suite La Papeterie](#-la-suite-la-papeterie)
 - [Crédits et licence](#-crédits-et-licence)
 
 ## ✨ Fonctionnalités
@@ -82,20 +77,6 @@ Un bloc orientable avec un écran dédié, aussi décliné en **distributeur de 
 ### Administration
 Les opérateurs (niveau 2) peuvent **ajouter, retirer ou fixer** l'argent de n'importe quel joueur, même hors ligne, consulter son compte et son historique, voir le classement des fortunes, et donner des cartes ou du liquide. Toutes les opérations d'admin sont journalisées dans les logs du serveur.
 
-## 📦 Installation
-
-### Forge
-
-1. Installer **Minecraft Forge 1.20.1** (47.x).
-2. Placer `lapapeterie_economie-<version>.jar` dans le dossier `mods/` **du serveur et des clients**.
-
-### Fabric
-
-1. Installer **Fabric Loader** (0.15 ou plus récent) pour Minecraft 1.20.1, avec **Fabric API**.
-2. Placer le jar de [La Papeterie - Quality of Life](https://github.com/La-Papeterie/LaPapeterie-QualityOfLife), qui contient Économie (et Fabric API) dans le dossier `mods/` **du serveur et des clients**. Ne pas ajouter `lapapeterie_economie-fabric-<version>.jar` en plus.
-
-Un serveur Forge demande des clients Forge, un serveur Fabric des clients Fabric. Lancer ensuite le jeu. Les objets se trouvent dans l'onglet créatif **« La Papeterie - Économie »**.
-
 ## 🎮 Prise en main
 
 1. Un admin pose un **Distributeur automatique de billets** (onglet créatif).
@@ -114,7 +95,7 @@ Un serveur Forge demande des clients Forge, un serveur Fabric des clients Fabric
 | `/solde` | Affiche le solde du compte et l'argent liquide porté. |
 | `/virement <joueur> <montant>` | Virement vers un joueur connecté (ex : `/virement Steve 25.50`). |
 
-> **Avec Multimédia and More installé**, `/solde` et `/virement` sont désactivées : les joueurs gèrent leur argent depuis le téléphone. Les commandes administrateur ci-dessous restent disponibles.
+> `/solde` et `/virement` sont désactivées dans Quality of Life : les joueurs gèrent leur argent depuis le téléphone. Les commandes administrateur ci-dessous restent disponibles.
 
 #### Administrateurs (permission 2)
 
@@ -132,7 +113,7 @@ Un serveur Forge demande des clients Forge, un serveur Fabric des clients Fabric
 
 ### Configuration
 
-Fichier : `<monde>/serverconfig/lapapeterie_economie-server.toml` (Forge) ou `config/lapapeterie_economie.json` (Fabric, mêmes clés)
+Fichier : `config/lapapeterie_economie.json`
 
 | Option | Défaut | Description |
 |---|---|---|
@@ -169,49 +150,7 @@ CashHelper.giveCash(player, 12345, false);
 String euros = MoneyFormat.format(123456);              // "1 234,56 €"
 ```
 
-Pour compiler un autre mod contre celui-ci : lancer `./gradlew publishToMavenLocal` ici, puis dans l'autre projet :
-
-```groovy
-repositories { mavenLocal() }
-dependencies { implementation fg.deobf("fr.lapapeterie:lapapeterie_economie:1.0.0") }
-```
-
-## 🛠️ Compiler depuis les sources
-
-Prérequis : un JDK 17 ou plus récent (Gradle télécharge automatiquement un JDK 17 si besoin).
-
-```bash
-./gradlew build                 # → build/libs/lapapeterie_economie-<version>.jar (Forge)
-./gradlew publishToMavenLocal   # nécessaire pour compiler « La Papeterie - Véhicules »
-./gradlew runClient             # lancer un client de test
-./gradlew -p fabric build       # → fabric/build/libs/lapapeterie_economie-fabric-<version>.jar (Fabric)
-```
-
-La version Fabric (`fabric/`) réutilise le code de `src/` : seuls l'enregistrement des objets, le réseau, la configuration et les événements sont propres à Fabric. L'API `EconomyAPI` est la même sur les deux loaders.
-
-## 🧩 La suite La Papeterie
-
-La Papeterie est une suite de mods développée par **Bready**, en collaboration avec **Yahiito**. Les projets restent indépendants : leurs dépendances sont indiquées dans chaque dépôt.
-
-| Mod | Auteur | Description |
-|---|---|---|
-| [La Papeterie - ArchitectureCraft](https://github.com/Bready214/LaPapeterie-ArchitectureCraft) | Bready | Portage 1.20.1 d'ArchitectureCraft : toits, colonnes, arches, fenêtres, escaliers… |
-| [La Papeterie - Casino](https://github.com/Bready214/LaPapeterie-Casino) | Bready | Jetons de casino et caisse de change pour MineVegas Casino. |
-| [La Papeterie - Multimédia and More](https://github.com/La-Papeterie/LaPapeterie-MultimediaAndMore) | Bready | Téléphones, ordinateurs, télévisions et écrans de cinéma avec un vrai navigateur (ex-MinePhone et CinemaTV). |
-| [La Papeterie - ColonyLife](https://github.com/Bready214/LaPapeterie-ColonyLife) | Bready | Citoyens MineColonies vivants : discussions par IA, mémoire, affinité. |
-| [La Papeterie - EarthHudFix](https://github.com/Bready214/LaPapeterie-EarthHudFix) | Bready | Masque les lignes de debug d'Earth Platform quand l'écran F3 est fermé. |
-| [La Papeterie - Économie](https://github.com/La-Papeterie/LaPapeterie-Economie) | Yahiito | Euros, comptes bancaires, cartes bancaires avec code, distributeurs. |
-| [La Papeterie - Electricity](https://github.com/Bready214/LaPapeterie-Electricity) | Bready | Électricité réaliste : volts, ampères, câbles, générateurs, batteries et machines. |
-| [La Papeterie - EssentialsX](https://github.com/La-Papeterie/LaPapeterie-EssentialsX) | Yahiito | Commandes essentielles (téléportation, admin, chat, modération) avec rôles et permissions. |
-| [La Papeterie - FlenixRoads](https://github.com/Bready214/LaPapeterie-FlenixRoads) | Bready | Portage 1.20.1 de FlenixRoads : routes à hauteur variable, peintures au sol, trottoirs. |
-| [La Papeterie - MalisisDoors](https://github.com/Bready214/LaPapeterie-MalisisDoors) | Bready | Portage 1.20.1 de MalisisDoors : portes animées et coulissantes, rideaux, digicode… |
-| [La Papeterie - MTR](https://github.com/La-Papeterie/LaPapeterie-MTR) | Yahiito | Addon Minecraft Transit Railway : rails tout droit et rapides, styles de voie, rames, écrans et annonces de gare. |
-| [La Papeterie - NoCraft](https://github.com/La-Papeterie/LaPapeterie-NoCraft) | Yahiito | Désactivation des recettes de craft en jeu, par recette ou par mod. |
-| [La Papeterie - PersoManager](https://github.com/Bready214/LaPapeterie-PersoManager) | Bready | Création et personnalisation du personnage (taille, carrure, tête, couleur, nom RP). |
-| [La Papeterie - Qualité](https://github.com/La-Papeterie/LaPapeterie-Qualite) | Yahiito | Un seul écran pour choisir la qualité des textures de chaque mod, de 16x16 à 512x512. |
-| [La Papeterie - Temps](https://github.com/La-Papeterie/LaPapeterie-Temps) | Yahiito | Durée des journées réglable, soleil qui se couche plus tard l'été, calendrier du monde commun aux mods. |
-| [La Papeterie - Véhicules](https://github.com/La-Papeterie/LaPapeterie-Vehicules) | Yahiito | Addon Immersive Vehicles : stations-service, radars, avis de contravention, cartes grises. |
-| [La Papeterie - WorldGuard](https://github.com/La-Papeterie/LaPapeterie-WorldGuard) | Yahiito | Régions protégées avec flags, membres et règles pour chaque mod installé. |
+Pour compiler un autre mod contre cette API, ajoutez le jar Quality of Life en `modCompileOnly`. L'ancien identifiant `lapapeterie_economie` reste reconnu dans les dépendances.
 
 ## 📄 Crédits et licence
 

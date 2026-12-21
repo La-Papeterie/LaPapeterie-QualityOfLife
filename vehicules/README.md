@@ -1,4 +1,4 @@
-> Module de [La Papeterie - Quality of Life](../README.md). Il n'a plus de jar séparé : l'installation, la compilation et les versions sont décrites dans le README principal. Les indications d'avant la fusion (Forge, dossier `fabric/`, jars séparés) ne valent plus.
+> Module de **[La Papeterie - Quality of Life](../README.md)**. Installation, touches, compilation et versions : voir le README principal.
 
 <div align="center">
 
@@ -7,24 +7,19 @@
 **Addon pour [Immersive Vehicles](https://www.curseforge.com/minecraft/mc-mods/minecraft-transport-simulator) : radars automatiques, cartes grises et vraies stations-service payantes en euros.**
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
-![Forge](https://img.shields.io/badge/Forge-47.x-E04E14)
-![Immersive Vehicles](https://img.shields.io/badge/Immersive%20Vehicles-24.0.0%2B-1f8cff)
+![Fabric](https://img.shields.io/badge/Loader-Fabric-DBD0B4)
 ![Langue](https://img.shields.io/badge/langue-fran%C3%A7ais-1F3E8C)
 
 </div>
-
 
 ---
 
 ## Sommaire
 
 - [Fonctionnalités](#-fonctionnalités)
-- [Installation](#-installation)
 - [Prise en main](#-prise-en-main)
 - [Commandes et configuration](#-commandes-et-configuration)
 - [Fonctionnement technique](#-fonctionnement-technique)
-- [Compiler depuis les sources](#-compiler-depuis-les-sources)
-- [La suite La Papeterie](#-la-suite-la-papeterie)
 - [Crédits et licence](#-crédits-et-licence)
 
 ## ✨ Fonctionnalités
@@ -80,7 +75,7 @@
   - **désigner le conducteur** : la désignation est **vérifiée**, elle n'est acceptée que si le joueur désigné était vraiment au volant. L'avis lui est alors transmis.
 - **Délais** (configurables, en heures réelles) : 7 jours pour payer ou désigner, puis l'amende est **majorée**, puis **prélevée automatiquement** 7 jours plus tard (le compte peut devenir négatif).
 - **Police et admins** : liste des impayés avec leur ancienneté et leur échéance, détail avec le conducteur réel, attribution des avis « à identifier ». Les admins peuvent **ajouter du délai** ou **annuler** un avis.
-- **Avec Multimédia and More** : l'appli **« Amendes »** est fournie par Multimédia and More lui-même, qui s'appuie sur l'API [`AmendesClientApi`](src/main/java/fr/lapapeterie/vehicules/api/AmendesClientApi.java) de cet addon (notifications à chaque nouvel avis). **Sans Multimédia and More** : la même interface s'ouvre avec la commande `/amendes`.
+- **Avec Multimédia and More** : l'appli **« Amendes »** est fournie par Multimédia and More lui-même, qui s'appuie sur l'API [`AmendesClientApi`](src/main/java/fr/lapapeterie/vehicules/api/AmendesClientApi.java) de cet addon (notifications à chaque nouvel avis).
 
 ### 🪪 Carte grise (certificat d'immatriculation)
 - **Borne de la préfecture** : elle liste les véhicules garés à proximité.
@@ -92,7 +87,7 @@
 - **Duplicata** en cas de perte, **cession** du véhicule à un autre joueur (nouvelle carte grise remise à l'acheteur).
 - Anti-vol : pour immatriculer un véhicule, il faut **l'avoir conduit** (ou être admin).
 - Paiement par **carte bancaire avec code** des frais (immatriculation, duplicata, cession).
-- **Date commune** : amendes, carte grise et fichier des immatriculations affichent la date du calendrier du monde de Multimédia and More (jour/mois/année du monde, heure du jeu) ; sans Multimédia and More, la date réelle.
+- **Date commune** : amendes, carte grise et fichier des immatriculations affichent la date du calendrier du monde de Multimédia and More (jour/mois/année du monde, heure du jeu).
 - `/immat <plaque>` permet aux forces de l'ordre (admins) de consulter le **fichier des immatriculations**.
 
 ### 🚦 Régulateur et limiteur de vitesse
@@ -104,20 +99,6 @@
 ### 📻 Autoradio Bluetooth (Multimédia and More)
 - Avec Multimédia and More, chaque véhicule doté d'une radio apparaît dans *Réglages → Bluetooth* sous le nom « Autoradio · <modèle> » (à 10 blocs).
 - La musique du téléphone sort de l'autoradio et suit le véhicule ; le volume est celui de la radio MTS. Rallumer la radio MTS coupe la connexion.
-
-## 📦 Installation
-
-| Mod | Version |
-|---|---|
-| Minecraft Forge | 1.20.1 (47.x) |
-| [Immersive Vehicles](https://www.curseforge.com/minecraft/mc-mods/minecraft-transport-simulator) | 24.0.0 ou plus |
-| [La Papeterie - Économie](https://github.com/La-Papeterie/LaPapeterie-Economie) | 1.1.0 ou plus |
-| Un pack de véhicules pour Immersive Vehicles | au choix |
-| [MinePhone](https://github.com/La-Papeterie/LaPapeterie-MinePhone) *(optionnel)* | 1.4.0, pour l'appli « Amendes » |
-
-Placer les trois jars dans le dossier `mods/` **du serveur et des clients**. Les blocs sont dans l'onglet créatif **« La Papeterie - Véhicules »**.
-
-**Version Fabric** : incluse dans [Quality of Life](https://github.com/La-Papeterie/LaPapeterie-QualityOfLife), à installer à la place du jar séparé `lapapeterie_vehicules-fabric-<version>.jar`. Il faut Fabric Loader 0.15+ et Fabric API 0.92+ pour 1.20.1, Trinkets et le portage Fabric d'Immersive Vehicles ; *La Papeterie - Économie* est déjà dans Quality of Life. Les packs de véhicules s'utilisent tels quels. La configuration est alors dans `config/lapapeterie_vehicules.json` (mêmes réglages que ci-dessous).
 
 ## 🎮 Prise en main
 
@@ -160,13 +141,13 @@ Placer les trois jars dans le dossier `mods/` **du serveur et des clients**. Les
 | `/amendes police ajouter <joueur>` / `retirer <joueur>` | 2 | Gère les policiers (les opérateurs ont déjà tous les droits). |
 | `/amendes police liste` | 2 | Liste des policiers. |
 
-> **Avec Multimédia and More installé**, les commandes joueurs (`/amendes`, `/mescartesgrises`) sont désactivées : tout passe par l'appli du téléphone. Seules les commandes administrateur (permission 2) restent disponibles.
+> Dans Quality of Life, `/amendes` et `/mescartesgrises` sont désactivées pour les joueurs : tout passe par l'appli du téléphone. Les commandes administrateur (permission 2) restent disponibles.
 
 Les commandes bancaires (`/solde`, `/virement`, `/eco ...`) sont fournies par *La Papeterie - Économie*.
 
 ### Configuration
 
-Fichier : `<monde>/serverconfig/lapapeterie_vehicules-server.toml`
+Fichier : `config/lapapeterie_vehicules.json`. Les noms des réglages :
 
 **Station** : `carburants` (liste `"Nom|fluide|prix|unité"`), `mbParLitre` (1000 mB = 1 L par défaut), `porteePompe`, `debitParSeconde` (1,5), `distanceMaxLiaison` (64 blocs entre une pompe et son totem).
 
@@ -199,52 +180,6 @@ Les cartes grises sont sauvegardées dans `<monde>/data/lapapeterie_immatriculat
 ### 🖼️ Qualité des textures
 
 Les textures livrées dans le mod sont en **64x64**. Pour une autre définition, ajoutez un pack de ressources **La Papeterie** (dépôt [LaPapeterie-Packs](https://github.com/La-Papeterie/LaPapeterie-Packs), section Releases) : **Low 32x32**, **High 128x128**, **Very High 256x256** ou **Ultra 512x512**. Ils couvrent tous les mods La Papeterie ; un seul suffit.
-
-## 🛠️ Compiler depuis les sources
-
-Prérequis : un JDK 17 ou plus récent (Gradle télécharge automatiquement un JDK 17 si besoin).
-
-```bash
-# 1. Publier l'économie en local (une seule fois, et à chaque mise à jour de l'économie)
-git clone https://github.com/La-Papeterie/LaPapeterie-Economie
-cd LaPapeterie-Economie && ./gradlew publishToMavenLocal && cd ..
-# (compile contre Économie 1.4.1 : voir economie_version dans gradle.properties)
-
-# 2. Compiler l'addon
-git clone https://github.com/La-Papeterie/LaPapeterie-Vehicules
-cd LaPapeterie-Vehicules && ./gradlew build
-# → build/libs/lapapeterie_vehicules-1.0.0.jar
-```
-
-Immersive Vehicles est récupéré automatiquement depuis CurseForge (via [CurseMaven](https://www.cursemaven.com/)), uniquement pour la compilation.
-
-**Version Fabric** : le sous-projet [`fabric/`](../README.md) compile les mêmes sources (seuls le point d'entrée, les registres, la configuration, le réseau et les événements sont réécrits). Il faut d'abord publier *Économie* Fabric (`cd LaPapeterie-Economie/fabric && ./gradlew publishToMavenLocal`) et compiler le portage Fabric d'Immersive Vehicles à côté de ce dépôt (`../MTS-Fabric`, voir `mts_fabric_jar` dans `fabric/gradle.properties`), puis `cd fabric && ./gradlew build` → `fabric/build/libs/lapapeterie_vehicules-fabric-<version>.jar`.
-
-**Tester avec MinePhone** : déposez `minephone-1.4.0.jar` et `mcef-forge-2.1.6-1.20.1.jar` dans [`libs/`](../README.md) ; ils sont alors chargés par `runClient` (jamais inclus dans le jar de l'addon).
-
-## 🧩 La suite La Papeterie
-
-La Papeterie est une suite de mods développée par **Bready**, en collaboration avec **Yahiito**. Les projets restent indépendants : leurs dépendances sont indiquées dans chaque dépôt.
-
-| Mod | Auteur | Description |
-|---|---|---|
-| [La Papeterie - ArchitectureCraft](https://github.com/Bready214/LaPapeterie-ArchitectureCraft) | Bready | Portage 1.20.1 d'ArchitectureCraft : toits, colonnes, arches, fenêtres, escaliers… |
-| [La Papeterie - Casino](https://github.com/Bready214/LaPapeterie-Casino) | Bready | Jetons de casino et caisse de change pour MineVegas Casino. |
-| [La Papeterie - Multimédia and More](https://github.com/La-Papeterie/LaPapeterie-MultimediaAndMore) | Bready | Téléphones, ordinateurs, télévisions et écrans de cinéma avec un vrai navigateur (ex-MinePhone et CinemaTV). |
-| [La Papeterie - ColonyLife](https://github.com/Bready214/LaPapeterie-ColonyLife) | Bready | Citoyens MineColonies vivants : discussions par IA, mémoire, affinité. |
-| [La Papeterie - EarthHudFix](https://github.com/Bready214/LaPapeterie-EarthHudFix) | Bready | Masque les lignes de debug d'Earth Platform quand l'écran F3 est fermé. |
-| [La Papeterie - Économie](https://github.com/La-Papeterie/LaPapeterie-Economie) | Yahiito | Euros, comptes bancaires, cartes bancaires avec code, distributeurs. |
-| [La Papeterie - Electricity](https://github.com/Bready214/LaPapeterie-Electricity) | Bready | Électricité réaliste : volts, ampères, câbles, générateurs, batteries et machines. |
-| [La Papeterie - EssentialsX](https://github.com/La-Papeterie/LaPapeterie-EssentialsX) | Yahiito | Commandes essentielles (téléportation, admin, chat, modération) avec rôles et permissions. |
-| [La Papeterie - FlenixRoads](https://github.com/Bready214/LaPapeterie-FlenixRoads) | Bready | Portage 1.20.1 de FlenixRoads : routes à hauteur variable, peintures au sol, trottoirs. |
-| [La Papeterie - MalisisDoors](https://github.com/Bready214/LaPapeterie-MalisisDoors) | Bready | Portage 1.20.1 de MalisisDoors : portes animées et coulissantes, rideaux, digicode… |
-| [La Papeterie - MTR](https://github.com/La-Papeterie/LaPapeterie-MTR) | Yahiito | Addon Minecraft Transit Railway : rails tout droit et rapides, styles de voie, rames, écrans et annonces de gare. |
-| [La Papeterie - NoCraft](https://github.com/La-Papeterie/LaPapeterie-NoCraft) | Yahiito | Désactivation des recettes de craft en jeu, par recette ou par mod. |
-| [La Papeterie - PersoManager](https://github.com/Bready214/LaPapeterie-PersoManager) | Bready | Création et personnalisation du personnage (taille, carrure, tête, couleur, nom RP). |
-| [La Papeterie - Qualité](https://github.com/La-Papeterie/LaPapeterie-Qualite) | Yahiito | Un seul écran pour choisir la qualité des textures de chaque mod, de 16x16 à 512x512. |
-| [La Papeterie - Temps](https://github.com/La-Papeterie/LaPapeterie-Temps) | Yahiito | Durée des journées réglable, soleil qui se couche plus tard l'été, calendrier du monde commun aux mods. |
-| [La Papeterie - Véhicules](https://github.com/La-Papeterie/LaPapeterie-Vehicules) | Yahiito | Addon Immersive Vehicles : stations-service, radars, avis de contravention, cartes grises. |
-| [La Papeterie - WorldGuard](https://github.com/La-Papeterie/LaPapeterie-WorldGuard) | Yahiito | Régions protégées avec flags, membres et règles pour chaque mod installé. |
 
 ## 📄 Crédits et licence
 
