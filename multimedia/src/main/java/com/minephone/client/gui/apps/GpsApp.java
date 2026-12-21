@@ -878,7 +878,7 @@ public class GpsApp extends App {
         sheet(g, cy);
         int rem = Gps.remaining();
         int fg = ink();
-        Ui.fit(g, "§l" + Gps.durationText(rem).replace("moins d'une minute", "< 1 min"), x + 12, cy + 13, 46, 1.35f, fg, false);
+        Ui.fit(g, "§l" + Gps.durationText(rem).replace("moins d'une minute", "< 1 min"), x + 12, cy + 14, 36, 1f, fg, false);
         Ui.fit(g, Gps.distanceText(rem) + " · " + Gps.eta(), x + 12, cy + 31, w - 24, Ui.SMALL, 0xFF8E8E93, false);
         String info = cur == null ? (Gps.car ? "Voiture" : "À pied")
                 : (cur.kind.equals("pont") ? "Pont · " : cur.kind.equals("tunnel") ? "Tunnel · " : "") + cur.label();
