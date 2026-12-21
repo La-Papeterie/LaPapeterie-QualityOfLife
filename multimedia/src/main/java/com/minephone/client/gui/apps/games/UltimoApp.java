@@ -1,5 +1,6 @@
 package com.minephone.client.gui.apps.games;
 
+import com.minephone.client.gui.Icons;
 import com.minephone.client.gui.Ui;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.nbt.CompoundTag;
@@ -210,9 +211,10 @@ public class UltimoApp extends GameApp {
         int bg = col(c) == 4 ? 0xFF1C1C1E : COLORS[col(c)];
         Ui.roundRect(g, cx + 2, cy + 2, cw - 4, ch - 4, 3, bg);
         int v = val(c);
-        String s = v <= 9 ? String.valueOf(v) : v == 10 ? "+2" : v == 11 ? "⊘" : v == 13 ? "★" : "+4";
+        String s = v <= 9 ? String.valueOf(v) : v == 10 ? "+2" : "+4";
         float k = Math.max(0.7f, cw / 16f);
-        Ui.scaled(g, s, cx + cw / 2f, cy + ch / 2f - 4 * k, k, 0xFFFFFFFF, true);
+        if (v == 11 || v == 13) Icons.draw(g, v == 11 ? "stop_sign" : "star", cx + cw / 2f, cy + ch / 2f, cw * 0.7f, 0xFFFFFFFF);
+        else Ui.scaled(g, s, cx + cw / 2f, cy + ch / 2f - 4 * k, k, 0xFFFFFFFF, true);
         if (col(c) == 4) for (int i = 0; i < 4; i++)
             g.fill(cx + 3 + i * (cw - 6) / 4, cy + ch - 5, cx + 3 + (i + 1) * (cw - 6) / 4, cy + ch - 3, COLORS[i]);
     }
@@ -227,7 +229,7 @@ public class UltimoApp extends GameApp {
         int my = by + bh / 2 - ch / 2 - 6;
         int px = bx + bw / 2 - cw - 8;
         card(g, 0, px, my, cw, ch, true);
-        Ui.scaled(g, deck.size() + "", px + cw / 2f, my + ch + 2, 0.6f, Ui.sub(), true);
+        Ui.scaled(g, deck.size() + "", px + cw / 2f, my + ch + 3, Ui.SMALL, Ui.sub(), true);
         card(g, top, bx + bw / 2 + 8, my, cw, ch, false);
         Ui.circle(g, bx + bw / 2 + 8 + cw + 9, my + ch / 2, 5, COLORS[color]);
         if (myTurn() && !picking) {
@@ -252,7 +254,7 @@ public class UltimoApp extends GameApp {
             for (int i = 0; i < 4; i++) {
                 int ci = i, cx = bx + bw / 2 - 2 * s - 6 + i * (s + 4);
                 Ui.roundRect(g, cx, hy, s, s, 8, COLORS[i]);
-                Ui.scaled(g, CNAME[i], cx + s / 2f, hy + s / 2f - 3, 0.6f, 0xFFFFFFFF, true);
+                Ui.fit(g, CNAME[i], cx + s / 2f, hy + s / 2f - 3, s - 2, Ui.SMALL, 0xFFFFFFFF, true);
                 os.hit(cx, hy, s, s, () -> {
                     picking = false;
                     play(pendingCard, ci);
@@ -296,7 +298,7 @@ public class UltimoApp extends GameApp {
         int total = step * (n - 1) + cw;
         int ox = bx + (bw - total) / 2;
         for (int i = 0; i < n; i++) card(g, h.get(i), ox + i * step, by, cw, ch * 2 / 3, hidden);
-        Ui.scaled(g, n + (n > 1 ? " cartes" : " carte") + (n == 1 ? " — Ultimo !" : ""), bx + bw / 2f, by + ch * 2 / 3 + 3, 0.65f,
+        Ui.scaled(g, n + (n > 1 ? " cartes" : " carte") + (n == 1 ? " — Ultimo !" : ""), bx + bw / 2f, by + ch * 2 / 3 + 3, Ui.SMALL,
                 n == 1 ? Ui.RED : Ui.sub(), true);
     }
 }

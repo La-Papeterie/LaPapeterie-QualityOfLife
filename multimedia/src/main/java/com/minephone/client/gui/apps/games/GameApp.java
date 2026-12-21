@@ -3,6 +3,7 @@ package com.minephone.client.gui.apps.games;
 import com.minephone.client.ClientPhone;
 import com.minephone.client.GameNet;
 import com.minephone.client.gui.App;
+import com.minephone.client.gui.Icons;
 import com.minephone.client.gui.Ui;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.nbt.CompoundTag;
@@ -158,10 +159,9 @@ public abstract class GameApp extends App {
             case "pick" -> pick(g);
             case "wait" -> {
                 navBar(g, title, "Annuler", this::quit, null, null);
-                Ui.centered(g, "Invitation envoyée à", x + w / 2, y + h / 2 - 16, Ui.sub());
-                Ui.scaled(g, Ui.clip(font, ClientPhone.name(opp), (int) ((w - 10) / 1.3f)), x + w / 2f, y + h / 2f - 4, 1.3f, Ui.fg(), true);
-                int dots = (int) (System.currentTimeMillis() / 400 % 4);
-                Ui.centered(g, "En attente" + ".".repeat(dots), x + w / 2, y + h / 2 + 14, accent);
+                Ui.centered(g, "Invitation envoyée à", x + w / 2, y + h / 2 - 34, Ui.sub());
+                Ui.fit(g, ClientPhone.name(opp), x + w / 2f, y + h / 2f - 22, w - 10, 1.3f, Ui.fg(), true);
+                loading(g, "En attente de sa réponse…", y + h / 2 + 18, accent);
             }
             default -> game(g);
         }
@@ -177,7 +177,7 @@ public abstract class GameApp extends App {
         int c0 = turn == me && winner < 0 ? accent : Ui.sub(), c1 = turn != me && winner < 0 ? accent : Ui.sub();
         Ui.fit(g, you + " " + score0, x + 12, hy + 7, w / 2 - 20, 1f, c0, false);
         String r = score1 + " " + Ui.clip(font, them, w / 2 - 34);
-        Ui.text(g, r, x + w - 12 - font.width(r), hy + 7, c1);
+        Ui.fit(g, r, x + w - 12 - font.width(r), hy + 7, w / 2, 1f, c1, false);
         Ui.centered(g, "–", x + w / 2, hy + 7, Ui.sub());
         // Message d'état
         String status = winner < 0 ? (turn == me ? "À toi de jouer" : online ? "Au tour de " + them + "…" : "Le téléphone réfléchit…")
@@ -192,9 +192,11 @@ public abstract class GameApp extends App {
     }
 
     private void menu(GuiGraphics g) {
-        int cy = y + TOP + 14;
-        Ui.scaled(g, title, x + w / 2f, cy, 2f, accent, true);
-        cy += 26;
+        int cy = y + TOP + 26;
+        com.minephone.client.gui.Apps.drawIcon(g, id, x + w / 2 - 24, cy, 48);
+        cy += 58;
+        Ui.fit(g, title, x + w / 2f, cy, w - 16, 2f, Ui.fg(), true);
+        cy += 22;
         Ui.centered(g, "Seul ou avec un ami", x + w / 2, cy, Ui.sub());
         cy += 18;
         button(g, "Contre le téléphone", x + 14, cy, w - 28, 22, accent, this::startSolo);
@@ -204,17 +206,16 @@ public abstract class GameApp extends App {
         List<CompoundTag> inv = new ArrayList<>();
         for (CompoundTag i : GameNet.INVITES) if (i.getString("g").equals(id)) inv.add(i);
         if (inv.isEmpty()) {
-            Ui.scaled(g, "Les deux joueurs doivent avoir l'appli.", x + w / 2f, cy, 0.75f, Ui.sub(), true);
+            hint(g, "Pour défier un contact, vous devez tous les deux avoir l'appli. Les invitations reçues s'affichent ici.", cy - 6);
             return;
         }
-        Ui.scaled(g, "INVITATIONS", x + 10, cy, 0.7f, Ui.sub(), false);
+        sectionTitle(g, "Invitations", cy);
         cy += 10;
         for (CompoundTag i : inv) {
             String from = i.getString("from");
             Ui.roundRect(g, x + 6, cy, w - 12, 24, 8, Ui.card());
             Ui.fit(g, ClientPhone.name(from), x + 12, cy + 8, w - 90, 1f, Ui.fg(), false);
-            Ui.roundRect(g, x + w - 76, cy + 4, 32, 16, 8, Ui.GREEN);
-            Ui.scaled(g, "Jouer", x + w - 60, cy + 8, 0.75f, 0xFFFFFFFF, true);
+            Ui.pill(g, "Jouer", x + w - 76, cy + 4, 32, 16, Ui.GREEN, 0xFFFFFFFF);
             os.hit(x + w - 76, cy + 4, 32, 16, () -> {
                 GameNet.INVITES.remove(i);
                 opp = from;
@@ -226,8 +227,7 @@ public abstract class GameApp extends App {
                 newGame();
                 GameNet.send(id, from, "accept", null);
             });
-            Ui.roundRect(g, x + w - 40, cy + 4, 30, 16, 8, Ui.RED);
-            Ui.scaled(g, "Non", x + w - 25, cy + 8, 0.75f, 0xFFFFFFFF, true);
+            Ui.pill(g, "Non", x + w - 40, cy + 4, 30, 16, Ui.RED, 0xFFFFFFFF);
             os.hit(x + w - 40, cy + 4, 30, 16, () -> {
                 GameNet.INVITES.remove(i);
                 GameNet.send(id, from, "decline", null);
@@ -239,22 +239,32 @@ public abstract class GameApp extends App {
 
     private void pick(GuiGraphics g) {
         navBar(g, "Défier", "Retour", () -> mode = "menu", null, null);
-        int cy = y + TOP + 24;
+        int top = y + TOP + 22, bot = y + h - 12;
         var keys = new ArrayList<>(ClientPhone.contacts.getAllKeys());
         keys.sort((a, b) -> ClientPhone.name(a).compareToIgnoreCase(ClientPhone.name(b)));
-        if (keys.isEmpty()) Ui.centered(g, "Aucun contact", x + w / 2, cy + 20, Ui.sub());
+        keys.removeIf(n -> ClientPhone.contacts.getTagType(n) != Tag.TAG_STRING);
+        if (keys.isEmpty()) empty(g, "people", "Aucun contact", "Ajoute d'abord un contact dans l'appli Téléphone", y + h / 2);
+        pickY = Math.max(0, Math.min(pickY, keys.size() * ROW + 8 - (bot - top)));
+        int cy = top + 4 - pickY;
+        os.pushClip(g, x, top, x + w, bot);
         for (String n : keys) {
-            if (ClientPhone.contacts.getTagType(n) != Tag.TAG_STRING) continue;
-            Ui.roundRect(g, x + 6, cy, w - 12, 22, 8, Ui.card());
-            Ui.fit(g, ClientPhone.name(n), x + 12, cy + 7, w - 40, 1f, Ui.fg(), false);
-            Ui.text(g, "›", x + w - 16, cy + 7, Ui.sub());
-            os.hit(x + 6, cy, w - 12, 22, () -> {
+            if (cy + ROW > top && cy < bot) listRow(g, cy, pickY, 0, null, ClientPhone.name(n), "", true, 0, () -> {
                 opp = n;
                 mode = "wait";
                 GameNet.send(id, n, "invite", null);
             });
-            cy += 26;
-            if (cy > y + h - 24) break;
+            cy += ROW;
         }
+        os.popClip(g);
+    }
+
+    /** Défilement de la liste des contacts. */
+    private int pickY;
+
+    @Override
+    public boolean scroll(double mx, double my, double d) {
+        if (!mode.equals("pick")) return false;
+        pickY = Math.max(0, pickY - (int) (d * 14));
+        return true;
     }
 }

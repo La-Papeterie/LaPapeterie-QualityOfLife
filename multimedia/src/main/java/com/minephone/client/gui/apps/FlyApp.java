@@ -102,10 +102,10 @@ public class FlyApp extends App {
         g.fill(bx - 6, byy + ((ticks / 3) % 2 == 0 ? -1 : 1), bx - 1, byy + 3, 0xFFF0C000);
         Ui.scaled(g, String.valueOf(score), x + w / 2f, y + TOP + 10, 2f, 0xFFFFFFFF, true);
         if (!playing || dead) {
-            Ui.roundRect(g, x + 16, y + h / 2 - 30, w - 32, 56, 8, 0xE0FFFFFF);
-            Ui.centered(g, dead ? "Perdu !" : "Envol", x + w / 2, y + h / 2 - 22, 0xFF333333);
-            Ui.centered(g, "Record : " + ClientPhone.setting("hs_envol", 0), x + w / 2, y + h / 2 - 8, 0xFF666666);
-            Ui.centered(g, "Clique pour voler", x + w / 2, y + h / 2 + 8, 0xFF0A84FF);
+            Ui.roundRect(g, x + 16, y + h / 2 + 16, w - 32, 58, 8, 0xE0FFFFFF);
+            Ui.centered(g, dead ? "Perdu !" : "Envol", x + w / 2, y + h / 2 + 24, 0xFF333333);
+            Ui.centered(g, "Record : " + ClientPhone.setting("hs_envol", 0), x + w / 2, y + h / 2 + 38, 0xFF666666);
+            Ui.centered(g, "Touche pour voler", x + w / 2, y + h / 2 + 54, 0xFF0A84FF);
         }
         os.hit(x, y + TOP, w, h - TOP - 12, this::flap);
     }

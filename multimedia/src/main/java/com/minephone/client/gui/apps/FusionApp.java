@@ -157,7 +157,7 @@ public class FusionApp extends App {
         g.fill(x, y, x + w, y + h, 0xFFFAF8EF);
         Ui.scaled(g, "Fusion", x + 8, y + TOP + 6, 1.6f, 0xFF776E65, false);
         Ui.roundRect(g, x + w - 64, y + TOP + 4, 56, 22, 4, 0xFFBBADA0);
-        Ui.scaled(g, "SCORE", x + w - 36, y + TOP + 6, 0.6f, 0xFFEEE4DA, true);
+        Ui.fit(g, "SCORE", x + w - 36, y + TOP + 6, 50, Ui.SMALL, 0xFFEEE4DA, true);
         Ui.centered(g, String.valueOf(score), x + w - 36, y + TOP + 14, 0xFFFFFFFF);
         g.drawString(font, "Record : " + ClientPhone.setting("hs_fusion", 0), x + 8, y + TOP + 26, 0xFF776E65, false);
         int size = w - 16, gx = x + 8, gy = y + TOP + 40;
@@ -174,9 +174,8 @@ public class FusionApp extends App {
                     Ui.scaled(g, s, cx + cell / 2f, cy + cell / 2f - 4 * sc, sc, v <= 4 ? 0xFF776E65 : 0xFFFFFFFF, true);
                 }
             }
-        g.drawString(font, "Flèches ou glisser", x + 8, gy + size + 6, 0xFF9B8F84, false);
-        Ui.roundRect(g, x + w / 2 - 44, gy + size + 20, 88, 16, 4, 0xFF8F7A66);
-        Ui.centered(g, "Nouvelle partie", x + w / 2, gy + size + 24, 0xFFFFFFFF);
+        Ui.small(g, "Flèches du clavier ou glisser", x + 8, gy + size + 6, w - 12, 0xFF9B8F84);
+        Ui.pill(g, "Nouvelle partie", x + w / 2 - 44, gy + size + 20, 88, 16, 0xFF8F7A66, 0xFFFFFFFF);
         os.hit(x + w / 2 - 44, gy + size + 20, 88, 16, this::reset);
         if (over) {
             g.fill(gx, gy, gx + size, gy + size, 0xA0EEE4DA);

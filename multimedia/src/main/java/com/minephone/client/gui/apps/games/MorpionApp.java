@@ -1,5 +1,6 @@
 package com.minephone.client.gui.apps.games;
 
+import com.minephone.client.gui.Icons;
 import com.minephone.client.gui.Ui;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.nbt.CompoundTag;
@@ -84,7 +85,7 @@ public class MorpionApp extends GameApp {
         for (int i = 0; i < 9; i++) {
             int cx = ox + (i % 3) * cell, cy = oy + (i / 3) * cell;
             Ui.roundRect(gr, cx + 2, cy + 2, cell - 4, cell - 4, 8, Ui.card());
-            if (g[i] == 1) Ui.scaled(gr, "✕", cx + cell / 2f, cy + cell / 2f - cell * 0.22f, cell / 18f, 0xFFFF375F, true);
+            if (g[i] == 1) Icons.draw(gr, "close", cx + cell / 2f, cy + cell / 2f, cell * 0.72f, 0xFFFF375F);
             else if (g[i] == 2) {
                 Ui.circle(gr, cx + cell / 2, cy + cell / 2, cell / 3, 0xFF0A84FF);
                 Ui.circle(gr, cx + cell / 2, cy + cell / 2, cell / 3 - Math.max(2, cell / 12), Ui.card());

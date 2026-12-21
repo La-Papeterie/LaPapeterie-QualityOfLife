@@ -105,7 +105,7 @@ public class SnakeApp extends App {
         if (dead) {
             g.fill(x, y + h / 2 - 24, x + w, y + h / 2 + 24, 0xC0000000);
             Ui.centered(g, started ? "Perdu ! Score " + score : "Serpent", x + w / 2, y + h / 2 - 12, 0xFFFFFFFF);
-            Ui.centered(g, "Clique ou Espace pour jouer", x + w / 2, y + h / 2 + 4, 0xFFB8F5B0);
+            Ui.fit(g, "Touche l'écran ou Espace pour jouer", x + w / 2f, y + h / 2f + 4, w - 12, Ui.SMALL, 0xFFB8F5B0, true);
             os.hit(x, y + TOP, w, h - TOP - 12, this::reset);
         } else {
             os.hit(x, gy, w / 4, cell * GH, () -> dir(-1, 0));
