@@ -19,9 +19,9 @@ Un seul mod, un seul jar. Il réunit cinq mods La Papeterie, qui n'existent plus
 | Module | En bref | Version | Guide complet |
 |---|---|---|---|
 | 📱 **Multimédia and More** | Téléphones, ordinateurs, télévisions, cinéma, boîte de nuit, métiers, compétences et sport | 1.1.0 | [multimedia](multimedia/README.md) |
-| 🧍 **PersoManager** | Création du personnage, coiffures, vêtements, armoire et boutiques | 1.10.4 | [persomanager](persomanager/README.md) |
+| 🧍 **PersoManager** | Création du personnage, coiffures, vêtements, armoire et boutiques | 1.10.5 | [persomanager](persomanager/README.md) |
 | 💶 **Économie** | Euros, comptes, cartes bancaires, distributeurs et magasins | 1.6.5 | [economie](economie/README.md) |
-| 🚗 **Véhicules** | Stations-service, radars, amendes et cartes grises pour Immersive Vehicles | 1.9.0 | [vehicules](vehicules/README.md) |
+| 🚗 **Véhicules** | Stations-service, radars, amendes et cartes grises pour Immersive Vehicles | 1.9.1 | [vehicules](vehicules/README.md) |
 | 🕰️ **Temps** | Durée des journées, saisons, météo et calendrier | 1.0.4 | [temps](temps/README.md) |
 
 ## Sommaire
@@ -160,12 +160,14 @@ Les objets sont dans plusieurs onglets du mode créatif : un pour chaque domaine
 |---|---|
 | `Y` | Ouvrir le téléphone |
 | `N` | Zoom de la mini-carte du GPS |
-| `K` | Compétences, et limiteur de vitesse |
-| `J` | Régulateur de vitesse, et mettre ou enlever le couvre-chef |
 | `H` | Capuche |
-| `Page haut` / `Page bas` | Régler la vitesse du régulateur ou du limiteur |
+| `F8` | Mettre ou enlever le couvre-chef |
+| `F9` | Compétences |
+| `Fin` | Régulateur de vitesse |
+| `Début` | Limiteur de vitesse |
+| `Inser` / `Suppr` | Vitesse du régulateur ou du limiteur : + ou - 5 km/h |
 
-> `J` et `K` servent par défaut à deux actions chacune. Changez-en une dans *Options › Contrôles* si l'une des deux ne répond pas.
+Tout se change dans *Options › Contrôles*. Au premier lancement de la 2.0.1, les touches restées sur les anciens réglages passent sur les nouveaux ; celles que vous avez choisies ne bougent pas.
 
 ## Commandes
 

@@ -17,10 +17,10 @@ import org.lwjgl.glfw.GLFW;
  */
 public final class SpeedHud {
     private static final String CATEGORY = "key.categories.lapapeterie_vehicules";
-    public static final KeyMapping CRUISE = new KeyMapping("key.lapapeterie_vehicules.cruise", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, CATEGORY);
-    public static final KeyMapping LIMIT = new KeyMapping("key.lapapeterie_vehicules.limit", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, CATEGORY);
-    public static final KeyMapping PLUS = new KeyMapping("key.lapapeterie_vehicules.speed_up", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_PAGE_UP, CATEGORY);
-    public static final KeyMapping MINUS = new KeyMapping("key.lapapeterie_vehicules.speed_down", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_PAGE_DOWN, CATEGORY);
+    public static final KeyMapping CRUISE = new KeyMapping("key.lapapeterie_vehicules.cruise", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_END, CATEGORY);
+    public static final KeyMapping LIMIT = new KeyMapping("key.lapapeterie_vehicules.limit", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_HOME, CATEGORY);
+    public static final KeyMapping PLUS = new KeyMapping("key.lapapeterie_vehicules.speed_up", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_INSERT, CATEGORY);
+    public static final KeyMapping MINUS = new KeyMapping("key.lapapeterie_vehicules.speed_down", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_DELETE, CATEGORY);
     public static final KeyMapping[] KEYS = {CRUISE, LIMIT, PLUS, MINUS};
 
     private static int mode = SpeedControl.OFF;

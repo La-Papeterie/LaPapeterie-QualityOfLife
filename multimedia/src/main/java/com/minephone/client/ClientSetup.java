@@ -22,7 +22,7 @@ public final class ClientSetup implements ClientModInitializer {
             GLFW.GLFW_KEY_Y, "key.categories.minephone");
     /** Zoom de la mini-carte du GPS (3 niveaux). */
     public static final KeyMapping SKILLS = new KeyMapping("key.multimedia.skills", InputConstants.Type.KEYSYM,
-            org.lwjgl.glfw.GLFW.GLFW_KEY_K, "key.categories.minephone");
+            org.lwjgl.glfw.GLFW.GLFW_KEY_F9, "key.categories.minephone");
     public static final KeyMapping MINIMAP_ZOOM = new KeyMapping("key.multimedia.minimap_zoom", InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_N, "key.categories.minephone");
 

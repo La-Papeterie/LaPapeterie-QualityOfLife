@@ -2,6 +2,14 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 21/12/2026 - Version 2.0.1 (Yahiito, avec Claude) : une touche par action
+
+- `J` et `K` servaient chacune à deux actions du mod, et aussi à MalisisDoors (verrouiller, toquer). Nouvelles touches par défaut : compétences `F9`, couvre-chef `F8`, régulateur `Fin`, limiteur `Début`, vitesse + et - `Inser` et `Suppr`.
+- Commun : `TouchesParDefaut` fait passer une seule fois les joueurs déjà installés sur les nouvelles touches, seulement pour celles restées sur l'ancien réglage. Repère : `config/lapapeterie_qualityoflife_touches.txt`.
+- PersoManager 1.10.5, Véhicules 1.9.1. Multimédia reste en 1.1.0, pour ne pas imposer une mise à jour de MineOS à tous les téléphones.
+- Avant de choisir une touche : vérifier aussi celles d'Immersive Vehicles (`config/mtsconfigclient.json`), par exemple `G` pour les phares.
+- Compilé et comparé à la 2.0.0 : rien de perdu. Non testé en jeu.
+
 ## 21/12/2026 - Documentation (Yahiito, avec Claude)
 
 - README principal complet (contenu des cinq modules, touches, commandes, réglages, compilation). README des modules nettoyés : plus d'installation séparée ni de Forge, noms de commandes et de fichiers corrigés d'après le code (`/multimedia` au lieu de `/minephone`, `cinematv-common.properties`, `multimedia.dat`). Aucun changement de code.

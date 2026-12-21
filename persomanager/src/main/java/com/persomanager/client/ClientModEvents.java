@@ -15,7 +15,7 @@ public final class ClientModEvents implements ClientModInitializer {
         ClientNet.register();
         ClothingLayer.registerDefinitions();
         var hood = net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.registerKeyBinding(new net.minecraft.client.KeyMapping("key.persomanager.hood", org.lwjgl.glfw.GLFW.GLFW_KEY_H, "key.categories.persomanager"));
-        var cap = net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.registerKeyBinding(new net.minecraft.client.KeyMapping("key.persomanager.cap", org.lwjgl.glfw.GLFW.GLFW_KEY_J, "key.categories.persomanager"));
+        var cap = net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.registerKeyBinding(new net.minecraft.client.KeyMapping("key.persomanager.cap", org.lwjgl.glfw.GLFW.GLFW_KEY_F8, "key.categories.persomanager"));
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (hood.consumeClick()) if (mc.player != null) ClientNet.toggleWorn(0);
             while (cap.consumeClick()) if (mc.player != null) ClientNet.toggleWorn(1);

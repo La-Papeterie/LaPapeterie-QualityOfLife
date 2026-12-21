@@ -27,7 +27,8 @@
       "com.persomanager.client.ClientModEvents",
       "com.minephone.client.ClientSetup",
       "com.cinematv.client.ClientSetup",
-      "fr.lapapeterie.vehicules.client.ClientEvents"
+      "fr.lapapeterie.vehicules.client.ClientEvents",
+      "fr.lapapeterie.qualityoflife.client.TouchesParDefaut"
     ],
     "voicechat": [
       "com.persomanager.voice.VoiceMouth",
@@ -56,9 +57,9 @@
       "multimedia": "1.1.0",
       "minephone": "1.1.0",
       "cinematv": "1.1.0",
-      "persomanager": "1.10.4",
+      "persomanager": "1.10.5",
       "lapapeterie_economie": "1.6.5",
-      "lapapeterie_vehicules": "1.9.0",
+      "lapapeterie_vehicules": "1.9.1",
       "lapapeterie_temps": "1.0.4"
     }
   }

@@ -91,9 +91,9 @@
 - `/immat <plaque>` permet aux forces de l'ordre (admins) de consulter le **fichier des immatriculations**.
 
 ### 🚦 Régulateur et limiteur de vitesse
-- **Régulateur** (touche `J`) : maintient la vitesse choisie ; il se coupe au freinage, au frein à main ou quand le conducteur descend.
-- **Limiteur** (touche `K`) : l'accélérateur est bridé au-dessus de la vitesse choisie.
-- Consigne réglable par pas de **5 km/h** (`Page haut` / `Page bas`), de 10 à 250 km/h.
+- **Régulateur** (touche `Fin`) : maintient la vitesse choisie ; il se coupe au freinage, au frein à main ou quand le conducteur descend.
+- **Limiteur** (touche `Début`) : l'accélérateur est bridé au-dessus de la vitesse choisie.
+- Consigne réglable par pas de **5 km/h** (`Inser` / `Suppr`), de 10 à 250 km/h.
 - **Compteur supplémentaire** en bas à droite : mode, consigne, vitesse et barre avec repère de consigne.
 
 ### 📻 Autoradio Bluetooth (Multimédia and More)

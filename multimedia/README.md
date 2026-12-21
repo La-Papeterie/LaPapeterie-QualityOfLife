@@ -153,7 +153,7 @@ Les enceintes de club (boomer et tweeter) ont leurs propres textures `speaker_co
 - Le métier s'affiche devant le pseudo (« #Policier - pseudo ») et le salaire est versé sur le compte bancaire pour chaque jour travaillé.
 
 ### 💪 Compétences, sport et HUD
-- **5 compétences** de 0 à 100 : Force, Endurance, Intelligence, Sociabilité et Agilité, gagnées en pratiquant. Détail et bonus avec la touche **K**.
+- **5 compétences** de 0 à 100 : Force, Endurance, Intelligence, Sociabilité et Agilité, gagnées en pratiquant. Détail et bonus avec la touche **F9**.
 - **Salle de sport** (onglet Sport) : tapis de course, sac de frappe, banc de musculation, barre de traction et haltères, avec animations du personnage. Les touches s'affichent à l'écran.
 - **Livres de savoir**, pupitre et toilettes (onglet Compétence). **Soif** et **envie pressante** s'ajoutent à la faim.
 - **HUD** : portrait, vie, armure, faim, soif, envie pressante et compétences. La barre d'inventaire, l'inventaire du joueur (grand aperçu du skin) et le chat sont au même style.

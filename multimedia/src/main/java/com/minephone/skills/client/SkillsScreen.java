@@ -8,7 +8,7 @@ import net.minecraft.network.chat.Component;
 import static com.minephone.skills.client.HudDraw.*;
 import static com.minephone.skills.client.SkillHud.*;
 
-/** Touche K : le personnage et ses compétences, comment les monter et ce qu'elles apportent. */
+/** Touche F9 : le personnage et ses compétences, comment les monter et ce qu'elles apportent. */
 public class SkillsScreen extends Screen {
     private static final float W = 452, H = 268, CARD = 116, ROW = 42, PITCH = 46;
     private final long opened = System.currentTimeMillis();

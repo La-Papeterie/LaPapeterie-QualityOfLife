@@ -13,7 +13,7 @@ tasks.withType(JavaCompile).configureEach {
 
 def modules = ['multimedia', 'persomanager', 'economie', 'vehicules', 'temps']
 sourceSets.main {
-    java.srcDirs = modules.collect { "${it}/src/main/java" }
+    java.srcDirs = ['src/main/java'] + modules.collect { "${it}/src/main/java" }
     resources.srcDirs = ['src/main/resources'] + modules.collect { "${it}/src/main/resources" }
 }
 
