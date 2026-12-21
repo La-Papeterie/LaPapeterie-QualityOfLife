@@ -5,6 +5,7 @@ import com.minephone.client.ClientPhone;
 import com.minephone.client.FaceTime;
 import com.minephone.client.VoiceClient;
 import com.minephone.client.gui.App;
+import com.minephone.client.gui.Icons;
 import com.minephone.client.gui.Ui;
 import com.minephone.item.PhoneItem;
 import com.minephone.network.Net;
@@ -37,8 +38,9 @@ public class CallView extends App {
         else renderAudio(g, st);
         if (ClientPhone.ftAsked && st.equals("active") && !ClientPhone.callFt) renderFtAsk(g);
         if (!st.equals("in")) {
-            Ui.text(g, "‹ Réduire", x + 6, y + TOP + 4, video ? 0xFFFFFFFF : Ui.BLUE);
-            os.hit(x, y + TOP, 60, 14, os::hideCall);
+            Icons.draw(g, "down", x + 12, y + TOP + 9, 12, 0xFFFFFFFF);
+            Ui.small(g, "Réduire", x + 20, y + TOP + 6, 60, 0xFFFFFFFF);
+            os.hit(x, y + TOP, 60, 18, os::hideCall);
         }
     }
 
@@ -58,19 +60,15 @@ public class CallView extends App {
             int a = (int) ((1 - t) * 0x50);
             Ui.circle(g, cx, ay, (int) (26 + t * 14), (a << 24) | 0xFFFFFF);
         }
-        if (ClientPhone.contactPics.getLong(num) > 0) MessagesApp.contactAvatar(g, num, name, cx - 24, ay - 24, 48);
-        else {
-            Ui.circle(g, cx, ay, 24, 0xFF8E8E93);
-            String ini = name.isEmpty() ? "?" : name.substring(0, 1).toUpperCase();
-            Ui.scaled(g, ini, cx, ay - 9, 2.2f, 0xFFFFFFFF, true);
-        }
-        Ui.scaled(g, Ui.clip(font, name, (int) ((w - 16) / 1.5f)), cx, ay + 34, 1.5f, 0xFFFFFFFF, true);
+        Ui.circle(g, cx, ay, 26, 0x40FFFFFF);
+        MessagesApp.contactAvatar(g, num, name, cx - 24, ay - 24, 48, Ui.mix(top, 0xFF08080A, 0.24f));
+        Ui.fit(g, name, cx, ay + 35, w - 16, 1.5f, 0xFFFFFFFF, true);
         String sub = switch (st) {
             case "in" -> ClientPhone.callFt ? "FaceTime vidéo…" : ClientPhone.callLabel.isEmpty() ? "Appel audio MinePhone…" : "Appel de groupe…";
             case "out" -> ClientPhone.callFt ? "FaceTime…" : "Appel…";
             default -> Ui.duration(System.currentTimeMillis() - ClientPhone.callSince);
         };
-        Ui.centered(g, sub, cx, ay + 50, 0xFFC8C8CC);
+        Ui.fit(g, sub, cx, ay + 51, w - 16, st.equals("active") ? 1f : Ui.SMALL, 0xFFC8C8CC, true);
         if (st.equals("active") && !ClientPhone.callLabel.isEmpty())
             Ui.scaled(g, ClientPhone.callPeople + " participant" + (ClientPhone.callPeople > 1 ? "s" : ""), cx, ay + 62, 0.8f, 0xFFC8C8CC, true);
         else if (st.equals("active") && !ClientPhone.callSvc && !VoiceClient.micError.isEmpty())
@@ -79,8 +77,8 @@ public class CallView extends App {
         int bs = Math.min(32, w / 5);
         int by = y + h - bs - 30;
         if (st.equals("in")) {
-            round(g, x + w / 4, by, bs, Ui.RED, "✆", "Refuser", () -> ClientPhone.send("call_hangup"));
-            round(g, x + w * 3 / 4, by, bs, Ui.GREEN, ClientPhone.callFt ? "▶" : "✆", "Accepter", () -> ClientPhone.send("call_answer"));
+            round(g, x + w / 4, by, bs, Ui.RED, "hangup", "Refuser", () -> ClientPhone.send("call_hangup"));
+            round(g, x + w * 3 / 4, by, bs, Ui.GREEN, ClientPhone.callFt ? "video" : "phone", "Accepter", () -> ClientPhone.send("call_answer"));
             return;
         }
         if (st.equals("active")) {
@@ -92,17 +90,15 @@ public class CallView extends App {
             int[] cols = new int[n];
             for (int i = 0; i < n; i++) cols[i] = x + 8 + (w - 16) * (2 * i + 1) / (2 * n);
             int i = 0;
-            round(g, cols[i++], py, bs, VoiceClient.muted ? 0xFFFFFFFF : 0x40FFFFFF, "✕",
-                    VoiceClient.muted ? "Muet activé" : "Muet", () -> VoiceClient.muted = !VoiceClient.muted);
-            if (solo) round(g, cols[i++], py, bs, 0x40FFFFFF, "▶", "FaceTime", () -> ft("ask"));
-            round(g, cols[i], py, bs, VoiceClient.speaker ? 0xFFFFFFFF : 0x40FFFFFF, "◀)", "Haut-parleur", CallView::toggleSpeaker);
+            round(g, cols[i++], py, bs, VoiceClient.muted ? 0xFFFFFFFF : 0x40FFFFFF, "mic_off", "Muet", () -> VoiceClient.muted = !VoiceClient.muted);
+            if (solo) round(g, cols[i++], py, bs, 0x40FFFFFF, "video", "FaceTime", () -> ft("ask"));
+            round(g, cols[i], py, bs, VoiceClient.speaker ? 0xFFFFFFFF : 0x40FFFFFF, "speaker", "H.-parleur", CallView::toggleSpeaker);
             if (!ClientPhone.callSvc) {
                 int lv = (int) Math.min(10, VoiceClient.level * 40);
-                for (int k = 0; k < 10; k++)
-                    g.fill(cx - 25 + k * 5, by - 12, cx - 22 + k * 5, by - 8, k < lv ? Ui.GREEN : 0x30FFFFFF);
+                for (int k = 0; k < 10; k++) Ui.roundRect(g, cx - 25 + k * 5, by - 9, 3, 4, 1, k < lv ? Ui.GREEN : 0x30FFFFFF);
             }
         }
-        round(g, cx, by, bs, Ui.RED, "✆", "Raccrocher", () -> ClientPhone.send("call_hangup"));
+        round(g, cx, by, bs, Ui.RED, "hangup", "Raccrocher", () -> ClientPhone.send("call_hangup"));
     }
 
     // ------------------------------------------------------------ FaceTime
@@ -118,15 +114,16 @@ public class CallView extends App {
         os.pushClip(g, x, vy, x + w, vy + vh);
         if (live != null) FaceTime.draw(g, live, x, vy, w, vh, false);
         else if (main != null) camera(g, main, x + w / 2, vy + 12, vh * 0.42f, pt);
-        else Ui.centered(g, "Connexion vidéo…", x + w / 2, vy + vh / 2, 0xFFFFFFFF);
+        else loading(g, "Connexion vidéo…", vy + vh / 2, 0xFFFFFFFF);
         os.popClip(g);
         // Bandeau du haut
         g.fillGradient(x, vy, x + w, vy + 56, 0xA0000000, 0x00000000);
-        Ui.scaled(g, Ui.clip(font, ClientPhone.callName(), (int) ((w - 70) / 1.2f)), x + 8, y + TOP + 18, 1.2f, 0xFFFFFFFF, false);
+        int tw = st.equals("active") ? w * 2 / 3 - 20 : w - 16;
+        Ui.fit(g, ClientPhone.callName(), x + 8, y + TOP + 20, tw, 1.2f, 0xFFFFFFFF, false);
         String sub = st.equals("active") ? "FaceTime · " + Ui.duration(System.currentTimeMillis() - ClientPhone.callSince) : "FaceTime…";
-        Ui.scaled(g, sub, x + 8, y + TOP + 31, 0.75f, 0xFFE0E0E0, false);
+        Ui.small(g, sub, x + 8, y + TOP + 32, tw, 0xFFE8E8EC);
         String cam = !st.equals("active") ? "" : live == null ? "Caméra en pause" : FaceTime.peerFront() ? "" : "Caméra arrière";
-        if (!cam.isEmpty()) Ui.scaled(g, cam, x + 8, y + TOP + 40, 0.75f, 0xFFFFD60A, false);
+        if (!cam.isEmpty()) Ui.small(g, cam, x + 8, y + TOP + 42, tw, 0xFFFFD60A);
         // Vignette : soi-même
         if (st.equals("active") && mc.player != null) {
             int pw = w / 3, ph = pw * 4 / 3, px = x + w - pw - 6, py = y + TOP + 4;
@@ -140,7 +137,7 @@ public class CallView extends App {
             // Retourner la caméra : bouton posé sur la vignette, comme sur iPhone
             int fx = px + pw - 9, fy = py + ph - 9;
             Ui.circle(g, fx, fy, 7, 0xB0000000);
-            Ui.scaled(g, "⟲", fx, fy - 5, 1.1f, 0xFFFFFFFF, true);
+            Icons.draw(g, "flip", fx, fy, 10, 0xFFFFFFFF);
             os.hit(px, py, pw, ph, FaceTime::flip);
         }
         // Barre de commandes
@@ -149,11 +146,11 @@ public class CallView extends App {
         g.fillGradient(x, by - 14, x + w, y + h, 0x00000000, 0xC0000000);
         if (st.equals("active")) {
             int[] cols = {x + w / 8, x + w * 3 / 8, x + w * 5 / 8, x + w * 7 / 8};
-            round(g, cols[0], by, bs, VoiceClient.muted ? 0xFFFFFFFF : 0x50FFFFFF, "✕", "Muet", () -> VoiceClient.muted = !VoiceClient.muted);
-            round(g, cols[1], by, bs, 0x50FFFFFF, "▣", "Caméra off", () -> ft("off"));
-            round(g, cols[2], by, bs, VoiceClient.speaker ? 0xFFFFFFFF : 0x50FFFFFF, "◀)", "H.-parleur", CallView::toggleSpeaker);
-            round(g, cols[3], by, bs, Ui.RED, "✆", "Fin", () -> ClientPhone.send("call_hangup"));
-        } else round(g, x + w / 2, by, bs, Ui.RED, "✆", "Annuler", () -> ClientPhone.send("call_hangup"));
+            round(g, cols[0], by, bs, VoiceClient.muted ? 0xFFFFFFFF : 0x50FFFFFF, "mic_off", "Muet", () -> VoiceClient.muted = !VoiceClient.muted);
+            round(g, cols[1], by, bs, 0x50FFFFFF, "video", "Caméra off", () -> ft("off"));
+            round(g, cols[2], by, bs, VoiceClient.speaker ? 0xFFFFFFFF : 0x50FFFFFF, "speaker", "Son", CallView::toggleSpeaker);
+            round(g, cols[3], by, bs, Ui.RED, "hangup", "Fin", () -> ClientPhone.send("call_hangup"));
+        } else round(g, x + w / 2, by, bs, Ui.RED, "hangup", "Annuler", () -> ClientPhone.send("call_hangup"));
     }
 
     /** Le joueur vu par la caméra frontale : cadré buste, de face, téléphone à la main. */
@@ -198,14 +195,15 @@ public class CallView extends App {
     private void renderFtAsk(GuiGraphics g) {
         int bw = w - 20, bh = 58, bx = x + 10, by = y + TOP + 20;
         Ui.roundRect(g, bx, by, bw, bh, 10, 0xF0202024);
-        Ui.scaled(g, "FaceTime", bx + 10, by + 7, 0.8f, Ui.GREEN, false);
-        Ui.scaled(g, Ui.clip(font, ClientPhone.callName() + " veut passer en vidéo", (int) ((bw - 20) / 0.85f)), bx + 10, by + 18, 0.85f, 0xFFFFFFFF, false);
+        Icons.draw(g, "video", bx + 15, by + 11, 11, Ui.GREEN);
+        Ui.small(g, "FaceTime", bx + 24, by + 8, bw - 34, Ui.GREEN);
+        Ui.fit(g, ClientPhone.callName() + " veut passer en vidéo", bx + 10, by + 21, bw - 20, Ui.SMALL, 0xFFFFFFFF, false);
         int half = (bw - 30) / 2;
         Ui.roundRect(g, bx + 10, by + 34, half, 16, 8, 0xFF3A3A3E);
-        Ui.centered(g, "Refuser", bx + 10 + half / 2, by + 38, 0xFFFFFFFF);
+        Ui.fit(g, "Refuser", bx + 10 + half / 2f, by + 39, half - 8, Ui.SMALL, 0xFFFFFFFF, true);
         os.hit(bx + 10, by + 34, half, 16, () -> ft("no"));
         Ui.roundRect(g, bx + 20 + half, by + 34, half, 16, 8, Ui.GREEN);
-        Ui.centered(g, "Accepter", bx + 20 + half + half / 2, by + 38, 0xFFFFFFFF);
+        Ui.fit(g, "Accepter", bx + 20 + half + half / 2f, by + 39, half - 8, Ui.SMALL, 0xFFFFFFFF, true);
         os.hit(bx + 20 + half, by + 34, half, 16, () -> ft("yes"));
     }
 
@@ -225,8 +223,8 @@ public class CallView extends App {
     private void round(GuiGraphics g, int cx, int ty, int s, int color, String glyph, String label, Runnable r) {
         Ui.circle(g, cx, ty + s / 2, s / 2, color);
         boolean darkGlyph = (color & 0xFFFFFF) == 0xFFFFFF && (color >>> 24) == 0xFF;
-        Ui.scaled(g, glyph, cx, ty + s / 2f - 6, 1.3f, darkGlyph ? 0xFF000000 : 0xFFFFFFFF, true);
-        Ui.scaled(g, label, cx, ty + s + 4, 0.75f, 0xFFFFFFFF, true);
+        Icons.draw(g, glyph, cx, ty + s / 2f, s * 0.55f, darkGlyph ? 0xFF000000 : 0xFFFFFFFF);
+        Ui.fit(g, label, cx, ty + s + 5, w / 4, 0.75f, 0xFFFFFFFF, true);
         os.hit(cx - s / 2, ty, s, s, r);
     }
 

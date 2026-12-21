@@ -4,6 +4,7 @@ import com.minephone.client.CameraMode;
 import com.minephone.client.ClientPhone;
 import com.minephone.client.PhotoCache;
 import com.minephone.client.gui.App;
+import com.minephone.client.gui.Icons;
 import com.minephone.client.gui.PhoneScreen;
 import com.minephone.client.gui.TextField;
 import com.minephone.client.gui.Ui;
@@ -181,6 +182,8 @@ public class MessagesApp extends App {
 
     // ----- Liste -----
 
+    private static final int LINE = 32;
+
     private void renderList(GuiGraphics g) {
         Map<String, CompoundTag> last = new LinkedHashMap<>();
         for (CompoundTag m : ClientPhone.msgs) {
@@ -191,37 +194,40 @@ public class MessagesApp extends App {
         }
         List<Map.Entry<String, CompoundTag>> convs = new ArrayList<>(last.entrySet());
         convs.sort((a, b) -> Long.compare(b.getValue().getLong("id"), a.getValue().getLong("id")));
-        int top = y + TOP + 34;
-        os.pushClip(g, x, top, x + w, y + h - 10);
+        int top = y + TOP + 28;
+        os.pushClip(g, x, top, x + w, y + h);
         int ry = top - scroll;
         for (var e : convs) {
             String num = e.getKey();
             CompoundTag m = e.getValue();
             boolean unread = !m.getString("f").equals(ClientPhone.number)
                     && m.getLong("id") > PhoneScreen.MessagesUnread.seenOf(num, ClientPhone.settings().getLong("seenMsgs"));
-            if (unread) Ui.circle(g, x + 5, ry + 14, 2, Ui.BLUE);
-            contactAvatar(g, num, ClientPhone.name(num), x + 10, ry + 4, 20);
-            Ui.text(g, Ui.clip(font, ClientPhone.name(num), w - 80), x + 36, ry + 4, Ui.fg());
-            String time = Ui.day(m.getLong("ts"));
-            g.drawString(font, time, x + w - 6 - font.width(time), ry + 4, Ui.sub(), false);
-            g.drawString(font, Ui.clip(font, preview(m), w - 44), x + 36, ry + 15, Ui.sub(), false);
-            g.fill(x + 36, ry + 27, x + w, ry + 28, Ui.sep());
-            os.hit(x, ry, w, 28, () -> openConv(num));
-            ry += 28;
+            if (ry > top - LINE && ry < y + h) {
+                if (unread) Ui.circle(g, x + 5, ry + 16, 2, Ui.BLUE);
+                contactAvatar(g, num, ClientPhone.name(num), x + 10, ry + 5, 22);
+                int dw = Ui.smallRight(g, Ui.when(m.getLong("ts")), x + w - 7, ry + 7, unread ? Ui.BLUE : Ui.sub());
+                String n = ClientPhone.name(num);
+                Ui.fit(g, font.width(n) > (w - 54 - dw) * 1.5f ? Ui.cut(font, n, (int) ((w - 54 - dw) * 1.45f)) : n, x + 38, ry + 6, w - 50 - dw, 1f, Ui.fg(), false);
+                Ui.small(g, preview(m), x + 38, ry + 18, w - 46, unread ? Ui.fg() : Ui.sub());
+                g.fill(x + 38, ry + LINE - 1, x + w, ry + LINE, Ui.sep());
+            }
+            os.hit(x, ry, w, LINE, () -> openConv(num));
+            ry += LINE;
         }
-        if (convs.isEmpty()) Ui.centered(g, "Aucune conversation", x + w / 2, top + 40, Ui.sub());
+        if (convs.isEmpty()) empty(g, "message", "Aucune conversation", "Touche le crayon pour écrire à un contact.", y + h / 2);
         os.popClip(g);
-        scroll = Math.max(0, Math.min(scroll, convs.size() * 28 - (h - 60)));
+        scroll = Math.max(0, Math.min(scroll, convs.size() * LINE + 14 - (y + h - top)));
         g.fill(x, y + TOP, x + w, top, Ui.bg());
-        largeTitle(g, "Messages", y + TOP + 14);
-        Ui.scaled(g, "✎", x + w - 14, y + TOP + 2, 1.3f, Ui.BLUE, true);
-        os.hit(x + w - 24, y + TOP, 22, 16, () -> {
+        largeTitle(g, "Messages", y + TOP + 7);
+        titleButton(g, "compose", 0, () -> {
             page = "new";
             to.value = "";
             os.focused = to;
         });
-        if (!ClientPhone.online()) Ui.centered(g, ClientPhone.hasSim() ? "Hors réseau" : "Insère une carte SIM",
-                x + w / 2, y + h - 22, Ui.RED);
+        if (!ClientPhone.online()) {
+            Ui.roundRect(g, x + 14, y + h - 30, w - 28, 16, 8, Ui.RED);
+            Ui.fit(g, ClientPhone.hasSim() ? "Hors réseau" : "Insère une carte SIM", x + w / 2f, y + h - 25, w - 36, Ui.SMALL, 0xFFFFFFFF, true);
+        }
     }
 
     static String preview(CompoundTag m) {
@@ -272,37 +278,48 @@ public class MessagesApp extends App {
         Ui.roundRectV(g, ax, ay, s, s, s / 2, Ui.shade(cols[hash % cols.length], 1.2f), cols[hash % cols.length]);
         String ini = name.isEmpty() ? "?" : name.substring(0, 1).toUpperCase();
         if (Character.isDigit(ini.charAt(0))) ini = "#";
-        g.drawString(Ui.font(), ini, ax + s / 2 - Ui.font().width(ini) / 2, ay + s / 2 - 4, 0xFFFFFFFF, false);
+        float k = Math.max(0.75f, s / 22f);
+        if (ini.equals("#")) Icons.draw(g, "person", ax + s / 2f, ay + s / 2f, s * 0.62f, 0xFFFFFFFF);
+        else Ui.scaled(g, ini, ax + s / 2f + 0.4f, ay + s / 2f - 3.5f * k, k, 0xFFFFFFFF, true);
     }
 
     // ----- Nouveau -----
 
     private void renderNew(GuiGraphics g) {
         navBar(g, "Nouveau message", "Retour", () -> page = "list", null, null);
-        int fy = y + TOP + 24;
-        Ui.text(g, "À :", x + 6, fy + 4, Ui.sub());
+        int fy = y + TOP + 25;
+        Ui.text(g, "À :", x + 8, fy + 4, Ui.sub());
         to.render(os, g, x + 24, fy, w - 30, 16, Ui.card());
         int ry = fy + 22;
-        Ui.text(g, "👥 Nouveau groupe", x + 10, ry + 4, Ui.BLUE);
-        os.hit(x, ry, w, 16, () -> {
+        actionRow(g, ry, 0, "people", "Nouveau groupe", Ui.BLUE, () -> {
             picker.reset();
             page = "group";
             os.focused = picker.name;
         });
-        ry += 20;
+        ry += ROW + 6;
+        int found = 0;
         String q = to.value.toLowerCase();
         for (String k : ClientPhone.contacts.getAllKeys()) {
             String n = ClientPhone.contacts.getString(k);
             if (!q.isEmpty() && !n.toLowerCase().contains(q) && !k.contains(q)) continue;
-            contactAvatar(g, k, n, x + 8, ry + 2, 16);
-            Ui.text(g, Ui.clip(font, n, w - 40), x + 30, ry + 2, Ui.fg());
-            g.drawString(font, com.minephone.item.SimCardItem.format(k), x + 30, ry + 12, Ui.sub(), false);
-            os.hit(x, ry, w, 22, () -> openConv(k));
+            personRow(g, k, n, ry, () -> openConv(k));
+            found++;
             ry += 24;
-            if (ry > y + h - 30) break;
+            if (ry > y + h - 58) break;
         }
+        if (found == 0 && resolve(to.value) == null)
+            empty(g, "people", ClientPhone.contacts.isEmpty() ? "Aucun contact" : "Aucun résultat", "Tape un numéro à 10 chiffres pour écrire à quelqu'un d'autre.", y + h / 2 + 10);
         String n = resolve(to.value);
         if (n != null) button(g, "Écrire à " + ClientPhone.name(n), x + 10, y + h - 34, w - 20, 18, Ui.BLUE, () -> openConv(n));
+    }
+
+    /** Ligne d'une personne : photo, nom, numéro. */
+    private void personRow(GuiGraphics g, String num, String n, int ry, Runnable click) {
+        contactAvatar(g, num, n, x + 10, ry + 2, 19);
+        Ui.label(g, n, x + 35, ry + 4, w - 44, Ui.fg());
+        Ui.small(g, com.minephone.item.SimCardItem.format(num), x + 35, ry + 13, w - 44, Ui.sub());
+        g.fill(x + 35, ry + 23, x + w, ry + 24, Ui.sep());
+        os.hit(x, ry, w, 24, click);
     }
 
     // ----- Conversation -----
@@ -312,7 +329,7 @@ public class MessagesApp extends App {
 
     private void renderConv(GuiGraphics g) {
         ClientPhone.viewing = conv;
-        int maxW = w * 7 / 10;
+        int maxW = w * 3 / 4;
         List<Item> items = new ArrayList<>();
         int total = 0;
         for (CompoundTag m : ClientPhone.msgs) {
@@ -338,7 +355,7 @@ public class MessagesApp extends App {
             } else {
                 List<String> lines = new ArrayList<>(Ui.wrap(font, m.getString("tx"), maxW - 12));
                 if (theirs && grpConv) lines.add(0, "§l" + Ui.clip(font, ClientPhone.name(m.getString("f")), maxW - 12));
-                if (com.minephone.client.GpsShare.parse(m.getString("tx")) != null) lines.add("§n▶ Y aller avec le GPS");
+                if (com.minephone.client.GpsShare.parse(m.getString("tx")) != null) lines.add("§nY aller avec le GPS");
                 int bw = 0;
                 for (String l : lines) bw = Math.max(bw, font.width(l));
                 int bh = lines.size() * 10 + 8;
@@ -374,19 +391,22 @@ public class MessagesApp extends App {
                 String[] cd = m.getString("tx").split("\\|", 2);
                 String cnum = cd[0], cname = cd.length > 1 ? cd[1] : cd[0];
                 boolean known = ClientPhone.contacts.contains(cnum);
-                Ui.roundRect(g, bx, cy, it.bw(), it.bh(), 8, Ui.dark() ? 0xFF2C2C2E : 0xFFE5E5EA);
-                avatar(g, cname, bx + 6, cy + 5, 18);
-                g.drawString(font, "§l" + Ui.clip(font, cname, it.bw() - 34), bx + 28, cy + 5, Ui.fg(), false);
-                g.drawString(font, com.minephone.item.SimCardItem.format(cnum), bx + 28, cy + 15, Ui.sub(), false);
-                g.fill(bx, cy + 27, bx + it.bw(), cy + 28, Ui.sep());
-                Ui.centered(g, known ? "Voir la fiche" : "Ajouter aux contacts", bx + it.bw() / 2, cy + 30, Ui.BLUE);
+                Ui.roundRect(g, bx, cy, it.bw(), it.bh(), 9, Ui.field());
+                contactAvatar(g, cnum, cname, bx + 6, cy + 4, 19, Ui.field());
+                Ui.label(g, cname, bx + 30, cy + 6, it.bw() - 36, Ui.fg());
+                Ui.small(g, com.minephone.item.SimCardItem.format(cnum), bx + 30, cy + 15, it.bw() - 36, Ui.sub());
+                g.fill(bx, cy + 26, bx + it.bw(), cy + 27, Ui.sep());
+                Ui.fit(g, known ? "Voir la fiche" : "Ajouter aux contacts", bx + it.bw() / 2f, cy + 30, it.bw() - 8, Ui.SMALL, Ui.BLUE, true);
                 String card = m.getString("tx");
                 os.hit(bx, cy, it.bw(), it.bh(), () -> os.launch("phone", "card:" + card));
             } else if (ty.equals("photo")) {
                 var p = PhotoCache.get(m.getLong("p"));
                 if (p != null) g.blit(p.tex(), bx, cy, it.bw(), it.bh(), 0, 0, p.w(), p.h(), p.w(), p.h());
-                else Ui.roundRect(g, bx, cy, it.bw(), it.bh(), 8, 0xFF3A3A3C);
-                Ui.cornerMask(g, bx, cy, it.bw(), it.bh(), 6, Ui.bg());
+                else {
+                    Ui.roundRect(g, bx, cy, it.bw(), it.bh(), 9, Ui.field());
+                    spinner(g, bx + it.bw() / 2f, cy + it.bh() / 2f, 6, Ui.GRAY);
+                }
+                Ui.cornerMask(g, bx, cy, it.bw(), it.bh(), 9, Ui.bg());
                 long pid = m.getLong("p");
                 os.hit(bx, cy, it.bw(), it.bh(), () -> {
                     viewPid = pid;
@@ -394,7 +414,7 @@ public class MessagesApp extends App {
                 });
                 os.rhit(bx, cy, it.bw(), it.bh(), () -> ClientPhone.keepPhotoMenu(os, pid));
             } else {
-                int col = mine ? Ui.BLUE : (Ui.dark() ? 0xFF2C2C2E : 0xFFE5E5EA);
+                int col = mine ? Ui.BLUE : Ui.field();
                 Ui.roundRect(g, bx, cy, it.bw(), it.bh(), 8, col);
                 int tc = mine ? 0xFFFFFFFF : Ui.fg();
                 int ly = cy + 4;
@@ -414,12 +434,12 @@ public class MessagesApp extends App {
                     os.hit(bx, cy, it.bw(), it.bh(), () -> copyId = copyId == mid ? -1 : mid);
                 }
                 if (copyId == mid) {
-                    String lbl = "⧉ Copier";
-                    int pw = font.width(lbl) + 10;
-                    int px = mine ? bx - pw - 4 : bx + it.bw() + 4;
+                    String lbl = "Copier";
+                    int pw = (int) (font.width(lbl) * Ui.snap(g, Ui.SMALL)) + 12;
+                    int px = mine ? Math.max(x + 2, bx - pw - 4) : Math.min(x + w - pw - 2, bx + it.bw() + 4);
                     {
-                        Ui.roundRect(g, px, cy + it.bh() / 2 - 7, pw, 14, 7, Ui.dark() ? 0xFF3A3A3C : 0xFFD1D1D6);
-                        g.drawString(font, lbl, px + 5, cy + it.bh() / 2 - 4, Ui.fg(), false);
+                        Ui.roundRect(g, px, cy + it.bh() / 2 - 7, pw, 14, 7, 0xF03A3A3C);
+                        Ui.scaled(g, lbl, px + pw / 2f, cy + it.bh() / 2 - 3, Ui.SMALL, 0xFFFFFFFF, true);
                         os.hit(px, cy + it.bh() / 2 - 7, pw, 14, () -> {
                             net.minecraft.client.Minecraft.getInstance().keyboardHandler.setClipboard(txt);
                             ClientPhone.notify("messages", "iMessage", "Texte copié");
@@ -434,12 +454,12 @@ public class MessagesApp extends App {
             CompoundTag rd = ClientPhone.reads.getCompound(conv);
             boolean read = rd.getLong("id") >= lastMsg.getLong("id");
             String st = read ? "Lu à " + Ui.time(rd.getLong("ts")) : "Envoyé";
-            Ui.scaled(g, st, x + w - 8 - font.width(st) * 0.7f, cy - 1, 0.7f, Ui.sub(), false);
+            Ui.smallRight(g, st, x + w - 8, cy - 1, Ui.sub());
             cy += 10;
         }
         if (typing) {
             int bw = 30;
-            Ui.roundRect(g, x + 6, cy, bw, 16, 8, Ui.dark() ? 0xFF2C2C2E : 0xFFE5E5EA);
+            Ui.roundRect(g, x + 6, cy, bw, 16, 8, Ui.field());
             long t = System.currentTimeMillis() / 250;
             for (int i = 0; i < 3; i++) {
                 int dy = (t % 3) == i ? -1 : 0;
@@ -447,44 +467,45 @@ public class MessagesApp extends App {
             }
             cy += 20;
         }
-        if (items.isEmpty()) Ui.centered(g, "Nouvelle conversation", x + w / 2, top + 30, Ui.sub());
+        if (items.isEmpty() && !typing) empty(g, "message", "Nouvelle conversation", "Écris ton premier message.", (top + bottom) / 2);
         os.popClip(g);
         com.minephone.client.gui.ItemList.tooltip(g, font, hovered, mouseX, mouseY);
         // Barre de navigation
-        g.fill(x, y, x + w, y + TOP, Ui.dark() ? 0xF0121212 : 0xF0F7F7F9);
         if (com.minephone.client.Groups.is(conv)) {
-            navBar(g, ClientPhone.name(conv), "", this::back, "ⓘ", () -> {
+            navBar(g, ClientPhone.name(conv), "", this::back, "@info", () -> {
                 manager.open("msg", conv);
                 page = "ginfo";
             });
-            Ui.text(g, "☎", x + w - 30, y + TOP + 5, Ui.BLUE);
-            os.hit(x + w - 34, y + TOP, 14, 18, () -> com.minephone.client.Groups.call("msg", conv));
+            Icons.draw(g, "phone", x + w - 30, y + TOP + 9, 11, Ui.BLUE);
+            os.hit(x + w - 38, y + TOP, 16, 18, () -> com.minephone.client.Groups.call("msg", conv));
         }
-        else navBar(g, ClientPhone.name(conv), "", this::back, "☎", () -> {
+        else navBar(g, ClientPhone.name(conv), "", this::back, "@phone", () -> {
             com.minephone.client.gui.apps.PhoneApp.call(conv);
         });
         // Saisie
         g.fill(x, bottom, x + w, y + h, Ui.bg());
-        Ui.circle(g, x + 12, bottom + 11, 8, Ui.dark() ? 0xFF2C2C2E : 0xFFE5E5EA);
-        Ui.centered(g, "+", x + 12, bottom + 7, Ui.sub());
+        Ui.circle(g, x + 13, bottom + 11, 8, menu ? Ui.BLUE : Ui.field());
+        Icons.draw(g, "plus", x + 13, bottom + 11, 10, menu ? 0xFFFFFFFF : Ui.sub());
         os.hit(x + 4, bottom + 3, 16, 16, () -> menu = !menu);
         input.render(os, g, x + 24, bottom + 3, w - 50, 16, Ui.card());
         Ui.circle(g, x + w - 14, bottom + 11, 8, input.value.isBlank() ? Ui.GRAY : Ui.BLUE);
-        Ui.centered(g, "↑", x + w - 14, bottom + 7, 0xFFFFFFFF);
+        Icons.draw(g, "send", x + w - 14.5f, bottom + 11.5f, 10, 0xFFFFFFFF);
         os.hit(x + w - 22, bottom + 3, 16, 16, this::send);
         if (menu) {
             int my0 = bottom - 64;
-            Ui.roundRect(g, x + 6, my0, 110, 60, 8, Ui.card());
-            Ui.text(g, "Contact", x + 14, my0 + 46, Ui.fg());
-            g.fill(x + 6, my0 + 40, x + 116, my0 + 41, Ui.sep());
+            Ui.roundRect(g, x + 5, my0 - 1, 112, 62, 10, 0x28000000);
+            Ui.roundRect(g, x + 6, my0, 110, 60, 9, Ui.card());
+            String[][] opts = {{"camera", "Appareil photo"}, {"photo", "Photos"}, {"person", "Contact"}};
+            for (int i = 0; i < 3; i++) {
+                Icons.draw(g, opts[i][0], x + 18, my0 + 10 + i * 20, 11, Ui.BLUE);
+                Ui.small(g, opts[i][1], x + 30, my0 + 7 + i * 20, 82, Ui.fg());
+                if (i > 0) g.fill(x + 30, my0 + i * 20, x + 116, my0 + i * 20 + 1, Ui.sep());
+            }
             os.hit(x + 6, my0 + 40, 110, 20, () -> {
                 menu = false;
                 page = "pickContact";
                 scroll = 0;
             });
-            Ui.text(g, "Appareil photo", x + 14, my0 + 6, Ui.fg());
-            Ui.text(g, "Photos", x + 14, my0 + 26, Ui.fg());
-            g.fill(x + 6, my0 + 20, x + 116, my0 + 21, Ui.sep());
             os.hit(x + 6, my0, 110, 20, () -> {
                 menu = false;
                 CompoundTag ctx = new CompoundTag();
@@ -515,11 +536,7 @@ public class MessagesApp extends App {
         if (conversation && pendingCard != null) keys.removeIf(k -> pendingCard.startsWith(k + "|"));
         for (String k : keys) {
             String n = ClientPhone.contacts.getString(k);
-            contactAvatar(g, k, n, x + 8, ry + 2, 16);
-            Ui.text(g, Ui.clip(font, n, w - 40), x + 30, ry + 2, Ui.fg());
-            g.drawString(font, com.minephone.item.SimCardItem.format(k), x + 30, ry + 12, Ui.sub(), false);
-            g.fill(x + 30, ry + 22, x + w, ry + 23, Ui.sep());
-            os.hit(x, ry, w, 22, () -> {
+            personRow(g, k, n, ry, () -> {
                 if (conversation) openConv(k);
                 else {
                     sendCard(conv, k + "|" + n);
@@ -528,8 +545,9 @@ public class MessagesApp extends App {
             });
             ry += 24;
         }
-        if (keys.isEmpty()) Ui.centered(g, "Aucun contact", x + w / 2, top + 20, Ui.sub());
+        if (keys.isEmpty()) empty(g, "people", "Aucun contact", null, y + h / 2);
         os.popClip(g);
+        scroll = Math.max(0, Math.min(scroll, keys.size() * 24 + 10 - (y + h - top)));
     }
 
     // ----- Choisir une photo -----
@@ -552,8 +570,9 @@ public class MessagesApp extends App {
         PhotosApp.fit(g, viewPid, x, y + TOP + 20, w, h - TOP - 40);
         long vp = viewPid;
         os.rhit(x, y + TOP + 20, w, h - TOP - 40, () -> ClientPhone.keepPhotoMenu(os, vp));
-        Ui.centered(g, "Clic droit : enregistrer la photo", x + w / 2, y + h - 16, 0xFF8E8E93);
-        Ui.text(g, "‹ Retour", x + 6, y + TOP + 4, Ui.BLUE);
+        Ui.fit(g, "Clic droit : enregistrer la photo", x + w / 2f, y + h - 18, w - 16, Ui.SMALL, 0xFF8E8E93, true);
+        Icons.draw(g, "left", x + 8, y + TOP + 8, 10, 0xFFFFFFFF);
+        Ui.small(g, "Retour", x + 15, y + TOP + 5, 50, 0xFFFFFFFF);
         os.hit(x, y + TOP, 60, 16, () -> page = "conv");
     }
 

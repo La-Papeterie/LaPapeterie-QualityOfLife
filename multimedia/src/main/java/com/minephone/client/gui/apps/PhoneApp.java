@@ -2,6 +2,7 @@ package com.minephone.client.gui.apps;
 
 import com.minephone.client.ClientPhone;
 import com.minephone.client.gui.App;
+import com.minephone.client.gui.Icons;
 import com.minephone.client.gui.TextField;
 import com.minephone.client.gui.Ui;
 import com.minephone.item.SimCardItem;
@@ -19,7 +20,7 @@ public class PhoneApp extends App {
     private String detail = "";
     private boolean fromRecents;
     private String dial = "";
-    private int scroll;
+    private int scroll, dscroll;
     private final TextField name = new TextField("Nom");
     private final TextField num = new TextField("Numéro (10 chiffres)").digits(10);
     private final TextField addr = new TextField("Adresse (rechercher dans le GPS)");
@@ -87,7 +88,8 @@ public class PhoneApp extends App {
 
     @Override
     public boolean scroll(double mx, double my, double d) {
-        scroll = Math.max(0, scroll - (int) (d * 14));
+        if (page.equals("detail")) dscroll = Math.max(0, dscroll - (int) (d * 14));
+        else scroll = Math.max(0, scroll - (int) (d * 14));
         return true;
     }
 
@@ -129,38 +131,32 @@ public class PhoneApp extends App {
             renderPic(g);
             return;
         }
-        int tabH = 28;
         switch (tab) {
-            case "recents" -> renderRecents(g, tabH);
-            case "contacts" -> renderContacts(g, tabH);
-            default -> renderKeypad(g, tabH);
+            case "recents" -> renderRecents(g);
+            case "contacts" -> renderContacts(g);
+            default -> renderKeypad(g);
         }
-        // Onglets
-        int ty = y + h - tabH - 8;
-        g.fill(x, ty, x + w, y + h, Ui.dark() ? 0xF0121212 : 0xF0F7F7F9);
-        g.fill(x, ty, x + w, ty + 1, Ui.sep());
-        String[][] tabs = {{"recents", "◷", "Récents"}, {"contacts", "☺", "Contacts"}, {"keypad", "⠿", "Clavier"}};
-        for (int i = 0; i < 3; i++) {
-            String id = tabs[i][0];
-            int cx = x + w * (2 * i + 1) / 6;
-            int col = tab.equals(id) ? Ui.BLUE : Ui.GRAY;
-            Ui.scaled(g, tabs[i][1], cx, ty + 4, 1.2f, col, true);
-            Ui.scaled(g, tabs[i][2], cx, ty + 17, 0.7f, col, true);
-            os.hit(cx - w / 6, ty, w / 3, tabH, () -> {
-                tab = id;
-                scroll = 0;
-            });
-        }
+        tabBar(g, new String[][]{{"recents", "clock", "Récents"}, {"contacts", "person", "Contacts"}, {"keypad", "keypad", "Clavier"}}, tab, t -> {
+            tab = t;
+            scroll = 0;
+        });
     }
 
-    private void renderKeypad(GuiGraphics g, int tabH) {
+    private void openDetail(String n, boolean recents) {
+        detail = n;
+        fromRecents = recents;
+        dscroll = 0;
+        page = "detail";
+    }
+
+    private void renderKeypad(GuiGraphics g) {
         String shown = SimCardItem.format(dial.length() == 10 ? dial : "").isEmpty() ? dial : SimCardItem.format(dial);
-        Ui.scaled(g, shown, x + w / 2f, y + TOP + 24, 1.7f, Ui.fg(), true);
+        Ui.fit(g, shown, x + w / 2f, y + TOP + 20, w - 16, 1.7f, Ui.fg(), true);
         if (dial.length() == 10 && ClientPhone.contacts.contains(dial))
-            Ui.centered(g, ClientPhone.contacts.getString(dial), x + w / 2, y + TOP + 42, Ui.sub());
+            Ui.fit(g, ClientPhone.contacts.getString(dial), x + w / 2f, y + TOP + 40, w - 20, Ui.SMALL, Ui.sub(), true);
         else if (!dial.isEmpty()) {
-            Ui.centered(g, "Ajouter le numéro", x + w / 2, y + TOP + 42, Ui.BLUE);
-            os.hit(x + w / 4, y + TOP + 40, w / 2, 12, () -> {
+            Ui.fit(g, "Ajouter aux contacts", x + w / 2f, y + TOP + 40, w - 20, Ui.SMALL, Ui.BLUE, true);
+            os.hit(x + w / 4, y + TOP + 36, w / 2, 14, () -> {
                 num.value = dial;
                 name.value = "";
                 loadAddr(""); page = "add";
@@ -173,100 +169,109 @@ public class PhoneApp extends App {
         for (int i = 0; i < 12; i++) {
             int bx = kx + (i % 3) * (bs + gap), by = ky + (i / 3) * (bs + gap / 2);
             String k = keys[i];
-            Ui.circle(g, bx + bs / 2, by + bs / 2, bs / 2, Ui.dark() ? 0xFF333335 : 0xFFE5E5EA);
-            Ui.scaled(g, k, bx + bs / 2f, by + bs / 2f - 6, 1.5f, Ui.fg(), true);
+            Ui.circle(g, bx + bs / 2, by + bs / 2, bs / 2, Ui.field());
+            Ui.scaled(g, k, bx + bs / 2f, by + bs / 2f - (LETTERS[i].isEmpty() ? 6 : 8), 1.5f, Ui.fg(), true);
+            Ui.scaled(g, LETTERS[i], bx + bs / 2f, by + bs / 2f + 6, 0.5f, Ui.sub(), true);
             os.hit(bx, by, bs, bs, () -> {
                 if (Character.isDigit(k.charAt(0)) && dial.length() < 10) dial += k;
             });
         }
         int cy = ky + 4 * (bs + gap / 2) + 2;
         Ui.circle(g, x + w / 2, cy + bs / 2, bs / 2, Ui.GREEN);
-        Ui.scaled(g, "✆", x + w / 2f, cy + bs / 2f - 6, 1.4f, 0xFFFFFFFF, true);
+        Icons.draw(g, "phone", x + w / 2f, cy + bs / 2f, bs * 0.55f, 0xFFFFFFFF);
         os.hit(x + w / 2 - bs / 2, cy, bs, bs, () -> {
             if (dial.length() == 10) call(dial);
             else ClientPhone.notify("phone", "Téléphone", "Un numéro compte 10 chiffres");
         });
         if (!dial.isEmpty()) {
-            Ui.scaled(g, "⌫", x + w / 2f + bs + gap, cy + bs / 2f - 6, 1.3f, Ui.GRAY, true);
+            Icons.draw(g, "backspace", x + w / 2f + bs + gap, cy + bs / 2f, 16, Ui.GRAY);
             os.hit(x + w / 2 + bs / 2 + gap / 2, cy, bs, bs, () -> dial = dial.substring(0, dial.length() - 1));
         }
-        Ui.centered(g, "Mon numéro : " + (ClientPhone.number.isEmpty() ? "—" : SimCardItem.format(ClientPhone.number)),
-                x + w / 2, y + h - tabH - 20, Ui.sub());
+        Ui.fit(g, "Mon numéro : " + (ClientPhone.number.isEmpty() ? "—" : SimCardItem.format(ClientPhone.number)),
+                x + w / 2f, y + TOP + 4, w - 16, Ui.SMALL, Ui.sub(), true);
     }
 
-    private void renderRecents(GuiGraphics g, int tabH) {
-        largeTitle(g, "Récents", y + TOP + 6);
-        int top = y + TOP + 26;
-        os.pushClip(g, x, top, x + w, y + h - tabH - 8);
-        int ry = top - scroll;
+    private static final String[] LETTERS = {"", "ABC", "DEF", "GHI", "JKL", "MNO", "PQRS", "TUV", "WXYZ", "", "+", ""};
+
+    private void renderRecents(GuiGraphics g) {
+        int top = y + TOP + 28, bottom = y + h - TABS;
+        largeTitle(g, "Récents", y + TOP + 7);
+        os.pushClip(g, x, top, x + w, bottom);
+        int ry = top + 2 - scroll;
         List<CompoundTag> calls = new ArrayList<>(ClientPhone.calls);
         java.util.Collections.reverse(calls);
         for (CompoundTag c : calls) {
             boolean out = c.getString("f").equals(ClientPhone.number);
             String other = out ? c.getString("t") : c.getString("f");
             boolean missed = !out && c.getString("st").equals("missed");
-            Ui.text(g, Ui.clip(font, ClientPhone.name(other), w - 70), x + 20, ry + 3, missed ? Ui.RED : Ui.fg());
-            String sub = (out ? "Sortant" : "Entrant") + (c.getString("st").equals("ok") ? " · " + Ui.duration(c.getInt("dur") * 1000L)
-                    : c.getString("st").equals("busy") ? " · occupé" : c.getString("st").equals("declined") ? " · refusé" : " · manqué");
-            g.drawString(font, sub, x + 20, ry + 13, Ui.sub(), false);
-            if (out) g.drawString(font, "↗", x + 6, ry + 7, Ui.sub(), false);
-            String t = Ui.day(c.getLong("ts"));
-            g.drawString(font, t, x + w - 8 - font.width(t), ry + 7, Ui.sub(), false);
-            g.fill(x + 20, ry + 23, x + w, ry + 24, Ui.sep());
-            os.hit(x, ry, w, 24, () -> {
-                detail = other;
-                fromRecents = true;
-                page = "detail";
-            });
-            ry += 24;
+            if (ry > top - 28 && ry < bottom) {
+                MessagesApp.contactAvatar(g, other, ClientPhone.name(other), x + 8, ry + 4, 20);
+                int dw = Ui.smallRight(g, Ui.when(c.getLong("ts")), x + w - 8, ry + 6, Ui.sub());
+                Ui.label(g, ClientPhone.name(other), x + 34, ry + 6, w - 46 - dw, missed ? Ui.RED : Ui.fg());
+                String sub = (out ? "Sortant" : "Entrant") + (c.getString("st").equals("ok") ? " · " + Ui.duration(c.getInt("dur") * 1000L)
+                        : c.getString("st").equals("busy") ? " · occupé" : c.getString("st").equals("declined") ? " · refusé" : " · manqué");
+                Icons.draw(g, out ? "arrow_out" : "arrow_in", x + 37, ry + 18.5f, 7, missed ? Ui.RED : Ui.sub());
+                Ui.small(g, sub, x + 43, ry + 16, w - 80, Ui.sub());
+                Icons.draw(g, "phone", x + w - 13, ry + 18.5f, 9, Ui.BLUE);
+                g.fill(x + 34, ry + 27, x + w, ry + 28, Ui.sep());
+            }
+            os.hit(x, ry, w, 28, () -> openDetail(other, true));
+            os.hit(x + w - 24, ry + 12, 24, 15, () -> call(other));
+            ry += 28;
         }
-        if (calls.isEmpty()) Ui.centered(g, "Aucun appel récent", x + w / 2, top + 30, Ui.sub());
+        if (calls.isEmpty()) empty(g, "clock", "Aucun appel récent", "Tes appels passés, reçus et manqués s'affichent ici.", y + h / 2 - 10);
         os.popClip(g);
+        scroll = Math.max(0, Math.min(scroll, calls.size() * 28 + 6 - (bottom - top)));
     }
 
-    private void renderContacts(GuiGraphics g, int tabH) {
-        largeTitle(g, "Contacts", y + TOP + 6);
-        Ui.scaled(g, "+", x + w - 12, y + TOP + 2, 1.6f, Ui.BLUE, true);
-        os.hit(x + w - 24, y + TOP, 22, 18, () -> {
+    private void renderContacts(GuiGraphics g) {
+        largeTitle(g, "Contacts", y + TOP + 7);
+        titleButton(g, "plus", 0, () -> {
             num.value = "";
             name.value = "";
-            loadAddr(""); page = "add";
+            loadAddr("");
+            page = "add";
             os.focused = name;
         });
-        int top = y + TOP + 26;
+        int top = y + TOP + 28, bottom = y + h - TABS;
         // Ma fiche
-        Ui.roundRect(g, x + 6, top, w - 12, 26, 8, Ui.card());
+        Ui.roundRect(g, x + 6, top, w - 12, 28, 8, Ui.card());
         String me = ClientPhone.phoneTag().getString("owner");
         if (me.isEmpty()) me = net.minecraft.client.Minecraft.getInstance().getUser().getName();
-        MessagesApp.ownerAvatar(g, me, x + 10, top + 4, 18, Ui.card());
-        Ui.text(g, Ui.clip(font, me, w - 50), x + 33, top + 4, Ui.fg());
-        g.drawString(font, "Ma fiche · " + SimCardItem.format(ClientPhone.number), x + 33, top + 14, Ui.sub(), false);
-        top += 30;
-        os.pushClip(g, x, top, x + w, y + h - tabH - 8);
+        MessagesApp.ownerAvatar(g, me, x + 11, top + 4, 20, Ui.card());
+        Ui.label(g, me, x + 37, top + 6, w - 50, Ui.fg());
+        Ui.small(g, "Ma fiche" + (ClientPhone.number.isEmpty() ? "" : " · " + SimCardItem.format(ClientPhone.number)), x + 37, top + 16, w - 48, Ui.sub());
+        top += 32;
+        os.pushClip(g, x, top, x + w, bottom);
         List<String> keys = new ArrayList<>(ClientPhone.contacts.getAllKeys());
         keys.sort((a, b) -> ClientPhone.contacts.getString(a).compareToIgnoreCase(ClientPhone.contacts.getString(b)));
         int ry = top - scroll;
         for (String k : keys) {
             String n = ClientPhone.contacts.getString(k);
-            MessagesApp.contactAvatar(g, k, n, x + 10, ry + 2, 16);
-            Ui.text(g, Ui.clip(font, n, w - 50), x + 32, ry + 5, Ui.fg());
-            if (ClientPhone.online.contains(k)) Ui.circle(g, x + w - 12, ry + 9, 3, Ui.GREEN);
-            g.fill(x + 32, ry + 19, x + w, ry + 20, Ui.sep());
-            os.hit(x, ry, w, 20, () -> {
-                detail = k;
-                fromRecents = false;
-                page = "detail";
-            });
-            ry += 20;
+            if (ry > top - 22 && ry < bottom) {
+                MessagesApp.contactAvatar(g, k, n, x + 11, ry + 2, 17);
+                if (ClientPhone.online.contains(k)) {
+                    Ui.circle(g, x + 26, ry + 17, 4, Ui.bg());
+                    Ui.circle(g, x + 26, ry + 17, 3, Ui.GREEN);
+                }
+                Ui.label(g, n, x + 35, ry + 8, w - 46, Ui.fg());
+                g.fill(x + 35, ry + 21, x + w, ry + 22, Ui.sep());
+            }
+            os.hit(x, ry, w, 22, () -> openDetail(k, false));
+            ry += 22;
         }
-        if (keys.isEmpty()) Ui.centered(g, "Aucun contact — touche +", x + w / 2, top + 20, Ui.sub());
+        if (keys.isEmpty()) empty(g, "people", "Aucun contact", "Touche + pour en ajouter un.", y + h / 2);
         os.popClip(g);
+        scroll = Math.max(0, Math.min(scroll, keys.size() * 22 + 4 - (bottom - top)));
     }
 
     private void renderAdd(GuiGraphics g) {
-        navBar(g, "Nouveau contact", "Annuler", () -> page = "", "OK", this::saveContact);
+        navBar(g, ClientPhone.contacts.contains(num.value) ? "Modifier" : "Nouveau contact", "Annuler", () -> page = "", "OK", this::saveContact);
         int fy = y + TOP + 30;
-        Ui.circle(g, x + w / 2, fy + 14, 16, 0xFF8E8E93);
+        if (name.value.isBlank()) {
+            Ui.circle(g, x + w / 2, fy + 14, 18, 0xFF9A9AA0);
+            Icons.draw(g, "person", x + w / 2f, fy + 14, 22, 0xFFFFFFFF);
+        } else MessagesApp.contactAvatar(g, num.value, name.value, x + w / 2 - 18, fy - 4, 36);
         fy += 40;
         name.render(os, g, x + 8, fy, w - 16, 18, Ui.card());
         num.render(os, g, x + 8, fy + 24, w - 16, 18, Ui.card());
@@ -280,9 +285,10 @@ public class PhoneApp extends App {
         if (addrSel != null && !addr.value.equals(addrSel.getString("label"))) addrSel = null;
         int sy = ay + 22;
         if (addrSel != null) {
-            Ui.scaled(g, "✓ " + addrSel.getInt("x") + ", " + addrSel.getInt("y") + ", " + addrSel.getInt("z"), x + 10, sy, 0.7f, Ui.GREEN, false);
-            Ui.scaled(g, "✕ retirer", x + w - 10, sy, 0.7f, Ui.RED, true);
-            os.hit(x + w - 50, sy - 2, 42, 10, () -> {
+            Icons.draw(g, "pin", x + 13, sy + 5, 9, Ui.GREEN);
+            Ui.small(g, addrSel.getInt("x") + ", " + addrSel.getInt("y") + ", " + addrSel.getInt("z"), x + 20, sy + 2, w - 60, Ui.GREEN);
+            Ui.smallRight(g, "Retirer", x + w - 10, sy + 2, Ui.RED);
+            os.hit(x + w - 50, sy - 2, 46, 14, () -> {
                 addrSel = null;
                 addr.value = "";
             });
@@ -297,8 +303,8 @@ public class PhoneApp extends App {
                 if (!(lab + " " + pl.getString("cat")).toLowerCase().contains(q)) continue;
                 int ry = sy + shown * 20;
                 Ui.roundRect(g, x + 8, ry, w - 16, 18, 4, Ui.card());
-                Ui.scaled(g, Ui.clip(font, pl.getString("name"), (int) ((w - 24) / 0.75f)), x + 12, ry + 2, 0.75f, Ui.fg(), false);
-                Ui.scaled(g, Ui.clip(font, where.isEmpty() ? pl.getString("cat") : where, (int) ((w - 24) / 0.6f)), x + 12, ry + 11, 0.6f, Ui.sub(), false);
+                Ui.small(g, pl.getString("name"), x + 13, ry + 2, w - 26, Ui.fg());
+                Ui.fit(g, where.isEmpty() ? pl.getString("cat") : where, x + 13, ry + 10, w - 26, 0.65f, Ui.sub(), false);
                 CompoundTag p = pl;
                 os.hit(x + 8, ry, w - 16, 18, () -> {
                     addrSel = new CompoundTag();
@@ -312,7 +318,7 @@ public class PhoneApp extends App {
                 shown++;
             }
             sy += shown * 20;
-            button(g, "⌖ Ma position actuelle", x + 8, sy, w - 16, 14, Ui.GRAY, () -> {
+            button(g, "Ma position actuelle", x + 8, sy, w - 16, 16, Ui.GRAY, () -> {
                 var pl = net.minecraft.client.Minecraft.getInstance().player;
                 if (pl == null) return;
                 addrSel = new CompoundTag();
@@ -325,7 +331,7 @@ public class PhoneApp extends App {
             });
             sy += 18;
         }
-        if (!ClientPhone.online()) Ui.centered(g, "Nécessite une SIM active", x + w / 2, sy + 4, Ui.RED);
+        if (!ClientPhone.online()) Ui.fit(g, "Nécessite une SIM active", x + w / 2f, sy + 6, w - 16, Ui.SMALL, Ui.RED, true);
     }
 
     private void saveContact() {
@@ -348,7 +354,7 @@ public class PhoneApp extends App {
         boolean has = ClientPhone.contactPics.getLong(detail) > 0;
         navBar(g, "Photo du contact", "Retour", () -> page = "detail", has ? "Retirer" : null, () -> setPic(0));
         PhotosApp.grid(this, os, g, x, y + TOP + 22, w, h - TOP - 24, scroll, this::setPic);
-        if (ClientPhone.gallery.length == 0) Ui.centered(g, "Galerie vide : prends une photo d'abord", x + w / 2, y + h / 2, Ui.sub());
+        if (ClientPhone.gallery.length == 0) empty(g, "photo", "Galerie vide", "Prends d'abord une photo avec l'appareil photo.", y + h / 2);
     }
 
     private void setPic(long pid) {
@@ -372,75 +378,76 @@ public class PhoneApp extends App {
             os.focused = name;
         });
         String n = known ? ClientPhone.name(detail) : SimCardItem.format(detail);
-        int cy = y + TOP + 30;
+        int top = y + TOP + 19, s = dscroll;
+        os.pushClip(g, x, top, x + w, y + h);
+        int cy = top + 10 - s;
         MessagesApp.contactAvatar(g, detail, n, x + w / 2 - 22, cy, 44);
         if (known) {
             // Toucher la photo : en choisir une dans la galerie
+            Ui.circle(g, x + w / 2 + 16, cy + 38, 8, Ui.bg());
             Ui.circle(g, x + w / 2 + 16, cy + 38, 7, Ui.BLUE);
-            Ui.centered(g, "✎", x + w / 2 + 16, cy + 34, 0xFFFFFFFF);
+            Icons.draw(g, "pencil", x + w / 2f + 16, cy + 38, 8, 0xFFFFFFFF);
             os.hit(x + w / 2 - 22, cy, 46, 46, () -> {
                 scroll = 0;
                 page = "pic";
             });
         }
-        Ui.scaled(g, Ui.clip(font, n, (int) (w / 1.4f) - 10), x + w / 2f, cy + 50, 1.4f, Ui.fg(), true);
-        Ui.centered(g, known ? SimCardItem.format(detail) : "Numéro inconnu", x + w / 2, cy + 66, Ui.sub());
-        int by = cy + 82;
-        if (known) {
-            int bw = (w - 24) / 3;
-            button(g, "Appel", x + 6, by, bw, 26, Ui.GREEN, () -> call(detail));
-            button(g, "FaceTime", x + 12 + bw, by, bw, 26, Ui.GREEN, () -> call(detail, true));
-            button(g, "Message", x + 18 + bw * 2, by, bw, 26, Ui.BLUE, () -> os.launch("messages", "conv:" + detail));
-            String shareName = ClientPhone.name(detail);
-            button(g, "Partager la fiche", x + 6, by + 32, w - 12, 18, Ui.BLUE, () -> os.launch("messages", "card:" + detail + "|" + shareName));
-            // Adresse : la toucher lance le GPS vers elle
-            CompoundTag ad = ClientPhone.contactAddr.getCompound(detail);
-            if (ad.contains("label")) {
-                int ay = by + 54;
-                Ui.roundRect(g, x + 6, ay, w - 12, 24, 6, Ui.card());
-                Ui.scaled(g, "adresse", x + 12, ay + 3, 0.65f, Ui.sub(), false);
-                Ui.scaled(g, Ui.clip(font, ad.getString("label"), (int) ((w - 50) / 0.8f)), x + 12, ay + 12, 0.8f, Ui.BLUE, false);
-                Ui.circle(g, x + w - 18, ay + 12, 8, Ui.BLUE);
-                Ui.centered(g, "➤", x + w - 18, ay + 8, 0xFFFFFFFF);
-                os.hit(x + 6, ay, w - 12, 24, () -> {
-                    com.minephone.client.Gps.start(ad.getInt("x"), ad.getInt("y"), ad.getInt("z"), ClientPhone.name(detail) + " — " + ad.getString("label"));
-                    os.launch("gps", "");
-                });
-                by += 28;
+        Ui.fit(g, n, x + w / 2f, cy + 50, w - 16, 1.4f, Ui.fg(), true);
+        Ui.fit(g, known ? SimCardItem.format(detail) : "Numéro inconnu", x + w / 2f, cy + 65, w - 16, Ui.SMALL, Ui.sub(), true);
+        cy += 78;
+        int bw = (w - 20) / 3;
+        tile(g, "message", "Message", x + 6, cy, bw, 32, Ui.card(), Ui.BLUE, () -> os.launch("messages", "conv:" + detail));
+        tile(g, "phone", "Appeler", x + 10 + bw, cy, bw, 32, Ui.card(), Ui.BLUE, () -> call(detail));
+        tile(g, "video", "FaceTime", x + 14 + bw * 2, cy, bw, 32, Ui.card(), Ui.BLUE, () -> call(detail, true));
+        cy += 40;
+        // Adresse : la toucher lance le GPS vers elle
+        CompoundTag ad = ClientPhone.contactAddr.getCompound(detail);
+        if (known && ad.contains("label")) {
+            Ui.roundRect(g, x + 6, cy, w - 12, 28, 8, Ui.card());
+            Ui.small(g, "Adresse", x + 14, cy + 6, w - 50, Ui.sub());
+            Ui.label(g, ad.getString("label"), x + 14, cy + 16, w - 48, Ui.BLUE);
+            Icons.draw(g, "nav", x + w - 18, cy + 14, 12, Ui.BLUE);
+            os.hit(x + 6, cy, w - 12, 28, () -> {
+                com.minephone.client.Gps.start(ad.getInt("x"), ad.getInt("y"), ad.getInt("z"), ClientPhone.name(detail) + " — " + ad.getString("label"));
+                os.launch("gps", "");
+            });
+            cy += 36;
+        }
+        // Fiche entreprise (colonie, metier, grade...) fournie par un autre mod
+        var card = ClientPhone.cards.getCompound(detail).getList("f", net.minecraft.nbt.Tag.TAG_COMPOUND);
+        if (!card.isEmpty()) {
+            sectionTitle(g, "Fiche entreprise", cy);
+            cy += 10;
+            Ui.roundRect(g, x + 6, cy, w - 12, card.size() * 13 + 6, 8, Ui.card());
+            for (int i = 0; i < card.size(); i++) {
+                var f = card.getCompound(i);
+                int ly = cy + 6 + i * 13;
+                float k = Ui.snap(g, Ui.SMALL);
+                int kw = (int) (font.width(f.getString("k")) * k);
+                Ui.small(g, f.getString("k"), x + 14, ly, w / 2, Ui.sub());
+                Ui.smallRight(g, Ui.clip(font, f.getString("v"), (int) ((w - 36 - kw) / k)), x + w - 14, ly, Ui.fg());
             }
-            button(g, "Supprimer le contact", x + 6, by + 54, w - 12, 18, Ui.RED, () -> {
+            cy += card.size() * 13 + 14;
+        }
+        if (known) {
+            String shareName = ClientPhone.name(detail);
+            actionRow(g, cy, s, "send", "Partager la fiche", Ui.BLUE, () -> os.launch("messages", "card:" + detail + "|" + shareName));
+            cy += ROW + 8;
+            actionRow(g, cy, s, "trash", "Supprimer le contact", Ui.RED, () -> {
                 CompoundTag t = ClientPhone.action("contact_del");
                 t.putString("num", detail);
                 Net.toServer(t);
                 page = "";
             });
-        } else {
-            int hb = (w - 18) / 2;
-            button(g, "Appeler", x + 6, by, hb, 18, Ui.GREEN, () -> call(detail));
-            button(g, "FaceTime", x + 12 + hb, by, hb, 18, Ui.GREEN, () -> call(detail, true));
-            button(g, "Envoyer un message", x + 6, by + 22, w - 12, 18, Ui.BLUE, () -> os.launch("messages", "conv:" + detail));
-            button(g, "Ajouter aux contacts", x + 6, by + 44, w - 12, 18, Ui.GRAY, () -> {
-                num.value = detail;
-                name.value = "";
-                loadAddr(""); page = "add";
-                os.focused = name;
-            });
-            by += 4;
-        }
-        // Fiche entreprise (colonie, metier, grade...) fournie par un autre mod
-        var card = ClientPhone.cards.getCompound(detail).getList("f", net.minecraft.nbt.Tag.TAG_COMPOUND);
-        if (!card.isEmpty()) {
-            int fy = by + (known ? 80 : 66);
-            Ui.text(g, "Fiche entreprise", x + 8, fy, Ui.sub());
-            fy += 11;
-            Ui.roundRect(g, x + 6, fy, w - 12, card.size() * 13 + 6, 6, Ui.dark() ? 0xFF1C1C1E : 0xFFF2F2F2);
-            for (int i = 0; i < card.size(); i++) {
-                var f = card.getCompound(i);
-                int ly = fy + 4 + i * 13;
-                g.drawString(font, f.getString("k"), x + 12, ly, Ui.sub(), false);
-                String v = Ui.clip(font, f.getString("v"), w - 24 - font.width(f.getString("k")) - 8);
-                g.drawString(font, v, x + w - 12 - font.width(v), ly, Ui.fg(), false);
-            }
-        }
+        } else actionRow(g, cy, s, "plus", "Ajouter aux contacts", Ui.BLUE, () -> {
+            num.value = detail;
+            name.value = "";
+            loadAddr("");
+            page = "add";
+            os.focused = name;
+        });
+        cy += ROW + 14;
+        os.popClip(g);
+        dscroll = Math.max(0, Math.min(dscroll, cy + s - (y + h)));
     }
 }
