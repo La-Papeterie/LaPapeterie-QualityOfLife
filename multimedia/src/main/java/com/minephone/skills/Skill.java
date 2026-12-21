@@ -17,6 +17,11 @@ public enum Skill {
         this.how = how;
     }
 
+    /** Compétence sportive : gain limité par jour du calendrier. */
+    public boolean sport() {
+        return this == FORCE || this == ENDURANCE || this == AGILITE;
+    }
+
     public String key() {
         return name().toLowerCase();
     }

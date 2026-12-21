@@ -186,6 +186,7 @@ public final class ClientSetup implements ClientModInitializer {
         AirPods.reset();
         GameNet.reset();
         CameraMode.active = false;
+        fr.lapapeterie.qualityoflife.Musculature.clearClient();
         ClientPhone.callState = "";
         ClientPhone.id = null;
         ClientPhone.unlocked = false;

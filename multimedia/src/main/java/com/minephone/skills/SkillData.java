@@ -1,5 +1,6 @@
 package com.minephone.skills;
 
+import fr.lapapeterie.qualityoflife.Musculature.Zone;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -41,6 +42,34 @@ public class SkillData extends SavedData {
 
     public double xp(UUID id, Skill s) {
         return of(id).getCompound("xp").getDouble(s.key());
+    }
+
+    // ------------------------------------------------ muscles et limite du jour
+
+    /** Développement d'une zone du corps, 0 (départ) à 1 (maximum). */
+    public float muscle(UUID id, Zone z) {
+        return (float) Math.min(1, of(id).getCompound("muscles").getDouble(key(z)));
+    }
+
+    public void addMuscle(UUID id, Zone z, double v) {
+        CompoundTag p = of(id), m = p.getCompound("muscles");
+        m.putDouble(key(z), Math.min(1, m.getDouble(key(z)) + v));
+        p.put("muscles", m);
+    }
+
+    public static String key(Zone z) {
+        return z.name().toLowerCase(java.util.Locale.ROOT);
+    }
+
+    /** Déjà gagné aujourd'hui, par compétence ({@link Skill#key}) et par zone ; remis à zéro dès que la date du monde change. */
+    public CompoundTag today(UUID id, long day) {
+        CompoundTag p = of(id);
+        if (!p.contains("sport_day") || p.getCompound("sport_day").getLong("day") != day) {
+            CompoundTag t = new CompoundTag();
+            t.putLong("day", day);
+            p.put("sport_day", t);
+        }
+        return p.getCompound("sport_day");
     }
 
     /** Ajoute de l'XP ; renvoie le nouveau niveau si on vient de monter, sinon -1. */

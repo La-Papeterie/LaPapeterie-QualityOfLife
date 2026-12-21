@@ -13,6 +13,9 @@ public final class ClientSkills {
     public static CompoundTag xp = new CompoundTag();
     public static float thirst = 100, bladder;
     public static int books;
+    /** Muscles (0..1 par zone), gains du jour et leurs limites, vitesse en plus : affichés par l'appli Santé. */
+    public static CompoundTag muscles = new CompoundTag(), day = new CompoundTag();
+    public static double dayXp = 1, dayPoints = 1, speed;
     public static boolean loaded;
 
     /** Séance : type, machine, début (heure locale), phase reçue 0..1, compteur (coups ou répétitions). */
@@ -48,7 +51,22 @@ public final class ClientSkills {
             thirst = t.getFloat("thirst");
             bladder = t.getFloat("bladder");
             books = t.getInt("books");
+            muscles = t.getCompound("muscles");
+            day = t.getCompound("day");
+            dayXp = Math.max(1, t.getDouble("day_xp"));
+            dayPoints = Math.max(1, t.getDouble("day_points"));
+            speed = t.getDouble("speed");
             loaded = true;
+            return;
+        }
+        if (a.equals("muscles")) {
+            CompoundTag m = t.getCompound("m");
+            for (String k : m.getAllKeys()) {
+                int[] p = m.getIntArray(k);
+                float[] v = new float[p.length];
+                for (int i = 0; i < v.length; i++) v[i] = p[i] / 100f;
+                fr.lapapeterie.qualityoflife.Musculature.setClient(UUID.fromString(k), v);
+            }
             return;
         }
         CompoundTag m = t.getCompound("states");
