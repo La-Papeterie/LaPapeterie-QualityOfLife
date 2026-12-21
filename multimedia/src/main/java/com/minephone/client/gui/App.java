@@ -70,7 +70,7 @@ public abstract class App {
     /** Hauteur de la barre d'onglets, barre d'accueil comprise. */
     protected static final int TABS = 36;
 
-    /** Barre de navigation : retour à gauche, titre centré, action à droite. */
+    /** Barre de navigation : retour à gauche, titre centré, action à droite (« @nom » = pictogramme). */
     protected void navBar(GuiGraphics g, String title, String backLabel, Runnable onBack, String action, Runnable onAction) {
         int ny = y + TOP;
         g.fill(x, y, x + w, ny + 18, bar());
@@ -82,7 +82,9 @@ public abstract class App {
             back = Ui.cut(font, backLabel, (int) (Math.max(10, w / 3 - 12) / k));
             side = (int) (font.width(back) * k) + 14;
         }
-        String act = action == null ? null : Ui.cut(font, action, (int) (Math.max(10, w / 3 - 8) / k));
+        boolean pic = action != null && action.startsWith("@");
+        if (pic) side = Math.max(side, 20);
+        String act = action == null || pic ? null : Ui.cut(font, action, (int) (Math.max(10, w / 3 - 8) / k));
         if (act != null) side = Math.max(side, (int) (font.width(act) * k) + 10);
         int tw = w - 2 * side - 4;
         if (tw >= 20 && title != null && !title.isEmpty()) Ui.fit(g, title, x + w / 2f, ny + 5, tw, title.length() > 14 ? Ui.SMALL : 1f, Ui.fg(), true);
@@ -90,6 +92,10 @@ public abstract class App {
             Icons.draw(g, "left", x + 7, ny + 9, 10, Ui.BLUE);
             Ui.scaled(g, back, x + 13, ny + 6, Ui.SMALL, Ui.BLUE, false);
             os.hit(x, ny, Math.max(30, side + 4), 18, onBack);
+        }
+        if (pic) {
+            Icons.draw(g, action.substring(1), x + w - 12, ny + 9, 12, Ui.BLUE);
+            os.hit(x + w - 22, ny, 22, 18, onAction);
         }
         if (act != null) {
             int aw = Ui.smallRight(g, act, x + w - 7, ny + 6, Ui.BLUE);
@@ -220,6 +226,31 @@ public abstract class App {
         Ui.label(g, label, tx, cy + 8, right - tx, Ui.fg());
         if (more) g.fill(tx, cy + ROW - 1, x1, cy + ROW, Ui.sep());
         if (click != null) os.hit(x0, cy, x1 - x0, ROW, click);
+    }
+
+    /** Ligne d'action (sans valeur ni chevron), dans la couleur donnée. */
+    protected void actionRow(GuiGraphics g, int cy, int scroll, String icon, String label, int color, Runnable click) {
+        boolean more = cell(g, x + 6, cy, w - 12, ROW, scroll);
+        Icons.draw(g, icon, x + 18, cy + 11, 11, color);
+        Ui.label(g, label, x + 31, cy + 8, w - 48, color);
+        if (more) g.fill(x + 31, cy + ROW - 1, x + w - 6, cy + ROW, Ui.sep());
+        os.hit(x + 6, cy, w - 12, ROW, click);
+    }
+
+    /** Bouton carré : pictogramme au-dessus d'un petit nom. */
+    protected void tile(GuiGraphics g, String icon, String label, int bx, int by, int bw, int bh, int bg, int color, Runnable click) {
+        Ui.roundRect(g, bx, by, bw, bh, 8, bg);
+        Icons.draw(g, icon, bx + bw / 2f, by + bh / 2f - 5, 13, color);
+        Ui.fit(g, label, bx + bw / 2f, by + bh - 11, bw - 4, 0.7f, color, true);
+        os.hit(bx, by, bw, bh, click);
+    }
+
+    /** Bouton rond posé en haut à droite d'un grand titre. */
+    protected void titleButton(GuiGraphics g, String icon, int fromRight, Runnable click) {
+        int cx = x + w - 15 - fromRight * 22, cy = y + TOP + 13;
+        Ui.circle(g, cx, cy, 9, Ui.field());
+        Icons.draw(g, icon, cx, cy, 11, Ui.BLUE);
+        os.hit(cx - 11, cy - 11, 22, 22, click);
     }
 
     /** Titre de section, en petites capitales. */
