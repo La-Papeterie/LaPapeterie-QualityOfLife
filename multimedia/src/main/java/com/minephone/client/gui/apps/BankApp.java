@@ -2,6 +2,7 @@ package com.minephone.client.gui.apps;
 
 import com.minephone.client.ClientEco;
 import com.minephone.client.gui.App;
+import com.minephone.client.gui.Icons;
 import com.minephone.client.gui.Logos;
 import com.minephone.client.gui.TextField;
 import com.minephone.client.gui.Ui;
@@ -67,7 +68,7 @@ public class BankApp extends App {
             g.fill(x, y, x + w, y + h, NAVY);
             Logos.creditCraftMark(g, x + w / 2 - 18, y + h / 2 - 40, 36, NAVY);
             Ui.scaled(g, "§lCréditCraft", x + w / 2f, y + h / 2f + 4, 1.2f, 0xFFFFFFFF, true);
-            Ui.centered(g, "Connexion sécurisée…", x + w / 2, y + h / 2 + 22, 0xFF9FB3C8);
+            loading(g, "Connexion sécurisée…", y + h / 2 + 44, 0xFF9FB3C8);
             return;
         }
         if (!ClientEco.logged()) {
@@ -97,8 +98,8 @@ public class BankApp extends App {
         Logos.creditCraftMark(g, x + w / 2 - 18, y + TOP + 20, 36, NAVY);
         Ui.scaled(g, "§lCréditCraft", x + w / 2f, y + TOP + 62, 1.2f, 0xFFFFFFFF, true);
         int cy = y + TOP + 84;
-        for (String l : Ui.wrap(font, "Connecte-toi avec l'adresse e-mail et le mot de passe de ton personnage.", w - 24)) {
-            Ui.scaled(g, l, x + w / 2f, cy, 0.7f, 0xFF9FB3C8, true);
+        for (String l : Ui.wrap(font, "Connecte-toi avec l'adresse e-mail et le mot de passe de ton personnage.", (int) ((w - 24) / Ui.snap(g, Ui.SMALL)))) {
+            Ui.scaled(g, l, x + w / 2f, cy, Ui.SMALL, 0xFF9FB3C8, true);
             cy += 8;
         }
         cy += 6;
@@ -108,11 +109,10 @@ public class BankApp extends App {
         lEmail.render(os, g, x + 10, cy, w - 20, 18, 0xFFFFFFFF);
         lPass.render(os, g, x + 10, cy + 22, w - 20, 18, 0xFFFFFFFF);
         cy += 48;
-        Ui.roundRect(g, x + 10, cy, w - 20, 20, 10, TEAL);
-        Ui.centered(g, "§lSe connecter", x + w / 2, cy + 6, 0xFFFFFFFF);
+        Ui.pill(g, "§lSe connecter", x + 10, cy, w - 20, 20, TEAL, 0xFFFFFFFF);
         os.hit(x + 10, cy, w - 20, 20, this::doLogin);
         if (!ClientEco.lastMsg.isEmpty() && System.currentTimeMillis() - ClientEco.lastMsgAt < 5000)
-            Ui.centered(g, Ui.clip(font, ClientEco.lastMsg, w - 16), x + w / 2, cy + 28, 0xFFFFB4B4);
+            Ui.fit(g, ClientEco.lastMsg, x + w / 2f, cy + 28, w - 16, Ui.SMALL, 0xFFFFB4B4, true);
     }
 
     private void doLogin() {
@@ -124,28 +124,16 @@ public class BankApp extends App {
     }
 
     private int bottom() {
-        return y + h - 30;
+        return y + h - TABS;
     }
 
     private void tabBar(GuiGraphics g) {
-        int ty = bottom();
-        g.fill(x, ty, x + w, y + h, card());
-        g.fill(x, ty, x + w, ty + 1, Ui.dark() ? 0xFF222A35 : 0xFFE3E7EC);
-        String[][] tabs = {{"home", "⌂", "Comptes"}, {"pay", "⇄", "Virer"}, {"profile", "☺", "Profil"}};
-        for (int i = 0; i < 3; i++) {
-            int cx = x + w * (2 * i + 1) / 6;
-            boolean sel = tab.equals(tabs[i][0]);
-            int col = sel ? TEAL : Ui.sub();
-            Ui.scaled(g, tabs[i][1], cx, ty + 4, 1.2f, col, true);
-            Ui.scaled(g, tabs[i][2], cx, ty + 17, 0.6f, col, true);
-            String id = tabs[i][0];
-            os.hit(x + w * i / 3, ty, w / 3, y + h - ty, () -> {
-                tab = id;
-                scroll = 0;
-                error = "";
-                if (id.equals("pay")) os.focused = iban;
-            });
-        }
+        tabBar(g, new String[][]{{"home", "home", "Comptes"}, {"pay", "transfer", "Virer"}, {"profile", "person", "Profil"}}, tab, TEAL, id -> {
+            tab = id;
+            scroll = 0;
+            error = "";
+            if (id.equals("pay")) os.focused = iban;
+        });
     }
 
     /** En-tête bleu nuit avec logo. */
@@ -153,9 +141,9 @@ public class BankApp extends App {
         int hh = TOP + 26;
         g.fill(x, y, x + w, y + hh, NAVY);
         if (backBtn) {
-            Ui.text(g, "‹", x + 8, y + TOP + 8, 0xFFFFFFFF);
+            Icons.draw(g, "left", x + 12, y + TOP + 12, 10, 0xFFFFFFFF);
             os.hit(x, y + TOP, 22, 24, this::back);
-            Ui.centered(g, "§l" + title, x + w / 2, y + TOP + 8, 0xFFFFFFFF);
+            Ui.fit(g, title, x + w / 2f, y + TOP + 8, w - 44, title.length() > 14 ? Ui.SMALL : 1f, 0xFFFFFFFF, true);
         } else {
             Logos.creditCraftWordmark(g, x + 10, y + TOP + 5, 14, 0xFFFFFFFF, NAVY);
         }
@@ -172,36 +160,36 @@ public class BankApp extends App {
         int top = header(g, "", false);
         // Avatar (initiales) en haut à droite
         Ui.circle(g, x + w - 18, y + TOP + 12, 9, TEAL);
-        Ui.centered(g, initials(ClientEco.player), x + w - 18, y + TOP + 8, 0xFFFFFFFF);
+        Ui.scaled(g, initials(ClientEco.player), x + w - 17.5f, y + TOP + 9, Ui.SMALL, 0xFFFFFFFF, true);
         os.hit(x + w - 28, y + TOP + 2, 20, 20, () -> tab = "profile");
         os.pushClip(g, x, top, x + w, bottom());
         int cy = top - scroll;
         // Bandeau bleu qui se prolonge sous la carte
         g.fill(x, cy, x + w, cy + 34, NAVY);
-        Ui.scaled(g, "Bonjour " + ClientEco.player.split(" ")[0], x + 12, cy + 4, 0.85f, 0xFFB8C7D9, false);
+        Ui.fit(g, "Bonjour " + ClientEco.player.split(" ")[0], x + 12, cy + 4, w - 20, Ui.SMALL, 0xFFB8C7D9, false);
         cy += 16;
         // Carte du compte
         // Carte façon Wallet : dégradé bleu nuit vers turquoise, texte blanc
         int ch = 78;
         Ui.roundRectV(g, x + 8, cy, w - 16, ch, 14, Ui.mix(NAVY, TEAL, 0.35f), Ui.mix(NAVY, TEAL, 0.85f));
-        Ui.scaled(g, "Compte courant", x + 18, cy + 10, 0.75f, 0xC0FFFFFF, false);
+        Ui.fit(g, "Compte courant", x + 18, cy + 10, w - 26, Ui.SMALL, 0xC0FFFFFF, false);
         String bal = hideBalance ? "•••• €" : ClientEco.money(ClientEco.balance());
         Ui.fit(g, "§l" + bal, x + 18, cy + 24, w - 44, 1.8f, 0xFFFFFFFF, false);
-        Ui.scaled(g, hideBalance ? "◉" : "◎", x + w - 22, cy + 10, 1f, 0xC0FFFFFF, true);
+        Icons.draw(g, hideBalance ? "eye_off" : "eye", x + w - 22, cy + 14, 13, 0xE0FFFFFF);
         os.hit(x + w - 32, cy + 4, 20, 16, () -> hideBalance = !hideBalance);
         String ib = ClientEco.iban();
-        Ui.scaled(g, "Solde disponible", x + 18, cy + 50, 0.6f, 0xC0FFFFFF, false);
-        Ui.scaled(g, "IBAN ···· " + (ib.length() > 4 ? ib.substring(ib.length() - 4) : ib), x + 18, cy + 62, 0.7f, 0xFFFFFFFF, false);
+        Ui.fit(g, "Solde disponible", x + 18, cy + 50, w - 26, Ui.SMALL, 0xC0FFFFFF, false);
+        Ui.fit(g, "IBAN ···· " + (ib.length() > 4 ? ib.substring(ib.length() - 4) : ib), x + 18, cy + 62, w - 26, Ui.SMALL, 0xFFFFFFFF, false);
         os.hit(x + 8, cy + 44, w - 40, 34, () -> page = "rib");
         cy += ch + 10;
         // Actions rapides
-        String[][] acts = {{"⇄", "Virement"}, {"▤", "RIB"}, {"☰", "Historique"}, {"⎘", "Copier IBAN"}};
+        String[][] acts = {{"transfer", "Virer"}, {"doc", "RIB"}, {"list", "Historique"}, {"link", "Copier"}};
         int aw = (w - 16) / 4;
         for (int i = 0; i < 4; i++) {
             int ax = x + 8 + i * aw + aw / 2;
             Ui.circle(g, ax, cy + 12, 11, Ui.dark() ? 0xFF1E2833 : 0xFFE6F6F1);
-            Ui.scaled(g, acts[i][0], ax, cy + 8, 1.1f, TEAL, true);
-            Ui.fit(g, acts[i][1], ax, cy + 27, aw - 2, 0.58f, Ui.fg(), true);
+            Icons.draw(g, acts[i][0], ax, cy + 12, 13, TEAL);
+            Ui.fit(g, acts[i][1], ax, cy + 27, aw + 2, 0.67f, Ui.fg(), true);
             int k = i;
             os.hit(ax - aw / 2, cy, aw, 34, () -> {
                 switch (k) {
@@ -234,15 +222,15 @@ public class BankApp extends App {
         }
         Ui.roundRect(g, x + 8, cy, w - 16, 34, 10, card());
         int half = (w - 16) / 2;
-        Ui.scaled(g, "Entrées (30 j)", x + 16, cy + 6, 0.6f, Ui.sub(), false);
-        Ui.fit(g, "+" + ClientEco.money(in), x + 16, cy + 17, half - 14, 1f, GREEN, false);
+        Ui.fit(g, "Entrées (30 j)", x + 16, cy + 6, w - 24, Ui.SMALL, Ui.sub(), false);
+        Ui.fit(g, "+" + ClientEco.money(in), x + 16, cy + 17, half - 14, Ui.SMALL, GREEN, false);
         g.fill(x + 8 + half, cy + 6, x + 9 + half, cy + 28, Ui.dark() ? 0xFF222A35 : 0xFFE3E7EC);
-        Ui.scaled(g, "Sorties (30 j)", x + 16 + half, cy + 6, 0.6f, Ui.sub(), false);
-        Ui.fit(g, "-" + ClientEco.money(out), x + 16 + half, cy + 17, half - 14, 1f, Ui.fg(), false);
+        Ui.fit(g, "Sorties (30 j)", x + 16 + half, cy + 6, (int) (x + w - 8 - (x + 16 + half)), Ui.SMALL, Ui.sub(), false);
+        Ui.fit(g, "-" + ClientEco.money(out), x + 16 + half, cy + 17, half - 14, Ui.SMALL, Ui.fg(), false);
         cy += 42;
         // Opérations récentes
-        Ui.text(g, "§lOpérations récentes", x + 10, cy, Ui.fg());
-        Ui.text(g, "›", x + w - 14, cy, TEAL);
+        Ui.fit(g, "§lOpérations récentes", x + 10, cy, w - 34, Ui.SMALL, Ui.fg(), false);
+        Icons.draw(g, "right", x + w - 14 + 4, cy + 4, 10, TEAL);
         os.hit(x + 8, cy - 2, w - 16, 12, () -> {
             page = "history";
             scroll = 0;
@@ -258,9 +246,10 @@ public class BankApp extends App {
     private int ops(GuiGraphics g, int cy, int max) {
         var hist = ClientEco.history();
         if (hist.isEmpty()) {
-            Ui.roundRect(g, x + 8, cy, w - 16, 30, 10, card());
-            Ui.scaled(g, Ui.clip(font, "Aucune opération pour le moment", (int) ((w - 28) / 0.75f)), x + w / 2f, cy + 12, 0.75f, Ui.sub(), true);
-            return cy + 36;
+            Ui.roundRect(g, x + 8, cy, w - 16, 44, 10, card());
+            Icons.draw(g, "coin", x + w / 2f, cy + 15, 16, Ui.faint());
+            Ui.fit(g, "Aucune opération", x + w / 2f, cy + 30, w - 28, Ui.SMALL, Ui.sub(), true);
+            return cy + 50;
         }
         String lastDay = "";
         int n = Math.min(max, hist.size());
@@ -269,21 +258,20 @@ public class BankApp extends App {
             String d = Ui.dateFull(hh.getLong("ts"));
             if (!d.equals(lastDay)) {
                 lastDay = d;
-                Ui.scaled(g, Character.toUpperCase(d.charAt(0)) + d.substring(1), x + 10, cy + 2, 0.65f, Ui.sub(), false);
+                Ui.fit(g, Character.toUpperCase(d.charAt(0)) + d.substring(1), x + 10, cy + 2, w - 18, Ui.SMALL, Ui.sub(), false);
                 cy += 11;
             }
             long amt = hh.getLong("amt");
             Ui.roundRect(g, x + 8, cy, w - 16, 26, 8, card());
             boolean inc = amt > 0;
             Ui.circle(g, x + 21, cy + 13, 8, inc ? (Ui.dark() ? 0xFF15382F : 0xFFE6F6F1) : (Ui.dark() ? 0xFF2A2F36 : 0xFFEFF1F4));
-            Ui.centered(g, inc ? "↓" : "↑", x + 21, cy + 9, inc ? GREEN : Ui.sub());
+            Icons.draw(g, inc ? "arrow_in" : "arrow_out", x + 21, cy + 13, 10, inc ? GREEN : Ui.sub());
             String lab = hh.getString("label").isEmpty() ? (inc ? "Virement reçu" : "Paiement") : hh.getString("label");
             String m = (inc ? "+" : "") + ClientEco.money(amt);
-            int mw = Math.min(font.width(m), (w - 60) / 2);
-            Ui.fit(g, m, x + w - 14 - mw, cy + 9, mw, 1f, inc ? GREEN : Ui.fg(), false);
-            g.drawString(font, Ui.clip(font, lab, w - 56 - mw), x + 34, cy + 4, Ui.fg(), false);
-            Ui.scaled(g, Ui.time(hh.getLong("ts")) + (inc ? " · Crédit" : " · Débit"),
-                    x + 34, cy + 15, 0.6f, Ui.sub(), false);
+            int mw = Math.min((int) Math.ceil(font.width(m) * Ui.snap(g, Ui.SMALL)), (w - 60) / 2);
+            Ui.fit(g, m, x + w - 14 - mw, cy + 10, mw, Ui.SMALL, inc ? GREEN : Ui.fg(), false);
+            Ui.label(g, lab, x + 34, cy + 5, w - 56 - mw, Ui.fg());
+            Ui.fit(g, Ui.time(hh.getLong("ts")) + (inc ? " · Crédit" : " · Débit"), x + 34, cy + 15, w - 42, Ui.SMALL, Ui.sub(), false);
             int sel = idx;
             os.hit(x + 8, cy, w - 16, 26, () -> {
                 op = hh;
@@ -310,11 +298,11 @@ public class BankApp extends App {
         int cy = top + 10;
         int fb = card();
         Ui.roundRect(g, x + 8, cy, w - 16, 44, 10, fb);
-        Ui.scaled(g, "Depuis", x + 16, cy + 6, 0.6f, Ui.sub(), false);
-        Ui.text(g, "Compte courant", x + 16, cy + 15, Ui.fg());
+        Ui.fit(g, "Depuis", x + 16, cy + 6, w - 24, Ui.SMALL, Ui.sub(), false);
+        Ui.scaled(g, "Compte courant", x + 16, cy + 16, 1f, Ui.fg(), false);
         Ui.fit(g, "Solde : " + ClientEco.money(ClientEco.balance()), x + 16, cy + 28, w - 32, 0.8f, Ui.sub(), false);
         cy += 52;
-        Ui.scaled(g, "Bénéficiaire", x + 10, cy, 0.65f, Ui.sub(), false);
+        Ui.fit(g, "Bénéficiaire", x + 10, cy, w - 18, Ui.SMALL, Ui.sub(), false);
         cy += 9;
         var bens = benefs();
         int selIdx = -1;
@@ -325,10 +313,10 @@ public class BankApp extends App {
             var bt = bens.getCompound(selIdx);
             Ui.roundRect(g, x + 8, cy, w - 16, 26, 8, fb);
             Ui.circle(g, x + 21, cy + 13, 8, TEAL);
-            Ui.centered(g, initials(bt.getString("n")), x + 21, cy + 9, 0xFFFFFFFF);
-            g.drawString(font, Ui.clip(font, bt.getString("n"), w - 64), x + 34, cy + 4, Ui.fg(), false);
-            Ui.scaled(g, Ui.clip(font, bt.getString("i"), (int) ((w - 64) / 0.6f)), x + 34, cy + 15, 0.6f, Ui.sub(), false);
-            Ui.text(g, "✕", x + w - 20, cy + 9, Ui.sub());
+            Ui.scaled(g, initials(bt.getString("n")), x + 21.5f, cy + 10, Ui.SMALL, 0xFFFFFFFF, true);
+            Ui.label(g, bt.getString("n"), x + 34, cy + 5, w - 64, Ui.fg());
+            Ui.fit(g, Ui.clip(font, bt.getString("i"), (int) ((w - 64) / 0.6f)), x + 34, cy + 15, w - 42, Ui.SMALL, Ui.sub(), false);
+            Icons.draw(g, "close", x + w - 20 + 4, cy + 13, 10, Ui.sub());
             os.hit(x + w - 26, cy, 18, 26, () -> {
                 iban.value = "";
                 error = "";
@@ -341,8 +329,8 @@ public class BankApp extends App {
             for (int i = 0; i < bens.size() && i < 4; i++) {
                 var bt = bens.getCompound(i);
                 Ui.roundRect(g, x + 8, ly, w - 16, 16, 6, fb);
-                g.drawString(font, Ui.clip(font, bt.getString("n"), w - 40), x + 14, ly + 4, Ui.fg(), false);
-                g.drawString(font, "🗑", x + w - 20, ly + 4, Ui.sub(), false);
+                Ui.label(g, bt.getString("n"), x + 14, ly + 5, w - 40, Ui.fg());
+                Icons.draw(g, "trash", x + w - 20 + 3, ly + 8, 10, Ui.sub());
                 int k = i;
                 os.hit(x + 8, ly, w - 32, 16, () -> {
                     iban.value = bt.getString("i");
@@ -362,18 +350,17 @@ public class BankApp extends App {
             cy += 22;
             if (iban.value.replace(" ", "").length() >= 15) {
                 benName.render(os, g, x + 8, cy, w - 70, 16, fb);
-                Ui.roundRect(g, x + w - 58, cy, 50, 16, 8, TEAL);
-                Ui.centered(g, "+ Ajouter", x + w - 33, cy + 4, 0xFFFFFFFF);
+                Ui.pill(g, "Ajouter", x + w - 58, cy, 50, 16, TEAL, 0xFFFFFFFF);
                 os.hit(x + w - 58, cy, 50, 16, this::addBenef);
                 cy += 20;
             }
         }
         cy += 2;
-        Ui.scaled(g, "Montant", x + 10, cy, 0.65f, Ui.sub(), false);
+        Ui.fit(g, "Montant", x + 10, cy, w - 18, Ui.SMALL, Ui.sub(), false);
         cy += 9;
         amount.render(os, g, x + 8, cy, w - 16, 18, fb);
         cy += 24;
-        Ui.scaled(g, "Motif", x + 10, cy, 0.65f, Ui.sub(), false);
+        Ui.fit(g, "Motif", x + 10, cy, w - 18, Ui.SMALL, Ui.sub(), false);
         cy += 9;
         label.render(os, g, x + 8, cy, w - 16, 18, fb);
         cy += 26;
@@ -381,15 +368,14 @@ public class BankApp extends App {
         amount.onEnter = v -> os.focused = label;
         label.onEnter = v -> send();
         if (!error.isEmpty()) {
-            Ui.text(g, error, x + 10, cy, RED_OUT);
+            Ui.fit(g, error, x + 10, cy, w - 20, Ui.SMALL, RED_OUT, false);
             cy += 12;
         }
-        Ui.roundRect(g, x + 8, cy, w - 16, 22, 11, TEAL);
-        Ui.centered(g, "§lEnvoyer", x + w / 2, cy + 7, 0xFFFFFFFF);
+        Ui.pill(g, "§lEnvoyer", x + 8, cy, w - 16, 22, TEAL, 0xFFFFFFFF);
         os.hit(x + 8, cy, w - 16, 22, this::send);
         cy += 30;
-        for (String l : Ui.wrap(font, "Virement instantané et gratuit. Ton ami trouve son IBAN dans « RIB ».", w - 20)) {
-            Ui.scaled(g, l, x + 10, cy, 0.7f, Ui.sub(), false);
+        for (String l : Ui.wrap(font, "Virement instantané et gratuit. Ton ami trouve son IBAN dans « RIB ».", (int) ((w - 20) / Ui.snap(g, Ui.SMALL)))) {
+            Ui.scaled(g, l, x + 10, cy, Ui.SMALL, Ui.sub(), false);
             cy += 8;
         }
     }
@@ -444,27 +430,25 @@ public class BankApp extends App {
         Ui.circle(g, x + w / 2, cy + 18, 18, TEAL);
         Ui.scaled(g, initials(ClientEco.player), x + w / 2f, cy + 13, 1.3f, 0xFFFFFFFF, true);
         cy += 42;
-        Ui.centered(g, "§l" + ClientEco.player, x + w / 2, cy, Ui.fg());
+        Ui.fit(g, "§l" + ClientEco.player, x + w / 2f, cy, w - 16, 1f, Ui.fg(), true);
         cy += 12;
-        Ui.centered(g, "Client CréditCraft", x + w / 2, cy, Ui.sub());
+        Ui.fit(g, "Client CréditCraft", x + w / 2, cy + 1, w - 16, Ui.SMALL, Ui.sub(), true);
         cy += 18;
         String[][] rows = {{"Titulaire", ClientEco.player}, {"IBAN", ClientEco.iban()}, {"BIC", "CRCFFRPPXXX"},
                 {"Agence", "CréditCraft en ligne"}};
         Ui.roundRect(g, x + 8, cy, w - 16, rows.length * 24, 10, card());
         for (int i = 0; i < rows.length; i++) {
             int ry = cy + i * 24;
-            Ui.scaled(g, rows[i][0], x + 16, ry + 5, 0.6f, Ui.sub(), false);
-            float sc = Math.min(0.85f, (w - 36f) / Math.max(1, font.width(rows[i][1])));
-            Ui.scaled(g, rows[i][1], x + 16, ry + 13, sc, Ui.fg(), false);
+            Ui.fit(g, rows[i][0], x + 16, ry + 5, w - 24, Ui.SMALL, Ui.sub(), false);
+            Ui.fit(g, rows[i][1], x + 16, ry + 13, w - 32, 1f, Ui.fg(), false);
             if (i < rows.length - 1) g.fill(x + 16, ry + 23, x + w - 16, ry + 24, Ui.dark() ? 0xFF222A35 : 0xFFE9ECF0);
         }
         cy += rows.length * 24 + 10;
-        Ui.roundRect(g, x + 8, cy, w - 16, 20, 10, Ui.dark() ? 0xFF1E2833 : 0xFFE6F6F1);
-        Ui.centered(g, "Copier mon IBAN", x + w / 2, cy + 6, TEAL);
+        Ui.pill(g, "Copier mon IBAN", x + 8, cy, w - 16, 20, Ui.dark() ? 0xFF1E2833 : 0xFFE6F6F1, TEAL);
         os.hit(x + 8, cy, w - 16, 20, () -> net.minecraft.client.Minecraft.getInstance().keyboardHandler.setClipboard(ClientEco.iban()));
         cy += 28;
-        for (String l : Ui.wrap(font, "Banque en ligne aussi sur l'ordinateur : creditcraft.fr", w - 20)) {
-            Ui.scaled(g, l, x + w / 2f, cy, 0.7f, Ui.sub(), true);
+        for (String l : Ui.wrap(font, "Banque en ligne aussi sur l'ordinateur : creditcraft.fr", (int) ((w - 20) / Ui.snap(g, Ui.SMALL)))) {
+            Ui.scaled(g, l, x + w / 2f, cy, Ui.SMALL, Ui.sub(), true);
             cy += 8;
         }
     }
@@ -479,48 +463,53 @@ public class BankApp extends App {
         long amt = op.getLong("amt");
         boolean inc = amt > 0;
         Ui.circle(g, x + w / 2, cy + 14, 14, inc ? (Ui.dark() ? 0xFF15382F : 0xFFE6F6F1) : (Ui.dark() ? 0xFF2A2F36 : 0xFFEFF1F4));
-        Ui.scaled(g, inc ? "↓" : "↑", x + w / 2f, cy + 9, 1.4f, inc ? GREEN : Ui.fg(), true);
+        Icons.draw(g, inc ? "arrow_in" : "arrow_out", x + w / 2f, cy + 14, 16, inc ? GREEN : Ui.fg());
         cy += 34;
         String m = (inc ? "+" : "") + ClientEco.money(amt);
-        Ui.scaled(g, "§l" + m, x + w / 2f, cy, 1.8f, inc ? GREEN : Ui.fg(), true);
+        Ui.fit(g, "§l" + m, x + w / 2f, cy, w - 16, 1.8f, inc ? GREEN : Ui.fg(), true);
         cy += 24;
         var lines = Ui.wrap(font, op.getString("label").isEmpty() ? "—" : op.getString("label"), w - 32);
         int bh = 92 + lines.size() * 10;
         Ui.roundRect(g, x + 8, cy, w - 16, bh, 10, card());
         int ly = cy + 8;
-        Ui.scaled(g, "Libellé", x + 16, ly, 0.65f, Ui.sub(), false);
+        Ui.fit(g, "Libellé", x + 16, ly, w - 24, Ui.SMALL, Ui.sub(), false);
         ly += 8;
         for (String l : lines) {
             Ui.text(g, l, x + 16, ly, Ui.fg());
             ly += 10;
         }
         ly += 4;
-        Ui.scaled(g, "Date", x + 16, ly, 0.65f, Ui.sub(), false);
-        Ui.text(g, Ui.dateNum(op.getLong("ts")) + " à " + Ui.time(op.getLong("ts")), x + 16, ly + 8, Ui.fg());
+        Ui.fit(g, "Date", x + 16, ly, w - 24, Ui.SMALL, Ui.sub(), false);
+        Ui.fit(g, Ui.dateNum(op.getLong("ts")) + " à " + Ui.time(op.getLong("ts")), x + 16, ly + 8, w - 32, 1f, Ui.fg(), false);
         ly += 22;
-        Ui.scaled(g, "Solde après l'opération", x + 16, ly, 0.65f, Ui.sub(), false);
+        Ui.fit(g, "Solde après l'opération", x + 16, ly, w - 24, Ui.SMALL, Ui.sub(), false);
         Ui.fit(g, ClientEco.money(opBal), x + 16, ly + 8, w - 32, 1f, Ui.fg(), false);
         ly += 22;
-        Ui.scaled(g, "Statut", x + 16, ly, 0.65f, Ui.sub(), false);
-        Ui.text(g, "✔ Effectuée", x + 16, ly + 8, GREEN);
+        Ui.fit(g, "Statut", x + 16, ly, w - 24, Ui.SMALL, Ui.sub(), false);
+        Icons.draw(g, "check", x + 20, ly + 12, 9, GREEN);
+        Ui.text(g, "Effectuée", x + 27, ly + 8, GREEN);
     }
 
     private void rib(GuiGraphics g) {
-        int top = header(g, "Relevé d'identité bancaire", true);
+        int top = header(g, "RIB", true);
         int cy = top + 12;
         Ui.roundRect(g, x + 8, cy, w - 16, 112, 10, card());
         Logos.creditCraftWordmark(g, x + 16, cy + 8, 12, Ui.fg(), card());
-        Ui.scaled(g, "Titulaire", x + 16, cy + 28, 0.65f, Ui.sub(), false);
-        Ui.text(g, ClientEco.player, x + 16, cy + 36, Ui.fg());
-        Ui.scaled(g, "IBAN", x + 16, cy + 52, 0.65f, Ui.sub(), false);
-        Ui.scaled(g, ClientEco.iban(), x + 16, cy + 60, Math.min(0.85f, (w - 32f) / Math.max(1, font.width(ClientEco.iban()))), Ui.fg(), false);
-        Ui.scaled(g, "BIC", x + 16, cy + 76, 0.65f, Ui.sub(), false);
+        Ui.fit(g, "Titulaire", x + 16, cy + 28, w - 24, Ui.SMALL, Ui.sub(), false);
+        Ui.fit(g, ClientEco.player, x + 16, cy + 36, w - 32, 1f, Ui.fg(), false);
+        Ui.fit(g, "IBAN", x + 16, cy + 52, w - 24, Ui.SMALL, Ui.sub(), false);
+        Ui.fit(g, ClientEco.iban(), x + 16, cy + 60, w - 32, Ui.SMALL, Ui.fg(), false);
+        Ui.fit(g, "BIC", x + 16, cy + 76, w - 24, Ui.SMALL, Ui.sub(), false);
         Ui.text(g, "CRCFFRPPXXX", x + 16, cy + 84, Ui.fg());
-        Ui.scaled(g, "Domiciliation : CréditCraft en ligne", x + 16, cy + 99, 0.6f, Ui.sub(), false);
+        Ui.fit(g, "Domiciliation : CréditCraft en ligne", x + 16, cy + 99, w - 24, Ui.SMALL, Ui.sub(), false);
         cy += 120;
-        Ui.roundRect(g, x + 8, cy, w - 16, 22, 11, TEAL);
-        Ui.centered(g, "§lCopier l'IBAN", x + w / 2, cy + 7, 0xFFFFFFFF);
+        Ui.pill(g, "§lCopier l'IBAN", x + 8, cy, w - 16, 22, TEAL, 0xFFFFFFFF);
         os.hit(x + 8, cy, w - 16, 22, () -> net.minecraft.client.Minecraft.getInstance().keyboardHandler.setClipboard(ClientEco.iban()));
+    }
+
+    @Override
+    public boolean lightHome() {
+        return !ClientEco.loaded || !ClientEco.logged() || Ui.dark();
     }
 
     @Override
