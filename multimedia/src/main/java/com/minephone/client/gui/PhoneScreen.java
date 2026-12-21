@@ -385,6 +385,7 @@ public class PhoneScreen extends Screen {
         }
         pushClip(g, sx, sy, sx + sw, sy + sh);
         boolean lightStatus = true;
+        Boolean lightHome = null;
         switch (mode) {
             case "lock" -> renderLock(g);
             case "pin", "puk", "code" -> renderPin(g);
@@ -396,6 +397,7 @@ public class PhoneScreen extends Screen {
                     app.render(g, mx, my, pt);
                     if (ob != null) ((FitGraphics) g).restore(ob);
                     lightStatus = app.lightStatus();
+                    lightHome = app.lightHome();
                     renderEmojis(g);
                 }
             }
@@ -406,6 +408,7 @@ public class PhoneScreen extends Screen {
             hits.clear();
             dragHits.clear();
             callView.render(g, mx, my, pt);
+            lightHome = null;
             lightStatus = true;
         }
         if (showCall) menu = null;
@@ -416,6 +419,7 @@ public class PhoneScreen extends Screen {
             dragHits.clear();
             menu = null;
             Setup.render(this, g, sx, sy, sw, sh);
+            lightHome = null;
             lightStatus = Ui.dark();
         }
         // Nouvelle version du mod : mise à jour de MineOS obligatoire (une fois par version)
@@ -424,13 +428,14 @@ public class PhoneScreen extends Screen {
             dragHits.clear();
             menu = null;
             OsUpdate.render(this, g, sx, sy, sw, sh);
+            lightHome = null;
             lightStatus = Ui.dark();
         }
         renderStatus(g, lightStatus);
         // Barre d'accueil
         if (!mode.equals("lock") && !mode.equals("pin") && !mode.equals("puk") && !mode.equals("code")) {
             int hw = sw / 3;
-            homeBar(g, lightStatus ? 0xFFFFFFFF : 0xFF000000);
+            homeBar(g, (lightHome == null ? lightStatus : lightHome) ? 0xFFFFFFFF : 0xFF000000);
             hit(sx + (sw - hw) / 2 - 6, sy + sh - 10, hw + 12, 10, this::home);
         }
         renderVolumeHud(g);

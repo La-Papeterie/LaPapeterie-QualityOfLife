@@ -53,6 +53,11 @@ public abstract class App {
         return false;
     }
 
+    /** Barre d'accueil claire (trait blanc en bas) ? À préciser quand le bas de l'écran n'a pas la couleur du haut. */
+    public boolean lightHome() {
+        return lightStatus();
+    }
+
     /** Barre d'état claire (texte blanc) ? */
     public boolean lightStatus() {
         return Ui.dark();

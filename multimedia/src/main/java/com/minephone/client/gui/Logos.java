@@ -34,7 +34,7 @@ public final class Logos {
         creditCraftMark(g, x, y, h, bg);
         float sc = h / 10f;
         Ui.scaled(g, "§lCrédit§r", x + h + 4, y + (int) (h / 2f - 4 * sc), sc, textColor, false);
-        int cw = (int) (Ui.font().width("§lCrédit") * sc);
+        float cw = Ui.font().width("§lCrédit") * Ui.snap(g, sc) + sc;
         Ui.scaled(g, "Craft", x + h + 4 + cw, y + (int) (h / 2f - 4 * sc), sc, CC_TEAL, false);
     }
 }

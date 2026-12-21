@@ -1062,6 +1062,11 @@ public class MineChatsApp extends App {
     }
 
     @Override
+    public boolean lightHome() {
+        return page.equals("view") || Ui.dark() || !ClientPhone.snapMe.isEmpty() && (page.equals("chats") || page.equals("stories"));
+    }
+
+    @Override
     public boolean lightStatus() {
         return page.equals("view") || Ui.dark() && !page.equals("chats") && !page.equals("stories");
     }
