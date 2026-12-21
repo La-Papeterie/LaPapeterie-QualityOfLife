@@ -155,7 +155,7 @@ public final class Sites {
                 int bx = tx + col * (tw + gap), by = by0 + row * 52;
                 com.minephone.client.gui.Ui.circle(g, bx + tw / 2, by + 14, 13, 0xFFF1F3F5);
                 siteIcon(g, e.icon(), bx + tw / 2 - 8, by + 6, 16);
-                Pc.centered(g, Pc.clip(e.name(), tw - 2), bx + tw / 2, by + 32, TEXT);
+                Pc.centered(g, Pc.clip(e.name(), tw + 6), bx + tw / 2, by + 32, TEXT);
                 os.hit(bx, by, tw, 46, () -> b.go(e.host()));
             }
             return by0 - y + rows * 52 + 20;

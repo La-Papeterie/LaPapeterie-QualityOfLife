@@ -100,11 +100,11 @@ public class BrowserWin extends Win {
                     select(t);
                     tabGrid = false;
                 });
-                Pc.text(g, "✕", cx + cw - 11, cy + 4, Sites.GRAY);
+                com.minephone.client.gui.Icons.draw(g, "close", cx + cw - 8, cy + 8, 11, Sites.GRAY);
                 os.hit(cx + cw - 14, cy, 14, 14, () -> closeTab(t));
             }
             g.fill(x, bot, x + w, y + h, 0xFF1C1C1E);
-            Pc.text(g, "+", x + 14, bot + 7, 0xFFFFFFFF);
+            com.minephone.client.gui.Icons.draw(g, "plus", x + 17, bot + 11, 14, 0xFFFFFFFF);
             os.hit(x, bot, 34, barH, () -> {
                 newTab("");
                 tabGrid = false;
@@ -127,7 +127,7 @@ public class BrowserWin extends Win {
         // Barre du bas
         g.fill(x, bot, x + w, y + h, 0xFFF7F7F8);
         g.fill(x, bot, x + w, bot + 1, 0xFFDADADF);
-        Pc.text(g, "‹", x + 6, bot + 7, cur.back.isEmpty() ? Sites.GRAY : 0xFF0A84FF);
+        com.minephone.client.gui.Icons.draw(g, "left", x + 9, bot + 11, 14, cur.back.isEmpty() ? Sites.GRAY : 0xFF0A84FF);
         os.hit(x, bot, 16, barH, () -> {
             if (!cur.back.isEmpty()) {
                 cur.fwd.add(cur.url);
@@ -146,7 +146,7 @@ public class BrowserWin extends Win {
                 os.focused = address;
             });
         }
-        Pc.text(g, "⟳", x + w - 38, bot + 7, 0xFF0A84FF);
+        com.minephone.client.gui.Icons.draw(g, "refresh", x + w - 33, bot + 11, 13, 0xFF0A84FF);
         os.hit(x + w - 42, bot, 16, barH, () -> load(cur.url));
         Pc.round(g, x + w - 20, bot + 5, 13, 12, 3, 0);
         Sites.box(g, x + w - 20, bot + 5, 13, 12, 0, 0xFF0A84FF);

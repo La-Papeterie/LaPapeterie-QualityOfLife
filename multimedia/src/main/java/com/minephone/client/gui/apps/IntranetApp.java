@@ -2,7 +2,6 @@ package com.minephone.client.gui.apps;
 
 import com.minephone.client.ClientPhone;
 import com.minephone.client.gui.App;
-import com.minephone.client.gui.Ui;
 import com.minephone.client.pc.BrowserWin;
 import com.minephone.client.pc.ComputerScreen;
 import net.minecraft.client.gui.GuiGraphics;
@@ -35,7 +34,7 @@ public class IntranetApp extends App {
         host.ssid = ClientPhone.settings().getString("wifiSsid");
         g.fill(x, y, x + w, y + h, 0xFFFFFFFF);
         host.renderEmbedded(g, x, y + TOP, w, h - TOP - 10, VIRTUAL_W, mx, my);
-        g.fill(x, y + h - 10, x + w, y + h, Ui.bg());
+        g.fill(x, y + h - 10, x + w, y + h, 0xFFF7F7F8);
     }
 
     /** Appelé par l'écran du téléphone avant ses propres zones cliquables. */
@@ -62,6 +61,6 @@ public class IntranetApp extends App {
 
     @Override
     public boolean lightStatus() {
-        return Ui.dark();
+        return false;
     }
 }
