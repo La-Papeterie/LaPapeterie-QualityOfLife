@@ -26,16 +26,22 @@ public final class PersoClientApi {
      */
     public static boolean portrait(net.minecraft.client.gui.GuiGraphics g, java.util.UUID owner, float cx, float cy, float width) {
         CharacterData d = com.persomanager.CharacterStore.getClient(owner);
-        if (d == null || !d.created) return false;
-        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
-        ResourceLocation base = DefaultPlayerSkin.getDefaultSkin(owner);
-        if (mc.getConnection() != null) {
-            var info = mc.getConnection().getPlayerInfo(owner);
-            if (info != null) base = info.getSkinLocation();
-        }
-        ResourceLocation tex = SkinTinter.get(owner, base, d, d.female());
+        ResourceLocation tex = skin(owner);
         if (tex == null) return false;
         return HeadPreview.draw(g, cx, cy, width * 2, d, tex, 0, 0); // la tête mesure un demi-bloc
+    }
+
+    /** Skin PersoManager d'un joueur, au format d'un skin Minecraft (coiffure 3D non comprise) ; null si son apparence n'est pas connue du client. */
+    public static ResourceLocation skin(java.util.UUID owner) {
+        CharacterData d = com.persomanager.CharacterStore.getClient(owner);
+        if (d == null || !d.created) return null;
+        ResourceLocation base = DefaultPlayerSkin.getDefaultSkin(owner);
+        var connection = net.minecraft.client.Minecraft.getInstance().getConnection();
+        if (connection != null) {
+            var info = connection.getPlayerInfo(owner);
+            if (info != null) base = info.getSkinLocation();
+        }
+        return SkinTinter.get(owner, base, d, d.female());
     }
 
     public static ResourceLocation skin(LivingEntity e, boolean slim) {
