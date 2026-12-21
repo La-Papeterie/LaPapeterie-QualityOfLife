@@ -4,6 +4,7 @@ import com.minephone.Ringtones;
 import com.minephone.client.ClientPhone;
 import com.minephone.client.Scheduler;
 import com.minephone.client.gui.App;
+import com.minephone.client.gui.Icons;
 import com.minephone.client.gui.TextField;
 import com.minephone.client.gui.Ui;
 import com.minephone.item.SimCardItem;
@@ -71,7 +72,7 @@ public class SettingsApp extends App {
             boolean has = ClientPhone.phoneTag().getLong("ownerPfp") > 0;
             navBar(g, "Photo de profil", "Réglages", () -> go("main"), has ? "Retirer" : null, () -> setPfp(0));
             PhotosApp.grid(this, os, g, x, y + TOP + 22, w, h - TOP - 24, scroll, this::setPfp);
-            if (ClientPhone.gallery.length == 0) Ui.centered(g, "Galerie vide : prends une photo d'abord", x + w / 2, y + h / 2, Ui.sub());
+            if (ClientPhone.gallery.length == 0) empty(g, "photo", "Galerie vide", "Prends d'abord une photo avec l'appareil photo.", y + h / 2);
             return;
         }
         String title = switch (page) {
@@ -88,8 +89,8 @@ public class SettingsApp extends App {
             case "tone" -> "Son des messages";
             default -> "Réglages";
         };
-        int top = y + TOP + (page.equals("main") ? 30 : 20);
-        os.pushClip(g, x, top, x + w, y + h - 10);
+        int top = y + TOP + (page.equals("main") ? 28 : 19);
+        os.pushClip(g, x, top, x + w, y + h);
         cy = top + 6 - scroll;
         switch (page) {
             case "sounds" -> sounds(g);
@@ -106,64 +107,45 @@ public class SettingsApp extends App {
             default -> main(g);
         }
         int contentH = cy + scroll - top;
+        contentH += 6;
         os.popClip(g);
         scroll = Math.max(0, Math.min(scroll, contentH - (y + h - 10 - top)));
         g.fill(x, y + TOP, x + w, top, Ui.bg());
-        if (page.equals("main")) largeTitle(g, title, y + TOP + 10);
+        if (page.equals("main")) largeTitle(g, title, y + TOP + 7);
         else navBar(g, title, page.equals("ring") || page.equals("tone") ? "Sons" : "Réglages",
                 () -> go(page.equals("ring") || page.equals("tone") ? "sounds" : "main"), null, null);
     }
 
     // ---------- Composants ----------
 
-    private void group(int rows) {
-        // espace avant un groupe
-    }
-
     private void row(GuiGraphics g, int color, String glyph, String label, String value, Runnable click) {
-        Ui.roundRect(g, x + 6, cy, w - 12, 20, 0, Ui.card());
-        int tx = x + 12;
-        if (glyph != null) {
-            Ui.roundRect(g, x + 10, cy + 3, 14, 14, 4, color);
-            Ui.centered(g, glyph, x + 17, cy + 6, 0xFFFFFFFF);
-            tx = x + 30;
-        }
-        int right = x + w - 12;
-        if (value != null) {
-            int lw = Math.min(font.width(label), (right - tx) * 3 / 5);
-            String v = Ui.clip(font, value, Math.max(8, right - tx - lw - 8 - (click != null ? font.width(" ›") : 0))) + (click != null ? " ›" : "");
-            g.drawString(font, v, right - font.width(v), cy + 6, Ui.sub(), false);
-            right -= font.width(v) + 6;
-        } else if (click == null) right = x + w - 42; // place de l'interrupteur
-        Ui.text(g, Ui.clip(font, label, right - tx), tx, cy + 6, Ui.fg());
-        g.fill(tx, cy + 19, x + w - 6, cy + 20, Ui.sep());
-        if (click != null) os.hit(x + 6, cy, w - 12, 20, click);
-        cy += 20;
+        boolean tick = "✔".equals(value);
+        listRow(g, cy, scroll, color, glyph, label, tick ? null : value, click != null && value == null && glyph != null || click != null && value != null && !value.isEmpty() && !tick, 0, click);
+        if (tick) Icons.draw(g, "check", x + w - 17, cy + 11, 10, Ui.BLUE);
+        cy += ROW;
     }
 
     private void toggleRow(GuiGraphics g, int color, String glyph, String label, boolean on, Runnable click) {
-        row(g, color, glyph, label, null, null);
-        toggle(g, x + w - 36, cy - 16, on, click);
+        listRow(g, cy, scroll, color, glyph, label, null, false, 28, click);
+        toggle(g, x + w - 34, cy + 5, on, click);
+        cy += ROW;
     }
 
     private void header(GuiGraphics g, String s) {
-        cy += 6;
-        g.drawString(font, s.toUpperCase(), x + 12, cy, Ui.sub(), false);
-        cy += 11;
+        cy += 8;
+        sectionTitle(g, s, cy);
+        cy += 10;
     }
 
     private void note(GuiGraphics g, String s) {
-        for (String l : Ui.wrap(font, s, w - 24)) {
-            g.drawString(font, l, x + 12, cy + 3, Ui.sub(), false);
-            cy += 10;
-        }
-        cy += 4;
+        cy += hint(g, s, cy + 4) + 8;
     }
 
     private void sliderRow(GuiGraphics g, String left, int value, java.util.function.IntConsumer set) {
-        Ui.roundRect(g, x + 6, cy, w - 12, 22, 0, Ui.card());
-        g.drawString(font, left, x + 12, cy + 7, Ui.sub(), false);
-        slider(g, x + 26, cy + 7, w - 44, value, set);
+        cell(g, x + 6, cy, w - 12, 22, scroll);
+        Icons.draw(g, left, x + 17, cy + 11, 11, Ui.sub());
+        slider(g, x + 30, cy + 7, w - 74, value, set);
+        Ui.smallRight(g, value + " %", x + w - 11, cy + 8, Ui.sub());
         cy += 22;
     }
 
@@ -176,45 +158,45 @@ public class SettingsApp extends App {
         boolean mine = tag.hasUUID("ownerId") && Minecraft.getInstance().player != null
                 && tag.getUUID("ownerId").equals(Minecraft.getInstance().player.getUUID());
         String shown = owner.isEmpty() ? Minecraft.getInstance().getUser().getName() : owner;
-        Ui.roundRect(g, x + 6, cy, w - 12, 34, 10, Ui.card());
-        MessagesApp.ownerAvatar(g, shown, x + 12, cy + 5, 24, Ui.card());
-        Ui.text(g, Ui.clip(font, shown, w - 60), x + 42, cy + 7, Ui.fg());
-        g.drawString(font, owner.isEmpty() ? "Identifiant MinePhone" : mine ? "Propriétaire · photo de profil ›" : "Propriétaire de ce téléphone",
-                x + 42, cy + 18, Ui.sub(), false);
-        if (mine) os.hit(x + 6, cy, w - 12, 34, () -> go("pfp"));
-        cy += 40;
-        toggleRow(g, Ui.ORANGE, "✈", "Mode Avion", ClientPhone.flag("airplane"), () -> {
+        cell(g, x + 6, cy, w - 12, 36, scroll);
+        MessagesApp.ownerAvatar(g, shown, x + 12, cy + 6, 24, Ui.card());
+        Ui.fit(g, shown, x + 42, cy + 8, w - 66, 1f, Ui.fg(), false);
+        Ui.small(g, owner.isEmpty() ? "Identifiant MinePhone" : mine ? "Ma photo de profil" : "Propriétaire de ce téléphone", x + 42, cy + 20, w - 64, Ui.sub());
+        if (mine) Icons.draw(g, "right", x + w - 15, cy + 18, 8, Ui.faint());
+        if (mine) os.hit(x + 6, cy, w - 12, 36, () -> go("pfp"));
+        cy += 46;
+        toggleRow(g, Ui.ORANGE, "plane", "Mode Avion", ClientPhone.flag("airplane"), () -> {
             set("airplane", !ClientPhone.flag("airplane"));
             if (!ClientPhone.flag("airplane")) ClientPhone.send("sync");
         });
-        row(g, Ui.BLUE, "≋", "Wi-Fi", ClientPhone.wifiConnected() ? ClientPhone.settings().getString("wifiSsid")
+        row(g, Ui.BLUE, "wifi", "Wi-Fi", ClientPhone.wifiConnected() ? ClientPhone.settings().getString("wifiSsid")
                 : ClientPhone.flag("noWifi") ? "Désactivé" : "Non connecté", () -> {
             go("wifi");
             com.minephone.client.ClientWifi.scanned = false;
         });
-        row(g, Ui.BLUE, "B", "Bluetooth", com.minephone.client.ClientBt.connected != null ? "Enceinte" : "Non connecté", () -> {
+        row(g, Ui.BLUE, "bluetooth", "Bluetooth", com.minephone.client.ClientBt.connected != null ? "Enceinte" : "Non connecté", () -> {
             go("bt");
             com.minephone.client.ClientBt.scan();
         });
-        row(g, Ui.GREEN, "▲", "Réseau cellulaire", !ClientPhone.hasSim() ? "Pas de SIM" : ClientPhone.unlocked ? "MineTel 5G" : "Verrouillée",
+        row(g, Ui.GREEN, "signal", "Réseau cellulaire", !ClientPhone.hasSim() ? "Pas de SIM" : ClientPhone.unlocked ? "MineTel 5G" : "Verrouillée",
                 () -> go("sim"));
         cy += 10;
-        row(g, Ui.RED, "♪", "Sons et vibrations", null, () -> go("sounds"));
-        toggleRow(g, 0xFF5E5CE6, "☾", "Ne pas déranger", ClientPhone.flag("dnd"), () -> set("dnd", !ClientPhone.flag("dnd")));
+        row(g, Ui.RED, "bell", "Sons et vibrations", null, () -> go("sounds"));
+        toggleRow(g, 0xFF5E5CE6, "moon", "Ne pas déranger", ClientPhone.flag("dnd"), () -> set("dnd", !ClientPhone.flag("dnd")));
         cy += 10;
-        row(g, Ui.GRAY, "⚙", "Général", null, () -> go("about"));
-        row(g, Ui.BLUE, "☼", "Luminosité et affichage", null, () -> go("display"));
-        row(g, 0xFF30B0C7, "❀", "Fond d'écran", null, () -> go("wall"));
-        row(g, Ui.BLUE, "♿", "Accessibilité", null, () -> go("access"));
+        row(g, Ui.GRAY, "gear", "Général", null, () -> go("about"));
+        row(g, Ui.BLUE, "sun", "Luminosité et affichage", null, () -> go("display"));
+        row(g, 0xFF30B0C7, "wallpaper", "Fond d'écran", null, () -> go("wall"));
+        row(g, Ui.BLUE, "access", "Accessibilité", null, () -> go("access"));
         cy += 10;
-        row(g, Ui.RED, "⚿", "Code de verrouillage", ClientPhone.hasLock ? "Activé" : "Désactivé", () -> {
+        row(g, Ui.RED, "lock", "Code de verrouillage", ClientPhone.hasLock ? "Activé" : "Désactivé", () -> {
             lockOld.value = "";
             lockNew.value = "";
             lockNew2.value = "";
             go("lock");
         });
-        row(g, Ui.GREEN, "▣", "Code PIN de la SIM", null, () -> go("sim"));
-        row(g, Ui.GRAY, "A", "Store", null, () -> os.launch("store", ""));
+        row(g, Ui.GREEN, "sim", "Code PIN de la SIM", null, () -> go("sim"));
+        row(g, Ui.GRAY, "bag", "Store", null, () -> os.launch("store", ""));
     }
 
     private long joining;
@@ -228,34 +210,34 @@ public class SettingsApp extends App {
     private void bluetooth(GuiGraphics g) {
         if (com.minephone.client.ClientBt.connected != null) {
             int[] c = com.minephone.client.ClientBt.connected;
-            row(g, Ui.GREEN, "♫", "Enceinte Bluetooth", c[0] + " " + c[1] + " " + c[2], null);
+            row(g, Ui.GREEN, "speaker", "Enceinte Bluetooth", c[0] + " " + c[1] + " " + c[2], null);
             note(g, "La musique du téléphone (YouTube Music, vidéos…) sort sur l'enceinte : tous les joueurs proches l'entendent.");
-            row(g, Ui.RED, "✕", "Se déconnecter", null, com.minephone.client.ClientBt::disconnect);
+            row(g, Ui.RED, "close", "Se déconnecter", null, com.minephone.client.ClientBt::disconnect);
         }
         header(g, "Appareils à proximité (50 blocs)");
-        if (com.minephone.client.ClientBt.scanning) row(g, Ui.GRAY, "…", "Recherche en cours", null, null);
+        if (com.minephone.client.ClientBt.scanning) row(g, Ui.GRAY, "search", "Recherche en cours", null, null);
         for (var sp : com.minephone.client.ClientBt.FOUND) {
             boolean cur = com.minephone.client.ClientBt.isConnected(sp);
             String busy = sp.getString("busy");
             String v = cur ? "Connecté" : !busy.isEmpty() ? "Utilisée par " + busy : sp.getInt("d") + " m";
             String name = sp.contains("name") ? sp.getString("name") : "Enceinte Bluetooth";
-            row(g, cur ? Ui.GREEN : Ui.BLUE, "♫", name, v, cur || !busy.isEmpty() ? null : () -> com.minephone.client.ClientBt.connect(sp));
+            row(g, cur ? Ui.GREEN : Ui.BLUE, "speaker", name, v, cur || !busy.isEmpty() ? null : () -> com.minephone.client.ClientBt.connect(sp));
         }
         if (!com.minephone.client.ClientBt.scanning && com.minephone.client.ClientBt.FOUND.isEmpty())
             note(g, "Aucun appareil trouvé. Allume une enceinte (clic droit dessus) et approche-toi à moins de 50 blocs, ou monte dans un véhicule équipé d'une radio.");
         cy += 6;
-        row(g, Ui.BLUE, "⟳", "Rechercher des appareils", null, com.minephone.client.ClientBt::scan);
+        row(g, Ui.BLUE, "refresh", "Rechercher des appareils", null, com.minephone.client.ClientBt::scan);
     }
 
     private void wifi(GuiGraphics g) {
-        toggleRow(g, Ui.BLUE, "≋", "Wi-Fi", !ClientPhone.flag("noWifi"), () -> set("noWifi", !ClientPhone.flag("noWifi")));
+        toggleRow(g, Ui.BLUE, "wifi", "Wi-Fi", !ClientPhone.flag("noWifi"), () -> set("noWifi", !ClientPhone.flag("noWifi")));
         if (ClientPhone.flag("noWifi")) {
             note(g, "Le Wi-Fi est désactivé. Internet passe par les données de la carte SIM.");
             return;
         }
         if (ClientPhone.wifiConnected()) {
-            row(g, Ui.GREEN, "✔", "Connecté à " + ClientPhone.settings().getString("wifiSsid"), null, null);
-            row(g, Ui.RED, "✕", "Oublier ce réseau", null, () -> {
+            row(g, Ui.GREEN, "check", "Connecté à " + ClientPhone.settings().getString("wifiSsid"), null, null);
+            row(g, Ui.RED, "close", "Oublier ce réseau", null, () -> {
                 ClientPhone.settings().remove("wifiBox");
                 ClientPhone.settings().remove("wifiSsid");
                 ClientPhone.saveSettings();
@@ -267,7 +249,7 @@ public class SettingsApp extends App {
             long box = n.getLong("box");
             boolean cur = ClientPhone.wifiConnected() && ClientPhone.settings().getLong("wifiBox") == box;
             String bars = "▂▄▆█".substring(0, Math.max(1, Math.min(4, n.getInt("signal"))));
-            row(g, Ui.BLUE, "≋", n.getString("ssid"), cur ? "✔" : bars + " ⚿", cur ? null : () -> {
+            row(g, Ui.BLUE, "wifi", n.getString("ssid"), cur ? "✔" : bars, cur ? null : () -> {
                 joining = joining == box ? 0 : box;
                 wifiKey.value = "";
                 os.focused = wifiKey;
@@ -276,15 +258,15 @@ public class SettingsApp extends App {
                 wifiKey.secret = true;
                 wifiKey.maxLen = 40;
                 wifiKey.onEnter = v -> joinWifi(box);
-                Ui.roundRect(g, x + 6, cy, w - 12, 24, 0, Ui.card());
-                wifiKey.render(os, g, x + 10, cy + 4, w - 80, 16, Ui.dark() ? 0xFF2C2C2E : 0xFFEDEDF0);
-                button(g, "Rejoindre", x + w - 66, cy + 4, 56, 16, Ui.BLUE, () -> joinWifi(box));
-                cy += 26;
+                cell(g, x + 6, cy, w - 12, 24, scroll);
+                wifiKey.render(os, g, x + 10, cy + 4, w - 82, 16, Ui.field());
+                button(g, "Rejoindre", x + w - 68, cy + 4, 58, 16, Ui.BLUE, () -> joinWifi(box));
+                cy += 24;
             }
         }
         if (com.minephone.client.ClientWifi.networks.isEmpty()) note(g, "Aucun réseau à portée (40 blocs autour d'une box internet).");
         cy += 4;
-        row(g, Ui.GRAY, "⟳", "Rechercher à nouveau", null, this::scan);
+        row(g, Ui.GRAY, "refresh", "Rechercher à nouveau", null, this::scan);
         note(g, "La clé Wi-Fi est écrite sur l'étiquette de la box (clic droit sur la box).");
     }
 
@@ -299,17 +281,17 @@ public class SettingsApp extends App {
 
     private void sounds(GuiGraphics g) {
         header(g, "Sonnerie et alertes");
-        sliderRow(g, "◀", ClientPhone.setting("ringVol", 80), v -> setInt("ringVol", v));
+        sliderRow(g, "speaker", ClientPhone.setting("ringVol", 80), v -> setInt("ringVol", v));
         note(g, "Volume de la sonnerie, entendue aussi par les joueurs autour de toi. 0 = vibreur.");
-        row(g, Ui.RED, "♪", "Sonnerie", Ringtones.NAMES[ClientPhone.setting("ringtone", 0) % Ringtones.NAMES.length], () -> go("ring"));
-        row(g, Ui.BLUE, "✉", "Son des messages", Ringtones.TONES[ClientPhone.setting("msgTone", 0)], () -> go("tone"));
+        row(g, Ui.RED, "bell", "Sonnerie", Ringtones.NAMES[ClientPhone.setting("ringtone", 0) % Ringtones.NAMES.length], () -> go("ring"));
+        row(g, Ui.BLUE, "message", "Son des messages", Ringtones.TONES[ClientPhone.setting("msgTone", 0)], () -> go("tone"));
         header(g, "Volume des messages");
-        sliderRow(g, "◀", ClientPhone.setting("msgVol", 70), v -> setInt("msgVol", v));
+        sliderRow(g, "speaker", ClientPhone.setting("msgVol", 70), v -> setInt("msgVol", v));
         header(g, "Volume des appels");
-        sliderRow(g, "◀", ClientPhone.setting("callVol", 80), v -> setInt("callVol", v));
+        sliderRow(g, "speaker", ClientPhone.setting("callVol", 80), v -> setInt("callVol", v));
         header(g, "Système");
-        toggleRow(g, Ui.GRAY, "⌨", "Clics du clavier", ClientPhone.flag("keyClicks"), () -> set("keyClicks", !ClientPhone.flag("keyClicks")));
-        toggleRow(g, Ui.GRAY, "≈", "Vibreur", !ClientPhone.flag("noVibrate"), () -> set("noVibrate", !ClientPhone.flag("noVibrate")));
+        toggleRow(g, Ui.GRAY, "keyboard", "Clics du clavier", ClientPhone.flag("keyClicks"), () -> set("keyClicks", !ClientPhone.flag("keyClicks")));
+        toggleRow(g, Ui.GRAY, "vibrate", "Vibreur", !ClientPhone.flag("noVibrate"), () -> set("noVibrate", !ClientPhone.flag("noVibrate")));
     }
 
     private void ring(GuiGraphics g) {
@@ -348,31 +330,33 @@ public class SettingsApp extends App {
 
     private void display(GuiGraphics g) {
         header(g, "Apparence");
-        Ui.roundRect(g, x + 6, cy, w - 12, 60, 0, Ui.card());
+        cell(g, x + 6, cy, w - 12, 72, scroll);
         int half = (w - 12) / 2;
         for (int i = 0; i < 2; i++) {
             boolean dark = i == 1;
             int px = x + 6 + half * i + half / 2 - 12;
-            Ui.roundRect(g, px, cy + 6, 24, 34, 4, dark ? 0xFF1C1C1E : 0xFFF2F2F7);
-            Ui.roundRect(g, px + 3, cy + 10, 18, 4, 2, dark ? 0xFF3A3A3C : 0xFFD0D0D5);
-            Ui.centered(g, dark ? "Sombre" : "Clair", px + 12, cy + 43, Ui.fg());
             boolean sel = ClientPhone.dark() == dark;
-            Ui.circle(g, px + 12, cy + 55, 3, sel ? Ui.BLUE : Ui.sep());
-            os.hit(px - 6, cy, 36, 60, () -> set("dark", dark));
+            Ui.roundRect(g, px - 1, cy + 5, 26, 40, 5, sel ? Ui.BLUE : Ui.sep());
+            Ui.roundRect(g, px, cy + 6, 24, 38, 4, dark ? 0xFF000000 : 0xFFF2F2F7);
+            for (int l = 0; l < 3; l++) Ui.roundRect(g, px + 3, cy + 11 + l * 10, 18, 7, 2, dark ? 0xFF2C2C2E : 0xFFFFFFFF);
+            Ui.fit(g, dark ? "Sombre" : "Clair", px + 12, cy + 48, half - 4, 0.85f, Ui.fg(), true);
+            Ui.circle(g, px + 12, cy + 63, 4, sel ? Ui.BLUE : Ui.sep());
+            if (sel) Icons.draw(g, "check", px + 12, cy + 63, 6, 0xFFFFFFFF);
+            else Ui.circle(g, px + 12, cy + 63, 3, Ui.card());
+            os.hit(px - 12, cy, 48, 72, () -> set("dark", dark));
         }
-        cy += 60;
+        cy += 72;
         header(g, "Luminosité");
-        sliderRow(g, "☼", ClientPhone.setting("bright", 100), v -> setInt("bright", Math.max(15, v)));
+        sliderRow(g, "sun", ClientPhone.setting("bright", 100), v -> setInt("bright", Math.max(15, v)));
         header(g, "Affichage");
-        toggleRow(g, Ui.ORANGE, "☀", "Texte en gras", ClientPhone.flag("bold"), () -> set("bold", !ClientPhone.flag("bold")));
+        toggleRow(g, Ui.ORANGE, "text", "Texte en gras", ClientPhone.flag("bold"), () -> set("bold", !ClientPhone.flag("bold")));
         int isz = ClientPhone.setting("iconSize", 1);
-        toggleRow(g, Ui.BLUE, "▦", "Grandes icônes (" + new String[]{"petites", "normales", "grandes"}[Math.max(0, Math.min(2, isz))] + ")", isz == 2,
-                () -> setInt("iconSize", (isz + 1) % 3));
-        toggleRow(g, Ui.BLUE, "⤢", "Zoom de l'écran", ClientPhone.flag("zoom"), () -> {
+        row(g, Ui.BLUE, "grid", "Taille des icônes", new String[]{"Petites", "Normales", "Grandes"}[Math.max(0, Math.min(2, isz))], () -> setInt("iconSize", (isz + 1) % 3));
+        toggleRow(g, Ui.BLUE, "expand", "Zoom de l'écran", ClientPhone.flag("zoom"), () -> {
             set("zoom", !ClientPhone.flag("zoom"));
             os.init(Minecraft.getInstance(), os.width, os.height);
         });
-        toggleRow(g, Ui.BLUE, "A", "Police lisse (HD)", ClientPhone.flag("hdFont"), () -> {
+        toggleRow(g, Ui.BLUE, "pencil", "Police lisse (HD)", ClientPhone.flag("hdFont"), () -> {
             set("hdFont", !ClientPhone.flag("hdFont"));
             os.init(Minecraft.getInstance(), os.width, os.height);
         });
@@ -394,13 +378,12 @@ public class SettingsApp extends App {
             ClientPhone.settings().putInt("wallpaper", old);
             ClientPhone.settings().putLong("wallPhoto", oldPhoto);
             boolean sel = old == i && oldPhoto <= 0;
+            Ui.cornerMask(g, wx, wy, cw, chh, 6, Ui.bg());
             if (sel) {
-                g.fill(wx - 1, wy - 1, wx + cw + 1, wy, Ui.BLUE);
-                g.fill(wx - 1, wy + chh, wx + cw + 1, wy + chh + 1, Ui.BLUE);
-                g.fill(wx - 1, wy, wx, wy + chh, Ui.BLUE);
-                g.fill(wx + cw, wy, wx + cw + 1, wy + chh, Ui.BLUE);
+                Ui.circle(g, wx + cw - 9, wy + chh - 9, 6, Ui.BLUE);
+                Icons.draw(g, "check", wx + cw - 9, wy + chh - 9, 8, 0xFFFFFFFF);
             }
-            Ui.scaled(g, Ui.clip(font, Ui.WALLPAPERS[i], (int) (cw / 0.7f)), wx + cw / 2f, wy + chh + 3, 0.7f, Ui.fg(), true);
+            Ui.fit(g, Ui.WALLPAPERS[i], wx + cw / 2f, wy + chh + 3, cw + 2, 0.7f, sel ? Ui.BLUE : Ui.fg(), true);
             int k = i;
             os.hit(wx, wy, cw, chh, () -> {
                 ClientPhone.settings().putInt("wallpaper", k);
@@ -409,49 +392,49 @@ public class SettingsApp extends App {
             });
         }
         cy = start + ((Ui.WALLPAPERS.length + cols - 1) / cols) * (chh + 16);
-        row(g, 0xFF30B0C7, "❀", "Choisir dans Photos", null, () -> os.launch("photos", ""));
+        row(g, 0xFF30B0C7, "wallpaper", "Choisir dans Photos", null, () -> os.launch("photos", ""));
         note(g, "Ouvre une photo puis touche « Fond d'écran ».");
     }
 
     private void access(GuiGraphics g) {
         header(g, "Vision");
-        toggleRow(g, Ui.BLUE, "B", "Texte en gras", ClientPhone.flag("bold"), () -> set("bold", !ClientPhone.flag("bold")));
-        toggleRow(g, Ui.BLUE, "◐", "Contraste élevé", ClientPhone.flag("contrast"), () -> set("contrast", !ClientPhone.flag("contrast")));
-        toggleRow(g, Ui.BLUE, "⤢", "Zoom (téléphone plus grand)", ClientPhone.flag("zoom"), () -> {
+        toggleRow(g, Ui.BLUE, "text", "Texte en gras", ClientPhone.flag("bold"), () -> set("bold", !ClientPhone.flag("bold")));
+        toggleRow(g, Ui.BLUE, "contrast", "Contraste élevé", ClientPhone.flag("contrast"), () -> set("contrast", !ClientPhone.flag("contrast")));
+        toggleRow(g, Ui.BLUE, "expand", "Zoom (téléphone plus grand)", ClientPhone.flag("zoom"), () -> {
             set("zoom", !ClientPhone.flag("zoom"));
             os.init(Minecraft.getInstance(), os.width, os.height);
         });
-        toggleRow(g, Ui.BLUE, "☾", "Mode sombre", ClientPhone.dark(), () -> set("dark", !ClientPhone.dark()));
+        toggleRow(g, Ui.BLUE, "moon", "Mode sombre", ClientPhone.dark(), () -> set("dark", !ClientPhone.dark()));
         header(g, "Audition");
-        toggleRow(g, Ui.RED, "!", "Flash des notifications", ClientPhone.flag("flash"), () -> set("flash", !ClientPhone.flag("flash")));
+        toggleRow(g, Ui.RED, "bolt", "Flash des notifications", ClientPhone.flag("flash"), () -> set("flash", !ClientPhone.flag("flash")));
         note(g, "Les notifications apparaissent en haut de l'écran même quand le téléphone est rangé.");
         header(g, "Interaction");
-        toggleRow(g, Ui.GRAY, "⌨", "Clics du clavier", ClientPhone.flag("keyClicks"), () -> set("keyClicks", !ClientPhone.flag("keyClicks")));
+        toggleRow(g, Ui.GRAY, "keyboard", "Clics du clavier", ClientPhone.flag("keyClicks"), () -> set("keyClicks", !ClientPhone.flag("keyClicks")));
     }
 
     private void sim(GuiGraphics g) {
         if (!ClientPhone.hasSim()) {
             header(g, "Carte SIM");
             note(g, "Aucune carte SIM. Fabrique une carte SIM (ou prends-la dans l'onglet créatif) : elle reçoit un numéro unique, un code PIN et un code PUK dès qu'elle est dans ton inventaire.");
-            row(g, Ui.GREEN, "+", "Insérer une carte SIM", null, () -> ClientPhone.send("insert_sim"));
+            row(g, Ui.GREEN, "plus", "Insérer une carte SIM", null, () -> ClientPhone.send("insert_sim"));
             return;
         }
         header(g, "Ma ligne");
-        row(g, Ui.GREEN, "☎", "Numéro", SimCardItem.format(ClientPhone.number), null);
-        row(g, Ui.GREEN, "▲", "Opérateur", "MineTel", null);
-        row(g, Ui.GREEN, "●", "État", ClientPhone.blocked ? "Bloquée (PUK)" : ClientPhone.unlocked ? "Connectée" : "Code PIN requis", null);
+        row(g, Ui.GREEN, "phone", "Numéro", SimCardItem.format(ClientPhone.number), null);
+        row(g, Ui.GREEN, "signal", "Opérateur", "MineTel", null);
+        row(g, Ui.GREEN, "info", "État", ClientPhone.blocked ? "Bloquée (PUK)" : ClientPhone.unlocked ? "Connectée" : "Code PIN requis", null);
         if (!ClientPhone.unlocked) {
-            row(g, Ui.BLUE, "▣", "Saisir le code PIN", null, () -> {
+            row(g, Ui.BLUE, "sim", "Saisir le code PIN", null, () -> {
                 os.home();
                 os.refresh();
             });
         }
         header(g, "Changer le code PIN");
-        Ui.roundRect(g, x + 6, cy, w - 12, 68, 0, Ui.card());
+        cell(g, x + 6, cy, w - 12, 68, scroll);
         oldPin.secret = true;
         newPin.secret = true;
-        oldPin.render(os, g, x + 12, cy + 6, w - 24, 16, Ui.dark() ? 0xFF2C2C2E : 0xFFEDEDF0);
-        newPin.render(os, g, x + 12, cy + 26, w - 24, 16, Ui.dark() ? 0xFF2C2C2E : 0xFFEDEDF0);
+        oldPin.render(os, g, x + 12, cy + 6, w - 24, 16, Ui.field());
+        newPin.render(os, g, x + 12, cy + 26, w - 24, 16, Ui.field());
         int by = cy + 46;
         cy += 68;
         button(g, "Modifier le code", x + 12, by, w - 24, 16, Ui.BLUE, () -> {
@@ -464,7 +447,7 @@ public class SettingsApp extends App {
         });
         note(g, "Le PIN est demandé à chaque démarrage du téléphone. Après 3 erreurs la SIM se bloque : le code PUK est écrit sur la carte.");
         cy += 4;
-        row(g, Ui.RED, "⏏", "Retirer la carte SIM", null, () -> ClientPhone.send("remove_sim"));
+        row(g, Ui.RED, "upload", "Retirer la carte SIM", null, () -> ClientPhone.send("remove_sim"));
     }
 
     private void about(GuiGraphics g) {
@@ -483,10 +466,10 @@ public class SettingsApp extends App {
             long apps = com.minephone.client.ClientStorage.appsBytes(), ph = com.minephone.client.ClientStorage.photos,
                     vi = com.minephone.client.ClientStorage.videos, cap = com.minephone.client.ClientStorage.CAPACITY;
             long used = apps + ph + vi;
-            Ui.roundRect(g, x + 6, cy, w - 12, 52, 0, Ui.card());
-            Ui.fit(g, com.minephone.client.ClientStorage.format(used) + " utilisés sur 32 Go", x + 12, cy + 4, w - 24, 1f, Ui.fg(), false);
+            cell(g, x + 6, cy, w - 12, 52, scroll);
+            Ui.fit(g, com.minephone.client.ClientStorage.format(used) + " utilisés sur 32 Go", x + 12, cy + 5, w - 24, 1f, Ui.fg(), false);
             int bw = w - 24, bx = x + 12;
-            g.fill(bx, cy + 17, bx + bw, cy + 23, Ui.sep());
+            Ui.roundRect(g, bx, cy + 17, bw, 6, 3, Ui.sep());
             long[] parts = {apps, ph, vi};
             int[] cols = {0xFF0A84FF, 0xFFFFCC00, 0xFFFF2D55};
             String[] names = {"Applis", "Photos", "Vidéos"};
@@ -496,14 +479,12 @@ public class SettingsApp extends App {
                 g.fill(px, cy + 17, Math.min(bx + bw, px + pw), cy + 23, cols[k]);
                 px += pw;
             }
-            int lx = bx;
-            for (int k = 0; k < 3; k++) {
-                Ui.circle(g, lx + 3, cy + 31, 3, cols[k]);
-                String lab = names[k] + " " + com.minephone.client.ClientStorage.format(parts[k]);
-                Ui.fit(g, lab, lx + 8, cy + 28, bw / 3 - 10, 0.7f, Ui.sub(), false);
-                lx += bw / 3;
+            for (int k = 0; k < 4; k++) {
+                int lx = bx + k % 2 * bw / 2, ly = cy + 28 + k / 2 * 11;
+                Ui.circle(g, lx + 3, ly + 3, 3, k == 3 ? Ui.sep() : cols[k]);
+                Ui.fit(g, k == 3 ? "Libre " + com.minephone.client.ClientStorage.format(Math.max(0, cap - used))
+                        : names[k] + " " + com.minephone.client.ClientStorage.format(parts[k]), lx + 9, ly, bw / 2 - 11, 0.75f, Ui.sub(), false);
             }
-            Ui.fit(g, "Disponible : " + com.minephone.client.ClientStorage.format(Math.max(0, cap - used)), x + 12, cy + 40, w - 24, 0.75f, Ui.sub(), false);
             cy += 56;
         }
         header(g, "Renommer");
@@ -518,12 +499,12 @@ public class SettingsApp extends App {
 
     private void lock(GuiGraphics g) {
         lockOld.secret = lockNew.secret = lockNew2.secret = true;
-        int fb = Ui.dark() ? 0xFF2C2C2E : 0xFFEDEDF0;
+        int fb = Ui.field();
         header(g, ClientPhone.hasLock ? "Modifier le code" : "Activer le code");
         note(g, "Le code est demandé à chaque ouverture du téléphone : les autres joueurs ne peuvent plus l'utiliser. "
                 + "Après 5 erreurs, le téléphone se bloque un moment.");
         int rows = ClientPhone.hasLock ? 3 : 2;
-        Ui.roundRect(g, x + 6, cy, w - 12, rows * 20 + 6, 0, Ui.card());
+        cell(g, x + 6, cy, w - 12, rows * 20 + 6, scroll);
         int fy = cy + 4;
         if (ClientPhone.hasLock) {
             lockOld.render(os, g, x + 12, fy, w - 24, 16, fb);
