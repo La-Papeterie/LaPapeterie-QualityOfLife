@@ -59,11 +59,87 @@ public final class Ui {
         return 0xFF000000 | r << 16 | g << 8 | b;
     }
 
+    /** Fond des champs, boutons secondaires et pistes de curseur. */
+    public static int field() {
+        return dark() ? 0xFF2C2C2E : 0xFFE6E6EB;
+    }
+
+    /** Texte ou icône secondaire discret (chevrons, repères). */
+    public static int faint() {
+        return dark() ? 0xFF5A5A5F : 0xFFC4C4C8;
+    }
+
+    // ---------- Mesures communes ----------
+    /** Marge des écrans et des cartes. */
+    public static final int M = 8;
+    /** Échelle des textes secondaires (dates, sous-titres). */
+    public static final float SMALL = 0.75f;
+
+    /** Pixels réels de l'écran par unité de dessin. */
+    private static float density(GuiGraphics g) {
+        float s = Math.abs(g.pose().last().pose().m00());
+        if (s < 0.01f) s = 1;
+        return Math.max(1, Math.min(8, (float) (s * Minecraft.getInstance().getWindow().getGuiScale())));
+    }
+
+    /**
+     * Échelle de texte la plus proche qui tombe juste sur les pixels de l'écran : la police de Minecraft
+     * garde des traits réguliers. Trop loin de la taille voulue, on garde celle-ci.
+     */
+    public static float snap(GuiGraphics g, float k) {
+        if (ClientPhone.flag("hdFont")) return k;
+        float d = density(g), s = Math.max(1, Math.round(k * d)) / d;
+        return s >= k * 0.82f && s <= k * 1.12f ? s : k;
+    }
+
     // ---------- Formes ----------
-    private static int inset(int r, int row) {
-        if (r <= 0) return 0;
-        double dy = r - row - 0.5;
-        return (int) Math.round(r - Math.sqrt(Math.max(0, (double) r * r - dy * dy)));
+    /** Retrait exact du bord d'un coin de rayon r, à la hauteur dy (mesurée depuis le haut). */
+    private static float inset(float r, float dy) {
+        float d = r - dy;
+        return d <= 0 ? 0 : (float) (r - Math.sqrt(Math.max(0, r * r - d * d)));
+    }
+
+    private static void quad(com.mojang.blaze3d.vertex.VertexConsumer b, org.joml.Matrix4f m, float x0, float y0, float x1, float y1, int top, int bottom) {
+        if (x1 <= x0 || y1 <= y0) return;
+        b.vertex(m, x0, y0, 0).color((top >> 16) & 255, (top >> 8) & 255, top & 255, top >>> 24).endVertex();
+        b.vertex(m, x0, y1, 0).color((bottom >> 16) & 255, (bottom >> 8) & 255, bottom & 255, bottom >>> 24).endVertex();
+        b.vertex(m, x1, y1, 0).color((bottom >> 16) & 255, (bottom >> 8) & 255, bottom & 255, bottom >>> 24).endVertex();
+        b.vertex(m, x1, y0, 0).color((top >> 16) & 255, (top >> 8) & 255, top & 255, top >>> 24).endVertex();
+    }
+
+    /** Même couleur, opacité multipliée par k. */
+    public static int alpha(int c, float k) {
+        return (int) ((c >>> 24) * Math.max(0, Math.min(1, k))) << 24 | c & 0xFFFFFF;
+    }
+
+    /** Une ligne d'un pixel réel, avec ses deux bouts adoucis. */
+    private static void span(com.mojang.blaze3d.vertex.VertexConsumer b, org.joml.Matrix4f m, float x0, float x1, float y0, float y1, float px, int c) {
+        float a = (float) Math.ceil(x0 / px - 0.001f) * px, z = (float) Math.floor(x1 / px + 0.001f) * px;
+        if (a > z) {
+            quad(b, m, x0, y0, x1, y1, c, c);
+            return;
+        }
+        quad(b, m, a, y0, z, y1, c, c);
+        if (a - x0 > 0.01f) quad(b, m, a - px, y0, a, y1, alpha(c, (a - x0) / px), alpha(c, (a - x0) / px));
+        if (x1 - z > 0.01f) quad(b, m, z, y0, z + px, y1, alpha(c, (x1 - z) / px), alpha(c, (x1 - z) / px));
+    }
+
+    /** Rectangle arrondi aux coordonnées libres, lissé au pixel réel de l'écran. */
+    public static void round(GuiGraphics g, float x, float y, float w, float h, float r, int top, int bottom) {
+        if (w <= 0 || h <= 0) return;
+        r = Math.min(r, Math.min(w, h) / 2);
+        var b = g.bufferSource().getBuffer(net.minecraft.client.renderer.RenderType.gui());
+        var m = g.pose().last().pose();
+        float px = 1 / density(g);
+        int n = (int) Math.ceil(r / px - 0.001f);
+        boolean flat = top == bottom;
+        for (int i = 0; i < n; i++) {
+            float y0 = i * px, y1 = Math.min(r, y0 + px), in = inset(r, (y0 + y1) / 2);
+            span(b, m, x + in, x + w - in, y + y0, y + y1, px, flat ? top : mix(top, bottom, y0 / h));
+            span(b, m, x + in, x + w - in, y + h - y1, y + h - y0, px, flat ? top : mix(top, bottom, 1 - y1 / h));
+        }
+        quad(b, m, x, y + r, x + w, y + h - r, flat ? top : mix(top, bottom, r / h), flat ? top : mix(top, bottom, 1 - r / h));
+        g.flush();
     }
 
     public static void roundRect(GuiGraphics g, int x, int y, int w, int h, int r, int color) {
@@ -72,27 +148,27 @@ public final class Ui {
 
     /** Rectangle arrondi avec dégradé vertical. */
     public static void roundRectV(GuiGraphics g, int x, int y, int w, int h, int r, int top, int bottom) {
-        if (w <= 0 || h <= 0) return;
-        r = Math.min(r, Math.min(w, h) / 2);
-        for (int i = 0; i < r; i++) {
-            int in = inset(r, i);
-            g.fill(x + in, y + i, x + w - in, y + i + 1, mix(top, bottom, i / (float) h));
-            g.fill(x + in, y + h - i - 1, x + w - in, y + h - i, mix(top, bottom, (h - i - 1) / (float) h));
-        }
-        if (top == bottom) g.fill(x, y + r, x + w, y + h - r, top);
-        else g.fillGradient(x, y + r, x + w, y + h - r, mix(top, bottom, r / (float) h), mix(top, bottom, (h - r) / (float) h));
+        round(g, x, y, w, h, r, top, bottom);
     }
 
     /** Masque les coins d'une zone avec la couleur donnée (pour arrondir l'écran). */
     public static void cornerMask(GuiGraphics g, int x, int y, int w, int h, int r, int color) {
-        for (int i = 0; i < r; i++) {
-            int in = inset(r, i);
-            if (in <= 0) continue;
-            g.fill(x, y + i, x + in, y + i + 1, color);
-            g.fill(x + w - in, y + i, x + w, y + i + 1, color);
-            g.fill(x, y + h - i - 1, x + in, y + h - i, color);
-            g.fill(x + w - in, y + h - i - 1, x + w, y + h - i, color);
+        var b = g.bufferSource().getBuffer(net.minecraft.client.renderer.RenderType.gui());
+        var m = g.pose().last().pose();
+        float px = 1 / density(g);
+        int n = (int) Math.ceil(r / px - 0.001f);
+        for (int i = 0; i < n; i++) {
+            float y0 = i * px, y1 = Math.min(r, y0 + px), in = inset(r, (y0 + y1) / 2);
+            for (int k = 0; k < 2; k++) {
+                float a = k == 0 ? y + y0 : y + h - y1, z = k == 0 ? y + y1 : y + h - y0;
+                float full = (float) Math.floor(in / px) * px, part = (in - full) / px;
+                quad(b, m, x, a, x + full, z, color, color);
+                quad(b, m, x + w - full, a, x + w, z, color, color);
+                quad(b, m, x + full, a, x + full + px, z, alpha(color, part), alpha(color, part));
+                quad(b, m, x + w - full - px, a, x + w - full, z, alpha(color, part), alpha(color, part));
+            }
         }
+        g.flush();
     }
 
     public static void circle(GuiGraphics g, int cx, int cy, int r, int color) {
@@ -109,23 +185,25 @@ public final class Ui {
         int p = 0;
         while (p + 1 < s.length() && s.charAt(p) == '§') p += 2;
         String fmt = s.substring(0, p), body = s.substring(p);
-        // Nombre de décalages nécessaires pour voir la fin.
-        int max = 0;
-        while (max < body.length() && f.width(fmt + body.substring(max)) > w) max++;
-        long step = 160, pause = 1500;
-        long cycle = pause * 2 + max * step;
-        long t = (System.currentTimeMillis() + (s.hashCode() & 0x3FF)) % cycle;
-        int off = t < pause ? 0 : (int) Math.min(max, (t - pause) / step);
-        String vis = body.substring(off);
-        while (!vis.isEmpty() && f.width(fmt + vis) > w) vis = vis.substring(0, vis.length() - 1);
-        return fmt + vis;
+        // Au repos, le début suivi de « … » ; de temps en temps, le texte défile jusqu'à la fin.
+        String tail = f.plainSubstrByWidth(body, w, true);
+        int max = body.length() - tail.length();
+        if (max > 60) return cut(f, s, w); // texte long (message) : on ne le fait pas défiler
+        long step = 140, rest = 6000, end = 1600;
+        long t = (System.currentTimeMillis() + (s.hashCode() & 0xFFF)) % (rest + max * step + end);
+        if (t < rest) return cut(f, s, w);
+        int off = (int) Math.min(max, (t - rest) / step);
+        if (off > 0 && off < body.length() && Character.isLowSurrogate(body.charAt(off))) off++;
+        return fmt + f.plainSubstrByWidth(body.substring(off), w);
     }
 
     /** Coupe avec « … » (sans défilement). */
     public static String cut(Font f, String s, int w) {
         if (f.width(s) <= w) return s;
+        s = f.plainSubstrByWidth(s, Math.max(0, w - f.width("…")));
         while (!s.isEmpty() && f.width(s + "…") > w) s = s.substring(0, s.length() - 1);
-        return s + "…";
+        if (!s.isEmpty() && Character.isHighSurrogate(s.charAt(s.length() - 1))) s = s.substring(0, s.length() - 1);
+        return s.stripTrailing() + "…";
     }
 
     public static List<String> wrap(Font f, String s, int w) {
@@ -153,19 +231,47 @@ public final class Ui {
     }
 
     public static void scaled(GuiGraphics g, String s, float x, float y, float scale, int color, boolean center) {
+        exact(g, s, x, y, scale, snap(g, scale), color, center);
+    }
+
+    /** Dessine à l'échelle k, centré en hauteur sur la ligne prévue pour {@code scale}. */
+    private static void exact(GuiGraphics g, String s, float x, float y, float scale, float k, int color, boolean center) {
         g.pose().pushPose();
-        g.pose().translate(x, y, 0);
-        g.pose().scale(scale, scale, 1);
+        g.pose().translate(x, y + (scale - k) * 4, 0);
+        g.pose().scale(k, k, 1);
         if (ClientPhone.flag("bold")) s = "§l" + s;
         g.drawString(font(), s, center ? -font().width(s) / 2 : 0, 0, color, false);
         g.pose().popPose();
     }
 
+    /** Texte secondaire (petit), aligné à gauche et coupé à {@code maxW} pixels. */
+    public static void small(GuiGraphics g, String s, float x, float y, int maxW, int color) {
+        float k = snap(g, SMALL);
+        scaled(g, cut(font(), s, (int) (maxW / k)), x, y, SMALL, color, false);
+    }
+
+    /** Libellé d'une liste ; trop long, il défile de temps en temps. */
+    public static void label(GuiGraphics g, String s, float x, float y, int maxW, int color) {
+        float k = snap(g, SMALL);
+        scaled(g, clip(font(), s, (int) (maxW / k)), x, y, SMALL, color, false);
+    }
+
+    /** Texte secondaire aligné à droite sur {@code right} ; renvoie sa largeur en pixels. */
+    public static int smallRight(GuiGraphics g, String s, float right, float y, int color) {
+        float tw = font().width(s) * snap(g, SMALL);
+        scaled(g, s, right - tw, y, SMALL, color, false);
+        return (int) Math.ceil(tw);
+    }
+
     /** Texte à l'échelle {@code scale}, réduite si besoin pour tenir dans {@code maxW} pixels. */
     public static void fit(GuiGraphics g, String s, float x, float y, int maxW, float scale, int color, boolean center) {
         int tw = font().width(s);
-        float k = tw * scale > maxW && tw > 0 ? Math.max(0.4f, maxW / (float) tw) : scale;
-        scaled(g, s, x, y + (scale - k) * 4, k, color, center);
+        float k = snap(g, scale);
+        if (tw * k > maxW && tw > 0) {
+            float d = density(g), want = Math.max(0.4f, maxW / (float) tw), down = (float) Math.floor(want * d + 0.01f) / d;
+            k = !ClientPhone.flag("hdFont") && down >= 0.6f ? down : want;
+        }
+        exact(g, s, x, y, scale, k, color, center);
     }
 
     public static String duration(long ms) {
@@ -226,6 +332,15 @@ public final class Ui {
         String hm = hm(gt);
         long dayOf = fr.lapapeterie.temps.WorldCalendar.dayOf(gt), today = fr.lapapeterie.temps.WorldCalendar.dayOf(now); // même « Jour N » que l'écran du téléphone
         return dayOf == today ? hm : fr.lapapeterie.temps.WorldCalendar.ofTime(gt).shortText() + " · " + hm;
+    }
+
+    /** Date courte d'une liste : « 14:05 » le jour même, « Hier », sinon « 22/03 ». */
+    public static String when(long ts) {
+        var l = Minecraft.getInstance().level;
+        long g = gt(ts);
+        if (l == null) return hm(g);
+        long d = fr.lapapeterie.temps.WorldCalendar.dayOf(l.getDayTime()) - fr.lapapeterie.temps.WorldCalendar.dayOf(g);
+        return d <= 0 ? hm(g) : d == 1 ? "Hier" : fr.lapapeterie.temps.WorldCalendar.ofTime(g).numeric().substring(0, 5);
     }
 
     /** « 14:05 » le jour même (du monde), sinon « Mar. 22 Mars ». */

@@ -67,31 +67,172 @@ public abstract class App {
 
     // ---------- Composants communs ----------
 
+    /** Hauteur de la barre d'onglets, barre d'accueil comprise. */
+    protected static final int TABS = 36;
+
     /** Barre de navigation : retour à gauche, titre centré, action à droite. */
     protected void navBar(GuiGraphics g, String title, String backLabel, Runnable onBack, String action, Runnable onAction) {
         int ny = y + TOP;
-        g.fill(x, ny, x + w, ny + 18, Ui.dark() ? 0xF0121212 : 0xF0F7F7F9);
+        g.fill(x, y, x + w, ny + 18, bar());
         g.fill(x, ny + 18, x + w, ny + 19, Ui.sep());
         int side = 0;
+        float k = Ui.snap(g, Ui.SMALL);
         String back = null;
         if (backLabel != null) {
-            back = "‹ " + Ui.clip(font, backLabel, Math.max(10, w / 3 - 12));
-            side = font.width(back) + 8;
+            back = Ui.cut(font, backLabel, (int) (Math.max(10, w / 3 - 12) / k));
+            side = (int) (font.width(back) * k) + 14;
         }
-        String act = action == null ? null : Ui.clip(font, action, Math.max(10, w / 3 - 8));
-        if (act != null) side = Math.max(side, font.width(act) + 10);
+        String act = action == null ? null : Ui.cut(font, action, (int) (Math.max(10, w / 3 - 8) / k));
+        if (act != null) side = Math.max(side, (int) (font.width(act) * k) + 10);
         int tw = w - 2 * side - 4;
-        if (tw >= 20 && title != null && !title.isEmpty()) Ui.fit(g, title, x + w / 2f, ny + 5, tw, 1f, Ui.fg(), true);
+        if (tw >= 20 && title != null && !title.isEmpty()) Ui.fit(g, title, x + w / 2f, ny + 5, tw, title.length() > 14 ? Ui.SMALL : 1f, Ui.fg(), true);
         if (back != null) {
-            Ui.text(g, back, x + 4, ny + 5, Ui.BLUE);
-            os.hit(x, ny, font.width(back) + 8, 18, onBack);
+            Icons.draw(g, "left", x + 7, ny + 9, 10, Ui.BLUE);
+            Ui.scaled(g, back, x + 13, ny + 6, Ui.SMALL, Ui.BLUE, false);
+            os.hit(x, ny, Math.max(30, side + 4), 18, onBack);
         }
         if (act != null) {
-            action = act;
-            int aw = font.width(action);
-            Ui.text(g, action, x + w - aw - 5, ny + 5, Ui.BLUE);
-            os.hit(x + w - aw - 9, ny, aw + 9, 18, onAction);
+            int aw = Ui.smallRight(g, act, x + w - 7, ny + 6, Ui.BLUE);
+            os.hit(x + w - aw - 11, ny, aw + 11, 18, onAction);
         }
+    }
+
+    /** Fond des barres (titre, onglets). */
+    protected static int bar() {
+        return Ui.dark() ? 0xFF121214 : 0xFFF9F9FB;
+    }
+
+    /** Barre d'onglets en bas : {identifiant, pictogramme, nom} par onglet. */
+    protected void tabBar(GuiGraphics g, String[][] tabs, String current, java.util.function.Consumer<String> pick) {
+        tabBar(g, tabs, current, Ui.BLUE, pick);
+    }
+
+    protected void tabBar(GuiGraphics g, String[][] tabs, String current, int accent, java.util.function.Consumer<String> pick) {
+        int ty = y + h - TABS, n = tabs.length;
+        g.fill(x, ty, x + w, y + h, bar());
+        g.fill(x, ty, x + w, ty + 1, Ui.sep());
+        for (int i = 0; i < n; i++) {
+            String id = tabs[i][0];
+            int x0 = x + w * i / n, x1 = x + w * (i + 1) / n;
+            int col = id.equals(current) ? accent : Ui.GRAY;
+            Icons.draw(g, tabs[i][1], (x0 + x1) / 2f, ty + 10, 13, col);
+            Ui.fit(g, tabs[i][2], (x0 + x1) / 2f, ty + 19, x1 - x0 - 2, 0.7f, col, true);
+            os.hit(x0, ty, x1 - x0, TABS - 10, () -> pick.accept(id));
+        }
+    }
+
+    /** Écran vide : pictogramme, titre et une explication (facultative). */
+    protected void empty(GuiGraphics g, String icon, String title, String text, int cy) {
+        Icons.draw(g, icon, x + w / 2f, cy - 18, 26, Ui.faint());
+        Ui.fit(g, title, x + w / 2f, cy, w - 20, 1f, Ui.sub(), true);
+        if (text == null) return;
+        float k = Ui.snap(g, Ui.SMALL);
+        int ly = cy + 13;
+        for (String l : Ui.wrap(font, text, (int) ((w - 28) / k))) {
+            Ui.scaled(g, l, x + w / 2f, ly, Ui.SMALL, Ui.sub(), true);
+            ly += 9;
+        }
+    }
+
+    /** Chargement : roue qui tourne et texte. */
+    protected void loading(GuiGraphics g, String text, int cy, int color) {
+        spinner(g, x + w / 2f, cy - 12, 7, color);
+        Ui.fit(g, text, x + w / 2f, cy + 4, w - 20, 1f, color, true);
+    }
+
+    public static void spinner(GuiGraphics g, float cx, float cy, float r, int color) {
+        int head = (int) (System.currentTimeMillis() / 90 % 8);
+        for (int i = 0; i < 8; i++) {
+            double a = i * Math.PI / 4;
+            float d = r * 0.36f, px = cx + (float) Math.cos(a) * r, py = cy + (float) Math.sin(a) * r;
+            Ui.round(g, px - d / 2, py - d / 2, d, d, d / 2, Ui.alpha(color, 0.2f + 0.1f * ((i - head + 15) % 8)), Ui.alpha(color, 0.2f + 0.1f * ((i - head + 15) % 8)));
+        }
+    }
+
+    /** Choix entre quelques options côte à côte ; {@code sel} = position choisie. */
+    protected void segmented(GuiGraphics g, String[] labels, int sel, int bx, int by, int bw, java.util.function.IntConsumer pick) {
+        Ui.roundRect(g, bx, by, bw, 16, 5, Ui.field());
+        for (int i = 0; i < labels.length; i++) {
+            int x0 = bx + bw * i / labels.length, x1 = bx + bw * (i + 1) / labels.length, k = i;
+            if (i == sel) Ui.roundRect(g, x0 + 1, by + 1, x1 - x0 - 2, 14, 4, Ui.dark() ? 0xFF636366 : 0xFFFFFFFF);
+            Ui.fit(g, labels[i], (x0 + x1) / 2f, by + 4, x1 - x0 - 6, 0.85f, Ui.fg(), true);
+            os.hit(x0, by, x1 - x0, 16, () -> pick.accept(k));
+        }
+    }
+
+    // Cases de liste : dessinées l'une après l'autre, elles forment des cartes aux coins arrondis.
+    // Le voisinage est connu grâce à l'image précédente.
+    private java.util.Set<Integer> tops = new java.util.HashSet<>(), bottoms = new java.util.HashSet<>(),
+            newTops = new java.util.HashSet<>(), newBottoms = new java.util.HashSet<>();
+    private int cellFrame;
+
+    /** Fond d'une case de liste ; {@code scroll} = défilement de la page. Renvoie true si une autre case suit. */
+    protected boolean cell(GuiGraphics g, int cx, int cy, int cw, int ch, int scroll) {
+        if (cellFrame != os.frame) {
+            cellFrame = os.frame;
+            tops = newTops;
+            bottoms = newBottoms;
+            newTops = new java.util.HashSet<>();
+            newBottoms = new java.util.HashSet<>();
+        }
+        int t = cy + scroll, b = t + ch, r = 8;
+        newTops.add(t);
+        newBottoms.add(b);
+        boolean first = !bottoms.contains(t), last = !tops.contains(b);
+        int c = Ui.card();
+        if (first && last) Ui.roundRect(g, cx, cy, cw, ch, r, c);
+        else if (!first && !last) g.fill(cx, cy, cx + cw, cy + ch, c);
+        else {
+            Ui.roundRect(g, cx, cy, cw, ch, r, c);
+            if (first) g.fill(cx, cy + r, cx + cw, cy + ch, c);
+            else g.fill(cx, cy, cx + cw, cy + ch - r, c);
+        }
+        return !last;
+    }
+
+    /** Hauteur d'une ligne de réglage. */
+    protected static final int ROW = 22;
+
+    /**
+     * Ligne de liste : pictogramme sur pastille (facultatif), libellé, valeur à droite, chevron si {@code go}.
+     * {@code room} = place à garder à droite (interrupteur…).
+     */
+    protected void listRow(GuiGraphics g, int cy, int scroll, int color, String icon, String label, String value, boolean go, int room, Runnable click) {
+        int x0 = x + 6, x1 = x + w - 6;
+        boolean more = cell(g, x0, cy, x1 - x0, ROW, scroll);
+        int tx = x0 + 8;
+        if (icon != null) {
+            Ui.roundRect(g, x0 + 5, cy + 4, 14, 14, 4, color);
+            Icons.draw(g, icon, x0 + 12, cy + 11, 10, 0xFFFFFFFF);
+            tx = x0 + 25;
+        }
+        int right = x1 - 7 - room;
+        if (go) {
+            Icons.draw(g, "right", right - 2, cy + 11, 8, Ui.faint());
+            right -= 8;
+        }
+        if (value != null && !value.isEmpty()) {
+            float k = Ui.snap(g, Ui.SMALL);
+            int lw = Math.min((int) (font.width(label) * k), (right - tx) * 3 / 5);
+            String v = Ui.clip(font, value, (int) (Math.max(10, right - tx - lw - 6) / k));
+            right -= Ui.smallRight(g, v, right, cy + 8, Ui.sub()) + 6;
+        }
+        Ui.label(g, label, tx, cy + 8, right - tx, Ui.fg());
+        if (more) g.fill(tx, cy + ROW - 1, x1, cy + ROW, Ui.sep());
+        if (click != null) os.hit(x0, cy, x1 - x0, ROW, click);
+    }
+
+    /** Titre de section, en petites capitales. */
+    protected void sectionTitle(GuiGraphics g, String s, int ty) {
+        Ui.small(g, s.toUpperCase(java.util.Locale.ROOT), x + 14, ty, w - 28, Ui.sub());
+    }
+
+    /** Texte d'explication sous une liste ; renvoie sa hauteur. */
+    protected int hint(GuiGraphics g, String s, int ty) {
+        float k = Ui.snap(g, Ui.SMALL);
+        int n = 0;
+        for (String l : Ui.wrap(font, s, (int) ((w - 28) / k))) Ui.scaled(g, l, x + 14, ty + 9 * n++, Ui.SMALL, Ui.sub(), false);
+        return n * 9;
     }
 
     /** Grand titre iOS. */
@@ -107,16 +248,17 @@ public abstract class App {
 
     protected void button(GuiGraphics g, String label, int bx, int by, int bw, int bh, int color, Runnable click) {
         Ui.roundRect(g, bx, by, bw, bh, Math.min(8, bh / 2), color);
-        Ui.fit(g, label, bx + bw / 2, by + (bh - 8) / 2, bw - 6, 1f, 0xFFFFFFFF, true);
+        Ui.fit(g, label, bx + bw / 2f, by + (bh - 8) / 2, bw - 6, 1f, 0xFFFFFFFF, true);
         os.hit(bx, by, bw, bh, click);
     }
 
     /** Curseur horizontal 0..100. */
     protected int slider(GuiGraphics g, int sx, int sy, int sw, int value, java.util.function.IntConsumer set) {
-        g.fill(sx, sy + 3, sx + sw, sy + 5, Ui.sep());
-        int k = sx + sw * value / 100;
-        g.fill(sx, sy + 3, k, sy + 5, Ui.BLUE);
-        Ui.circle(g, k, sy + 4, 5, 0xFFFFFFFF);
+        Ui.round(g, sx, sy + 2.5f, sw, 3, 1.5f, Ui.sep(), Ui.sep());
+        float k = sx + sw * value / 100f;
+        Ui.round(g, sx, sy + 2.5f, k - sx, 3, 1.5f, Ui.BLUE, Ui.BLUE);
+        Ui.round(g, k - 5.5f, sy - 1.5f, 11, 11, 5.5f, 0x30000000, 0x30000000);
+        Ui.round(g, k - 5, sy - 1, 10, 10, 5, 0xFFFFFFFF, 0xFFFFFFFF);
         os.dragHit(sx - 4, sy - 4, sw + 8, 16, (mx, my) -> set.accept((int) Math.max(0, Math.min(100, (mx - sx) * 100 / sw))));
         return value;
     }

@@ -305,6 +305,13 @@ public class PhoneScreen extends Screen {
     }
 
     public void dragHit(int x, int y, int w, int h, BiConsumer<Double, Double> r) {
+        if (!clips.isEmpty()) {
+            int[] c = clips.get(clips.size() - 1);
+            int y0 = Math.max(y, c[1]), y1 = Math.min(y + h, c[3]);
+            if (y1 <= y0) return;
+            y = y0;
+            h = y1 - y0;
+        }
         dragHits.add(new DragHit(x, y, w, h, r));
     }
 
@@ -349,7 +356,11 @@ public class PhoneScreen extends Screen {
 
     // ---------- Rendu ----------
 
+    /** Numéro de l'image en cours (les listes s'en servent pour arrondir leurs cartes). */
+    int frame;
+
     private void render0(GuiGraphics g, int mx, int my, float pt) {
+        frame++;
         hits.clear();
         rhits.clear();
         dragHits.clear();
@@ -419,7 +430,7 @@ public class PhoneScreen extends Screen {
         // Barre d'accueil
         if (!mode.equals("lock") && !mode.equals("pin") && !mode.equals("puk") && !mode.equals("code")) {
             int hw = sw / 3;
-            g.fill(sx + (sw - hw) / 2, sy + sh - 5, sx + (sw + hw) / 2, sy + sh - 3, lightStatus ? 0xFFFFFFFF : 0xFF000000);
+            homeBar(g, lightStatus ? 0xFFFFFFFF : 0xFF000000);
             hit(sx + (sw - hw) / 2 - 6, sy + sh - 10, hw + 12, 10, this::home);
         }
         renderVolumeHud(g);
@@ -519,8 +530,7 @@ public class PhoneScreen extends Screen {
             Ui.roundRect(g, bx, by, bw, bh, 5, a | 0x505055);
             int fh = bh * v / 100;
             if (fh > 0) Ui.roundRect(g, bx, by + bh - fh, bw, fh, Math.min(5, fh / 2), a | 0xFFFFFF);
-            String icon = v == 0 ? "✕" : "♪";
-            g.drawString(font, icon, bx + bw / 2 - font.width(icon) / 2, by + bh + 3, a | 0xFFFFFF, true);
+            Icons.draw(g, v == 0 ? "speaker_off" : "speaker", bx + bw / 2f, by + bh + 8, 11, a | 0xFFFFFF);
             String label = ClientPhone.callState.equals("active") ? "Appel" : "Médias";
             Ui.scaled(g, label, bx + bw / 2f, by - 8, 0.6f, a | 0xFFFFFF, true);
         } else {
@@ -528,7 +538,7 @@ public class PhoneScreen extends Screen {
             String s = silent ? "Mode silencieux" : "Sonnerie";
             int tw = font.width(s) + 26, tx = sx + (sw - tw) / 2, ty = sy + 18;
             Ui.roundRect(g, tx, ty, tw, 16, 8, a | 0x1C1C1E);
-            g.drawString(font, silent ? "⊘" : "♫", tx + 7, ty + 4, a | (silent ? 0xFF3B30 : 0xFFFFFF), false);
+            Icons.draw(g, silent ? "bell_off" : "bell", tx + 11, ty + 8, 11, a | (silent ? 0xFF6961 : 0xFFFFFF));
             g.drawString(font, s, tx + 19, ty + 4, a | 0xFFFFFF, false);
         }
     }
@@ -547,32 +557,30 @@ public class PhoneScreen extends Screen {
         } else {
             g.drawString(font, "§l" + time, sx + 12, ty + 1, c, false);
         }
-        int rx = sx + sw - 10;
         // Batterie
-        g.fill(rx - 14, ty + 1, rx, ty + 8, c & 0x80FFFFFF);
-        g.fill(rx - 13, ty + 2, rx - 3, ty + 7, c);
-        g.fill(rx, ty + 3, rx + 1, ty + 6, c & 0x80FFFFFF);
-        rx -= 18;
+        float rx = sx + sw - 9;
+        Ui.round(g, rx - 14, ty + 1, 13, 7, 2, c & 0x60FFFFFF, c & 0x60FFFFFF);
+        Ui.round(g, rx - 13, ty + 2, 11, 5, 1, c, c);
+        Ui.round(g, rx - 0.6f, ty + 3, 1, 3, 0.5f, c & 0x80FFFFFF, c & 0x80FFFFFF);
+        rx -= 16;
         boolean wifi = ClientPhone.wifiConnected();
         boolean cell = ClientPhone.hasSim() && ClientPhone.unlocked && !ClientPhone.flag("airplane");
         if (wifi) {
-            Ui.wifiIcon(g, rx - 10, ty + 1, c);
-            rx -= 13;
+            Icons.draw(g, "wifi", rx - 5, ty + 4.5f, 11, c);
+            rx -= 12;
         } else if (cell) {
-            g.drawString(font, "5G", rx - 10, ty + 1, c, false);
-            rx -= 13;
+            Ui.smallRight(g, "5G", rx, ty + 1, c);
+            rx -= 11;
         }
         if (ClientPhone.flag("airplane")) {
-            g.drawString(font, "✈", rx - 8, ty + 1, c, false);
-        } else if (cell) {
-            for (int i = 0; i < 4; i++) g.fill(rx - 14 + i * 4, ty + 7 - i * 2, rx - 11 + i * 4, ty + 8, c);
-        } else if (wifi) {
-            // Pas de réseau mobile : barres vides
-            for (int i = 0; i < 4; i++) g.fill(rx - 14 + i * 4, ty + 7 - i * 2, rx - 11 + i * 4, ty + 8, c & 0x50FFFFFF);
+            Icons.draw(g, "plane", rx - 5, ty + 4.5f, 10, c);
+        } else if (cell || wifi) {
+            int bars = cell ? c : c & 0x50FFFFFF; // sans réseau mobile : barres vides
+            for (int i = 0; i < 4; i++) Ui.round(g, rx - 11 + i * 3, ty + 6 - i * 1.6f, 2, 2 + i * 1.6f, 0.5f, bars, bars);
         } else {
             String s = !ClientPhone.hasSim() ? "Pas de SIM" : "SIM bloquée";
             // jamais sous l'encoche : réduit si la place manque
-            int room = rx - (sx + sw * 2 / 3);
+            float room = rx - (sx + sw * 2 / 3f);
             float k = Math.min(1f, room / (float) Math.max(1, font.width(s)));
             Ui.scaled(g, s, rx - font.width(s) * k, ty + 1 + (1 - k) * 4, k, c, false);
         }
@@ -584,14 +592,11 @@ public class PhoneScreen extends Screen {
         var lvl = minecraft.level;
         String date = fr.lapapeterie.temps.WorldCalendar.today(lvl).full()
                 + (lvl != null && lvl.isRaining() ? " · Pluie" : "");
-        // Cadenas
         int lx = sx + sw / 2;
-        g.fill(lx - 4, sy + 22, lx + 4, sy + 28, 0xFFFFFFFF);
-        g.fill(lx - 3, sy + 18, lx - 2, sy + 22, 0xFFFFFFFF);
-        g.fill(lx + 2, sy + 18, lx + 3, sy + 22, 0xFFFFFFFF);
-        g.fill(lx - 2, sy + 17, lx + 2, sy + 18, 0xFFFFFFFF);
-        Ui.scaled(g, date, lx, sy + 36, 1f, 0xFFFFFFFF, true);
-        Ui.scaled(g, Ui.gameTime(), lx, sy + 48, Math.max(2.5f, sw / 45f), 0xFFFFFFFF, true);
+        g.fillGradient(sx, sy, sx + sw, sy + sh / 3, 0x50000000, 0x00000000); // l'heure reste lisible sur un fond clair
+        Icons.draw(g, "lock", lx, sy + 24, 11, 0xFFFFFFFF);
+        Ui.fit(g, date, lx, sy + 36, sw - 14, 1f, 0xFFFFFFFF, true);
+        Ui.scaled(g, Ui.gameTime(), lx, sy + 48, Math.max(2.5f, sw / 37f), 0xFFFFFFFF, true);
         // Notifications récentes
         int ny = sy + sh / 2 - 20;
         notifRects.clear();
@@ -604,21 +609,15 @@ public class PhoneScreen extends Screen {
             if (off < 0) {
                 int cx = nx + nw - 18;
                 Ui.circle(g, cx, ny + 14, 11, 0xD0505058);
-                Ui.centered(g, "✕", cx, ny + 10, 0xFFFFFFFF);
+                Icons.draw(g, "close", cx, ny + 14, 9, 0xFFFFFFFF);
             }
-            Ui.roundRect(g, nx + off, ny, nw, 28, 8, 0xD0303035);
-            Apps.drawIcon(g, n.app(), nx + off + 4, ny + 5, 18);
-            g.drawString(font, Ui.clip(font, n.title(), nw - 64), nx + off + 26, ny + 5, 0xFFFFFFFF, false);
-            String when = Ui.day(n.ts());
-            g.drawString(font, when, nx + off + nw - 4 - font.width(when), ny + 5, 0xFF9A9AA0, false);
-            g.drawString(font, Ui.clip(font, n.text(), nw - 30), nx + off + 26, ny + 16, 0xFFD0D0D0, false);
+            notifCard(g, n, nx + off, ny, nw);
             notifRects.add(new int[]{nx, ny, nw, 28, i});
             ny += 31;
         }
         if (list.size() > 1) {
-            String clear = "Tout effacer";
-            g.drawString(font, clear, sx + sw - 10 - font.width(clear), sy + sh / 2 - 32, 0xFFE0E0E0, false);
-            hit(sx + sw - 14 - font.width(clear), sy + sh / 2 - 35, font.width(clear) + 8, 13, () -> {
+            int cw = Ui.smallRight(g, "Tout effacer", sx + sw - 14, sy + sh / 2 - 31, 0xFFF0F0F2);
+            hit(sx + sw - 20 - cw, sy + sh / 2 - 35, cw + 12, 14, () -> {
                 for (LockNotif n : lockNotifs()) dismiss(n.key());
             });
         }
@@ -632,47 +631,31 @@ public class PhoneScreen extends Screen {
         for (var en : com.minephone.client.BackgroundMedia.all().entrySet()) {
             var e = en.getValue();
             String key = en.getKey();
-            int mx0 = sx + 8, mw = sw - 16, my0 = sy + 48 + (int) (9 * Math.max(2.5f, sw / 45f)) + 8, mh = 46; // sous la grande heure
+            int mx0 = sx + 8, mw = sw - 16, my0 = sy + 48 + (int) (9 * Math.max(2.5f, sw / 37f)) + 2, mh = 42; // sous la grande heure
             Ui.roundRect(g, mx0, my0, mw, mh, 10, 0xD0303035);
             Apps.drawIcon(g, e.app, mx0 + 6, my0 + 6, 16);
             String t = e.title.isEmpty() ? "Lecture en cours" : e.title;
             g.drawString(font, Ui.clip(font, t, mw - 34), mx0 + 28, my0 + 6, 0xFFFFFFFF, false);
             Ui.scaled(g, Ui.clip(font, e.artist, (int) ((mw - 34) / 0.75f)), mx0 + 28, my0 + 16, 0.75f, 0xFFB0B0B8, false);
-            int cy = my0 + 34, cx = mx0 + mw / 2;
-            // précédent
-            g.fill(cx - 42, cy - 4, cx - 40, cy + 4, 0xFFFFFFFF);
-            for (int i = 0; i < 5; i++) g.fill(cx - 39 + i, cy - i + 0, cx - 38 + i, cy + i + 1, 0xFFFFFFFF);
-            // lecture / pause
-            if (e.paused) for (int i = 0; i < 6; i++) g.fill(cx - 3 + i, cy - 6 + i, cx - 2 + i, cy + 7 - i, 0xFFFFFFFF);
-            else {
-                g.fill(cx - 4, cy - 5, cx - 1, cy + 6, 0xFFFFFFFF);
-                g.fill(cx + 2, cy - 5, cx + 5, cy + 6, 0xFFFFFFFF);
-            }
-            // suivant
-            for (int i = 0; i < 5; i++) g.fill(cx + 34 + i, cy - 4 + i, cx + 35 + i, cy + 5 - i, 0xFFFFFFFF);
-            g.fill(cx + 40, cy - 4, cx + 42, cy + 5, 0xFFFFFFFF);
+            int cy = my0 + 32, cx = mx0 + mw / 2;
+            Icons.draw(g, "prev", cx - 40, cy, 12, 0xFFFFFFFF);
+            Icons.draw(g, e.paused ? "play" : "pause", cx, cy, 14, 0xFFFFFFFF);
+            Icons.draw(g, "next", cx + 40, cy, 12, 0xFFFFFFFF);
             hit(cx - 50, cy - 9, 20, 18, () -> com.minephone.client.BackgroundMedia.prev(key));
             hit(cx - 10, cy - 9, 20, 18, () -> com.minephone.client.BackgroundMedia.togglePause(key));
             hit(cx + 30, cy - 9, 20, 18, () -> com.minephone.client.BackgroundMedia.next(key));
-            hit(mx0, my0, mw, 26, () -> {});
+            hit(mx0, my0, mw, 22, () -> {});
             break;
         }
         // Gauche : appareil photo (code demandé s'il est activé). Droite : lampe torche.
         int ly = sy + sh - 28, lxl = sx + 26, lxr = sx + sw - 26;
         Ui.circle(g, lxl, ly, 12, 0x80303035);
         Ui.circle(g, lxr, ly, 12, ClientPhone.torch ? 0xFFF2F2F7 : 0x80303035);
-        // appareil photo
-        g.fill(lxl - 6, ly - 3, lxl + 6, ly + 5, 0xFFFFFFFF);
-        g.fill(lxl - 2, ly - 5, lxl + 3, ly - 3, 0xFFFFFFFF);
-        Ui.circle(g, lxl, ly + 1, 3, 0xFF303035);
-        Ui.circle(g, lxl, ly + 1, 1, 0xFFFFFFFF);
-        // lampe torche
-        int tc = ClientPhone.torch ? 0xFF1C1C1E : 0xFFFFFFFF;
-        g.fill(lxr - 4, ly - 7, lxr + 4, ly - 3, tc);
-        g.fill(lxr - 2, ly - 3, lxr + 2, ly + 7, tc);
-        g.fill(lxr - 1, ly - 1, lxr + 1, ly + 2, ClientPhone.torch ? 0xFFFFD60A : 0xFF303035);
-        Ui.centered(g, (System.currentTimeMillis() / 600) % 2 == 0 ? "Clique pour déverrouiller" : "", lx, sy + sh - 14, 0xFFE0E0E0);
-        g.fill(sx + sw / 3, sy + sh - 5, sx + sw * 2 / 3, sy + sh - 3, 0xFFFFFFFF);
+        Icons.draw(g, "camera", lxl, ly, 13, 0xFFFFFFFF);
+        Icons.draw(g, "torch", lxr, ly, 13, ClientPhone.torch ? 0xFF1C1C1E : 0xFFFFFFFF);
+        float pulse = 0.65f + 0.35f * (float) Math.sin(System.currentTimeMillis() / 500.0);
+        Ui.fit(g, "Clique pour ouvrir", lx, ly - 3, sw - 84, 0.75f, Ui.alpha(0xFFFFFFFF, pulse), true);
+        homeBar(g, 0xFFFFFFFF);
         hit(lxl - 14, ly - 14, 28, 28, () -> {
             pendingApp = "camera";
             pendingArg = "";
@@ -686,6 +669,20 @@ public class PhoneScreen extends Screen {
             playClick();
             ClientPhone.send("torch");
         });
+    }
+
+    private void homeBar(GuiGraphics g, int c) {
+        Ui.round(g, sx + sw / 3f, sy + sh - 5, sw / 3f, 2, 1, c, c);
+    }
+
+    /** Carte de notification (écran verrouillé, ouvert ou vu dans la main). */
+    public static void notifCard(GuiGraphics g, LockNotif n, int x, int y, int w) {
+        var font = Ui.font();
+        Ui.roundRect(g, x, y, w, 28, 9, 0xD8303035);
+        Apps.drawIcon(g, n.app(), x + 5, y + 5, 18);
+        int dw = Ui.smallRight(g, Ui.when(n.ts()), x + w - 7, y + 6, 0xFFA8A8AE);
+        g.drawString(font, Ui.cut(font, n.title(), w - 38 - dw), x + 28, y + 5, 0xFFFFFFFF, false);
+        Ui.small(g, n.text(), x + 28, y + 16, w - 35, 0xFFD6D6DA);
     }
 
     // ---------- Notifications de l'écran verrouillé ----------
@@ -798,7 +795,7 @@ public class PhoneScreen extends Screen {
                 Ui.circle(g, bx + bs / 2, by + bs / 2, bs / 2, 0x50FFFFFF);
                 Ui.scaled(g, k, bx + bs / 2f, by + bs / 2f - 7, 1.4f, 0xFFFFFFFF, true);
                 Ui.scaled(g, letters[i], bx + bs / 2f, by + bs / 2f + 5, 0.5f, 0xFFFFFFFF, true);
-            } else Ui.centered(g, k, bx + bs / 2, by + bs / 2 - 4, 0xFFFFFFFF);
+            } else Icons.draw(g, "backspace", bx + bs / 2f, by + bs / 2f, 16, 0xFFFFFFFF);
             hit(bx, by, bs, bs, () -> pinKey(k));
         }
         String skip = code ? "" : "Ignorer";
@@ -918,7 +915,8 @@ public class PhoneScreen extends Screen {
         int wy = sy + App.TOP + 6, wh = Math.max(icon + 18, 52);
         int dh = icon + 14, dy = sy + sh - dh - 10;
         boolean media = com.minephone.client.BackgroundMedia.playing();
-        int gridBottom = dy - (media ? 34 : 4) - 10;
+        // La grille ne dépend jamais du lecteur : sinon les icônes changeraient de page dès qu'on met de la musique.
+        int gridBottom = dy - 14;
         homeRowH = icon + 16;
         homeGridTop0 = wy + wh + 10;
         homeGridTopN = sy + App.TOP + 8;
@@ -966,7 +964,7 @@ public class PhoneScreen extends Screen {
         popClip(g);
         // Points de pagination
         if (pages > 1) {
-            int py = gridBottom + 6, tot = pages * 8;
+            int py = media ? dy - 26 : gridBottom + 7, tot = pages * 8;
             for (int i = 0; i < pages; i++)
                 Ui.circle(g, sx + sw / 2 - tot / 2 + i * 8 + 4, py, 2, i == homePage ? 0xFFFFFFFF : 0x70FFFFFF);
         }
@@ -978,8 +976,8 @@ public class PhoneScreen extends Screen {
             g.pose().popPose();
         }
         if (editing) {
-            Ui.roundRect(g, sx + sw - 46, sy + App.TOP + 1, 40, 12, 6, 0xC0FFFFFF);
-            Ui.centered(g, "OK", sx + sw - 26, sy + App.TOP + 3, 0xFF000000);
+            Ui.roundRect(g, sx + sw - 46, sy + App.TOP + 1, 40, 13, 6, 0xF0FFFFFF);
+            Ui.centered(g, "OK", sx + sw - 26, sy + App.TOP + 4, 0xFF000000);
             hit(sx + sw - 46, sy + App.TOP, 40, 14, () -> editing = false);
         }
         // Dock
@@ -988,19 +986,19 @@ public class PhoneScreen extends Screen {
             var entry = com.minephone.client.BackgroundMedia.all().entrySet().iterator().next();
             String key = entry.getKey();
             var e = entry.getValue();
-            int my = dy - 30;
-            Ui.roundRect(g, sx + 6, my, sw - 12, 26, 12, 0xC0202025);
-            Apps.drawIcon(g, e.app, sx + 10, my + 4, 18);
-            g.drawString(font, Ui.clip(font, Apps.name(e.app), sw - 110), sx + 32, my + 4, 0xFFFFFFFF, false);
-            g.drawString(font, e.paused ? "En pause" : "Lecture en cours", sx + 32, my + 14, 0xFFB0B0B8, false);
-            int bx = sx + sw - 62;
-            g.drawString(font, e.paused ? "▶" : "❚❚", bx, my + 9, 0xFFFFFFFF, false);
-            hit(bx - 4, my, 16, 26, () -> com.minephone.client.BackgroundMedia.togglePause(key));
-            g.drawString(font, "⏭", bx + 18, my + 9, 0xFFFFFFFF, false);
-            hit(bx + 14, my, 16, 26, () -> com.minephone.client.BackgroundMedia.next(key));
-            g.drawString(font, "✕", bx + 36, my + 9, 0xFFFFFFFF, false);
-            hit(bx + 32, my, 18, 26, () -> com.minephone.client.BackgroundMedia.stop(key));
-            hit(sx + 6, my, sw - 80, 26, () -> launch(e.app, ""));
+            int my = dy - 22;
+            Ui.roundRect(g, sx + 6, my, sw - 12, 20, 10, 0xE0202025);
+            Apps.drawIcon(g, e.app, sx + 10, my + 3, 14);
+            String t = e.title.isEmpty() ? Apps.name(e.app) : e.title;
+            Ui.scaled(g, Ui.clip(font, t, (int) ((sw - 90) / Ui.snap(g, Ui.SMALL))), sx + 28, my + 7, Ui.SMALL, 0xFFFFFFFF, false);
+            int bx = sx + sw - 56;
+            Icons.draw(g, e.paused ? "play" : "pause", bx + 6, my + 10, 11, 0xFFFFFFFF);
+            hit(bx - 2, my, 16, 20, () -> com.minephone.client.BackgroundMedia.togglePause(key));
+            Icons.draw(g, "next", bx + 23, my + 10, 11, 0xFFFFFFFF);
+            hit(bx + 15, my, 16, 20, () -> com.minephone.client.BackgroundMedia.next(key));
+            Icons.draw(g, "close", bx + 40, my + 10, 9, 0xFFC8C8D0);
+            hit(bx + 32, my, 18, 20, () -> com.minephone.client.BackgroundMedia.stop(key));
+            hit(sx + 6, my, sw - 64, 20, () -> launch(e.app, ""));
         }
         Ui.roundRect(g, sx + 6, dy, sw - 12, dh, 16, 0x70E0E0E8);
         for (int i = 0; i < DOCK.size(); i++) {
@@ -1033,13 +1031,11 @@ public class PhoneScreen extends Screen {
             Ui.roundRect(g, sx + 8, wy, sw - 16, wh, 12, 0x80202025);
             var mc = minecraft;
             com.minephone.client.ClientWeather.Info wi = com.minephone.client.ClientWeather.current();
-            Ui.scaled(g, wi.temp() + "°", sx + 16, wy + 6, 2f, 0xFFFFFFFF, false);
-            g.drawString(font, Ui.clip(font, wi.sky(), sw / 2 - 24), sx + 16, wy + 26, 0xFFFFFFFF, false);
-            g.drawString(font, Ui.clip(font, wi.place(), sw / 2 - 24), sx + 16, wy + 36, 0xFFC8C8D0, false);
-            String day = fr.lapapeterie.temps.WorldCalendar.today(mc.level).shortText();
-            g.drawString(font, day, sx + sw - 16 - font.width(day), wy + 8, 0xFFFFFFFF, false);
-            String gt = Ui.gameTime();
-            g.drawString(font, "⌚ " + gt, sx + sw - 16 - font.width("⌚ " + gt), wy + 20, 0xFFC8C8D0, false);
+            Ui.scaled(g, wi.temp() + "°", sx + 16, wy + 7, 2f, 0xFFFFFFFF, false);
+            Ui.small(g, wi.sky(), sx + 16, wy + 28, sw - 32, 0xFFFFFFFF);
+            Ui.small(g, wi.place(), sx + 16, wy + 38, sw - 32, 0xFFC8C8D0);
+            Ui.scaled(g, Ui.gameTime(), sx + sw - 16 - font.width(Ui.gameTime()) * Ui.snap(g, 1.4f), wy + 9, 1.4f, 0xFFFFFFFF, false);
+            Ui.smallRight(g, fr.lapapeterie.temps.WorldCalendar.today(mc.level).shortText(), sx + sw - 16, wy + 28, 0xFFFFFFFF);
             if (active && !editing) hit(sx + 8, wy, sw - 16, wh, () -> {
                 if (ClientPhone.apps().contains("meteo")) launch("meteo", "");
             });
@@ -1062,14 +1058,14 @@ public class PhoneScreen extends Screen {
                 Ui.scaled(g, "Chargement…", cx + icon / 2f, cy + icon + 3, 0.7f, 0xFFDDDDE3, true);
                 continue;
             }
-            Ui.scaled(g, Ui.clip(font, Apps.name(id), (int) (cellW / 0.7f) - 2), cx + icon / 2f, cy + icon + 3, 0.7f, 0xFFFFFFFF, true);
+            Ui.fit(g, Apps.name(id), cx + icon / 2f, cy + icon + 3, cellW - 2, 0.7f, 0xFFFFFFFF, true);
             badge(g, id, cx + icon, cy);
             if (!active) continue;
             homeIconRects.add(new int[]{cx, cy, icon, icon});
             homeIconIds.add(id);
             if (editing && !sys) {
-                Ui.circle(g, cx + 2, cy + 2, 5, 0xFF8E8E93);
-                g.drawString(font, "-", cx, cy - 2, 0xFFFFFFFF, false);
+                Ui.circle(g, cx + 2, cy + 2, 5, 0xFFD8D8DC);
+                Icons.draw(g, "minus", cx + 2, cy + 2, 7, 0xFF3A3A3C);
                 hit(cx - 4, cy - 4, 12, 12, () -> {
                     List<String> l = new ArrayList<>(ClientPhone.apps());
                     l.remove(id);
@@ -1126,15 +1122,16 @@ public class PhoneScreen extends Screen {
         int n = 0;
         if (id.equals("messages")) n = MessagesUnread.count();
         else if (id.equals("minechats")) n = (int) ClientPhone.snaps.stream()
-                .filter(s -> s.getString("t").equals(ClientPhone.number) && !s.getBoolean("o")).count();
+                .filter(s -> !ClientPhone.snapKey.isEmpty() && s.getString("t").equals(ClientPhone.snapKey) && !s.getString("f").equals(ClientPhone.snapKey) && !s.getBoolean("o")).count();
         else if (id.equals("phone")) n = (int) ClientPhone.calls.stream()
                 .filter(c -> c.getString("t").equals(ClientPhone.number) && c.getString("st").equals("missed")
                         && c.getLong("ts") > ClientPhone.settings().getLong("seenCalls")).count();
         if (n <= 0) return;
         String s = n > 99 ? "99+" : String.valueOf(n);
-        int bw = Math.max(10, font.width(s) + 4);
-        Ui.roundRect(g, rx - bw / 2 - 1, ty - 4, bw, 10, 5, Ui.RED);
-        g.drawString(font, s, rx - font.width(s) / 2 - 1, ty - 3, 0xFFFFFFFF, false);
+        float bw = Math.max(10, font.width(s) * Ui.snap(g, Ui.SMALL) + 5);
+        float cx = Math.min(rx - 1, sx + sw - bw / 2 - 1);
+        Ui.round(g, cx - bw / 2, ty - 4, bw, 10, 5, Ui.RED, Ui.RED);
+        Ui.scaled(g, s, cx + 0.3f, ty - 2.5f, Ui.SMALL, 0xFFFFFFFF, true);
     }
 
     // ---------- Entrées ----------

@@ -2,6 +2,7 @@ package com.minephone.client;
 
 import com.minephone.MinePhone;
 import com.minephone.client.gui.Apps;
+import com.minephone.client.gui.Icons;
 import com.minephone.client.gui.PhoneScreen;
 import com.minephone.client.gui.Ui;
 import com.minephone.item.PhoneItem;
@@ -229,39 +230,25 @@ public final class HeldPhoneScreen {
         g.fillGradient(sx, sy, sx + sw, sy + sh / 3, 0x50000000, 0x00000000);
         var lvl = Minecraft.getInstance().level;
         int lx = sx + sw / 2;
-        // Cadenas
-        g.fill(lx - 4, sy + 14, lx + 4, sy + 20, 0xFFFFFFFF);
-        g.fill(lx - 3, sy + 10, lx - 2, sy + 14, 0xFFFFFFFF);
-        g.fill(lx + 2, sy + 10, lx + 3, sy + 14, 0xFFFFFFFF);
-        g.fill(lx - 2, sy + 9, lx + 2, sy + 10, 0xFFFFFFFF);
+        Icons.draw(g, "lock", lx, sy + 15, 11, 0xFFFFFFFF);
         String date = fr.lapapeterie.temps.WorldCalendar.today(lvl).full();
-        Ui.scaled(g, date, lx, sy + 28, 1f, 0xF0FFFFFF, true);
+        Ui.fit(g, date, lx, sy + 28, sw - 14, 1f, 0xF0FFFFFF, true);
         Ui.scaled(g, Ui.gameTime(), lx, sy + 40, 4f, 0xFFFFFFFF, true);
         // Notifications
         int ny = sy + 90;
         List<PhoneScreen.LockNotif> list = PhoneScreen.lockNotifs();
         for (int i = 0; own && i < list.size() && ny < sy + sh - 70; i++) {
             PhoneScreen.LockNotif n = list.get(i);
-            int nx = sx + 7, nw = sw - 14;
-            Ui.roundRect(g, nx, ny, nw, 30, 9, 0xC8303035);
-            Apps.drawIcon(g, n.app(), nx + 5, ny + 6, 18);
-            g.drawString(font, Ui.clip(font, n.title(), nw - 60), nx + 28, ny + 6, 0xFFFFFFFF, false);
-            String when = Ui.day(n.ts());
-            g.drawString(font, when, nx + nw - 5 - font.width(when), ny + 6, 0xFFA0A0A8, false);
-            g.drawString(font, Ui.clip(font, n.text(), nw - 34), nx + 28, ny + 17, 0xFFD8D8D8, false);
-            ny += 34;
+            PhoneScreen.notifCard(g, n, sx + 7, ny, sw - 14);
+            ny += 31;
         }
         // Lampe torche et appareil photo
         int ly = sy + sh - 30, lxl = sx + 26, lxr = sx + sw - 26;
         Ui.circle(g, lxl, ly, 12, 0x80303035);
         Ui.circle(g, lxr, ly, 12, own && ClientPhone.torch ? 0xFFF2F2F7 : 0x80303035);
-        g.fill(lxl - 6, ly - 3, lxl + 6, ly + 5, 0xFFFFFFFF);
-        g.fill(lxl - 2, ly - 5, lxl + 3, ly - 3, 0xFFFFFFFF);
-        Ui.circle(g, lxl, ly + 1, 3, 0xFF303035);
-        int tc = own && ClientPhone.torch ? 0xFF1C1C1E : 0xFFFFFFFF;
-        g.fill(lxr - 4, ly - 7, lxr + 4, ly - 3, tc);
-        g.fill(lxr - 2, ly - 3, lxr + 2, ly + 7, tc);
-        g.fill(sx + sw / 3, sy + sh - 7, sx + sw * 2 / 3, sy + sh - 5, 0xFFFFFFFF);
+        Icons.draw(g, "camera", lxl, ly, 13, 0xFFFFFFFF);
+        Icons.draw(g, "torch", lxr, ly, 13, own && ClientPhone.torch ? 0xFF1C1C1E : 0xFFFFFFFF);
+        Ui.round(g, sx + sw / 3f, sy + sh - 7, sw / 3f, 2, 1, 0xFFFFFFFF, 0xFFFFFFFF);
     }
 
     /** Dessine le téléphone puis l'écran vivant par-dessus. */

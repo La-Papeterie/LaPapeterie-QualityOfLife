@@ -59,7 +59,7 @@ public class TextField {
         os.hit(x, y, tw, h, () -> os.focused = this);
         if (emoji) {
             boolean open = os.emojiFor == this && focus;
-            g.drawString(font, "☺", x + w - 12, ty, open ? Ui.BLUE : Ui.GRAY, false);
+            Icons.draw(g, "smile", x + w - 9, y + h / 2f, 11, open ? Ui.BLUE : Ui.GRAY);
             os.hit(x + w - 14, y, 14, h, () -> {
                 os.focused = this;
                 os.emojiFor = os.emojiFor == this ? null : this;
