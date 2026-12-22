@@ -501,7 +501,7 @@ public class BankApp extends App {
         Ui.fit(g, ClientEco.iban(), x + 16, cy + 60, w - 32, Ui.SMALL, Ui.fg(), false);
         Ui.fit(g, "BIC", x + 16, cy + 76, w - 24, Ui.SMALL, Ui.sub(), false);
         Ui.text(g, "CRCFFRPPXXX", x + 16, cy + 84, Ui.fg());
-        Ui.fit(g, "Domiciliation : CréditCraft en ligne", x + 16, cy + 99, w - 24, Ui.SMALL, Ui.sub(), false);
+        Ui.fit(g, "Domiciliation : CréditCraft en ligne", x + 16, cy + 101, w - 32, Ui.SMALL, Ui.sub(), false);
         cy += 120;
         Ui.pill(g, "§lCopier l'IBAN", x + 8, cy, w - 16, 22, TEAL, 0xFFFFFFFF);
         os.hit(x + 8, cy, w - 16, 22, () -> net.minecraft.client.Minecraft.getInstance().keyboardHandler.setClipboard(ClientEco.iban()));

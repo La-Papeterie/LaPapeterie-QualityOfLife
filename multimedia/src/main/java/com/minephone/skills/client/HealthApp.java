@@ -92,7 +92,8 @@ public class HealthApp extends App {
             text(g, pct, right, ry, 0.9f, ORANGE, 1);
             bar(g, left, ry + 9.5f, right - left, v, ORANGE);
             String d = v >= 1 ? "" : full ? "À demain" : "Jour " + Math.round(day * 100) + " %";
-            text(g, d, right - width(g, pct) - 6, ry, 0.65f, full ? GREEN : Ui.sub(), 1);
+            float dayRight = right - width(g, pct) - 6;
+            if (dayRight - width(g, d) > left + width(g, ServerSkills.label(z)) + 3) text(g, d, dayRight, ry, 0.65f, full ? GREEN : Ui.sub(), 1);
             fit(g, how(z), left, ry + 14.5f, 0.65f, right - left, Ui.sub(), 0);
             ry += row;
         }

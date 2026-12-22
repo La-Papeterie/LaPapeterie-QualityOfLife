@@ -89,6 +89,8 @@ public final class Ui {
     public static float snap(GuiGraphics g, float k) {
         if (ClientPhone.flag("hdFont")) return k;
         float d = density(g), s = Math.max(1, Math.round(k * d)) / d;
+        // Petite fenêtre (échelle 1) : sous un pixel par trait, un petit texte devient illisible. On le garde entier.
+        if (d < 1.5f && k >= 0.65f && k * d < 1) return 1 / d;
         return s >= k * 0.82f && s <= k * 1.12f ? s : k;
     }
 
