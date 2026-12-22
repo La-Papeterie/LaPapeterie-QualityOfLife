@@ -2,6 +2,7 @@ package com.cinematv.client;
 
 import com.cinematv.CinemaTV;
 import com.cinematv.block.ScreenBlockEntity;
+import com.cinematv.media.MediaNames;
 
 import java.io.InputStream;
 import java.net.URLDecoder;
@@ -55,15 +56,16 @@ public final class TvOs {
         }
     }
 
-    /** Vidéos de la médiathèque : [{n: fichier, t: titre, u: fichier en cache ou ""}]. */
+    /** Vidéos de la médiathèque : [{n: fichier, t: titre, s: série, e: saison, u: fichier en cache ou ""}]. */
     private static String videosJson() {
         StringBuilder b = new StringBuilder("[");
         for (MediaCache.Item it : MediaCache.get().list()) {
             String n = it.name();
-            if (!n.toLowerCase(Locale.ROOT).matches(".*[.](webm|mp4|mkv|mov)$")) continue;
+            if (!MediaNames.video(n)) continue;
             String uri = MediaCache.get().cachedUri(n);
             if (b.length() > 1) b.append(',');
-            b.append("{\"n\":").append(js(n)).append(",\"t\":").append(js(n.replaceAll("[.][^.]+$", "").replace('_', ' ')))
+            b.append("{\"n\":").append(js(n)).append(",\"t\":").append(js(MediaNames.title(n)))
+                    .append(",\"s\":").append(js(MediaNames.series(n))).append(",\"e\":").append(js(MediaNames.season(n)))
                     .append(",\"u\":").append(js(uri == null ? "" : uri)).append('}');
         }
         return b.append(']').toString();

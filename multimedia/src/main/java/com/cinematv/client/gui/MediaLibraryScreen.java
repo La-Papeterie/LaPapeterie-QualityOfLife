@@ -32,7 +32,7 @@ public class MediaLibraryScreen extends Screen {
     private static String icon(String name) {
         String n = name.toLowerCase(Locale.ROOT);
         if (n.matches(".*\\.(png|jpe?g|gif|webp|bmp)$")) return "🖼";
-        if (n.matches(".*\\.(webm|mp4|mkv|mov)$")) return "🎬";
+        if (com.cinematv.media.MediaNames.video(n)) return "🎬";
         return "♪";
     }
 

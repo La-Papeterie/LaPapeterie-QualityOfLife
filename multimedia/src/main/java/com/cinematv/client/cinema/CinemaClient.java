@@ -365,7 +365,7 @@ public final class CinemaClient {
     }
 
     public static String title(String file) {
-        return file.replaceAll("[.][^.]+$", "").replace('_', ' ');
+        return com.cinematv.media.MediaNames.label(file);
     }
 
     public static String roomName(ClubDeviceBlockEntity pc) {

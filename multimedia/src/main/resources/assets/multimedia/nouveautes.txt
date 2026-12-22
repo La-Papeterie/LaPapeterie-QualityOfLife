@@ -1,4 +1,3 @@
-- Nouvelle appli Mineciné : choisis un cinéma, une séance et tes places, paie, et garde tes billets sur toi.
-- MineBusiness : une entreprise a maintenant un type (Cinéma, Boîte de nuit ou Autre), qui ouvre le logiciel de gestion. Pour une entreprise déjà créée, choisis-le une fois dans l'appli. L'onglet Ventes montre toutes les ventes.
-- Télés et écrans : image plus nette et plus fluide, et chacun lit la vidéo chez lui.
-- FaceTime : image plus nette et plus fluide. Tu peux fermer l'écran du téléphone et le garder en main pendant l'appel.
+- Papeflix : les films et les séries sont rangés, avec une rangée par série et les épisodes dans l'ordre.
+- Les vidéos du serveur se téléchargent en arrière-plan dès la connexion, pour démarrer sans attendre.
+- Ordinateur de gestion : il ne plante plus à l'ouverture, et tous les films et épisodes de Papeflix peuvent y être lancés ou programmés.

@@ -12,7 +12,7 @@ public final class MediaInfo {
     public static long durationMs(Path file) {
         String n = file.getFileName().toString().toLowerCase(Locale.ROOT);
         try (RandomAccessFile f = new RandomAccessFile(file.toFile(), "r")) {
-            long ms = n.endsWith(".mp4") || n.endsWith(".mov") ? mp4(f, 0, f.length())
+            long ms = n.endsWith(".mp4") || n.endsWith(".m4v") || n.endsWith(".mov") ? mp4(f, 0, f.length())
                     : n.endsWith(".webm") || n.endsWith(".mkv") ? matroska(f) : -1;
             return ms > 0 && ms < 24 * 3600_000L ? ms : -1;
         } catch (IOException | RuntimeException e) {
@@ -22,6 +22,7 @@ public final class MediaInfo {
 
     /** Boîtes MP4 : moov (au début ou à la fin du fichier) puis mvhd (échelle et durée). */
     private static long mp4(RandomAccessFile f, long from, long to) throws IOException {
+        long unit = 0;
         for (long p = from; p + 8 <= to; ) {
             f.seek(p);
             long size = f.readInt() & 0xFFFFFFFFL;
@@ -37,17 +38,27 @@ public final class MediaInfo {
                 int version = f.readByte();
                 f.skipBytes(3 + (version == 1 ? 16 : 8));
                 long scale = f.readInt() & 0xFFFFFFFFL, dur = version == 1 ? f.readLong() : f.readInt() & 0xFFFFFFFFL;
-                return scale == 0 ? -1 : (long) (dur * 1000.0 / scale);
+                if (scale > 0 && dur > 0 && dur != 0xFFFFFFFFL) return (long) (dur * 1000.0 / scale);
+                unit = scale; // MP4 découpé en fragments : la durée est plus loin, dans mvex/mehd
+            }
+            if (type == 0x6D766578 && unit > 0) { // mvex
+                f.seek(p + head + 4);
+                if (f.readInt() == 0x6D656864) { // mehd
+                    int version = f.readByte();
+                    f.skipBytes(3);
+                    return (long) ((version == 1 ? f.readLong() : f.readInt() & 0xFFFFFFFFL) * 1000.0 / unit);
+                }
             }
             p += size;
         }
         return -1;
     }
 
-    /** Éléments EBML : Segment (0x18538067) > Info (0x1549A966) > TimecodeScale et Duration. */
+    /** Éléments EBML : Segment (0x18538067) > Info (0x1549A966) > TimecodeScale et Duration ; sinon l'heure du dernier bloc. */
     private static long matroska(RandomAccessFile f) throws IOException {
         long end = f.length(), scale = 1_000_000;
         double dur = -1;
+        long last = -1;
         for (long p = 0; p < end; ) {
             f.seek(p);
             int id = (int) vint(f, true);
@@ -69,12 +80,16 @@ public final class MediaInfo {
                     } else if (k == 0x4489) dur = s == 4 ? f.readFloat() : f.readDouble();
                     q = d + s;
                 }
-                return dur <= 0 ? -1 : (long) (dur * scale / 1_000_000);
+                if (dur > 0) return (long) (dur * scale / 1_000_000);
             }
-            if (size < 0) return -1; // taille inconnue (flux en direct)
+            if (id == 0x1F43B675 && (int) vint(f, true) == 0xE7) { // Cluster : son heure est écrite en premier
+                last = 0;
+                for (int i = (int) vint(f, false); i > 0; i--) last = last << 8 | f.readUnsignedByte();
+            }
+            if (size < 0) break; // taille inconnue (flux en direct)
             p = data + size;
         }
-        return -1;
+        return last <= 0 ? -1 : last * scale / 1_000_000 + 1000;
     }
 
     /** Entier EBML de longueur variable ; {@code keep} garde le bit de longueur (identifiants). -1 = taille inconnue. */

@@ -9,7 +9,7 @@
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-DBD0B4)
 ![Java](https://img.shields.io/badge/Java-17-007396)
-![Version](https://img.shields.io/badge/version-1.4.0-6C5CE7)
+![Version](https://img.shields.io/badge/version-1.4.1-6C5CE7)
 ![Licence](https://img.shields.io/badge/licence-All%20Rights%20Reserved-lightgrey)
 
 </div>
@@ -168,7 +168,7 @@ Les enceintes de club (boomer et tweeter) ont leurs propres textures `speaker_co
 #### 📺 Écrans, TV et médias
 - **SmartScreen** (écrans de cinéma et télévisions, multi-blocs) avec **OS intégré, applis et navigateur web** (navigateur Chromium du joueur : Chrome, Edge, Brave, Opera, Vivaldi…) : télécommande, réglages d'image et de son, sortie audio vers les enceintes.
 - **Screen (vidéo DJ)** : écran vidéo pouvant afficher le flux vidéo lié à une platine DJ.
-- **Médiathèque du monde** : import et partage d'images, de vidéos et de fichiers audio compatibles (stockés dans `cinematv_media` dans le dossier du monde).
+- **Médiathèque du monde** : import et partage d'images, de vidéos et de fichiers audio compatibles (stockés dans `cinematv_media` dans le dossier du monde). Papeflix range tout seul `cinematv_media/papeflix/films/Titre.mp4` et `cinematv_media/papeflix/series/NomDeLaSerie/episode1.mp4` (dossier de saison possible). Les vidéos se téléchargent en arrière-plan dès la connexion (`prechargerVideos` dans `cinematv-client.properties`).
 - **Radio** et choix des sons diffusés par les enceintes.
 - Seul le son des écrans CinemaTV passe par les enceintes : le son des navigateurs des autres mods (téléphone MinePhone, YouTube…) n'est ni capturé ni coupé.
 - Le son du club (enceintes, tables DJ, écrans) peut être enregistré dans les vidéos de MinePhone.

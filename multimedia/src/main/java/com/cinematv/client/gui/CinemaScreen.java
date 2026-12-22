@@ -12,6 +12,7 @@ import com.cinematv.cinema.CinemaServer;
 import com.cinematv.client.BrowserTexture;
 import com.cinematv.client.MediaCache;
 import com.cinematv.client.cinema.CinemaClient;
+import com.cinematv.media.MediaNames;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -80,8 +81,9 @@ public class CinemaScreen extends Screen {
             MediaCache.get().refresh();
             com.minephone.client.ClientBiz.request();
             List<ClubDeviceBlockEntity> rooms = rooms();
-            if (rooms.isEmpty() && !general) ask("hello");
-            else if (rooms.stream().noneMatch(c -> c.getBlockPos().equals(room))) room = rooms.get(0).getBlockPos();
+            if (rooms.isEmpty()) { // PC de gestion sans aucune salle autour : rien à choisir
+                if (!general) ask("hello");
+            } else if (rooms.stream().noneMatch(c -> c.getBlockPos().equals(room))) room = rooms.get(0).getBlockPos();
         }
         open();
         if (browser == null)
@@ -174,11 +176,14 @@ public class CinemaScreen extends Screen {
 
         JsonArray lib = new JsonArray();
         for (MediaCache.Item i : MediaCache.get().list()) {
-            if (!i.name().toLowerCase(Locale.ROOT).matches(".*[.](webm|mp4|mkv|mov)$")) continue;
+            if (!MediaNames.video(i.name())) continue;
             JsonObject o = new JsonObject();
             String uri = MediaCache.get().cachedUri(i.name());
             o.addProperty("f", i.name());
+            String series = MediaNames.series(i.name()), season = MediaNames.season(i.name());
             o.addProperty("n", CinemaClient.title(i.name()));
+            o.addProperty("e", MediaNames.title(i.name())); // titre court, sous le nom de son groupe
+            o.addProperty("g", series.isEmpty() ? "Films" : series + (season.isEmpty() ? "" : " · " + season));
             o.addProperty("d", i.dur());
             o.addProperty("s", i.size());
             o.addProperty("u", uri == null ? "" : uri);

@@ -40,6 +40,12 @@ public final class MediaCache {
     private final Set<String> downloading = ConcurrentHashMap.newKeySet();
     private final Map<String, Long> progress = new ConcurrentHashMap<>();
 
+    /** Place à laisser libre sur le disque du joueur (octets). */
+    private static final long DISK_SPARE = 5L << 30;
+    /** Vidéo en cours de préparation en arrière-plan, ou null. */
+    private String background;
+    private int ticks;
+
     // Import en cours
     private Path uploadFile;
     private String uploadName;
@@ -57,11 +63,50 @@ public final class MediaCache {
         return !list.isEmpty();
     }
 
-    /** Lance le téléchargement s'il n'est ni fini ni en cours. Un seul fichier à la fois : renvoie faux s'il faut attendre. */
+    /** Lance le téléchargement s'il n'est ni fini ni en cours. Un seul fichier attendu à la fois : renvoie faux s'il faut patienter. */
     public boolean prefetch(String name) {
         if (cachedUri(name) != null) return true;
-        if (downloading.isEmpty()) localUrl(name);
+        if (name.equals(background) || downloading.isEmpty() || downloading.size() == 1 && background != null) request(name, false);
         return false;
+    }
+
+    private static String part(String name, long size) {
+        return name + "." + size + ".part"; // la taille évite de reprendre un fichier remplacé depuis
+    }
+
+    /** Demande un fichier au serveur, à partir de ce qu'on en a déjà. Déjà en cours en arrière-plan : il passe devant. */
+    private void request(String name, boolean back) {
+        if (!downloading.add(name)) {
+            if (!back && name.equals(background)) {
+                background = null;
+                ModNetwork.CHANNEL.sendToServer(MediaPacket.simple(MediaPacket.URGENT, name));
+            }
+            return;
+        }
+        long size = sizeOf(name), have = 0;
+        try {
+            Path f = dir().resolve(part(name, size));
+            have = Files.isRegularFile(f) ? Files.size(f) : 0;
+            if (have >= size) have = 0;
+        } catch (IOException ignored) {
+            // illisible : on repart du début
+        }
+        if (back) background = name;
+        ModNetwork.CHANNEL.sendToServer(new MediaPacket(MediaPacket.DOWNLOAD_REQ, name, have, size, new byte[back ? 1 : 0]));
+    }
+
+    /** Dès la connexion : prépare une par une les vidéos du serveur, les plus légères d'abord. */
+    private void preload() {
+        if (ticks++ % 6000 == 20) refresh(); // à l'arrivée, puis toutes les 5 minutes : des vidéos ont pu être ajoutées
+        if (ticks % 40 != 0 || !downloading.isEmpty() || !listed() || !com.cinematv.ClientConfig.PRELOAD.get()) return;
+        try {
+            long room = Files.getFileStore(dir()).getUsableSpace() - DISK_SPARE;
+            list.stream().filter(i -> com.cinematv.media.MediaNames.video(i.name))
+                    .filter(i -> i.size <= room && cachedUri(i.name) == null)
+                    .min(java.util.Comparator.comparingLong(Item::size)).ifPresent(i -> request(i.name, true));
+        } catch (IOException e) {
+            CinemaTV.LOGGER.warn("Cache média : {}", e.toString());
+        }
     }
 
     public void refresh() {
@@ -101,7 +146,7 @@ public final class MediaCache {
             Path f = dir().resolve(name);
             long expected = sizeOf(name);
             if (Files.isRegularFile(f) && (expected < 0 || Files.size(f) == expected)) return f.toUri().toString();
-            if (downloading.add(name)) ModNetwork.CHANNEL.sendToServer(MediaPacket.simple(MediaPacket.DOWNLOAD_REQ, name));
+            request(name, false);
         } catch (IOException e) {
             CinemaTV.LOGGER.warn("Cache média : {}", e.toString());
         }
@@ -124,13 +169,16 @@ public final class MediaCache {
                 List<Item> out = new ArrayList<>();
                 for (String line : new String(p.data(), StandardCharsets.UTF_8).split("\n")) {
                     String[] c = line.split("\t");
-                    if (c.length < 3) continue;
+                    if (c.length < 3 || !c[0].equals(com.cinematv.media.MediaStore.clean(c[0]))) continue; // jamais hors du cache
                     try {
                         out.add(new Item(c[0], Long.parseLong(c[1]), Long.parseLong(c[2].trim())));
                     } catch (NumberFormatException ignored) {
                     }
                 }
+                out.sort(java.util.Comparator.comparing(Item::name, com.cinematv.media.MediaNames.ORDER));
                 list = List.copyOf(out);
+                downloading.removeIf(n -> sizeOf(n) < 0); // supprimée du serveur entre-temps
+                if (background != null && !downloading.contains(background)) background = null;
             }
             case MediaPacket.INFO -> {
                 lastInfo = p.name();
@@ -143,10 +191,13 @@ public final class MediaCache {
     }
 
     private void chunk(MediaPacket p) {
+        if (!p.name().equals(com.cinematv.media.MediaStore.clean(p.name()))) return;
         try {
-            Path part = dir().resolve(p.name() + ".part");
+            Path part = dir().resolve(part(p.name(), p.total()));
+            Files.createDirectories(part.getParent());
             try (RandomAccessFile raf = new RandomAccessFile(part.toFile(), "rw")) {
                 if (p.offset() == 0) raf.setLength(0);
+                if (p.offset() > raf.length()) return; // reste d'un envoi abandonné : il laisserait un trou
                 raf.seek(p.offset());
                 raf.write(p.data());
             }
@@ -157,11 +208,13 @@ public final class MediaCache {
                 Files.move(part, dir().resolve(p.name()), StandardCopyOption.REPLACE_EXISTING);
                 downloading.remove(p.name());
                 progress.remove(p.name());
+                if (p.name().equals(background)) background = null;
                 BrowserManager.get().reloadMedia(p.name());
             }
         } catch (IOException e) {
             CinemaTV.LOGGER.warn("Cache média : {}", e.toString());
             downloading.remove(p.name());
+            if (p.name().equals(background)) background = null;
         }
     }
 
@@ -201,8 +254,13 @@ public final class MediaCache {
             uploadFile = null;
             uploadQueue.clear();
             downloading.clear(); // un téléchargement coupé par une déconnexion doit pouvoir repartir
+            progress.clear();
+            background = null;
+            list = List.of(); // celle d'un autre serveur
+            ticks = 0;
             return;
         }
+        if (Minecraft.getInstance().player != null) preload();
         if (uploadFile == null) {
             Path next = uploadQueue.poll();
             if (next == null) return;

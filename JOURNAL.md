@@ -2,6 +2,17 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 22/12/2026 - Version 2.3.1 (Bready, avec Claude) : crash du PC de gestion, dossiers Papeflix, vidéos préchargées
+
+- Multimédia 1.4.1.
+- **Crash** : `CinemaScreen.init` prenait la première salle d'une liste vide quand on ouvrait le PC de gestion sans salle de cinéma autour.
+- **Dossiers** (`MediaNames`) : `cinematv_media/papeflix/films/Titre.mp4` et `papeflix/series/NomDeLaSerie/[Saison/]episode1.mp4`, créés au démarrage du serveur. Le nom d'un média est maintenant son chemin depuis `cinematv_media` : `MediaStore.clean` nettoie chaque dossier et refuse tout nom qui commence par un point. Les fichiers posés à la racine restent des films.
+- Papeflix (télés et écrans) : Films, Séries, une rangée par série et par saison. PC de gestion : vidéos groupées de la même façon.
+- **Préchargement** (`MediaCache.preload`) : toutes les vidéos dès la connexion, une par une, les plus légères d'abord. 1,2 Mo/s par joueur et 4,8 Mo/s pour le serveur ; ce que le joueur attend passe devant. Reprise d'un téléchargement coupé (`.part` nommé avec la taille). 5 Go restent libres sur le disque. Réglage joueur `prechargerVideos`.
+- Durée lue aussi dans les MP4 en fragments et les WebM sans durée ; extension `.m4v` acceptée.
+- Serveur et joueurs doivent passer à la 2.3.1 en même temps.
+- Noms, chemins piégés, durées et pages vérifiés hors jeu. Téléchargement et écran Papeflix **non testés en jeu**.
+
 ## 22/12/2026 - Version 2.3.0 (Bready, avec Claude) : cinéma, vidéo 4K et corps articulé
 
 - Multimédia 1.4.0, PersoManager 1.14.0, Économie 1.6.6. Contient la 2.2.6 (écran titre).

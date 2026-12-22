@@ -105,7 +105,7 @@ var APPS=[
  {n:"Dailymotion",c:"linear-gradient(135deg,#0a6cff,#003c8f)",bg:"radial-gradient(circle at 30% 40%,#10306a,#070a14 70%)",d:"Vidéos et actualités",url:"https://www.dailymotion.com"},
  {n:"Internet",c:"linear-gradient(135deg,#2bb673,#0d5c37)",bg:"radial-gradient(circle at 30% 40%,#0f4a30,#070a14 70%)",d:"Naviguer sur le web",url:"https://www.google.com"}
 ];
-var zone="nav",ti=0,TABS=["Accueil","Films","Séries"],SER=new RegExp("S[0-9]+ ?E[0-9]+|saison|episode|épisode","i");
+var zone="nav",ti=0,TABS=["Accueil","Films","Séries"];
 var view="",hf=0,videos=[],rows=[],r=0,c=0,ctx=null;
 function $(s){return document.querySelector(s)}
 function show(v){
@@ -139,11 +139,14 @@ function tile(v){var d=document.createElement("div");d.className="tile";var hh=0
   if(v.u){var m=document.createElement("video");m.muted=true;m.preload="metadata";m.src=v.u+"#t=12";d.appendChild(m)}
   var t=document.createElement("div");t.className="t";t.textContent=v.t;d.appendChild(t);return d}
 function renderPf(){
-  var list=videos.filter(function(v){return ti==0||(ti==2)==SER.test(v.t)});
+  var movies=videos.filter(function(v){return !v.s}),shows={};
+  videos.forEach(function(v){if(v.s){var k=v.s+(v.e?" · "+v.e:"");(shows[k]=shows[k]||[]).push(v)}});
+  var list=ti==1?movies:ti==2?videos.filter(function(v){return v.s}):videos;
   document.querySelectorAll("#pf .ni").forEach(function(n,i){n.classList.toggle("on",i==ti);n.classList.toggle("f",zone=="nav"&&i==ti)});
   var pf=$("#pf");pf.classList.toggle("empty",list.length==0);if(!list.length){zone="nav";rows=[];return}
-  var recent=list.slice().reverse(),all=list.slice().sort(function(a,b){return a.t.localeCompare(b.t)});
-  rows=[{h:"Ajouts récents",v:recent},{h:"Tous les titres",v:all}];
+  // les films, puis une rangée par série (et par saison), épisodes dans l'ordre
+  rows=[];if(ti!=2&&movies.length)rows.push({h:"Films",v:movies});
+  if(ti!=1)Object.keys(shows).forEach(function(k){rows.push({h:k,v:shows[k]})});
   var box=$("#pf .rows");box.innerHTML="";
   rows.forEach(function(row,ri){var e=document.createElement("div");e.className="row";e.innerHTML="<h2></h2><div class=strip></div>";
     e.querySelector("h2").textContent=row.h;row.v.forEach(function(v){e.querySelector(".strip").appendChild(tile(v))});box.appendChild(e)});
@@ -157,7 +160,7 @@ function focusPf(force){
     var strip=re.querySelector(".strip"),k=ri==r?c:0;strip.style.transform="translateX("+(-Math.max(0,k-3)*398)+"px)"});
   var cur=rowEls[r].querySelectorAll(".tile")[c];if(zone=="rows")cur.classList.add("f");
   $("#pf .rows").style.transform="translateY("+(-r*290)+"px)";
-  var v=rows[r].v[c];$("#pf .info h1").textContent=v.t;
+  var v=rows[r].v[c];$("#pf .info .tag").textContent=v.s?"P  SÉRIE":"P  FILM";$("#pf .info h1").textContent=v.s?v.s+" · "+v.t:v.t;
   var hi=$("#pf .heroimg");if(force||hi.dataset.n!=v.n){hi.dataset.n=v.n;hi.innerHTML="";
     hi.style.background=cur.style.background;
     if(v.u){var m=document.createElement("video");m.muted=true;m.loop=true;m.autoplay=true;m.src=v.u+"#t=20";hi.appendChild(m)}}

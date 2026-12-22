@@ -73,7 +73,7 @@ public final class CinemaBook extends SavedData {
     }
 
     private static String title(String file) {
-        return file.replaceAll("[.][^.]+$", "").replace('_', ' ');
+        return com.cinematv.media.MediaNames.label(file);
     }
 
     /** « C7 » : rangée C, place 7. */
