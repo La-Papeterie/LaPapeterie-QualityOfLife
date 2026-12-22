@@ -5,7 +5,9 @@ Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de c
 ## 22/12/2026 - Multimédia (branche `multimedia`, Yahiito, avec Claude) : téléphone redessiné
 
 - **Base commune** : `App` (barre de titre, onglets, listes, boutons, écran vide, chargement), `Ui` (couleurs, tailles, texte ajusté à la place), `Icons` (pictogrammes : `phone_icons.png`, `app_icons.png` et leurs versions `_small`). Une nouvelle appli doit s'en servir au lieu de dessiner ses propres boutons ou d'écrire des symboles (‹ ✕ ⚡).
-- **Toutes les applis** y passent : accueil, verrouillage, Réglages, Store, Téléphone, Messages, Photos, MineGram, MineChats, CréditCraft, GPS, Météo, Calendrier, Santé, Safari, navigateurs et musique, Mail, Notes, Lumi, MineBusiness, MineTravail, outils et jeux. Un commit par groupe, mais les applis dépendent des commits de la base : revenir en arrière du plus récent au plus ancien.
+- **Toutes les applis** y passent : accueil, verrouillage, Réglages, Store, Téléphone, Messages, Photos, MineGram, MineChats, CréditCraft, GPS, Météo, Calendrier, Santé, Safari, navigateurs et musique, Mail, Notes, Lumi, MineBusiness, MineTravail, outils et jeux. L'appareil photo aussi (`CameraMode`).
+- **Revenir à l'ancienne version d'une seule appli** : `git checkout 06ad1dc -- <chemin de son .java>`, puis recompiler. Vérifié : les anciennes applis compilent avec la nouvelle base. Ne pas annuler un commit entier : celui de la Météo contient aussi des pictogrammes utilisés ailleurs.
+- **Échelles d'interface** : net à l'échelle 3 (écran 1080p), lisible à la 2. À la 1 (fenêtre de moins de 684 pixels de haut), les petits textes sont gardés entiers, donc plus souvent coupés.
 - **Défauts corrigés** : notes et mails longs coupés, mots ou montants qui débordent, barre du bas blanche sur blanc, champ de recherche noir dans Safari, boutons de Chrome sous la barre d'accueil, écrans vides ou en chargement sans explication.
 - Météo : prévisions gardées quelques secondes au lieu d'être recalculées à chaque image.
 - Aucun identifiant, réglage, message réseau ni donnée enregistrée n'a changé.
