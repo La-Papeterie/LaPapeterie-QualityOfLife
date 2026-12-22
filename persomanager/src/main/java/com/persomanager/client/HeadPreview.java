@@ -26,7 +26,7 @@ final class HeadPreview {
     /** @param fy hauteur regardée (0 haut de la tête, 8 menton) ; {@code close} : gros plan du visage, sans la coiffure 3D qui le cache. */
     static void render(GuiGraphics g, float cx, float cy, float size, CharacterData d, long slot, float yaw, boolean close, float fy) {
         // une texture générée par vignette (UUID fixe), régénérée seulement si l'apparence change
-        ResourceLocation tex = SkinTinter.get(new UUID(SLOTS, slot), DefaultPlayerSkin.getDefaultSkin(), d, d.female(), true);
+        ResourceLocation tex = SkinTinter.get(new UUID(SLOTS, slot), DefaultPlayerSkin.getDefaultSkin(), d, d.female(), close); // tête entière : la version simple suffit
         if (tex != null) draw(g, cx, cy, size, d, tex, yaw, close, fy);
     }
 

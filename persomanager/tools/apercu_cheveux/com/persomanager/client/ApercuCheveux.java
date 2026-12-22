@@ -116,18 +116,13 @@ public final class ApercuCheveux {
         return m;
     }
 
-    static int FINE = 2; // finesse du visage : 2 de près, 1 de loin
+    static int FINE = 2, LEVEL = 0; // finesse du visage (2 de près, 1 de loin) et version réduite affichée
     static final Map<String, BufferedImage> SKINS = new HashMap<>();
 
     /** La peau du jeu : visage et cheveux peints, puis tête en haute définition. */
     static BufferedImage skin(CharacterData d) {
         return SKINS.computeIfAbsent(d.looksKey(), k -> {
-            NativeImage img = new NativeImage(64, 64, true);
-            img.fillRect(0, 0, 64, 64, 0);
-            FaceBuilder.paint(img, d, d.skinColor);
-            BodyBase.UNDERWEAR = BodyBase.BRA = BodyBase.DEFAULT_UW;
-            BodyBase.apply(img, d.base == 1, d.female(), d.female(), d.skinColor);
-            NativeImage hd = FaceHD.upscale(img, d, d.skinColor, FINE);
+            NativeImage hd = SkinTexture.levels(SkinTinter.paint(null, d, d.female(), new BodyShape(0, 0, 0, 0, 0, 0, d.bust, d.female(), 0), FINE))[LEVEL];
             BufferedImage o = new BufferedImage(hd.getWidth(), hd.getHeight(), BufferedImage.TYPE_INT_ARGB);
             for (int y = 0; y < hd.getHeight(); y++) for (int x = 0; x < hd.getWidth(); x++) {
                 int c = hd.getPixelRGBA(x, y);

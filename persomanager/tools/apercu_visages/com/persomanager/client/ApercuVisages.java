@@ -93,12 +93,24 @@ public final class ApercuVisages {
         for (int i = 0; i < 10; i++) { CharacterData d = who("M", SKIN[i % 5], new int[]{0, 1, 10, 2, 8}[i % 5], 0x6A4A32, 0x4A7BB5); d.beard = i; d.jewel = i % 3; head(d, i < 5 ? 60 : 90, i % 5 * 300, i / 5 * 300, 300); head(d, -60, i * 150, 640, 150); }
         ApercuCheveux.save(new File(dir, "profils.png"), g -> {});
 
-        for (int fine = 1; fine <= 2; fine++) for (int pass = 0; pass < 3; pass++) {
-            ApercuCheveux.FINE = fine;
-            long t = System.nanoTime();
-            for (int i = 0; i < 120; i++) { CharacterData d = c[i % 12]; d.bodyTex = "t" + fine + pass + i; ApercuCheveux.skin(d); }
-            if (pass == 2) System.out.printf("Dessin d'une texture, finesse %d : %.2f ms%n", fine, (System.nanoTime() - t) / 120e6);
+        // ce que la carte graphique affiche selon la distance : version simple (256, 128, 64) puis fine (512, 256, 128, 64)
+        ApercuCheveux.canvas(12 * 150, 7 * 150);
+        for (int k = 0; k < 7; k++) {
+            ApercuCheveux.FINE = k < 3 ? 1 : 2; ApercuCheveux.LEVEL = k < 3 ? k : k - 3;
             ApercuCheveux.SKINS.clear();
+            for (int i = 0; i < 12; i++) { c[i].jewel = i % 8; head(c[i], i % 2 * 40, i * 150, k * 150, 150); }
+        }
+        ApercuCheveux.save(new File(dir, "distances.png"), g -> {});
+
+        BodyShape fit = new BodyShape(0.8f, 0.8f, 0.8f, 0.8f, 0.8f, 0, 0.5f, false, 0); // muscles : le cas le plus long
+        for (int fine = 1; fine <= 2; fine++) for (int pass = 0; pass < 3; pass++) {
+            long t = System.nanoTime(), max = 0;
+            for (int i = 0; i < 120; i++) {
+                long u = System.nanoTime();
+                for (com.mojang.blaze3d.platform.NativeImage n : SkinTexture.levels(SkinTinter.paint(null, c[i % 12], false, fit, fine))) n.close();
+                max = Math.max(max, System.nanoTime() - u);
+            }
+            if (pass == 2) System.out.printf("Texture complète (corps musclé, visage, versions réduites), finesse %d : %.2f ms, au pire %.2f ms%n", fine, (System.nanoTime() - t) / 120e6, max / 1e6);
         }
         System.exit(0);
     }

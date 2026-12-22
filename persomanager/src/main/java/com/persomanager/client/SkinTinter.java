@@ -31,11 +31,11 @@ public final class SkinTinter {
     /** Distance (blocs) en dessous de laquelle le visage est dessiné en fin. */
     private static final double NEAR = 16;
     private static final java.util.Set<Id> PENDING = new java.util.HashSet<>();
-    /** Un seul fil, peu prioritaire : dessiner un visage ne prend jamais sur le temps d'une image. */
+    /** Un seul fil d'arrière-plan : les changements et le passage en fin ne bloquent pas l'image (seule la toute première version simple est dessinée tout de suite). */
     private static final java.util.concurrent.Executor PAINTER = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "PersoManager-visages");
         t.setDaemon(true);
-        t.setPriority(Thread.MIN_PRIORITY + 1);
+        t.setPriority(Thread.NORM_PRIORITY - 1);
         return t;
     });
     private static long nextSweep;
@@ -127,7 +127,7 @@ public final class SkinTinter {
     }
 
     /** Dessine la texture entière ; {@code q} : finesse du visage (1 = 256x256, 2 = 512x512). Une seule à la fois, sur n'importe quel fil. */
-    private static synchronized NativeImage paint(NativeImage src, CharacterData d, boolean slim, BodyShape relief, int q) {
+    static synchronized NativeImage paint(NativeImage src, CharacterData d, boolean slim, BodyShape relief, int q) {
         NativeImage img;
         if (d.headMode == 0) {
             img = to64(src);
