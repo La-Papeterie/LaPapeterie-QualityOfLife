@@ -2,6 +2,21 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 22/12/2026 - Version 2.4.0 (Yahiito, avec Claude) : menus redessinés et onglet Nouveautés
+
+- Paquet `fr.lapapeterie.qualityoflife.client.menu`. Contient la 2.3.1 ; modules inchangés.
+- **Dessin** (`menu/ui`, sans classe de Minecraft) : lettres, coins ronds et icônes calculés à la taille exacte des pixels dans une planche de 2048 px, police Outfit (licence OFL dans le jar). Indépendant de la taille d'interface du jeu.
+- **Accueil et connexion** : l'écran d'origine reste en place et il est recouvert (`Menus`), car PersoManager y dessine le personnage. Ne pas remplacer `TitleScreen`.
+- **Échap et options** : remplacés dans `Minecraft.setScreen` (`MenuMinecraftMixin`). `EcranPause` reste un `PauseScreen`. Chaque ligne d'options pilote le vrai réglage de Minecraft (`Reglages`). Les réglages complets de Sodium, les shaders et l'écran de chaque mod gardent leur propre écran.
+- **Nouveautés** : `config/fancymenu/assets/lapapeterie/nouveautes.json`, distribué avec le modpack. Ajouter une note en haut à chaque mise à jour d'un mod.
+- **Nuanceur** `shaders/core/menu` : ceux de Minecraft jettent les pixels peu opaques, donc les bords lisses. Garder ce fichier sans accents.
+- Une erreur dans ces menus est journalisée (« Menus de La Papeterie désactivés ») et ceux de Minecraft reviennent.
+- **À installer avec la nouvelle mise en page FancyMenu** du modpack (`title_screen_layout.txt`, fond seul). Avec l'ancienne, les anciens boutons restent visibles derrière.
+- `config/lapapeterie_menu_solo.txt` (vide ou non) ajoute « Solo (test) » à l'accueil. Ne pas le distribuer.
+- Vérifier sans lancer le jeu : `tools/apercu_menu`.
+- Changement côté joueur seulement : un serveur en 2.3.1 accepte la 2.4.0.
+- Accueil, Options, Nouveautés et écran de connexion ouverts en jeu sans erreur (essai sur la base 2.2.6). **Non testé** : le menu Échap, l'arrivée en ville, le mode VR, les cartes graphiques AMD et Intel.
+
 ## 22/12/2026 - Version 2.3.1 (Bready, avec Claude) : crash du PC de gestion, dossiers Papeflix, vidéos préchargées
 
 - Multimédia 1.4.1.

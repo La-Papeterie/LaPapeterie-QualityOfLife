@@ -27,7 +27,7 @@ Un seul mod, un seul jar. Il réunit cinq mods La Papeterie, qui n'existent plus
 ## Sommaire
 
 - [Ce que contient le mod](#ce-que-contient-le-mod)
-  - [Multimédia and More](#-multimédia-and-more) · [PersoManager](#-persomanager) · [Économie](#-économie) · [Véhicules](#-véhicules) · [Temps](#%EF%B8%8F-temps)
+  - [Multimédia and More](#-multimédia-and-more) · [PersoManager](#-persomanager) · [Économie](#-économie) · [Véhicules](#-véhicules) · [Temps](#%EF%B8%8F-temps) · [Menus du jeu](#-menus-du-jeu)
 - [Ce que les modules font ensemble](#ce-que-les-modules-font-ensemble)
 - [Installation](#installation)
 - [Premiers pas](#premiers-pas)
@@ -108,6 +108,14 @@ Un seul mod, un seul jar. Il réunit cinq mods La Papeterie, qui n'existent plus
 - **Météo** prévue environ 5 jours à l'avance, selon la saison. En hiver il neige, sans que rien ne reste au sol.
 - **Calendrier du monde** utilisé par les téléphones, les amendes, les tickets et les cartes grises.
 - **Sommeil** : dormir mène au lever du soleil du jour.
+
+### ✨ Menus du jeu
+
+- **Accueil**, menu **Échap**, **options** et écrans de connexion redessinés, avec une police lisse et sans pixels.
+- **Options** réunies dans un seul écran : son, touches, langue, packs de ressources, accessibilité et réglages des mods.
+- **Nouveautés** : les notes de mise à jour de tous les mods, depuis l'accueil et le menu Échap. Elles viennent du fichier `config/fancymenu/assets/lapapeterie/nouveautes.json` du modpack : en ajouter une ne demande pas de nouvelle version du mod.
+- Les photos animées de l'accueil viennent de FancyMenu, avec la mise en page du modpack.
+- En cas d'erreur, les menus de Minecraft reviennent tout seuls.
 
 ## Ce que les modules font ensemble
 
@@ -203,6 +211,7 @@ Le détail de chaque commande est dans le guide de son module.
 | `lapapeterie_vehicules.json` | Carburants, prix, radars, montants et délais des amendes |
 | `lapapeterie-temps.json` | Durée des journées, saisons, calendrier, météo |
 | `cinematv-common.properties` | Effets de l'ivresse |
+| `fancymenu/assets/lapapeterie/nouveautes.json` | Notes affichées dans l'onglet Nouveautés (chez le joueur) |
 | `multimedia_navigateur.txt` | Chemin du navigateur, seulement s'il n'est pas trouvé tout seul |
 
 Dans le dossier du monde, à inclure dans les sauvegardes : `data/` (comptes, téléphones, amendes, immatriculations, compétences, boutiques), `minephone_photos/` (photos et vidéos), `cinematv_media/` (médiathèque) et `lapapeterie_photos/` (photos des radars). Les personnages sont enregistrés avec les joueurs, dans `playerdata/`.
