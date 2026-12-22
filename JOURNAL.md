@@ -2,6 +2,19 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 22/12/2026 - Version 2.5.0 (Bready, avec Claude) : table DJ, casque du DJ, vidéo partagée des télés, accroupi
+
+- Multimédia 1.5.0, PersoManager 1.14.1. Contient la 2.4.1.
+- **Serveur et joueurs doivent passer à la 2.5.0 en même temps** : `BroadcastChunkPacket` a un nouveau type 2 (vidéo encodée), qu'une version plus ancienne prend pour du JPEG.
+- **Table DJ** : `DjView` (dessin et gestes, sans classe de Minecraft, avec la `Toile` des menus) et `DjScreen` (lien avec le jeu). `DjWidgets` est supprimé. `Rendu`, `toile()` et `envoie()` sont devenus publics pour ça.
+- **`DeckLink`** : la page de chaque platine donne sa position 10 fois par seconde. Repères, vitesse fine et SYNC restent chez le DJ. **`Wave`** : forme d'onde en 3 bandes, BPM et place des temps ; elle se remplit pendant la lecture.
+- **Casque** (`Phones`) : préécoute avant le volume et le crossfader, dans le son du DJ seulement. Coupé à plus de 8 blocs de la table. `DjPhones` le dessine sur la tête du DJ.
+- **Table du monde** (`DjBooth`) : plateaux, potards, curseurs, voyants et petits écrans, avec les seules données déjà synchronisées.
+- **Vidéo partagée** (`web/feed.js`, `VideoFeed`, `BroadcastManager`, `cinema/relay.html`) : la page de celui qui contrôle l'écran encode en H.264 (VP8 sinon), 720p et 2,5 Mbit/s ; celle des spectateurs décode. Le JPEG ne sert plus qu'aux menus et en secours, une image par seconde.
+- **Lecture YouTube chez le spectateur** : elle ne remplace l'image partagée qu'après 15 s sans accroc, et on y renonce au premier blocage. YouTube coupe souvent la vidéo d'un joueur sans compte.
+- **PersoManager** : le haut des cuisses reste soudé au bassin (`Joints.fold`) et la semelle reste à plat. Accroupi, assis, marche et course.
+- Interface, table, casque, BPM et vidéo partagée vérifiés hors jeu. **Non testé en jeu.**
+
 ## 22/12/2026 - Version 2.4.1 (Yahiito, avec Claude) : adresse la-papeterie.fr
 
 - Le bouton « Site web » ouvre `la-papeterie.fr`.

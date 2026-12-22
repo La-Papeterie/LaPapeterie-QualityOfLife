@@ -1,41 +1,44 @@
 package com.cinematv.client.gui;
 
-import com.minephone.client.web.WebBrowser;
+import com.cinematv.CinemaTV;
 import com.cinematv.block.ClubDeviceBlockEntity;
-import com.cinematv.block.NamedDevice;
 import com.cinematv.block.ScreenBlockEntity;
 import com.cinematv.block.SoundFx;
 import com.cinematv.client.BrowserManager;
+import com.cinematv.client.DeckLink;
+import com.cinematv.client.DeckLoop;
 import com.cinematv.client.audio.AudioEngine;
+import com.cinematv.client.audio.Phones;
 import com.cinematv.client.audio.Samples;
 import com.cinematv.network.DjActionPacket;
-import com.cinematv.network.DjSendPacket;
 import com.cinematv.network.DjUpdatePacket;
 import com.cinematv.network.ModNetwork;
+import com.minephone.client.gui.SoftwareUpdate;
+import com.minephone.client.web.Web;
+import com.minephone.client.web.WebBrowser;
+import fr.lapapeterie.qualityoflife.client.menu.Rendu;
+import fr.lapapeterie.qualityoflife.client.menu.ui.Toile;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import org.lwjgl.glfw.GLFW;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 
 /**
- * Table de mixage façon contrôleur DJ : deux platines (les fenêtres de navigateur remplacent les jog wheels),
- * mixeur au centre (trim, EQ 3 bandes avec "kill", filtre, écho, réverbe, faders de voie, crossfader),
- * pads (hot cues ou sons d'ambiance), pitch, et bandeau d'effets (fumée, confettis, flammes, pyro, CO2, strobos, UV).
- * Le bouton "DECK C" de gauche remplace la platine A par la fenêtre VIDÉO (muette) envoyée aux écrans.
+ * Table DJ : relie {@link DjView} (dessin et gestes) au bloc, au serveur et aux pages web des platines.
+ * Platines A et B : musique. Platine C : vidéo muette des écrans, affichée à la place de A.
  */
-public class DjScreen extends Screen {
-    private static final String[] NAMES = {"DECK A", "DECK B", "DECK C · VIDÉO"};
-    private static final int[] COLORS = {0xFF29B6F6, 0xFFFF7043, 0xFF66BB6A};
+public class DjScreen extends Screen implements DjView.Host {
     private static final String[][] MUSIC_SITES = {
             {"YouTube", "https://www.youtube.com"}, {"Music", "https://music.youtube.com"},
             {"SoundCloud", "https://soundcloud.com"}, {"Radio", ""}};
@@ -52,64 +55,70 @@ public class DjScreen extends Screen {
             {"France Inter", "https://icecast.radiofrance.fr/franceinter-midfi.mp3"}};
     private static final int[] ECHO_TIMES = {125, 250, 375, 500, 750};
     private static final String[] ECHO_NAMES = {"1/4", "1/2", "3/4", "1", "3/2"};
-
-    private static final String MEDIA_JS = "var m=[...document.querySelectorAll('video,audio')].find(function(x){return x.duration>0;})"
-            + "||document.querySelector('video,audio');";
-    private static final String SEEK_JS = "(function(d){" + MEDIA_JS + "if(m)m.currentTime=Math.max(0,m.currentTime+d);})(%d);";
-    private static final String CUE_JS = "(function(){" + MEDIA_JS + "if(m){m.pause();m.currentTime=0;}})();";
-    private static final String HOTCUE_SET_JS = "(function(i){" + MEDIA_JS + "if(!m)return;window.__ctvCue=window.__ctvCue||{};"
-            + "window.__ctvCue[i]=m.currentTime;})(%d);";
-    private static final String HOTCUE_GO_JS = "(function(i){" + MEDIA_JS + "if(m&&window.__ctvCue&&window.__ctvCue[i]!=null)"
-            + "{m.currentTime=window.__ctvCue[i];m.play();}})(%d);";
+    private static final int[] FX = {DjActionPacket.SMOKE_BURST, DjActionPacket.CONFETTI, DjActionPacket.FLAMES, DjActionPacket.PYRO, DjActionPacket.CO2};
+    private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm");
 
     private final BlockPos pos;
-    private final EditBox[] urlBox = new EditBox[ClubDeviceBlockEntity.DECKS];
-    private final int[][] preview = new int[ClubDeviceBlockEntity.DECKS][4]; // x, y, w, h
-    private int activeDeck = -1;
-    /** Fenêtre agrandie (-1 = vue contrôleur). */
-    private int zoom = -1;
-    /** Platine affichée à gauche : A (0) ou C (2). */
-    private int leftDeck = 0;
-    /** Pads : true = sons d'ambiance, false = hot cues (par côté). */
-    private final boolean[] samplerMode = {false, true};
-    private final boolean[][] cueSet = new boolean[ClubDeviceBlockEntity.DECKS][4];
-    /** Menu de choix (radios / médias) ouvert pour une platine. */
-    private int radioMenu = -1;
+    private final DjView view = new DjView();
+    private final DjView.Model model = new DjView.Model();
+    private final EditBox[] search = new EditBox[ClubDeviceBlockEntity.DECKS];
     private final boolean[] deckDirty = new boolean[ClubDeviceBlockEntity.DECKS];
     private boolean mixerDirty, smokeDirty, uvDirty, smokeRangeDirty;
     private int ticks;
-    /** Frappes du bouton TAP (tempo), par platine. */
+    private long frame;
+    /** Réglages touchés ici : gardés un instant, sinon la réponse du serveur ferait revenir le bouton en arrière. */
+    private final Map<String, Held> holds = new HashMap<>();
+    /** Frappes du tempo, par platine. */
     private final long[][] taps = new long[ClubDeviceBlockEntity.DECKS][8];
     private final int[] tapCount = new int[ClubDeviceBlockEntity.DECKS];
-    private BlockPos target; // SmartScreen le plus proche
+    /** Main sur le plateau : le morceau jouait-il, où est-il, dernier envoi à la page. */
+    private boolean wasPlaying;
+    private double hand;
+    private long handSent;
+    /** Page qui a reçu l'appui de la souris : elle suit le curseur jusqu'au relâchement. */
+    private int webHeld = -1;
+    private SoftwareUpdate update = SoftwareUpdate.pending("dj", "Logiciel DJ", 0xFF26C6DA);
+
+    private record Held(Runnable set, long until) {}
 
     public DjScreen(BlockPos pos) {
         super(Component.literal("Table de mixage"));
         this.pos = pos;
+        model.samples = Samples.NAMES;
+        model.radios = new String[RADIOS.length];
+        for (int i = 0; i < RADIOS.length; i++) model.radios[i] = RADIOS[i][0];
+        Phones.State s = Phones.state;
+        if (s != null && s.booth().equals(pos)) { // le casque est resté branché, table fermée
+            model.ear[0] = s.a();
+            model.ear[1] = s.b();
+            model.one = s.one();
+            model.phones = Math.round(s.level() * 100);
+            model.blend = Math.round(s.blend() * 100);
+        }
     }
 
     private ClubDeviceBlockEntity dj() {
-        return minecraft.level.getBlockEntity(pos) instanceof ClubDeviceBlockEntity b ? b : null;
+        return minecraft.level != null && minecraft.level.getBlockEntity(pos) instanceof ClubDeviceBlockEntity b ? b : null;
     }
 
-    private ScreenBlockEntity targetScreen() {
-        return target != null && minecraft.level.getBlockEntity(target) instanceof ScreenBlockEntity s ? s : null;
-    }
+    private static String[][] sites(int d) { return d == 2 ? VIDEO_SITES : MUSIC_SITES; }
 
-    private void findTarget() {
-        target = null;
-        double best = 48 * 48;
-        int cx = pos.getX() >> 4, cz = pos.getZ() >> 4;
-        for (int dx = -3; dx <= 3; dx++) {
-            for (int dz = -3; dz <= 3; dz++) {
-                if (!minecraft.level.hasChunk(cx + dx, cz + dz)) continue;
-                for (BlockEntity be : minecraft.level.getChunk(cx + dx, cz + dz).getBlockEntities().values()) {
-                    if (be instanceof ScreenBlockEntity s && s.getBlockPos().distSqr(pos) < best) {
-                        best = s.getBlockPos().distSqr(pos);
-                        target = s.getBlockPos();
-                    }
-                }
-            }
+    @Override
+    protected void init() {
+        ClubDeviceBlockEntity b = dj();
+        if (b == null) {
+            onClose();
+            return;
+        }
+        var me = minecraft.player;
+        if (me != null && !me.getUUID().equals(b.djController)) {
+            b.djController = me.getUUID();
+            sendMixer(); // ouvrir la table = en devenir le DJ
+        }
+        for (int d = 0; d < search.length; d++) {
+            if (search[d] != null) continue;
+            search[d] = new EditBox(font, 0, 0, 4000, 20, Component.literal("Recherche")); // jamais dessiné : DjView s'en charge
+            search[d].setMaxLength(ScreenBlockEntity.MAX_URL);
         }
     }
 
@@ -130,62 +139,273 @@ public class DjScreen extends Screen {
         ModNetwork.CHANNEL.sendToServer(new DjActionPacket(pos, action, value));
     }
 
-    // ------------------------------------------------------------------ actions des platines
+    private void hold(String id, Runnable set) {
+        set.run();
+        holds.put(id, new Held(set, System.currentTimeMillis() + 700));
+    }
+
+    private void keepHolds() {
+        long now = System.currentTimeMillis();
+        holds.values().removeIf(h -> h.until < now);
+        holds.values().forEach(h -> h.set.run());
+    }
+
+    private void flush() {
+        keepHolds();
+        ClubDeviceBlockEntity b = dj();
+        for (int d = 0; d < deckDirty.length; d++) if (deckDirty[d]) sendDeck(d);
+        java.util.Arrays.fill(deckDirty, false);
+        if (mixerDirty) sendMixer();
+        if (b != null && smokeDirty) action(DjActionPacket.SMOKE_LEVEL, b.smokeLevel);
+        if (b != null && smokeRangeDirty) action(DjActionPacket.SMOKE_RANGE, b.smokeRange);
+        if (b != null && uvDirty) action(DjActionPacket.UV, b.uvLevel);
+        mixerDirty = smokeDirty = smokeRangeDirty = uvDirty = false;
+    }
+
+    @Override
+    public void tick() {
+        if (++ticks % 2 != 0) return;
+        ClubDeviceBlockEntity b = dj();
+        if (b == null) {
+            onClose();
+            return;
+        }
+        keepHolds();
+        for (int d = 0; d < 2; d++) {
+            int speed = b.deckSpeed[d], bpm = DeckLink.tick(b, d, ticks / 2);
+            if (bpm > 0) setBpm(d, bpm);
+            if (b.deckSpeed[d] != speed) {
+                int deck = d, v = b.deckSpeed[d];
+                hold("speed" + d, () -> { if (dj() != null) dj().deckSpeed[deck] = v; });
+                deckDirty[d] = true;
+            }
+        }
+        flush();
+    }
+
+    // ------------------------------------------------------------------ gestes sur la table
+
+    @Override public boolean fine() { return hasShiftDown(); }
+
+    @Override
+    public void set(int d, DjView.P p, int v) {
+        ClubDeviceBlockEntity now = dj();
+        if (now == null) return;
+        if (p == DjView.P.PHONES || p == DjView.P.BLEND) {
+            if (p == DjView.P.PHONES) model.phones = v;
+            else model.blend = v;
+            phones();
+            return;
+        }
+        if (p == DjView.P.PITCH) {
+            DeckLink.of(pos, d).sync = false;
+            DeckLink.pitch(now, d, v);
+        }
+        hold(p + "" + d, () -> {
+            ClubDeviceBlockEntity b = dj();
+            if (b == null) return;
+            SoundFx f = b.deckFx[Math.max(0, d)];
+            switch (p) {
+                case TRIM -> f.gain = v;
+                // Trois bandes de la table sur les cinq de l'égaliseur : les intermédiaires suivent leurs voisines
+                case HI -> { f.eq[4] = v; f.eq[3] = (f.eq[2] + v) / 2; }
+                case MID -> { f.eq[2] = v; f.eq[1] = (f.eq[0] + v) / 2; f.eq[3] = (v + f.eq[4]) / 2; }
+                case LOW -> { f.eq[0] = v; f.eq[1] = (v + f.eq[2]) / 2; }
+                case FILTER -> f.filter = v;
+                case ECHO -> f.echo = v;
+                case REVERB -> f.reverb = v;
+                case VOL -> b.deckVolume[d] = v;
+                case PITCH -> b.deckSpeed[d] = Math.round(v / 10f);
+                case CROSS -> b.crossfader = v;
+                case SMOKE -> b.smokeLevel = v;
+                case RANGE -> b.smokeRange = v;
+                case UV -> b.uvLevel = v;
+                default -> {}
+            }
+        });
+        switch (p) {
+            case CROSS -> mixerDirty = true;
+            case SMOKE -> smokeDirty = true;
+            case RANGE -> smokeRangeDirty = true;
+            case UV -> uvDirty = true;
+            default -> deckDirty[d] = true;
+        }
+    }
+
+    @Override
+    public void seek(int d, double t) { DeckLink.seek(pos, d, t, -1); }
+
+    @Override
+    public void bend(int d, double v) {
+        ClubDeviceBlockEntity b = dj();
+        if (b == null) return;
+        DeckLink.of(pos, d).sync = false;
+        DeckLink.bend(b, d, v);
+    }
+
+    @Override
+    public void scratch(int d, int phase, double dt) {
+        DeckLink.Deck k = DeckLink.of(pos, d);
+        if (!k.live()) return;
+        long now = System.currentTimeMillis();
+        if (phase == 0) {
+            wasPlaying = !k.paused;
+            hand = k.now();
+            handSent = now;
+            DeckLink.seek(pos, d, hand, 0);
+        } else if (phase == 1) {
+            hand = Math.max(0, k.dur > 0 ? Math.min(hand + dt, k.dur) : hand + dt);
+            if (now - handSent < 60) return; // une page ne suit pas plus de sauts par seconde
+            handSent = now;
+            DeckLink.seek(pos, d, hand, 0);
+        } else DeckLink.seek(pos, d, hand, wasPlaying ? 1 : 0);
+    }
+
+    @Override
+    public void act(DjView.A a, int d, int i) {
+        ClubDeviceBlockEntity b = dj();
+        if (b == null) return;
+        DeckLink.Deck k = d >= 0 ? DeckLink.of(pos, d) : null;
+        switch (a) {
+            case CLOSE -> onClose();
+            case CUE_EAR -> { model.ear[d] = !model.ear[d]; phones(); }
+            case ONE_EAR -> { model.one = i == 1; phones(); }
+            case PLAY -> {
+                if (k.live()) DeckLink.toggle(pos, d);
+                else js(d, BrowserManager.TOGGLE_JS);
+            }
+            case CUE -> {
+                if (!k.live()) return;
+                if (k.paused) k.cues[4] = k.now();
+                else DeckLink.seek(pos, d, k.cues[4], 0);
+            }
+            case CUE_ZERO -> {
+                k.cues[4] = 0;
+                if (k.live()) DeckLink.seek(pos, d, 0, 0);
+            }
+            case BACK -> { if (k.live()) DeckLink.seek(pos, d, k.now() - 10, -1); }
+            case NEXT -> { if (k.live()) DeckLink.seek(pos, d, k.now() + 10, -1); }
+            case HOTCUE -> {
+                if (!k.live()) return;
+                if (k.cues[i] < 0) k.cues[i] = k.now();
+                else DeckLink.seek(pos, d, k.cues[i], 1);
+            }
+            case HOTCUE_CLEAR -> k.cues[i] = -1;
+            case SAMPLE -> action(DjActionPacket.SAMPLE, i);
+            case SWAP -> {
+                model.left = model.left == 2 ? 0 : 2;
+                model.radio = -1;
+                focus(-1);
+            }
+            case LOOP -> { b.deckLoop[d] = !b.deckLoop[d]; sendLoop(b, d, DeckLoop.CMD_NONE); }
+            case LOOP_IN -> sendLoop(b, d, DeckLoop.CMD_IN);
+            case LOOP_RESTART -> { if (b.deckLoop[d]) sendLoop(b, d, DeckLoop.CMD_RESTART); }
+            case LOOP_HALF, LOOP_DOUBLE -> {
+                b.deckLoopBeats[d] = Mth.clamp(b.deckLoopBeats[d] + (a == DjView.A.LOOP_DOUBLE ? 1 : -1), 0, ClubDeviceBlockEntity.LOOP_BEATS.length - 1);
+                sendLoop(b, d, DeckLoop.CMD_NONE);
+            }
+            case SYNC -> {
+                if (d > 1) return;
+                k.sync = !k.sync;
+                DeckLink.of(pos, 1 - d).sync = false; // une seule platine suit l'autre
+                DeckLink.bend(b, d, 0);
+            }
+            case TAP -> tap(b, d);
+            case BPM_AUTO -> { k.auto = true; k.bpm = 0; k.beat = -1; }
+            case BPM_UP, BPM_DOWN -> {
+                int v = b.deckBpm[d] + (a == DjView.A.BPM_UP ? 1 : -1) * (hasShiftDown() ? 1 : 10);
+                setBpm(d, v);
+                DeckLink.manual(pos, d, b.deckBpm[d]);
+            }
+            case ECHO_TIME -> {
+                int next = ECHO_TIMES[(echo(b, d) + 1) % ECHO_TIMES.length];
+                hold("echoMs" + d, () -> { if (dj() != null) dj().deckFx[d].echoMs = next; });
+                deckDirty[d] = true;
+            }
+            case SITE -> {
+                String[] s = sites(d)[i];
+                if (!s[1].isEmpty()) open(d, s[1]);
+                else if (s[0].equals("Médias")) minecraft.setScreen(new MediaLibraryScreen(this, path -> open(d, path)));
+                else model.radio = model.radio == d ? -1 : d;
+            }
+            case RADIO -> open(d, RADIOS[i][1]);
+            case FIND -> load(d);
+            case SEARCH -> {
+                focus(d);
+                search[d].setFocused(true);
+                model.active = -1;
+            }
+            case CLEAN -> {
+                b.deckClean[d] = !b.deckClean[d];
+                sendDeck(d);
+            }
+            case SCREEN -> screen(b, d);
+            case ZOOM -> {
+                model.zoom = i;
+                model.radio = -1;
+                model.active = d;
+            }
+            case FX -> action(FX[i], 0);
+            case STROBE -> {
+                b.strobeHold = !b.strobeHold; // aperçu immédiat
+                action(DjActionPacket.STROBE_BLAST, b.strobeHold ? 1 : 0);
+            }
+            case LOGIN -> {
+                WebBrowser w = browser(d);
+                if (w != null) Web.login(w.getURL());
+            }
+        }
+    }
+
+    private void phones() {
+        Phones.state = model.ear[0] || model.ear[1] ? new Phones.State(pos.immutable(), model.ear[0], model.ear[1], model.one, model.phones / 100f, model.blend / 100f) : null;
+    }
+
+    /** Montre la vidéo de cette platine sur les blocs Screen de la table (deuxième clic : retour à la platine C). */
+    private void screen(ClubDeviceBlockEntity b, int d) {
+        int target = b.screenDeck == d && d != 2 ? 2 : d;
+        b.screenDeck = target;
+        if (target == d && !b.deckClean[d]) {
+            b.deckClean[d] = true; // les Screens ne montrent que la vidéo
+            sendDeck(d);
+        }
+        action(DjActionPacket.SCREEN_DECK, target);
+    }
 
     private void open(int d, String url) {
         ClubDeviceBlockEntity b = dj();
         if (b == null || url.isEmpty()) return;
         b.deckUrl[d] = url; // aperçu immédiat
         b.deckClean[d] = false;
-        cueSet[d] = new boolean[4];
-        if (b.deckLoop[d]) { b.deckLoop[d] = false; sendLoop(b, d, com.cinematv.client.DeckLoop.CMD_NONE); }
+        if (b.deckLoop[d]) {
+            b.deckLoop[d] = false;
+            sendLoop(b, d, DeckLoop.CMD_NONE);
+        }
         sendDeck(d);
         BrowserManager.Entry e = BrowserManager.get().getDeck(pos, d);
         if (e != null && !url.equals(e.loadedUrl)) {
             e.loadedUrl = url;
             e.browser.loadURL(com.cinematv.client.MediaUrls.resolve(url));
         }
-        activeDeck = d;
-        radioMenu = -1;
+        model.active = d;
+        model.radio = -1;
     }
 
     private void load(int d) {
-        String in = urlBox[d].getValue().trim();
+        String in = search[d].getValue().trim();
         if (in.isEmpty()) return;
         String low = in.toLowerCase(Locale.ROOT);
         String url = low.startsWith("http://") || low.startsWith("https://") || low.startsWith("media:") ? in
                 : !in.contains(" ") && in.contains(".") ? "https://" + in
                 : (d == 2 ? "https://www.youtube.com/results?search_query=" : "https://music.youtube.com/search?q=")
                 + URLEncoder.encode(in, StandardCharsets.UTF_8);
-        urlBox[d].setFocused(false);
-        setFocused(null);
+        focus(-1);
         open(d, url);
     }
 
-    // ------------------------------------------------------------------ boucles
-
     private void sendLoop(ClubDeviceBlockEntity b, int d, int cmd) {
         action(DjActionPacket.LOOP, d | (b.deckLoop[d] ? 4 : 0) | b.deckLoopBeats[d] << 3);
-        com.cinematv.client.DeckLoop.apply(browser(d), b, d, cmd); // effet immédiat chez le DJ
-    }
-
-    private void loopToggle(int d) {
-        ClubDeviceBlockEntity b = dj();
-        if (b == null) return;
-        b.deckLoop[d] = !b.deckLoop[d];
-        sendLoop(b, d, com.cinematv.client.DeckLoop.CMD_NONE);
-    }
-
-    private void loopLength(int d, int delta) {
-        ClubDeviceBlockEntity b = dj();
-        if (b == null) return;
-        b.deckLoopBeats[d] = Mth.clamp(b.deckLoopBeats[d] + delta, 0, ClubDeviceBlockEntity.LOOP_BEATS.length - 1);
-        sendLoop(b, d, com.cinematv.client.DeckLoop.CMD_NONE);
-    }
-
-    private void loopIn(int d) {
-        ClubDeviceBlockEntity b = dj();
-        if (b != null) sendLoop(b, d, com.cinematv.client.DeckLoop.CMD_IN);
+        DeckLoop.apply(browser(d), b, d, cmd); // effet immédiat chez le DJ
     }
 
     private void setBpm(int d, int bpm10) {
@@ -193,535 +413,126 @@ public class DjScreen extends Screen {
         if (b == null) return;
         b.deckBpm[d] = Mth.clamp(bpm10, 400, 2500);
         action(DjActionPacket.BPM, d | b.deckBpm[d] << 2);
-        com.cinematv.client.DeckLoop.apply(browser(d), b, d);
+        DeckLoop.apply(browser(d), b, d);
     }
 
-    /** TAP : le tempo entendu (pitch compris) est ramené au tempo d'origine du morceau. */
-    private void tap(int d) {
-        ClubDeviceBlockEntity b = dj();
-        if (b == null) return;
+    /** Tempo tapé : ce qu'on entend (vitesse comprise) est ramené au tempo d'origine du morceau. */
+    private void tap(ClubDeviceBlockEntity b, int d) {
         long now = System.currentTimeMillis();
         long[] t = taps[d];
         if (tapCount[d] > 0 && now - t[(tapCount[d] - 1) % t.length] > 2000) tapCount[d] = 0;
-        t[tapCount[d] % t.length] = now;
-        tapCount[d]++;
+        t[tapCount[d]++ % t.length] = now;
         int n = Math.min(tapCount[d], t.length);
-        if (n < 2) return;
-        long first = t[(tapCount[d] - n) % t.length];
-        double heard = 60000.0 * (n - 1) / (now - first);
-        setBpm(d, (int) Math.round(heard * 1000.0 / b.deckSpeed[d]));
+        if (n < 3) return;
+        double heard = 60000.0 * (n - 1) / Math.max(1, now - t[(tapCount[d] - n) % t.length]);
+        setBpm(d, (int) Math.round(heard * 10000 / DeckLink.pitch(b, d)));
+        DeckLink.manual(pos, d, b.deckBpm[d]);
+    }
+
+    private static int echo(ClubDeviceBlockEntity b, int d) {
+        for (int i = 0; i < ECHO_TIMES.length; i++) if (ECHO_TIMES[i] == b.deckFx[d].echoMs) return i;
+        return 2;
     }
 
     private void js(int d, String code) {
-        BrowserManager.Entry e = BrowserManager.get().getDeck(pos, d);
-        if (e != null) e.browser.executeJavaScript(code, e.browser.getURL(), 0);
+        WebBrowser w = browser(d);
+        if (w != null) w.executeJavaScript(code, w.getURL(), 0);
     }
 
-    private void pad(int side, int d, int i) {
-        if (samplerMode[side]) {
-            int id = side * 4 + i;
-            action(DjActionPacket.SAMPLE, id);
-            return;
-        }
-        if (!cueSet[d][i]) {
-            js(d, String.format(Locale.ROOT, HOTCUE_SET_JS, i));
-            cueSet[d][i] = true;
-        } else {
-            js(d, String.format(Locale.ROOT, HOTCUE_GO_JS, i));
-        }
-    }
+    // ------------------------------------------------------------------ dessin
 
-    private void sendToScreen(int d) {
-        ClubDeviceBlockEntity b = dj();
-        ScreenBlockEntity s = targetScreen();
-        if (b == null || s == null) return;
-        if (!b.deckClean[d]) {
-            b.deckClean[d] = true;
-            sendDeck(d);
-        }
-        ModNetwork.CHANNEL.sendToServer(new DjSendPacket(pos, d, s.getBlockPos()));
-        s.sourceBooth = pos;
-        s.sourceDeck = d;
-        rebuildWidgets();
-    }
-
-    private void stopScreen() {
-        ScreenBlockEntity s = targetScreen();
-        if (s == null) return;
-        ModNetwork.CHANNEL.sendToServer(new DjSendPacket(pos, -1, s.getBlockPos()));
-        s.sourceBooth = null;
-        s.sourceDeck = -1;
-        rebuildWidgets();
-    }
-
-    // ------------------------------------------------------------------ EQ 3 bandes -> égaliseur 5 bandes
-
-    private static int low(SoundFx f) { return f.eq[0]; }
-    private static int mid(SoundFx f) { return f.eq[2]; }
-    private static int high(SoundFx f) { return f.eq[4]; }
-
-    private static void setLow(SoundFx f, int v) { f.eq[0] = v; f.eq[1] = (v + f.eq[2]) / 2; }
-    private static void setMid(SoundFx f, int v) { f.eq[2] = v; f.eq[1] = (f.eq[0] + v) / 2; f.eq[3] = (v + f.eq[4]) / 2; }
-    private static void setHigh(SoundFx f, int v) { f.eq[4] = v; f.eq[3] = (f.eq[2] + v) / 2; }
-
-    // ------------------------------------------------------------------ mise en page
-
-    @Override
-    protected void init() {
-        ClubDeviceBlockEntity b = dj();
-        if (b == null) {
-            onClose();
-            return;
-        }
-        var me = minecraft.player;
-        if (me != null && !me.getUUID().equals(b.djController)) {
-            b.djController = me.getUUID();
-            sendMixer(); // ouvrir la table = en devenir le DJ
-        }
-        findTarget();
-        for (int[] r : preview) r[2] = 0;
-        int m = 6;
-        if (zoom >= 0) {
-            layoutBig(b, zoom, m);
-            return;
-        }
-        int mixW = Math.min(176, width / 3);
-        int deckW = (width - mixW - 4 * m) / 2;
-        int top = 22, bottom = 46;
-        layoutDeck(b, leftDeck, 0, m, top, deckW, height - top - bottom);
-        layoutDeck(b, 1, 1, width - m - deckW, top, deckW, height - top - bottom);
-        layoutMixer(b, m + deckW + m, top, mixW, height - top - bottom);
-        layoutEffects(b, m, height - bottom + 4, width - 2 * m);
-    }
-
-    private void layoutBig(ClubDeviceBlockEntity b, int d, int m) {
-        addRenderableWidget(Button.builder(Component.literal("← Contrôleur"), bt -> { zoom = -1; rebuildWidgets(); })
-                .bounds(m, 24, 80, 18).build());
-        sites(d, m + 84, 24, width - 2 * m - 84 - 200);
-        searchBox(d, width - m - 196, 25, 196);
-        int y = 46, maxH = height - y - 30, pw = width - 2 * m, ph = pw * 9 / 16;
-        if (ph > maxH) {
-            ph = maxH;
-            pw = ph * 16 / 9;
-        }
-        preview[d] = new int[]{(width - pw) / 2, y, pw, ph};
-        int by = y + ph + 6, bw = 90;
-        addRenderableWidget(Button.builder(Component.literal("▶❚❚ Lecture"), bt -> js(d, BrowserManager.TOGGLE_JS))
-                .bounds(width / 2 - bw * 3 / 2 - 4, by, bw, 18).build());
-        addRenderableWidget(Button.builder(Component.literal(b.deckClean[d] ? "Vidéo seule : OUI" : "Vidéo seule : NON"), bt -> {
-            b.deckClean[d] = !b.deckClean[d];
-            sendDeck(d);
-            rebuildWidgets();
-        }).bounds(width / 2 - bw / 2, by, bw, 18).build());
-        sendButton(d, width / 2 + bw / 2 + 4, by, bw);
-    }
-
-    private void sites(int d, int x, int y, int w) {
-        String[][] sites = d == 2 ? VIDEO_SITES : MUSIC_SITES;
-        int sw = (w - 3 * 2) / 4;
-        for (int i = 0; i < sites.length; i++) {
-            String url = sites[i][1];
-            String name = sites[i][0];
-            addRenderableWidget(Button.builder(Component.literal(name), bt -> {
-                if (url.isEmpty()) {
-                    if (name.equals("Médias")) minecraft.setScreen(new MediaLibraryScreen(this, path -> open(d, path)));
-                    else { radioMenu = radioMenu == d ? -1 : d; rebuildWidgets(); }
-                } else {
-                    open(d, url);
-                }
-            }).bounds(x + i * (sw + 2), y, sw, 16).build());
+    private void fill(ClubDeviceBlockEntity b) {
+        model.cross = b.crossfader;
+        model.smoke = b.smokeLevel;
+        model.range = b.smokeRange;
+        model.uv = b.uvLevel;
+        model.strobe = b.strobeHold;
+        model.clock = LocalTime.now().format(CLOCK);
+        for (int d = 0; d < ClubDeviceBlockEntity.DECKS; d++) {
+            DjView.Deck k = model.d[d];
+            BrowserManager.Entry e = BrowserManager.get().request(b.decks[d]); // garde les platines ouvertes
+            k.link = DeckLink.of(pos, d);
+            k.fx = b.deckFx[d];
+            k.volume = b.deckVolume[d];
+            k.bpm10 = b.deckBpm[d];
+            k.pitch = DeckLink.pitch(b, d);
+            k.loop = b.deckLoop[d];
+            k.loopName = ClubDeviceBlockEntity.LOOP_NAMES[b.deckLoopBeats[d]];
+            k.echoName = ECHO_NAMES[echo(b, d)];
+            k.clean = b.deckClean[d];
+            k.onScreen = b.screenDeck == d;
+            if (k.sites.length == 0) k.sites = java.util.Arrays.stream(sites(d)).map(s -> s[0]).toArray(String[]::new);
+            k.search = search[d].getValue();
+            k.caret = search[d].isFocused() ? search[d].getCursorPosition() : -1;
+            k.tex = e == null ? null : e.texture;
+            String why = BrowserManager.get().lastRefusal;
+            k.message = e != null ? "" : b.deckUrl[d].isEmpty() ? d == 2 ? "Choisis un site ou une vidéo" : "Choisis un site ou une radio" : why.isEmpty() ? "Chargement…" : why;
+            // Google refuse les navigateurs pilotés : connexion dans une vraie fenêtre (même profil), comme sur le téléphone
+            String url = e == null ? null : e.browser.getURL();
+            k.login = e == null ? 0 : Web.loggingIn() ? 1 : url != null && url.contains("accounts.google.com") ? 2 : 0;
+            BrowserManager.Entry a = AudioEngine.get().analysis(new BrowserManager.Key(pos, d + 1));
+            k.vu = a == null || System.currentTimeMillis() - a.lastAudioMs > 400 ? 0 : Mth.clamp(Math.max(a.bass, a.voice), 0, 1);
         }
     }
 
-    private void searchBox(int d, int x, int y, int w) {
-        String prev = urlBox[d] != null ? urlBox[d].getValue() : "";
-        urlBox[d] = new EditBox(font, x, y, w - 26, 14, Component.literal("Recherche"));
-        urlBox[d].setMaxLength(ScreenBlockEntity.MAX_URL);
-        urlBox[d].setHint(Component.literal(d == 2 ? "Chercher une vidéo…" : "Titre, artiste ou adresse…"));
-        urlBox[d].setValue(prev);
-        addRenderableWidget(urlBox[d]);
-        addRenderableWidget(Button.builder(Component.literal("OK"), bt -> load(d)).bounds(x + w - 24, y - 1, 24, 16).build());
-    }
-
-    /** Envoie la vidéo de cette platine sur les blocs Screen de la table (re-clic : retour au DECK C). */
-    private void sendButton(int d, int x, int y, int w) {
-        ClubDeviceBlockEntity b = dj();
-        if (b == null) return;
-        boolean onScreen = b.screenDeck == d;
-        Button send = addRenderableWidget(Button.builder(Component.literal(onScreen ? "● Sur les Screens" : "→ Screen"), bt -> {
-            int target = onScreen && d != 2 ? 2 : d;
-            b.screenDeck = target;
-            if (target == d && !b.deckClean[d]) {
-                b.deckClean[d] = true; // les Screens ne montrent que la vidéo
-                sendDeck(d);
-            }
-            action(DjActionPacket.SCREEN_DECK, target);
-            rebuildWidgets();
-        }).bounds(x, y, w, 16).build());
-        send.setTooltip(Tooltip.create(Component.literal(onScreen
-                ? (d == 2 ? "Les blocs Screen affichent ce DECK C" : "Clique pour remettre le DECK C sur les Screens")
-                : "Afficher cette vidéo (seule) sur les blocs Screen liés à cette table")));
-    }
-
-    /** Une platine : sites, recherche, fenêtre (jog), pitch, transport, pads. */
-    private void layoutDeck(ClubDeviceBlockEntity b, int d, int side, int x, int y, int w, int h) {
-        int accent = COLORS[d];
-        int pitchW = 14;
-        boolean pitchLeft = side == 0;
-        int innerX = pitchLeft ? x + pitchW + 4 : x, innerW = w - pitchW - 4;
-        int yy = y + 12;
-        sites(d, innerX, yy, innerW);
-        yy += 18;
-        searchBox(d, innerX, yy + 1, innerW);
-        yy += 18;
-        // Fenêtre 16:9 (à la place du jog wheel)
-        int controls = 18 + 4 + 16 + 4 + 18 + 4 + 18 + 4; // transport + boucle + pads + mode
-        int maxH = y + h - yy - controls;
-        int pw = innerW, ph = pw * 9 / 16;
-        if (ph > maxH) {
-            ph = Math.max(30, maxH);
-            pw = ph * 16 / 9;
-        }
-        preview[d] = new int[]{innerX + (innerW - pw) / 2, yy, pw, ph};
-        // Pitch (tempo ±16 %), vertical, à l'extérieur
-        int px = pitchLeft ? x : x + w - pitchW;
-        addRenderableWidget(new DjWidgets.Fader(px, yy, pitchW, ph, true, "TEMPO %", 84, 116, 100, true, accent,
-                () -> b.deckSpeed[d], v -> { b.deckSpeed[d] = v; deckDirty[d] = true; }));
-        yy += ph + 4;
-        // Transport
-        int n = 6, bw = (innerW - (n - 1) * 2) / n;
-        int tx = innerX;
-        addRenderableWidget(new DjWidgets.Pad(tx, yy, bw, 18, () -> "CUE", () -> 0xFFFFB300, () -> false,
-                () -> js(d, CUE_JS), null));
-        addRenderableWidget(new DjWidgets.Pad(tx += bw + 2, yy, bw, 18, () -> "▶❚❚", () -> 0xFF66BB6A, () -> false,
-                () -> js(d, BrowserManager.TOGGLE_JS), null));
-        addRenderableWidget(new DjWidgets.Pad(tx += bw + 2, yy, bw, 18, () -> "◀◀ 10", () -> 0xFF78909C, () -> false,
-                () -> js(d, String.format(Locale.ROOT, SEEK_JS, -10)), null));
-        addRenderableWidget(new DjWidgets.Pad(tx += bw + 2, yy, bw, 18, () -> "10 ▶▶", () -> 0xFF78909C, () -> false,
-                () -> js(d, String.format(Locale.ROOT, SEEK_JS, 10)), null));
-        addRenderableWidget(new DjWidgets.Pad(tx += bw + 2, yy, bw, 18, () -> "⛶", () -> 0xFF78909C, () -> false,
-                () -> { zoom = d; activeDeck = d; rebuildWidgets(); }, null));
-        if (side == 0) {
-            addRenderableWidget(new DjWidgets.Pad(tx + bw + 2, yy, bw, 18, () -> leftDeck == 2 ? "DECK A" : "DECK C",
-                    () -> leftDeck == 2 ? COLORS[0] : COLORS[2], () -> leftDeck == 2,
-                    () -> { leftDeck = leftDeck == 2 ? 0 : 2; activeDeck = leftDeck; rebuildWidgets(); }, null))
-                    .setTooltip(Tooltip.create(Component.literal("Basculer cette platine entre DECK A (musique) et DECK C (vidéo des écrans)")));
-        } else {
-            addRenderableWidget(new DjWidgets.Pad(tx + bw + 2, yy, bw, 18, () -> b.deckClean[d] ? "VIDÉO✓" : "VIDÉO",
-                    () -> 0xFF26C6DA, () -> b.deckClean[d],
-                    () -> { b.deckClean[d] = !b.deckClean[d]; sendDeck(d); }, null))
-                    .setTooltip(Tooltip.create(Component.literal("Afficher seulement la vidéo (sans le site autour)")));
-        }
-        yy += 22;
-        // Boucle : IN, ÷2, LOOP (marche/arrêt), ×2, BPM (TAP)
-        int lw = (innerW - 5 * 2) / 6;
-        int lx = innerX;
-        addRenderableWidget(new DjWidgets.Pad(lx, yy, lw, 16, () -> "IN", () -> 0xFF8BC34A, () -> false,
-                () -> loopIn(d), null))
-                .setTooltip(Tooltip.create(Component.literal("LOOP IN : pose le départ de la boucle ici.\n"
-                        + "Sans IN, la boucle part de l'endroit où tu l'actives.")));
-        addRenderableWidget(new DjWidgets.Pad(lx += lw + 2, yy, lw, 16, () -> "÷2", () -> 0xFF8BC34A, () -> false,
-                () -> loopLength(d, -1), null));
-        addRenderableWidget(new DjWidgets.Pad(lx += lw + 2, yy, lw * 2 + 2, 16,
-                () -> (b.deckLoop[d] ? "⟳ LOOP " : "LOOP ") + ClubDeviceBlockEntity.LOOP_NAMES[b.deckLoopBeats[d]],
-                () -> 0xFF8BC34A, () -> b.deckLoop[d], () -> loopToggle(d),
-                () -> { if (b.deckLoop[d]) sendLoop(b, d, com.cinematv.client.DeckLoop.CMD_RESTART); }) {
-            @Override
-            public boolean mouseScrolled(double mx, double my, double delta) {
-        if (update != null) {
-            update.scroll(delta);
-            return true;
-        }
-                loopLength(d, delta > 0 ? 1 : -1);
-                return true;
-            }
-        }).setTooltip(Tooltip.create(Component.literal("Boucle de N temps : clic = activer / couper en direct,\n"
-                + "clic droit = revenir au départ, molette = longueur (1/4 à 32 temps).")));
-        lx += lw * 2 + 4;
-        addRenderableWidget(new DjWidgets.Pad(lx, yy, lw, 16, () -> "×2", () -> 0xFF8BC34A, () -> false,
-                () -> loopLength(d, 1), null));
-        addRenderableWidget(new DjWidgets.Pad(lx += lw + 2, yy, innerX + innerW - lx, 16,
-                () -> String.format(Locale.ROOT, "%.1f", b.deckBpm[d] * b.deckSpeed[d] / 1000.0),
-                () -> 0xFFFFB300, () -> false, () -> tap(d), () -> setBpm(d, 1200)) {
-            @Override
-            public boolean mouseScrolled(double mx, double my, double delta) {
-                setBpm(d, b.deckBpm[d] + (int) Math.signum(delta) * (hasShiftDown() ? 1 : 10));
-                return true;
-            }
-        }).setTooltip(Tooltip.create(Component.literal("BPM du morceau (pitch compris) : tape en rythme (TAP),\n"
-                + "molette = ±1 (Maj : ±0,1), clic droit = 120.")));
-        yy += 20;
-        // Pads : hot cues ou sons d'ambiance
-        int pbw = (innerW - 3 * 2) / 4;
-        for (int i = 0; i < 4; i++) {
-            final int k = i;
-            addRenderableWidget(new DjWidgets.Pad(innerX + i * (pbw + 2), yy, pbw, 18,
-                    () -> samplerMode[side] ? Samples.NAMES[side * 4 + k] : "CUE " + (k + 1),
-                    () -> samplerMode[side] ? 0xFFAB47BC : 0xFFE53935,
-                    () -> !samplerMode[side] && cueSet[d][k],
-                    () -> pad(side, d, k),
-                    () -> { if (!samplerMode[side]) cueSet[d][k] = false; })); // clic droit : effacer le cue
-        }
-        yy += 20;
-        addRenderableWidget(new DjWidgets.Pad(innerX, yy, pbw * 2 + 2, 14, () -> samplerMode[side] ? "PADS : SAMPLER" : "PADS : HOT CUES",
-                () -> 0xFF455A64, () -> false, () -> samplerMode[side] = !samplerMode[side], null))
-                .setTooltip(Tooltip.create(Component.literal("Hot cues : 1er clic = poser, ensuite = sauter (clic droit = effacer).\n"
-                        + "Sampler : sons d'ambiance joués sur les enceintes de la table.")));
-        sendButton(d, innerX + pbw * 2 + 4, yy - 1, innerW - pbw * 2 - 4);
-    }
-
-    /** Mixeur central : trim, EQ, filtre, FX, faders, crossfader. */
-    private void layoutMixer(ClubDeviceBlockEntity b, int x, int y, int w, int h) {
-        int col = w / 2, k = Math.min(22, Math.max(14, (h - 150) / 8));
-        int[] cx = {x + col / 2 - k / 2, x + col + col / 2 - k / 2};
-        int yy = y + 12;
-        for (int s = 0; s < 2; s++) {
-            int d = s; // voies A et B
-            SoundFx f = b.deckFx[d];
-            int acc = COLORS[d];
-            int ky = yy;
-            addRenderableWidget(new DjWidgets.Knob(cx[s], ky, k, "TRIM", 0, 200, 100, acc, () -> f.gain, v -> { f.gain = v; deckDirty[d] = true; }));
-            ky += k + 11;
-            addRenderableWidget(new DjWidgets.Knob(cx[s], ky, k, "HI", -24, 6, 0, acc, () -> high(f), v -> { setHigh(f, v); deckDirty[d] = true; }));
-            ky += k + 11;
-            addRenderableWidget(new DjWidgets.Knob(cx[s], ky, k, "MID", -24, 6, 0, acc, () -> mid(f), v -> { setMid(f, v); deckDirty[d] = true; }));
-            ky += k + 11;
-            addRenderableWidget(new DjWidgets.Knob(cx[s], ky, k, "LOW", -24, 6, 0, acc, () -> low(f), v -> { setLow(f, v); deckDirty[d] = true; }));
-            ky += k + 11;
-            addRenderableWidget(new DjWidgets.Knob(cx[s], ky, k, "FILTER", -100, 100, 0, 0xFFFFD54F, () -> f.filter, v -> { f.filter = v; deckDirty[d] = true; }));
-            ky += k + 11;
-            int sk = k - 4;
-            addRenderableWidget(new DjWidgets.Knob(cx[s] - sk / 2 - 2, ky, sk, "ECHO", 0, 90, 0, 0xFF26C6DA, () -> f.echo, v -> { f.echo = v; deckDirty[d] = true; }));
-            addRenderableWidget(new DjWidgets.Knob(cx[s] + sk / 2 + 6, ky, sk, "REVERB", 0, 100, 0, 0xFF26C6DA, () -> f.reverb, v -> { f.reverb = v; deckDirty[d] = true; }));
-            ky += sk + 11;
-            int ei = 0;
-            for (int i = 0; i < ECHO_TIMES.length; i++) if (ECHO_TIMES[i] == f.echoMs) ei = i;
-            final int cur = ei;
-            addRenderableWidget(new DjWidgets.Pad(x + s * col + 4, ky, col - 8, 12, () -> "ÉCHO " + ECHO_NAMES[cur] + " temps",
-                    () -> 0xFF26C6DA, () -> false, () -> {
-                f.echoMs = ECHO_TIMES[(cur + 1) % ECHO_TIMES.length];
-                deckDirty[d] = true;
-                rebuildWidgets();
-            }, null));
-            ky += 16;
-            int fh = y + h - ky - 26;
-            if (fh > 24) {
-                addRenderableWidget(new DjWidgets.Fader(x + s * col + col / 2 - 7, ky, 14, fh, true, "VOLUME " + (d == 0 ? "A" : "B"),
-                        0, 100, 100, false, acc, () -> b.deckVolume[d], v -> { b.deckVolume[d] = v; deckDirty[d] = true; }));
-            }
-        }
-        addRenderableWidget(new DjWidgets.Fader(x + 6, y + h - 20, w - 12, 16, false, "CROSSFADER", 0, 100, 50, false, 0xFFFFFFFF,
-                () -> b.crossfader, v -> { b.crossfader = v; mixerDirty = true; }));
-    }
-
-    /** Bandeau d'effets : machines pilotées à la main. */
-    private void layoutEffects(ClubDeviceBlockEntity b, int x, int y, int w) {
-        int n = 10, gap = 3, bw = (w - (n - 1) * gap) / n, h = 18;
-        int i = 0;
-        addRenderableWidget(new DjWidgets.Knob(x + 2, y + 2, 16, "DENSITÉ", 0, 100, 50, 0xFFB0BEC5,
-                () -> b.smokeLevel, v -> { b.smokeLevel = v; smokeDirty = true; }));
-        addRenderableWidget(new DjWidgets.Knob(x + 22, y + 2, 16, "PORTÉE", 2, 32, 10, 0xFFB0BEC5,
-                () -> b.smokeRange, v -> { b.smokeRange = v; smokeRangeDirty = true; }));
-        addRenderableWidget(new DjWidgets.Pad(x + 44, y + 4, bw * 2 + gap - 44, h, () -> "BOUFFÉE", () -> 0xFFB0BEC5, () -> false,
-                () -> action(DjActionPacket.SMOKE_BURST, 0), null));
-        i += 2;
-        String[] names = {"CONFETTIS", "FLAMMES", "PYRO", "CO2", "STROBO"};
-        int[] acts = {DjActionPacket.CONFETTI, DjActionPacket.FLAMES, DjActionPacket.PYRO, DjActionPacket.CO2, DjActionPacket.STROBE_BLAST};
-        int[] cols = {0xFFEC407A, 0xFFFF7043, 0xFFFFCA28, 0xFFE0F7FA, 0xFFFFFFFF};
-        for (int k = 0; k < names.length; k++, i++) {
-            int a = acts[k];
-            addRenderableWidget(new DjWidgets.Pad(x + i * (bw + gap), y + 4, bw, h, () -> names[a == acts[0] ? 0 : indexOf(acts, a)],
-                    () -> cols[indexOf(acts, a)], () -> a == DjActionPacket.STROBE_BLAST && b.strobeHold, () -> {
-                if (a == DjActionPacket.STROBE_BLAST) {
-                    b.strobeHold = !b.strobeHold; // aperçu immédiat
-                    action(a, b.strobeHold ? 1 : 0);
-                } else {
-                    action(a, 0);
-                }
-            }, null));
-        }
-        addRenderableWidget(new DjWidgets.Knob(x + i * (bw + gap) + 2, y + 2, 16, "UV", 0, 100, 0, 0xFF7E57C2,
-                () -> b.uvLevel, v -> { b.uvLevel = v; uvDirty = true; }));
-        i++;
-        addRenderableWidget(new DjWidgets.Pad(x + i * (bw + gap), y + 4, bw * 2 + gap, h, () -> "Quitter", () -> 0xFF546E7A,
-                () -> false, this::onClose, null));
-        // Liste des radios
-        if (radioMenu >= 0) {
-            int[] r = preview[radioMenu];
-            int rw = Math.min(r[2] - 8, 160), rx = r[0] + 4, ry = r[1] + 4;
-            for (int k = 0; k < RADIOS.length; k++) {
-                String url = RADIOS[k][1];
-                int d = radioMenu;
-                addRenderableWidget(Button.builder(Component.literal("📻 " + RADIOS[k][0]), bt -> open(d, url))
-                        .bounds(rx, ry + k * 17, rw, 16).build());
-            }
-        }
-    }
-
-    private static int indexOf(int[] a, int v) {
-        for (int i = 0; i < a.length; i++) if (a[i] == v) return i;
-        return 0;
-    }
-
-    @Override
-    public void tick() {
-        ++ticks;
-        if (ticks % 3 != 0) return;
-        for (int d = 0; d < deckDirty.length; d++) {
-            if (deckDirty[d]) {
-                deckDirty[d] = false;
-                sendDeck(d);
-            }
-        }
-        if (mixerDirty) {
-            mixerDirty = false;
-            sendMixer();
-        }
-        ClubDeviceBlockEntity b = dj();
-        if (b != null && smokeDirty) {
-            smokeDirty = false;
-            action(DjActionPacket.SMOKE_LEVEL, b.smokeLevel);
-        }
-        if (b != null && smokeRangeDirty) {
-            smokeRangeDirty = false;
-            action(DjActionPacket.SMOKE_RANGE, b.smokeRange);
-        }
-        if (b != null && uvDirty) {
-            uvDirty = false;
-            action(DjActionPacket.UV, b.uvLevel);
-        }
-    }
-
-    // ------------------------------------------------------------------ rendu
-
-    private float vu(int d) {
-        BrowserManager.Entry e = AudioEngine.get().analysis(new BrowserManager.Key(pos, d + 1));
-        if (e == null || System.currentTimeMillis() - e.lastAudioMs > 400) return 0;
-        return Mth.clamp(Math.max(e.bass, e.voice), 0, 1);
-    }
-
-    private com.minephone.client.gui.SoftwareUpdate update = com.minephone.client.gui.SoftwareUpdate.pending("dj", "Logiciel DJ", 0xFF26C6DA);
+    private double scale() { return minecraft.getWindow().getGuiScale(); }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float pt) {
         if (update != null && update.done()) update = null;
-        renderDj(g, mouseX, mouseY, pt);
+        ClubDeviceBlockEntity b = dj();
+        if (b == null) return;
+        keepHolds();
+        long now = System.nanoTime();
+        float dt = frame == 0 ? 0 : (now - frame) / 1e9f;
+        frame = now;
+        try {
+            fill(b);
+            Toile t = Rendu.toile();
+            t.debut(minecraft.getWindow().getWidth(), minecraft.getWindow().getHeight());
+            // Position exacte de la souris : celle donnée par Minecraft est arrondie à la taille de l'interface
+            view.draw(t, model, this, minecraft.mouseHandler.xpos() * minecraft.getWindow().getWidth() / Math.max(1, minecraft.getWindow().getScreenWidth()),
+                    minecraft.mouseHandler.ypos() * minecraft.getWindow().getHeight() / Math.max(1, minecraft.getWindow().getScreenHeight()), dt);
+            Rendu.envoie(g, t);
+        } catch (Exception e) {
+            CinemaTV.LOGGER.error("Table DJ", e);
+            minecraft.execute(this::onClose);
+            return;
+        }
         if (update != null) update.render(g, width, height, mouseX, mouseY);
     }
 
-    private void renderDj(GuiGraphics g, int mouseX, int mouseY, float pt) {
-        ClubDeviceBlockEntity b = dj();
-        // Châssis du contrôleur
-        Look.brushed(g, 0, 0, width, height, 0xFF20242C, 0xFF0E1014);
-        g.fillGradient(0, 0, width, 18, 0xFF2C313B, 0xFF0B0D11);
-        g.fill(0, 18, width, 19, 0xFF000000);
-        g.fill(0, 19, width, 20, 0x22FFFFFF);
-        g.drawString(font, "CTV-DJ 2000 · " + (zoom >= 0 ? NAMES[zoom] : "4 DECKS PERFORMANCE CONTROLLER"), 8, 5, 0xFFCFD8DC);
-        if (b == null) {
-            super.render(g, mouseX, mouseY, pt);
-            return;
-        }
-        if (zoom < 0) {
-            int m = 6, mixW = Math.min(176, width / 3), deckW = (width - mixW - 4 * m) / 2;
-            int top = 22, bottom = 46, mx0 = m + deckW + m;
-            // panneaux
-            panel(g, m - 2, top - 2, m + deckW + 2, height - bottom);
-            panel(g, width - m - deckW - 2, top - 2, width - m + 2, height - bottom);
-            panel(g, mx0 - 2, top - 2, mx0 + mixW + 2, height - bottom);
-            panel(g, m - 2, height - bottom + 2, width - m + 2, height - 4);
-            g.drawString(font, NAMES[leftDeck], m + 20, top, COLORS[leftDeck]);
-            g.drawString(font, NAMES[1], width - m - deckW, top, COLORS[1]);
-            String tl = String.format(Locale.ROOT, "%+.1f %%", b.deckSpeed[leftDeck] - 100f);
-            String tr = String.format(Locale.ROOT, "%+.1f %%", b.deckSpeed[1] - 100f);
-            g.drawString(font, tl, m + deckW - font.width(tl), top, 0xFF9AA3B5);
-            g.drawString(font, tr, width - m - 18 - font.width(tr), top, 0xFF9AA3B5);
-            g.drawCenteredString(font, "MIXER", mx0 + mixW / 2, top, 0xFFCFD8DC);
-            // VU-mètres de voie
-            int col = mixW / 2;
-            for (int s = 0; s < 2; s++) {
-                float v = vu(s);
-                int vx = mx0 + s * col + col / 2 + 11, vy0 = height - bottom - 26, vh = 60;
-                for (int i = 0; i < 12; i++) {
-                    int ly = vy0 - i * (vh / 12);
-                    boolean lit = v * 12 > i;
-                    int c = i >= 10 ? 0xFFE53935 : i >= 7 ? 0xFFFFCA28 : 0xFF66BB6A;
-                    if (lit) g.fill(vx - 1, ly - 4, vx + 5, ly + 1, Look.alpha(c, 60));
-                    g.fill(vx, ly - 3, vx + 4, ly, lit ? c : 0xFF22262E);
-                }
-            }
-            g.drawString(font, "A", mx0 + 4, height - bottom - 16, COLORS[0]);
-            g.drawString(font, "B", mx0 + mixW - 9, height - bottom - 16, COLORS[1]);
-        }
-        for (int d = 0; d < ClubDeviceBlockEntity.DECKS; d++) {
-            BrowserManager.Entry e = BrowserManager.get().request(b.decks[d]); // garde les platines ouvertes
-            int[] r = preview[d];
-            if (r[2] == 0) continue;
-            int border = d == activeDeck ? 0xFFFFFFFF : COLORS[d];
-            if (d == activeDeck) Look.glow(g, r[0] - 2, r[1] - 2, r[0] + r[2] + 2, r[1] + r[3] + 2, 3, COLORS[d], 3);
-            Look.round(g, r[0] - 2, r[1] - 2, r[0] + r[2] + 2, r[1] + r[3] + 2, 3, border);
-            g.fill(r[0], r[1], r[0] + r[2], r[1] + r[3], 0xFF000000);
-            if (e != null) {
-                g.blit(e.texture, r[0], r[1], r[2], r[3], 0f, 0f, e.resW, e.resH, e.resW, e.resH);
-                // Google refuse les navigateurs pilotés : connexion dans une vraie fenêtre (même profil), comme sur le téléphone
-                if (com.minephone.client.web.Web.loggingIn()) loginBar(g, r, "Connecte-toi dans la fenêtre, puis ferme-la", 0xEE1C1C1E);
-                else if (isLogin(e)) loginBar(g, r, "Connexion bloquée ? Ouvrir dans le navigateur", 0xFF0A84FF);
-            } else {
-                String why = b.deckUrl[d].isEmpty() ? "Choisis un site ou une radio" : BrowserManager.get().lastRefusal;
-                g.drawCenteredString(font, why.isEmpty() ? "Chargement…" : why, r[0] + r[2] / 2, r[1] + r[3] / 2 - 4, 0xFF777777);
-            }
-            if (d < 2 && zoom < 0) { // anneau de niveau autour de la fenêtre (comme l'anneau LED d'un jog)
-                float v = vu(d) * b.decks[d].crossGain();
-                int lit = (int) ((r[2] + 4) * v);
-                g.fill(r[0] - 2, r[1] + r[3] + 2, r[0] - 2 + lit, r[1] + r[3] + 3, COLORS[d]);
-            }
-        }
-        super.render(g, mouseX, mouseY, pt);
-    }
-
-    private static boolean isLogin(BrowserManager.Entry e) {
-        String u = e == null ? null : e.browser.getURL();
-        return u != null && u.contains("accounts.google.com");
-    }
-
-    /** Bandeau en bas de la fenêtre d'une platine. */
-    private static int[] loginRect(int[] r) {
-        return new int[]{r[0] + 4, r[1] + r[3] - 18, r[2] - 8, 14};
-    }
-
-    private void loginBar(GuiGraphics g, int[] r, String text, int color) {
-        int[] b = loginRect(r);
-        Look.round(g, b[0], b[1], b[0] + b[2], b[1] + b[3], 4, color);
-        g.drawCenteredString(font, font.plainSubstrByWidth(text, b[2] - 6), b[0] + b[2] / 2, b[1] + 3, 0xFFFFFFFF);
-    }
-
-    private static void panel(GuiGraphics g, int x0, int y0, int x1, int y1) {
-        Look.panel(g, x0, y0, x1, y1, 5, 0xFF1C2028);
-    }
-
-    // ------------------------------------------------------------------ souris / clavier vers les fenêtres
-
-    private int deckAt(double mx, double my) {
-        if (radioMenu >= 0) return -1; // la liste des radios est par-dessus
-        for (int d = 0; d < ClubDeviceBlockEntity.DECKS; d++) {
-            int[] r = preview[d];
-            if (r[2] > 0 && mx >= r[0] && my >= r[1] && mx < r[0] + r[2] && my < r[1] + r[3]) return d;
-        }
-        return -1;
-    }
+    // ------------------------------------------------------------------ souris et clavier
 
     private WebBrowser browser(int d) {
         BrowserManager.Entry e = BrowserManager.get().getDeck(pos, d);
         return e == null ? null : e.browser;
     }
 
-    private int bx(int d, double mx) {
-        BrowserManager.Entry e = BrowserManager.get().getDeck(pos, d);
-        return e == null ? 0 : (int) ((mx - preview[d][0]) * e.resW / preview[d][2]);
+    private int deckAt(double mx, double my) {
+        double x = mx * scale(), y = my * scale();
+        for (int d = 0; d < view.window.length; d++) {
+            float[] r = view.window[d];
+            if (r[2] > 0 && x >= r[0] && y >= r[1] && x < r[0] + r[2] && y < r[1] + r[3]) return d;
+        }
+        return -1;
     }
 
-    private int by(int d, double my) {
+    /** Point de la page sous la souris. */
+    private int[] at(int d, double mx, double my) {
         BrowserManager.Entry e = BrowserManager.get().getDeck(pos, d);
-        return e == null ? 0 : (int) ((my - preview[d][1]) * e.resH / preview[d][3]);
+        float[] r = view.window[d];
+        if (e == null || r[2] <= 0) return new int[2];
+        return new int[]{(int) ((mx * scale() - r[0]) * e.resW / r[2]), (int) ((my * scale() - r[1]) * e.resH / r[3])};
+    }
+
+    private void focus(int d) {
+        for (int i = 0; i < search.length; i++) if (search[i] != null) search[i].setFocused(i == d);
+    }
+
+    private int typing() {
+        for (int d = 0; d < search.length; d++) if (search[d] != null && search[d].isFocused()) return d;
+        return -1;
     }
 
     @Override
@@ -730,140 +541,118 @@ public class DjScreen extends Screen {
             update.click(mx, my, width, height);
             return true;
         }
-        if (super.mouseClicked(mx, my, button)) return true;
-        if (radioMenu >= 0) {
-            radioMenu = -1;
-            rebuildWidgets();
+        focus(-1);
+        int menu = model.radio;
+        boolean used = view.press(mx * scale(), my * scale(), button);
+        if (menu >= 0 && model.radio == menu) {
+            model.radio = -1;
             return true;
         }
+        if (used) return true;
         int d = deckAt(mx, my);
-        WebBrowser br = d < 0 ? null : browser(d);
-        BrowserManager.Entry le = d < 0 ? null : BrowserManager.get().getDeck(pos, d);
-        if (br != null && isLogin(le) && !com.minephone.client.web.Web.loggingIn()) {
-            int[] lb = loginRect(preview[d]);
-            if (mx >= lb[0] && mx < lb[0] + lb[2] && my >= lb[1] && my < lb[1] + lb[3]) {
-                com.minephone.client.web.Web.login(br.getURL());
-                return true;
-            }
-        }
-        if (br != null) {
-            activeDeck = d;
-            for (EditBox u : urlBox) if (u != null) u.setFocused(false);
-            setFocused(null);
-            br.setFocus(true);
-            br.sendMousePress(bx(d, mx), by(d, my), button);
-            return true;
-        }
-        return false;
+        WebBrowser w = d < 0 ? null : browser(d);
+        if (w == null) return false;
+        model.active = webHeld = d;
+        w.setFocus(true);
+        int[] p = at(d, mx, my);
+        w.sendMousePress(p[0], p[1], button);
+        return true;
     }
 
     @Override
     public boolean mouseReleased(double mx, double my, int button) {
-        int d = deckAt(mx, my);
-        WebBrowser br = d < 0 ? null : browser(d);
-        if (br != null) {
-            br.sendMouseRelease(bx(d, mx), by(d, my), button);
+        if (view.release()) return true;
+        WebBrowser w = webHeld < 0 ? null : browser(webHeld);
+        if (w != null) {
+            int[] p = at(webHeld, mx, my);
+            w.sendMouseRelease(p[0], p[1], button);
         }
-        return super.mouseReleased(mx, my, button);
+        webHeld = -1;
+        return true;
     }
 
     @Override
     public void mouseMoved(double mx, double my) {
-        int d = deckAt(mx, my);
-        WebBrowser br = d < 0 ? null : browser(d);
-        if (br != null) br.sendMouseMove(bx(d, mx), by(d, my));
-        super.mouseMoved(mx, my);
+        int d = webHeld >= 0 ? webHeld : model.radio >= 0 ? -1 : deckAt(mx, my);
+        WebBrowser w = d < 0 ? null : browser(d);
+        if (w == null) return;
+        int[] p = at(d, mx, my);
+        w.sendMouseMove(p[0], p[1]);
     }
 
     @Override
     public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
-        if (getFocused() != null && isDragging() && super.mouseDragged(mx, my, button, dx, dy)) return true;
-        int d = deckAt(mx, my);
-        WebBrowser br = d < 0 ? null : browser(d);
-        if (br != null) {
-            br.sendMouseMove(bx(d, mx), by(d, my));
-            return true;
-        }
-        return super.mouseDragged(mx, my, button, dx, dy);
+        if (!view.drag(mx * scale(), my * scale())) mouseMoved(mx, my);
+        return true;
     }
 
     @Override
     public boolean mouseScrolled(double mx, double my, double delta) {
-        int d = deckAt(mx, my);
-        WebBrowser br = d < 0 ? null : browser(d);
-        if (br != null) {
-            br.sendMouseWheel(bx(d, mx), by(d, my), delta, 0);
+        if (update != null) {
+            update.scroll(delta);
             return true;
         }
-        for (var c : children()) if (c.isMouseOver(mx, my) && c.mouseScrolled(mx, my, delta)) return true;
-        return false;
-    }
-
-    private boolean typingUrl() {
-        for (EditBox u : urlBox) if (u != null && u.isFocused()) return true;
-        return false;
+        if (view.scroll(mx * scale(), my * scale(), delta)) return true;
+        int d = deckAt(mx, my);
+        WebBrowser w = d < 0 ? null : browser(d);
+        if (w == null) return false;
+        int[] p = at(d, mx, my);
+        w.sendMouseWheel(p[0], p[1], delta, 0);
+        return true;
     }
 
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
+        int field = typing();
         if (key == GLFW.GLFW_KEY_ESCAPE) {
-            if (radioMenu >= 0) {
-                radioMenu = -1;
-                rebuildWidgets();
-            } else if (zoom >= 0) {
-                zoom = -1;
-                rebuildWidgets();
-            } else {
-                onClose();
-            }
+            if (field >= 0) focus(-1);
+            else if (model.radio >= 0) model.radio = -1;
+            else if (model.zoom >= 0) model.zoom = -1;
+            else onClose();
             return true;
         }
-        for (int d = 0; d < ClubDeviceBlockEntity.DECKS; d++) {
-            if (urlBox[d] != null && urlBox[d].isFocused() && (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER)) {
-                load(d);
-                return true;
-            }
-        }
-        WebBrowser br = activeDeck < 0 || typingUrl() ? null : browser(activeDeck);
-        if (br != null) {
-            br.sendKeyPress(Numpad.key(key), Numpad.scan(key, scan), mods);
+        if (field >= 0) {
+            if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) load(field);
+            else search[field].keyPressed(key, scan, mods);
             return true;
         }
-        return super.keyPressed(key, scan, mods);
+        WebBrowser w = model.active < 0 ? null : browser(model.active);
+        if (w == null) return super.keyPressed(key, scan, mods);
+        w.sendKeyPress(Numpad.key(key), Numpad.scan(key, scan), mods);
+        return true;
     }
 
     @Override
     public boolean keyReleased(int key, int scan, int mods) {
-        WebBrowser br = activeDeck < 0 || typingUrl() ? null : browser(activeDeck);
-        if (br != null) {
-            br.sendKeyRelease(Numpad.key(key), Numpad.scan(key, scan), mods);
-            return true;
-        }
-        return super.keyReleased(key, scan, mods);
+        WebBrowser w = model.active < 0 || typing() >= 0 ? null : browser(model.active);
+        if (w == null) return super.keyReleased(key, scan, mods);
+        w.sendKeyRelease(Numpad.key(key), Numpad.scan(key, scan), mods);
+        return true;
     }
 
     @Override
     public boolean charTyped(char c, int mods) {
         if (c == 0) return false;
-        WebBrowser br = activeDeck < 0 || typingUrl() ? null : browser(activeDeck);
-        if (br != null) {
-            br.sendKeyTyped(c, mods);
-            return true;
-        }
-        return super.charTyped(c, mods);
+        int field = typing();
+        if (field >= 0) return search[field].charTyped(c, mods);
+        WebBrowser w = model.active < 0 ? null : browser(model.active);
+        if (w == null) return super.charTyped(c, mods);
+        w.sendKeyTyped(c, mods);
+        return true;
     }
 
     @Override
     public void removed() {
-        for (int d = 0; d < deckDirty.length; d++) if (deckDirty[d]) sendDeck(d);
-        if (mixerDirty) sendMixer();
+        view.release(); // une main encore posée sur le plateau ne doit pas laisser le morceau en pause
         ClubDeviceBlockEntity b = dj();
-        if (b != null && smokeDirty) action(DjActionPacket.SMOKE_LEVEL, b.smokeLevel);
-        if (b != null && uvDirty) action(DjActionPacket.UV, b.uvLevel);
-        if (b != null && smokeRangeDirty) action(DjActionPacket.SMOKE_RANGE, b.smokeRange);
+        if (b != null) for (int d = 0; d < 2; d++) {
+            DeckLink.of(pos, d).sync = false; // le calage a besoin de la table ouverte
+            DeckLink.bend(b, d, 0);
+        }
+        flush();
         for (int d = 0; d < ClubDeviceBlockEntity.DECKS; d++) {
-            WebBrowser br = browser(d);
-            if (br != null) br.setFocus(false);
+            WebBrowser w = browser(d);
+            if (w != null) w.setFocus(false);
         }
     }
 

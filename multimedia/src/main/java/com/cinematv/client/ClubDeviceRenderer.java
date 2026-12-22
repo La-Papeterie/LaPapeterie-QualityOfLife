@@ -27,7 +27,6 @@ public class ClubDeviceRenderer implements BlockEntityRenderer<ClubDeviceBlockEn
     private static final ResourceLocation MIRROR = new ResourceLocation("minecraft", "textures/block/iron_block.png");
     private static final ResourceLocation CONE = new ResourceLocation("multimedia", "textures/block/speaker_cone.png");
     private static final ResourceLocation TWEETER = new ResourceLocation("multimedia", "textures/block/speaker_tweeter.png");
-    private static final ResourceLocation VINYL = new ResourceLocation("multimedia", "textures/block/dj_cd.png");
     private static final ResourceLocation GRILLE = new ResourceLocation("multimedia", "textures/block/metal_grille.png");
     private static final ResourceLocation CABINET = new ResourceLocation("multimedia", "textures/block/cabinet.png");
     private static final ResourceLocation RIGGING = new ResourceLocation("multimedia", "textures/block/device_metal.png");
@@ -723,28 +722,11 @@ public class ClubDeviceRenderer implements BlockEntityRenderer<ClubDeviceBlockEn
 
     private void djBooth(ClubDeviceBlockEntity be, BrowserManager.Entry e, int colorId, Direction facing, long now,
                          PoseStack pose, MultiBufferSource buffers, int light) {
-        float dt = AudioLink.frameDt(be, now);
         float bass = AudioLink.smooth(be, e != null ? e.bass : 0, now, 0.15);
-        if (e != null) be.spin += dt * 3.5f; // 33 tours/min ≈ 3,5 rad/s
+        DjBooth.render(be, facing, now, pose, buffers, light);
         pose.pushPose();
         pose.translate(0.5, 0, 0.5);
         pose.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
-
-        // Deux CD qui tournent
-        VertexConsumer vinyl = buffers.getBuffer(RenderType.entityCutout(VINYL));
-        for (float x : new float[]{-0.27f, 0.27f}) {
-            pose.pushPose();
-            pose.translate(x, 14 / 16f + 0.003f, -0.05f);
-            pose.mulPose(Axis.YP.rotation(x < 0 ? be.spin : -be.spin * 1.03f));
-            Matrix4f m = pose.last().pose();
-            Matrix3f n = pose.last().normal();
-            float s = 0.2f;
-            vinyl.vertex(m, -s, 0, -s).color(255, 255, 255, 255).uv(0, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(n, 0, 1, 0).endVertex();
-            vinyl.vertex(m, -s, 0, s).color(255, 255, 255, 255).uv(0, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(n, 0, 1, 0).endVertex();
-            vinyl.vertex(m, s, 0, s).color(255, 255, 255, 255).uv(1, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(n, 0, 1, 0).endVertex();
-            vinyl.vertex(m, s, 0, -s).color(255, 255, 255, 255).uv(1, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(n, 0, 1, 0).endVertex();
-            pose.popPose();
-        }
 
         // VU-mètre lumineux sur la face avant
         VertexConsumer vc = buffers.getBuffer(ModRenderTypes.glow());

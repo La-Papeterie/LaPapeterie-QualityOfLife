@@ -549,6 +549,7 @@ public class WebBrowser implements Page {
     public void loadURL(String u) {
         boolean change = wide(u) != desk();
         url = u;
+        rawAt = 0;
         pickUa(u);
         if (change) {
             metrics();
@@ -848,9 +849,29 @@ public class WebBrowser implements Page {
         }
     }
 
-    /** Une vidéo est déjà passée sur cette page. */
+    /** Une vidéo est déjà passée depuis le dernier changement de page. */
     public boolean seenVideo() {
         return rawAt != 0;
+    }
+
+    /** Une image de la vidéo est arrivée depuis moins de {@code ms}. */
+    public boolean videoWithin(long ms) {
+        return System.currentTimeMillis() - rawAt < ms;
+    }
+
+    /** Vidéo encodée de cette page (voir {@link #cast}), sur le fil de réception. */
+    public void onCast(Consumer<byte[]> sink) {
+        VideoFeed.onCast(token, sink);
+    }
+
+    /** À rappeler au moins toutes les 2 s tant que la vidéo doit être encodée pour les autres joueurs. */
+    public void cast() {
+        executeJavaScript("window.__mmV&&(__mmV.cast=Date.now())", "", 0);
+    }
+
+    /** Morceau reçu d'un autre joueur, à décoder par cette page (cinema/relay.html). */
+    public boolean decode(byte[] coded) {
+        return VideoFeed.give(token, coded);
     }
 
     /** Quelqu'un agit sur la page : on la montre en entier (menus, barre de lecture) pendant 4 s, puis la vidéo seule revient. */

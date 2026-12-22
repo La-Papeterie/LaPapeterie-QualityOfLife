@@ -20,14 +20,14 @@ import org.joml.Matrix4f;
 import java.io.IOException;
 
 /** Envoie la {@link Toile} à la carte graphique, sur les vrais pixels de l'écran. */
-final class Rendu {
+public final class Rendu {
     private Rendu() {}
 
     static ShaderInstance nuanceur;
     private static Toile toile;
     private static DynamicTexture planche;
 
-    static Toile toile() throws IOException {
+    public static Toile toile() throws IOException {
         if (toile == null) {
             toile = new Toile(Rendu.class::getResourceAsStream);
             toile.secours = new Secours();
@@ -35,7 +35,7 @@ final class Rendu {
         return toile;
     }
 
-    static void envoie(GuiGraphics g, Toile t) {
+    public static void envoie(GuiGraphics g, Toile t) {
         g.flush();
         charge(t.atlas);
         float k = (float) (1 / Minecraft.getInstance().getWindow().getGuiScale());

@@ -15,6 +15,8 @@ public final class Joints {
     /** Demi-hauteur de la partie qui s'arrondit, en pixels. */
     private static final float SOFT = 1.9f;
     private static final int STEPS = 8;
+    /** Longueur de cuisse (pixels) sur laquelle la peau se raccorde au bassin. */
+    private static final float HIP = 4, ANKLE = 9;
     private static float[] buffer = new float[0];
 
     /** Plie un bras ou une jambe. Angle en radians, dans le sens de xRot : négatif = avant-bras vers l'avant, positif = talon vers l'arrière. */
@@ -54,9 +56,12 @@ public final class Joints {
     /**
      * Position et normale pliées de chaque sommet (6 nombres), ou null si le membre est droit. Tableau réutilisé d'un appel à l'autre.
      * Le muscle se contracte avec le pli : le biceps gonfle, et davantage chez un joueur musclé.
+     * @param hip angle du bassin par rapport à la cuisse : le haut de la jambe reste à plat contre le tronc et la peau se tend
+     *            entre les deux, au lieu de laisser un trou quand la cuisse se lève
+     * @param sole angle qui remet la semelle à plat
      */
-    static float[] fold(BodyMesh m, int zone, float angle, BodyShape shape) {
-        if (Math.abs(angle) < 0.01f || zone <= BodyShape.BODY) return null;
+    static float[] fold(BodyMesh m, int zone, float angle, float hip, float sole, BodyShape shape) {
+        if (Math.abs(angle) < 0.01f && Math.abs(hip) < 0.01f && Math.abs(sole) < 0.01f || zone <= BodyShape.BODY) return null;
         if (buffer.length < m.vertices * 6) buffer = new float[m.vertices * 6];
         float[] out = buffer, a = new float[3];
         float joint = joint(zone), hard = Math.min(1, Math.abs(angle) / 2f), last = Float.NaN, cos = 1, sin = 0;
@@ -71,8 +76,20 @@ public final class Joints {
             else if (!arm && z > 0) z += muscle * bump(y, joint + 2.3f, 2.4f) * Math.min(1, z / 1.5f);
             if (y != last) {
                 axis(last = y, joint, angle, a);
-                cos = (float) Math.cos(a[2]);
-                sin = (float) Math.sin(a[2]);
+                float t = a[2] + (y > ANKLE ? sole * smooth((y - ANKLE) / (11.5f - ANKLE)) : 0); // cheville
+                cos = (float) Math.cos(t);
+                sin = (float) Math.sin(t);
+            }
+            if (hip != 0 && y < HIP) { // au-dessus du genou l'axe est encore droit
+                float t = hip * (1 - smooth(Math.max(0, y) / HIP));
+                float hc = (float) Math.cos(t), hs = (float) Math.sin(t);
+                out[p] = x;
+                out[p + 1] = y - z * hs;
+                out[p + 2] = z * hc;
+                out[p + 3] = m.v[o + 5];
+                out[p + 4] = ny * hc - nz * hs;
+                out[p + 5] = ny * hs + nz * hc;
+                continue;
             }
             out[p] = x;
             out[p + 1] = a[0] - z * sin;

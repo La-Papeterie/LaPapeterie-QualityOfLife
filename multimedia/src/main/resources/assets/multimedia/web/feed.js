@@ -14,8 +14,27 @@ function place(m){const r=m.getBoundingClientRect(),W=innerWidth,H=innerHeight,f
 function fills(m){if(!m.videoWidth||m.paused||m.ended||m.readyState<2||getComputedStyle(m).visibility=='hidden')return false;const p=place(m);
  return (p[2]>.97||p[3]>.97)&&Math.abs(p[0]+p[2]/2-.5)<.03&&Math.abs(p[1]+p[3]/2-.5)<.03}
 function pump(m,g){m.requestVideoFrameCallback((now,meta)=>{if(g!==gen||m!==v)return;pump(m,g);const t=meta.presentationTime;if(last&&t-last<200)gap+=(t-last-gap)*.05;last=t;
- if(S.hold||!S.on)return;if(m.videoHeight>1440&&gap<24&&(odd^=1))return; // 4K à 60 images/s : une sur deux, régulière
+ if(S.on)cast(m,now,meta.expectedDisplayTime);if(S.hold||!S.on)return;if(m.videoHeight>1440&&gap<24&&(odd^=1))return; // 4K à 60 images/s : une sur deux, régulière
  const w=free.shift();if(!w){st.skip++;return}try{const f=new VideoFrame(m);w.postMessage({f,at:performance.timeOrigin+meta.expectedDisplayTime,q:S.rect},[f])}catch(x){st.err=String(x);bad++;free.push(w)}})}
+// Diffusion aux autres joueurs : la vidéo est encodée ici (720p, 30 images/s) et le jeu transmet les morceaux. Le jeu renouvelle S.cast tant qu'il en veut.
+const KINDS=[{codec:'avc1.42E01F',avc:{format:'annexb'}},{codec:'vp8'}];let enc=null,ews=null,ekey='',en=0,eskip=0,force=true,kind=-1;S.cast=0;
+function stopCast(){if(enc){try{enc.close()}catch(e){}enc=null}if(ews){ews.close();ews=null}ekey=''}
+function cast(m,now,at){if(Date.now()-S.cast>2000||kind>=KINDS.length||typeof VideoEncoder=='undefined'){if(ews)stopCast();return}if(gap<25&&++eskip%Math.round(33/gap))return; // 60 images/s : une sur deux, régulière
+ if(!ews){ews=new WebSocket('ws://127.0.0.1:__PORT__/__TOKEN__-c');ews.binaryType='arraybuffer';ews.onclose=stopCast;return}if(ews.readyState!=1)return;
+ if(kind<0){kind=-2;(async()=>{let i=0;for(;i<KINDS.length;i++)try{if((await VideoEncoder.isConfigSupported({...KINDS[i],width:1280,height:720,bitrate:2.5e6,framerate:30,latencyMode:'realtime'})).supported)break}catch(e){}kind=i})();return}
+ const a=m.videoWidth/m.videoHeight;let h=Math.min(720,m.videoHeight),w=h*a;if(w>1280){w=1280;h=w/a}w=Math.max(64,Math.round(w/2)*2);h=Math.max(64,Math.round(h/2)*2);const k=w+'x'+h;
+ if(!enc||k!==ekey){if(enc)try{enc.close()}catch(e){}ekey=k;force=true;const c=kind;enc=new VideoEncoder({error:e=>{st.err='encodeur '+e;enc=null;kind=c+1},output:o=>{if(!ews||ews.readyState!=1)return;if(ews.bufferedAmount>1.5e6){force=true;return}
+   const b=new ArrayBuffer(32+o.byteLength),d=new DataView(b);d.setInt32(0,o.type=='key'?1:0,true);d.setInt32(4,c,true);d.setFloat64(8,o.timestamp/1000,true);(S.rect||[0,0,1,1]).forEach((v,i)=>d.setFloat32(16+i*4,v,true));o.copyTo(new Uint8Array(b,32));ews.send(b)}});
+  enc.configure({...KINDS[kind],width:w,height:h,bitrate:2.5e6,framerate:30,latencyMode:'realtime'})}
+ if(enc.encodeQueueSize>4)return;let f;try{f=new VideoFrame(m,{timestamp:Math.round((performance.timeOrigin+at)*1000)});enc.encode(f,{keyFrame:force||en%60==0});en++;force=false}catch(x){st.err=String(x);bad++}finally{f&&f.close()}}
+// Chez les autres : reçoit ces morceaux du jeu, les décode et lui rend les images comme celles d'une vidéo
+S.recv=()=>{lanes();let dec=null,c=-1,base=null;const q=new Map(),ws=new WebSocket('ws://127.0.0.1:__PORT__/__TOKEN__-r');ws.binaryType='arraybuffer';
+ const out=f=>{const r=q.get(f.timestamp)||[0,0,1,1];for(const k of q.keys())if(k<=f.timestamp)q.delete(k);const t=f.timestamp/1000,lag=performance.timeOrigin+performance.now()-t;
+  if(base===null||lag<base||lag-base>1500)base=lag;else base+=.05; // le plus court trajet récent sert de repère : les images sortent à intervalles réguliers
+  const w=free.shift();if(!w){st.skip++;f.close();return}w.postMessage({f,at:t+base+50,q:r},[f])};
+ ws.onmessage=e=>{const d=new DataView(e.data),key=d.getInt32(0,true)==1,k=d.getInt32(4,true),t=Math.round(d.getFloat64(8,true)*1000);if(!KINDS[k])return;
+  try{if(key&&(!dec||dec.state!='configured'||k!==c)){dec=new VideoDecoder({output:out,error:x=>{st.err='decodeur '+x;dec=null}});dec.configure({codec:KINDS[k].codec,optimizeForLatency:true});c=k}
+  if(!dec||dec.state!='configured')return;q.set(t,[16,20,24,28].map(i=>d.getFloat32(i,true)));dec.decode(new EncodedVideoChunk({type:key?'key':'delta',timestamp:t,data:new Uint8Array(e.data,32)}))}catch(x){st.err=String(x);dec=null}}};
 setInterval(()=>{if(bad>20)return void(S.on=false); // protégée (DRM) ou liaison refusée : capture normale
  const l=[...document.querySelectorAll('video')].filter(fills),m=l.find(x=>x===v)||l[0];S.on=!!m&&!S.hold;if(!m)return;S.rect=place(m);if(!free)lanes();if(m!==v){v=m;gen++;last=0;pump(m,gen)}},250);
 if(/(^|\.)youtube\.com$/.test(location.hostname))setInterval(()=>{for(const p of document.querySelectorAll('.html5-video-player'))try{const l=p.getAvailableQualityLevels?.()||[],o=['highres','hd2880','hd2160','hd1440','hd1080','hd720','large','medium'];

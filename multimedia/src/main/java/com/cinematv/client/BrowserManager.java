@@ -206,6 +206,8 @@ public final class BrowserManager {
         o.lastR = ch > 1 ? data[frames * 2 - 1] : data[frames - 1];
         if (n == 0) return;
         AudioEngine.get().push(key, out, n, true);
+        DeckLink.Deck deck = DeckLink.peek(key);
+        if (deck != null && deck.live() && !deck.paused) deck.wave.feed(out, n, deck.now(), deck.rate);
         if (key.slot() >= ClubDeviceBlockEntity.CinemaHost.SLOT || !relayed(key)) return; // chacun a déjà le son chez lui
         // Envoi réseau par blocs de 20 ms, compressés en ADPCM
         for (int i = 0; i < n; i++) {
@@ -319,6 +321,10 @@ public final class BrowserManager {
         if (h instanceof ScreenBlockEntity) browser.onMessage(m -> {
             if (m.startsWith("tv|")) Minecraft.getInstance().execute(() -> com.cinematv.client.cinema.CinemaClient.reported(key.pos(), m));
         });
+        if (h instanceof ClubDeviceBlockEntity.DeckHost d) {
+            DeckLink.of(d.hostPos(), d.index);
+            browser.onMessage(m -> DeckLink.report(key, m));
+        }
         byBrowser.put(browser, key);
         return new Entry(browser, tex, h.browserUrl(), res[0], res[1]);
     }
@@ -384,9 +390,12 @@ public final class BrowserManager {
                 com.cinematv.client.cinema.CinemaClient.drive(e, h);
                 if (h.cleanVideo() && tick % 10 == 0) e.browser.executeJavaScript(String.format(Locale.ROOT, CLEAN_JS, true), "", 0);
             } else if (tick % 10 == 0) {
-                e.browser.executeJavaScript(String.format(Locale.ROOT, PAGE_JS, h.fxSpeed() / 100.0), e.browser.getURL(), 0);
+                e.browser.executeJavaScript(String.format(Locale.ROOT, PAGE_JS, h instanceof ClubDeviceBlockEntity.DeckHost d ? DeckLink.rate(d) : h.fxSpeed() / 100.0), e.browser.getURL(), 0);
                 e.browser.executeJavaScript(String.format(Locale.ROOT, CLEAN_JS, h.cleanVideo()), e.browser.getURL(), 0);
-                if (h instanceof ClubDeviceBlockEntity.DeckHost d) DeckLoop.apply(e.browser, d.booth(), d.index);
+                if (h instanceof ClubDeviceBlockEntity.DeckHost d) {
+                    DeckLoop.apply(e.browser, d.booth(), d.index);
+                    DeckLink.install(e.browser);
+                }
                 if (tick % 40 == 0) followUrl(e, h);
                 if (tick % 40 == 0 && h instanceof ScreenBlockEntity) com.cinematv.client.cinema.CinemaClient.report(e);
                 if (e.loadedUrl.startsWith("tvos:") && h instanceof ScreenBlockEntity s) TvOs.poll(e, s);
@@ -407,7 +416,7 @@ public final class BrowserManager {
               });
               var sk = document.querySelector('.ytp-ad-skip-button, .ytp-ad-skip-button-modern, .ytp-skip-ad-button');
               if (sk) sk.click();
-            })(%.3f);
+            })(%.4f);
             """;
 
     /** Affiche uniquement la vidéo principale, en plein écran dans la page (ou annule). */
@@ -503,5 +512,6 @@ public final class BrowserManager {
     public void closeAll() {
         entries.values().forEach(this::close);
         entries.clear();
+        DeckLink.clear();
     }
 }

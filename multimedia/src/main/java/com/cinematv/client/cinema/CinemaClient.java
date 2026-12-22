@@ -183,6 +183,7 @@ public final class CinemaClient {
     public static void clear() {
         ROOMS.clear();
         TOLD.clear();
+        OWN.clear();
         bestRtt = Long.MAX_VALUE;
         pings = 0;
     }
@@ -204,7 +205,7 @@ public final class CinemaClient {
             var no=[].find.call(document.querySelectorAll('button'),function(b){return /Tout refuser|Reject all/i.test((b.innerText||'')+(b.ariaLabel||''))});if(no)no.click();
             var sk=document.querySelector('.ytp-ad-skip-button, .ytp-ad-skip-button-modern, .ytp-skip-ad-button');if(sk)sk.click();
             var v=document.querySelector('video[data-ctv-main]')||document.querySelector('video');if(!v||v.readyState<1)return;var ad=!!document.querySelector('.ad-showing');
-            v.muted=ad;v.volume=1;if(ad){if(v.paused)v.play().catch(function(){});return}
+            window.__mmV&&(__mmV.hold=ad);v.muted=ad;v.volume=1;if(ad){if(v.paused)v.play().catch(function(){});return}
             var at=(p>=0?p:Date.now()-t0)/1000;if(at>v.duration-.3){if(!v.paused)v.pause();return}
             if(p>=0){if(!v.paused)v.pause();if(Math.abs(v.currentTime-at)>.1&&!v.seeking)v.currentTime=at;return}
             if(v.paused)v.play().catch(function(){});if(v.seeking)return;var d=v.currentTime-at,n=Date.now();
@@ -220,7 +221,57 @@ public final class CinemaClient {
     public static boolean replaying(ScreenBlockEntity s) {
         if (mine(s) || !s.replayHost.browserActive()) return false;
         BrowserManager.Entry e = BrowserManager.get().browser(s.getBlockPos(), ScreenBlockEntity.ReplayHost.SLOT);
-        return e != null && e.browser.seenVideo();
+        Own o = OWN.get(s.getBlockPos());
+        return e != null && o != null && o.good;
+    }
+
+    /** Lecture locale d'un écran : {@code good} si elle tient depuis {@link #SURE}. Un accroc : on garde l'image partagée jusqu'à la vidéo suivante. */
+    private static final class Own {
+        String key = "";
+        long since, goodSince, pausedAt;
+        boolean good;
+        int fails;
+    }
+
+    private static final Map<BlockPos, Own> OWN = new HashMap<>();
+    /** Sans image au bout de ce temps, la vidéo ne viendra pas (YouTube la refuse souvent à un joueur sans compte). */
+    private static final long GIVE_UP = 60_000;
+    /** YouTube laisse parfois passer quelques secondes avant de couper : on attend plus longtemps que ça. */
+    private static final long SURE = 15_000;
+
+    /** Suit l'état de la lecture locale ; faux s'il faut y renoncer pour cette vidéo. */
+    private static boolean follow(ScreenBlockEntity s, BrowserManager.Entry e) {
+        Own o = OWN.computeIfAbsent(s.getBlockPos().immutable(), k -> new Own());
+        long now = System.currentTimeMillis();
+        if (!o.key.equals(s.replay)) {
+            o.key = s.replay;
+            o.since = now;
+            o.good = false;
+            o.goodSince = 0;
+            o.fails = 0;
+        }
+        if (e == null) return o.fails < 2;
+        if (s.replayPaused >= 0) { // en pause : rien à juger, le compte repart à la reprise
+            o.goodSince = 0;
+            o.since = now;
+            o.pausedAt = now;
+            return o.fails < 2;
+        }
+        if (now - o.pausedAt < 3000) return o.fails < 2; // reprise : la première image met un instant
+        boolean live = e.browser.seenVideo() && e.browser.videoWithin(o.good ? 2500 : 700);
+        if (live) {
+            if (o.goodSince == 0) o.goodSince = now;
+            if (now - o.goodSince > SURE) o.good = true;
+        } else {
+            if (o.good) {
+                o.fails = s.replay.startsWith("yt:") ? 2 : o.fails + 1;
+                o.since = now;
+            }
+            o.good = false;
+            o.goodSince = 0;
+            if (now - o.since > GIVE_UP && s.replay.startsWith("yt:")) o.fails = 2;
+        }
+        return o.fails < 2;
     }
 
     /** Lance ou garde la lecture locale d'un écran que quelqu'un d'autre contrôle ; renvoie son image si elle est prête. */
@@ -237,8 +288,13 @@ public final class CinemaClient {
                 return null;
             }
         }
+        Own had = OWN.get(s.getBlockPos());
+        if (had != null && had.fails >= 2 && had.key.equals(s.replay)) return null; // la page n'est plus demandée : elle se ferme seule
         BrowserManager.Entry e = BrowserManager.get().request(s.replayHost);
-        return e != null && e.browser.seenVideo() ? e.texture : null;
+        if (!follow(s, e) || e == null) return null;
+        if (OWN.get(s.getBlockPos()).good) return e.texture;
+        // Pas encore sûre : l'image partagée d'abord, sinon la dernière image connue plutôt que du noir
+        return e.browser.seenVideo() && com.cinematv.client.BroadcastManager.get().getTexture(s.getBlockPos(), 0) == null ? e.texture : null;
     }
 
     public static void report(BrowserManager.Entry e) {
@@ -263,7 +319,7 @@ public final class CinemaClient {
 
     private static void driveReplay(BrowserManager.Entry e, ScreenBlockEntity s) {
         clockAt = ticks;
-        if (e.browser.seenVideo() && ticks % 60 == 0) {
+        if (ticks % 20 == 0 && replaying(s)) {
             JsonObject j = new JsonObject();
             j.addProperty("a", "tvok");
             send(s.getBlockPos(), j);

@@ -183,7 +183,9 @@ public final class AudioEngine {
             running = false;
             return;
         }
-        float[] master = new float[BLOCK * 2], bus = new float[BLOCK * 2], tmp = new float[BLOCK * 2], spk = new float[BLOCK * 2];
+        float[] master = new float[BLOCK * 2], bus = new float[BLOCK * 2], tmp = new float[BLOCK * 2], spk = new float[BLOCK * 2], cue = new float[BLOCK * 2];
+        Phones.State phones = null;
+        float worn = 0;
         byte[] bytes = new byte[BLOCK * 4];
         while (running) {
             try {
@@ -192,6 +194,9 @@ public final class AudioEngine {
                     continue;
                 }
                 java.util.Arrays.fill(master, 0);
+                Phones.State ph = Phones.state;
+                if (ph != null) phones = ph; // gardé pendant le fondu de sortie
+                java.util.Arrays.fill(cue, 0);
                 for (SourcePlan sp : plan) {
                     java.util.Arrays.fill(bus, 0);
                     boolean any = false;
@@ -202,6 +207,7 @@ public final class AudioEngine {
                         FxChain fx = slotChains.computeIfAbsent(key, k -> new FxChain(RATE));
                         fx.configure(sp.slotFx[i]);
                         fx.process(tmp, BLOCK);
+                        if (ph != null && ph.hears(sp.pos, sp.slots[i])) for (int k = 0; k < tmp.length; k++) cue[k] += tmp[k] * sp.master;
                         float g = sp.slotGain[i];
                         for (int k = 0; k < tmp.length; k++) bus[k] += tmp[k] * g;
                         any = true;
@@ -228,6 +234,9 @@ public final class AudioEngine {
                         }
                     }
                 }
+                float want = ph != null ? 1 : 0;
+                if (phones != null && (want > 0 || worn > 0)) Phones.mix(master, cue, phones, worn, want);
+                worn = want;
                 drainOrphanStreams();
                 for (int i = 0; i < master.length; i++) {
                     float v = master[i];

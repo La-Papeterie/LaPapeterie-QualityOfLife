@@ -1,6 +1,7 @@
 package com.cinematv.client;
 
 import com.cinematv.CinemaTV;
+import com.minephone.client.web.WebBrowser;
 import com.cinematv.client.audio.Adpcm;
 import com.cinematv.client.audio.AudioEngine;
 import com.cinematv.network.BroadcastChunkPacket;
@@ -31,8 +32,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Diffusion partagée de l'IMAGE (le son passe par {@link BrowserManager} et {@link AudioEngine}) :
- * le joueur qui contrôle une source capture l'image de son navigateur, la compresse en JPEG et l'envoie ;
- * les autres l'affichent telle quelle. Seules les sources visibles par tous sont diffusées en image :
+ * une vidéo est encodée par le navigateur du joueur qui contrôle la source (H.264, 720p, 30 images/s) et décodée par celui
+ * des autres ; le reste (menus, pages) est capturé, compressé en JPEG et affiché tel quel. Seules les sources visibles par tous sont diffusées en image :
  * le SmartScreen et la platine VIDÉO (C) de la table DJ (les platines A/B ne servent qu'au son).
  */
 public final class BroadcastManager {
@@ -53,7 +54,11 @@ public final class BroadcastManager {
     /** Images en cours d'encodage : on saute une capture si l'encodeur est en retard. */
     private final AtomicInteger encoding = new AtomicInteger();
 
-    private long lastCapture;
+    private final Map<BrowserManager.Key, Long> lastCapture = new ConcurrentHashMap<>();
+    /** Dernier morceau de vidéo encodé envoyé pour chaque source, et sources dont la page a été branchée. */
+    private final Map<BrowserManager.Key, Long> lastCast = new ConcurrentHashMap<>();
+    private final Map<WebBrowser, Boolean> wired = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+    private long castAsked;
     private int streamId;
     private ByteBuffer readback;
     private int readbackCap;
@@ -66,6 +71,13 @@ public final class BroadcastManager {
         int streamId = -1, received;
         byte[][] chunks;
         long lastFrame;
+        // Vidéo encodée : morceaux en cours, page qui la décode, dernière réception, dernière fois affichée
+        int videoId = -1, videoGot;
+        byte[][] video;
+        long lastVideo, lastShown;
+        boolean needKey = true;
+        WebBrowser decoder;
+        ResourceLocation decoderId;
 
         Feed(ResourceLocation id) {
             this.id = id;
@@ -83,15 +95,44 @@ public final class BroadcastManager {
     /** Appelé sur le fil de rendu : capture l'image des sources contrôlées par ce joueur. */
     public void captureTick() {
         long now = System.currentTimeMillis();
-        if (now - lastCapture < FRAME_MS || encoding.get() > 1) return;
-        lastCapture = now;
+        boolean ask = now - castAsked > 500;
+        if (ask) castAsked = now;
         for (Map.Entry<BrowserManager.Key, BrowserManager.Entry> me : BrowserManager.get().localEntries()) {
             int slot = me.getKey().slot();
             boolean shown = slot == BrowserManager.SLOT_SCREEN || slot == BrowserManager.SLOT_VIDEO;
             if (!shown && BrowserManager.resolve(me.getKey()) instanceof com.cinematv.block.ClubDeviceBlockEntity.DeckHost d) {
                 shown = d.booth().screenDeck == d.index; // platine A/B envoyée sur les Screens
             }
-            if (shown && BrowserManager.relayed(me.getKey())) capture(me.getKey(), me.getValue());
+            if (!shown || !BrowserManager.relayed(me.getKey())) continue;
+            BrowserManager.Key key = me.getKey();
+            if (ask) wire(key, me.getValue().browser, slot == 1 || slot == 2);
+            // La vidéo part encodée : une photo par seconde suffit alors, pour qui ne pourrait pas la décoder
+            long every = now - lastCast.getOrDefault(key, 0L) < 1000 ? 1000 : FRAME_MS;
+            if (now - lastCapture.getOrDefault(key, 0L) < every || encoding.get() > 1) continue;
+            lastCapture.put(key, now);
+            capture(key, me.getValue());
+        }
+    }
+
+    /** Demande à la page d'encoder sa vidéo et envoie ce qu'elle produit. */
+    private void wire(BrowserManager.Key key, WebBrowser b, boolean music) {
+        if (wired.putIfAbsent(b, true) == null) {
+            if (music) b.fastVideo(720); // platines A et B : la vidéo n'est lue qu'une fois envoyée sur les écrans
+            AtomicInteger id = new AtomicInteger();
+            b.onCast(m -> {
+                lastCast.put(key, System.currentTimeMillis());
+                split(key, (byte) 2, id.getAndIncrement(), m);
+            });
+        }
+        b.cast();
+    }
+
+    private static void split(BrowserManager.Key key, byte kind, int id, byte[] data) {
+        int chunks = (data.length + MAX_CHUNK - 1) / MAX_CHUNK;
+        for (int i = 0; i < chunks; i++) {
+            int from = i * MAX_CHUNK, to = Math.min(from + MAX_CHUNK, data.length);
+            ModNetwork.CHANNEL.sendToServer(new BroadcastChunkPacket(key.pos(), key.slot(), kind, id, i, chunks,
+                    java.util.Arrays.copyOfRange(data, from, to)));
         }
     }
 
@@ -172,13 +213,7 @@ public final class BroadcastManager {
                 writer.write(null, new IIOImage(img, null, null), param);
             }
             writer.dispose();
-            byte[] data = baos.toByteArray();
-            int chunks = (data.length + MAX_CHUNK - 1) / MAX_CHUNK;
-            for (int i = 0; i < chunks; i++) {
-                int from = i * MAX_CHUNK, to = Math.min(from + MAX_CHUNK, data.length);
-                ModNetwork.CHANNEL.sendToServer(new BroadcastChunkPacket(key.pos(), key.slot(), (byte) 0, id, i, chunks,
-                        java.util.Arrays.copyOfRange(data, from, to)));
-            }
+            split(key, (byte) 0, id, baos.toByteArray());
         } catch (Throwable t) {
             CinemaTV.LOGGER.warn("Diffusion : échec d'encodage {}", t.toString());
         }
@@ -194,6 +229,11 @@ public final class BroadcastManager {
             return;
         }
         Feed feed = feeds.computeIfAbsent(key, k -> new Feed(new ResourceLocation(CinemaTV.MODID, "broadcast/" + feedCounter++)));
+        if (p.kind() == 2) {
+            video(feed, p);
+            return;
+        }
+        if (p.kind() != 0) return;
         if (p.streamId() != feed.streamId) {
             if (p.streamId() < feed.streamId && feed.streamId - p.streamId() < 1000) return; // image trop ancienne
             feed.streamId = p.streamId();
@@ -214,6 +254,44 @@ public final class BroadcastManager {
         feed.chunks = null;
         feed.lastFrame = System.currentTimeMillis();
         worker.submit(() -> decode(feed, jpeg));
+    }
+
+    /** Morceau de vidéo encodée : les paquets arrivent dans l'ordre et sans perte. */
+    private void video(Feed feed, BroadcastChunkPacket p) {
+        if (p.chunkCount() < 1 || p.chunkCount() > 64) return;
+        if (p.streamId() != feed.videoId) {
+            feed.videoId = p.streamId();
+            feed.video = new byte[p.chunkCount()][];
+            feed.videoGot = 0;
+        }
+        if (feed.video == null || p.chunkIdx() < 0 || p.chunkIdx() >= feed.video.length || feed.video[p.chunkIdx()] != null) return;
+        feed.video[p.chunkIdx()] = p.data();
+        if (++feed.videoGot < feed.video.length) return;
+        ByteArrayOutputStream all = new ByteArrayOutputStream();
+        for (byte[] c : feed.video) all.writeBytes(c);
+        feed.video = null;
+        byte[] m = all.toByteArray();
+        long now = System.currentTimeMillis();
+        feed.lastVideo = now;
+        if (m.length <= 32) return;
+        if (feed.decoder != null && !feed.decoder.alive()) drop(feed); // navigateur relancé
+        if (feed.decoder == null) {
+            if (now - feed.lastShown > 2000 || !com.minephone.client.web.Web.isInitialized()) return; // personne ne regarde, ou il lit la vidéo lui-même
+            feed.decoder = com.minephone.client.web.Web.createBrowser(com.cinematv.client.cinema.CinemaClient.page("relay"), false, 1280, 720);
+            feed.decoder.fastVideo(720);
+            feed.decoderId = new ResourceLocation(CinemaTV.MODID, "relay/" + feedCounter++);
+            Minecraft.getInstance().getTextureManager().register(feed.decoderId, new BrowserTexture(feed.decoder.getRenderer()));
+            feed.needKey = true;
+        }
+        if (feed.needKey && m[0] != 1) return;
+        feed.needKey = !feed.decoder.decode(m);
+    }
+
+    private static void drop(Feed f) {
+        if (f.decoder == null) return;
+        Minecraft.getInstance().getTextureManager().release(f.decoderId);
+        f.decoder.close();
+        f.decoder = null;
     }
 
     private void decode(Feed feed, byte[] jpeg) {
@@ -250,6 +328,13 @@ public final class BroadcastManager {
     /** Image reçue pour une source (null : rien reçu depuis plus de 5 s). */
     public ResourceLocation getTexture(BlockPos pos, int slot) {
         Feed f = feeds.get(new BrowserManager.Key(pos, slot));
+        if (f != null) {
+            f.lastShown = System.currentTimeMillis();
+            if (f.decoder != null) {
+                f.decoder.getRenderer().getTextureID(); // regardée : la page n'est pas ralentie
+                if (f.decoder.videoWithin(1200)) return f.decoderId;
+            }
+        }
         if (f == null || f.texture == null || System.currentTimeMillis() - f.lastFrame > 5000) return null;
         return f.id;
     }
@@ -260,7 +345,8 @@ public final class BroadcastManager {
         Iterator<Map.Entry<BrowserManager.Key, Feed>> it = feeds.entrySet().iterator();
         while (it.hasNext()) {
             Feed f = it.next().getValue();
-            if (now - f.lastFrame > 15000) {
+            if (now - f.lastVideo > 15000 || now - f.lastShown > 10000) drop(f);
+            if (now - Math.max(f.lastFrame, f.lastVideo) > 15000) {
                 if (f.texture != null) Minecraft.getInstance().getTextureManager().release(f.id);
                 it.remove();
             }
@@ -268,7 +354,10 @@ public final class BroadcastManager {
     }
 
     public void clear() {
+        lastCapture.clear();
+        lastCast.clear();
         feeds.values().forEach(f -> {
+            drop(f);
             if (f.texture != null) Minecraft.getInstance().getTextureManager().release(f.id);
         });
         feeds.clear();

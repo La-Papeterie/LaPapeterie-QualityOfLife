@@ -121,6 +121,20 @@ public final class Morph {
         MorphPart.tag(m.leftArm, BodyShape.LEFT_ARM);
         MorphPart.tag(m.rightLeg, BodyShape.RIGHT_LEG);
         MorphPart.tag(m.leftLeg, BodyShape.LEFT_LEG);
+        trunk(m.body, m.rightLeg, m.leftLeg);
+    }
+
+    private static void trunk(ModelPart body, ModelPart... legs) { for (ModelPart l : legs) ((MorphPart) (Object) l).persomanager$trunk(body); }
+
+    /** Redresse le pied d'une jambe inclinée ; un peu moins que le sol, comme un vrai pas. */
+    private static float sole(ModelPart part, float bend) {
+        return ((MorphPart) (Object) part).persomanager$trunk() == null ? 0 : net.minecraft.util.Mth.clamp(-0.8f * (part.xRot + bend), -0.8f, 0.8f);
+    }
+
+    /** Angle entre la cuisse et le bassin (0 = debout). */
+    private static float hip(ModelPart part) {
+        ModelPart body = ((MorphPart) (Object) part).persomanager$trunk();
+        return body == null ? 0 : net.minecraft.util.Mth.clamp(body.xRot - part.xRot, -1.7f, 1.7f);
     }
 
     public static void tag(PlayerModel<?> m) {
@@ -129,6 +143,7 @@ public final class Morph {
         MorphPart.tag(m.leftSleeve, BodyShape.LEFT_ARM);
         MorphPart.tag(m.rightPants, BodyShape.RIGHT_LEG);
         MorphPart.tag(m.leftPants, BodyShape.LEFT_LEG);
+        trunk(m.body, m.rightPants, m.leftPants);
     }
 
     // ------------------------------------------------------------------ Dessin
@@ -145,8 +160,8 @@ public final class Morph {
             BodyMesh m = MESHES.get(new Key(c, key, far));
             if (m == null) MESHES.put(new Key(c, key, far), m = mesh(c, zone, s, null));
             float emote = Bend.hinge(c); // emote en cours : c'est elle qui plie, avec notre arrondi et notre biceps
-            float[] bent = !Float.isNaN(emote) && zone > BodyShape.BODY ? Joints.fold(m, zone, emote, s) : Bend.apply(c, m);
-            emit(ps.last(), vc, m, bent != null ? bent : Joints.fold(m, zone, ((MorphPart) (Object) part).persomanager$bend(), s), light, overlay, r, g, b, a);
+            float[] bent = !Float.isNaN(emote) && zone > BodyShape.BODY ? Joints.fold(m, zone, emote, hip(part), sole(part, emote), s) : Bend.apply(c, m);
+            emit(ps.last(), vc, m, bent != null ? bent : Joints.fold(m, zone, ((MorphPart) (Object) part).persomanager$bend(), hip(part), sole(part, Joints.bend(part)), s), light, overlay, r, g, b, a);
         }
         for (ModelPart child : children) child.render(ps, vc, light, overlay, r, g, b, a);
         ps.popPose();
@@ -169,7 +184,7 @@ public final class Morph {
                 Matrix4f rot = new Matrix4f().rotationZYX(box.zRot, box.yRot, box.xRot);
                 MESHES.put(new Key(c, key, far), m = mesh(c, zone, s, rot));
             }
-            emit(ps.last(), vc, m, skirt ? Skirt.follow(m, legs, angles) : Joints.fold(m, zone, ((MorphPart) (Object) support).persomanager$bend(), s), light, overlay, r, g, b, 1f);
+            emit(ps.last(), vc, m, skirt ? Skirt.follow(m, legs, angles) : Joints.fold(m, zone, ((MorphPart) (Object) support).persomanager$bend(), hip(support), sole(support, Joints.bend(support)), s), light, overlay, r, g, b, 1f);
         }
         return true;
     }

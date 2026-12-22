@@ -1,0 +1,4 @@
+Nouvelle table : deux plateaux à attraper à la souris
+Formes d'onde, temps restant, repères et boucles
+BPM mesuré tout seul, SYNC pour caler une platine sur l'autre
+CASQUE : écoute une platine avant de l'envoyer aux enceintes

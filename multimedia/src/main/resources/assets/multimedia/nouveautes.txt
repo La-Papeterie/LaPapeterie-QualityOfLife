@@ -1,3 +1,4 @@
-- Papeflix : les films et les séries sont rangés, avec une rangée par série et les épisodes dans l'ordre.
-- Les vidéos du serveur se téléchargent en arrière-plan dès la connexion, pour démarrer sans attendre.
-- Ordinateur de gestion : il ne plante plus à l'ouverture, et tous les films et épisodes de Papeflix peuvent y être lancés ou programmés.
+- Table DJ refaite : deux plateaux à attraper, formes d'onde, repères, boucles, BPM mesuré tout seul et bouton SYNC.
+- Casque du DJ : écoute une platine sur une ou deux oreilles avant de l'envoyer aux enceintes.
+- La table posée dans le monde bouge avec la musique et les réglages du DJ.
+- Télés et écrans : les vidéos lancées par un autre joueur sont plus fluides et plus nettes.

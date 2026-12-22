@@ -79,6 +79,41 @@ final class VideoFeed {
 
     static void forget(String token) {
         SINKS.remove(token);
+        CASTS.remove(token);
+        INBOX.remove(token);
+    }
+
+    /** Vidéo encodée d'une page, à envoyer aux autres joueurs ; et celle reçue d'eux, à donner à la page qui la décode. */
+    private static final Map<String, Consumer<byte[]>> CASTS = new ConcurrentHashMap<>();
+    private static final Map<String, java.util.concurrent.ArrayBlockingQueue<byte[]>> INBOX = new ConcurrentHashMap<>();
+    /** En-tête d'un morceau encodé : clé (1) ou non, codec, heure (double, ms), place dans l'écran (4 fractions). */
+    static final int CODED = 32;
+
+    static void onCast(String token, Consumer<byte[]> sink) {
+        CASTS.put(token, sink);
+    }
+
+    /** Faux : la page ne suit pas, il faut attendre la prochaine image complète. */
+    static boolean give(String token, byte[] coded) {
+        var q = INBOX.computeIfAbsent(token, k -> new java.util.concurrent.ArrayBlockingQueue<>(90));
+        if (q.offer(coded)) return true;
+        q.clear();
+        return false;
+    }
+
+    /** Envoie à la page ce que {@link #give} a reçu, jusqu'à la fermeture de l'onglet. */
+    private static void pour(SocketChannel c, String token) throws IOException, InterruptedException {
+        var q = INBOX.computeIfAbsent(token, k -> new java.util.concurrent.ArrayBlockingQueue<>(90));
+        while (INBOX.get(token) == q) {
+            byte[] m = q.poll(1, java.util.concurrent.TimeUnit.SECONDS);
+            if (m == null) continue;
+            ByteBuffer b = ByteBuffer.allocate(10 + m.length).put((byte) 0x82); // Chrome refuse une longueur écrite sur plus d'octets que nécessaire
+            if (m.length < 126) b.put((byte) m.length);
+            else if (m.length < 65536) b.put((byte) 126).putShort((short) m.length);
+            else b.put((byte) 127).putLong(m.length);
+            b.put(m).flip();
+            while (b.hasRemaining()) c.write(b);
+        }
     }
 
     static void free(Frame f) {
@@ -110,13 +145,18 @@ final class VideoFeed {
                 fill(c, one);
                 req.append((char) one.get(0));
             }
-            String h = req.toString(), token = h.substring(5, Math.max(5, h.indexOf(' ', 5)));
+            String h = req.toString(), path = h.substring(5, Math.max(5, h.indexOf(' ', 5))), token = path.replaceFirst("-[cr]$", "");
             var key = java.util.regex.Pattern.compile("(?i)Sec-WebSocket-Key: *(\\S+)").matcher(h);
             if (!key.find() || !SINKS.containsKey(token)) return;
             String accept = Base64.getEncoder().encodeToString(MessageDigest.getInstance("SHA-1")
                     .digest((key.group(1) + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").getBytes(StandardCharsets.US_ASCII)));
             c.write(ByteBuffer.wrap(("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: "
                     + accept + "\r\n\r\n").getBytes(StandardCharsets.US_ASCII)));
+            if (path.endsWith("-r")) {
+                pour(c, token);
+                return;
+            }
+            boolean coded = path.endsWith("-c");
             ByteBuffer head = ByteBuffer.allocateDirect(14);
             ByteBuffer ack = ByteBuffer.wrap(new byte[]{(byte) 0x82, 1, 0});
             ByteBuffer data = null;
@@ -147,6 +187,14 @@ final class VideoFeed {
                 if ((b0 & 128) == 0) continue;
                 Consumer<Frame> sink = SINKS.get(token);
                 if (sink == null) return;
+                if (coded) {
+                    byte[] m = new byte[data.position()];
+                    data.flip().get(m);
+                    data.clear();
+                    Consumer<byte[]> to = CASTS.get(token);
+                    if (to != null && m.length > CODED) to.accept(m);
+                    continue;
+                }
                 if (data.position() > HEADER) {
                     sink.accept(frame(data));
                     data = null;
@@ -154,7 +202,7 @@ final class VideoFeed {
                 ack.rewind();
                 c.write(ack); // la page attend ce signe avant d'envoyer l'image suivante sur ce canal
             }
-        } catch (IOException | java.security.NoSuchAlgorithmException ignored) {
+        } catch (IOException | InterruptedException | java.security.NoSuchAlgorithmException ignored) {
             // onglet fermé
         }
     }

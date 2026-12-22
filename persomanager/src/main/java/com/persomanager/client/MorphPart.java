@@ -12,6 +12,9 @@ public interface MorphPart {
     /** Angle du coude ou du genou (radians), dans le sens de xRot : négatif = vers l'avant. */
     float persomanager$bend();
     void persomanager$bend(float angle);
+    /** Tronc du même modèle, pour une jambe : le haut de la cuisse reste soudé au bassin. */
+    ModelPart persomanager$trunk();
+    void persomanager$trunk(ModelPart body);
 
     static void tag(ModelPart part, int zone) { ((MorphPart) (Object) part).persomanager$zone(zone); }
 }

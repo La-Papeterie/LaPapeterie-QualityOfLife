@@ -9,7 +9,7 @@
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-DBD0B4)
 ![Java](https://img.shields.io/badge/Java-17-007396)
-![Version](https://img.shields.io/badge/version-1.4.1-6C5CE7)
+![Version](https://img.shields.io/badge/version-1.5.0-6C5CE7)
 ![Licence](https://img.shields.io/badge/licence-All%20Rights%20Reserved-lightgrey)
 
 </div>
@@ -177,6 +177,8 @@ Les enceintes de club (boomer et tweeter) ont leurs propres textures `speaker_co
 #### 🎧 Son, platine DJ et microphone
 - **Platine DJ** à deux platines : crossfader, faders, potards (égaliseur, filtres), pads d'effets lumineux, BPM réglable (TAP, molette).
 - **Boucles (loop)** sur chaque platine : LOOP IN, boucle de 1/4 à 32 temps (÷2 / ×2 ou molette), activation/coupure en direct ; état synchronisé par le serveur, son entendu par tous les joueurs.
+- **Table DJ façon logiciel** : plateaux à attraper, formes d'onde, quatre repères par platine, BPM mesuré tout seul, SYNC.
+- **Casque du DJ** : écoute une platine sur une ou deux oreilles avant de l'envoyer aux enceintes ; personne d'autre ne l'entend.
 - **Enceintes**, **line arrays** et **retours de scène**, avec zones sonores et **outil son** pour le réglage audio.
 - **Micro à main**, **pied de micro** et **micro oreillette** (porté sur la tête), reliables à la table DJ (accroupi + clic droit sur la table).
 - Réglages du micro : égaliseur, écho, réverbération et autotune.

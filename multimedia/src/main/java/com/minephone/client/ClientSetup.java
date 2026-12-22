@@ -52,6 +52,7 @@ public final class ClientSetup implements ClientModInitializer {
         net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(com.minephone.MinePhone.FRAME_BE.get(), PhotoFrameRenderer::new);
         net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(com.minephone.MinePhone.PRINTER_BE.get(), PrinterRenderer::new);
         AirPods.init();
+        com.cinematv.client.DjPhones.init();
         CardRender.init();
         GuiFit.init();
         HudRenderCallback.EVENT.register((g, pt) -> {

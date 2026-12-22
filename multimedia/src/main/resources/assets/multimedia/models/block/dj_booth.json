@@ -14,7 +14,8 @@
   "tube": "multimedia:block/strobe_tube",
   "band": "multimedia:block/cannon_band",
   "chain": "minecraft:block/chain",
-  "particle": "multimedia:block/device_body"
+  "particle": "multimedia:block/device_body",
+  "panel": "multimedia:block/dj_panel"
  },
  "elements": [
   {
@@ -71,45 +72,16 @@
      "texture": "#metal"
     },
     "up": {
-     "texture": "#body"
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#panel"
     },
     "down": {
      "texture": "#metal"
-    }
-   }
-  },
-  {
-   "from": [
-    6.5,
-    14,
-    3
-   ],
-   "to": [
-    9.5,
-    14.5,
-    13
-   ],
-   "faces": {
-    "north": {
-     "texture": "#body"
-    },
-    "south": {
-     "texture": "#body"
-    },
-    "east": {
-     "texture": "#body"
-    },
-    "west": {
-     "texture": "#body"
-    },
-    "up": {
-     "uv": [
-      5.6,
-      0,
-      10.4,
-      16
-     ],
-     "texture": "#djtop"
     }
    }
   }

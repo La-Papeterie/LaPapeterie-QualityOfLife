@@ -256,7 +256,7 @@ public final class CinemaServer {
             return;
         }
         if (!p.getUUID().equals(s.getController())) return;
-        seen.values().removeIf(t -> now - t > 10_000);
+        seen.values().removeIf(t -> now - t > 4_000);
         String key = ScreenBlockEntity.cleanReplay(str(j, "k", 300));
         long t0 = j.get("t0").getAsLong(), paused = j.get("p").getAsLong();
         boolean relay = false;

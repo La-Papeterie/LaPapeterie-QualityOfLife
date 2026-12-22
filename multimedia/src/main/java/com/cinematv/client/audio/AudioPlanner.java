@@ -41,6 +41,7 @@ public final class AudioPlanner {
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
         AudioEngine engine = AudioEngine.get();
+        Phones.tick();
         if (mc.level == null || mc.player == null) {
             engine.setPlan(List.of());
             ACTIVE = List.of();
