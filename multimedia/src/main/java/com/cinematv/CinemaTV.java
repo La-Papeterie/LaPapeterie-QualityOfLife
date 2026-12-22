@@ -82,7 +82,13 @@ public class CinemaTV implements net.fabricmc.api.ModInitializer {
     @SuppressWarnings("DataFlowIssue")
     public static final RegistryObject<BlockEntityType<com.cinematv.block.VideoScreenBlockEntity>> VIDEO_SCREEN_BE =
             BLOCK_ENTITIES.register("video_screen", () -> BlockEntityType.Builder.of(
-                    com.cinematv.block.VideoScreenBlockEntity::new, VIDEO_SCREEN.get()).build(null));
+                    com.cinematv.block.VideoScreenBlockEntity::new, VIDEO_SCREEN.get(), CinemaTV.IMAX_SCREEN.get()).build(null));
+    /** Écran géant courbé, au rendu OLED. */
+    public static final RegistryObject<Block> IMAX_SCREEN = BLOCKS.register("imax_screen",
+            () -> new com.cinematv.block.ImaxScreenBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK).strength(1.5f).sound(SoundType.METAL).noOcclusion()));
+    public static final RegistryObject<Item> IMAX_SCREEN_ITEM = ITEMS.register("imax_screen",
+            () -> new BlockItem(IMAX_SCREEN.get(), new Item.Properties()));
 
     public static final RegistryObject<Block> STAGE_LIGHT = BLOCKS.register("stage_light",
             () -> new StageLightBlock(BlockBehaviour.Properties.of()
@@ -152,7 +158,7 @@ public class CinemaTV implements net.fabricmc.api.ModInitializer {
                             .strength(0.8f)
                             .sound(switch (kind) {
                                 case BAR_STOOL, POLE, SINK, ROPE_POST, EXIT_SIGN -> SoundType.METAL;
-                                case VIP_SOFA, VIP_SOFA_END, CINEMA_SEAT, ACOUSTIC_PANEL -> SoundType.WOOL;
+                                case VIP_SOFA, VIP_SOFA_END, CINEMA_SEAT, CINEMA_SEAT_4D, ACOUSTIC_PANEL -> SoundType.WOOL;
                                 case WOOD_SLATS, WOOD_SLATS_DARK, VIP_TABLE, WINE_RACK -> SoundType.WOOD;
                                 case URINAL, TOILET -> SoundType.STONE;
                                 default -> SoundType.GLASS;
@@ -317,6 +323,7 @@ public class CinemaTV implements net.fabricmc.api.ModInitializer {
                 TV_MORE_ITEMS.forEach(i -> out.accept(i.get()));
                 out.accept(REMOTE.get());
                 out.accept(VIDEO_SCREEN_ITEM.get());
+                out.accept(IMAX_SCREEN_ITEM.get());
                 out.accept(CONFIG_TOOL.get());
                 out.accept(SOUND_TOOL.get());
                 out.accept(MICROPHONE.get());

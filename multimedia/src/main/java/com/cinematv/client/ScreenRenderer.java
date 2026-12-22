@@ -89,8 +89,10 @@ public class ScreenRenderer implements BlockEntityRenderer<ScreenBlockEntity> {
 
     private static void vertex(VertexConsumer vc, Matrix4f m, Matrix3f n, float x, float y, float z,
                                float u, float v, int light, float nz) {
+        // Image allumée : normale vers le haut, sinon le jeu l'ombre comme un mur (26 % en moins, 50 % face à l'est ou à l'ouest)
+        boolean lit = light == FULL_BRIGHT;
         vc.vertex(m, x, y, z).color(255, 255, 255, 255).uv(u, v)
-                .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(n, 0, 0, nz).endVertex();
+                .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(n, 0, lit ? 1 : 0, lit ? 0 : nz).endVertex();
     }
 
     @Override

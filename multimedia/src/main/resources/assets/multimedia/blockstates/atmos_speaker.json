@@ -1,0 +1,64 @@
+{
+ "variants": {
+  "facing=north,hanging=false,wall=false": {
+   "model": "multimedia:block/atmos_speaker"
+  },
+  "facing=north,hanging=false,wall=true": {
+   "model": "multimedia:block/atmos_speaker_wall"
+  },
+  "facing=north,hanging=true,wall=false": {
+   "model": "multimedia:block/atmos_speaker_top"
+  },
+  "facing=north,hanging=true,wall=true": {
+   "model": "multimedia:block/atmos_speaker_wall"
+  },
+  "facing=east,hanging=false,wall=false": {
+   "model": "multimedia:block/atmos_speaker",
+   "y": 90
+  },
+  "facing=east,hanging=false,wall=true": {
+   "model": "multimedia:block/atmos_speaker_wall",
+   "y": 90
+  },
+  "facing=east,hanging=true,wall=false": {
+   "model": "multimedia:block/atmos_speaker_top",
+   "y": 90
+  },
+  "facing=east,hanging=true,wall=true": {
+   "model": "multimedia:block/atmos_speaker_wall",
+   "y": 90
+  },
+  "facing=south,hanging=false,wall=false": {
+   "model": "multimedia:block/atmos_speaker",
+   "y": 180
+  },
+  "facing=south,hanging=false,wall=true": {
+   "model": "multimedia:block/atmos_speaker_wall",
+   "y": 180
+  },
+  "facing=south,hanging=true,wall=false": {
+   "model": "multimedia:block/atmos_speaker_top",
+   "y": 180
+  },
+  "facing=south,hanging=true,wall=true": {
+   "model": "multimedia:block/atmos_speaker_wall",
+   "y": 180
+  },
+  "facing=west,hanging=false,wall=false": {
+   "model": "multimedia:block/atmos_speaker",
+   "y": 270
+  },
+  "facing=west,hanging=false,wall=true": {
+   "model": "multimedia:block/atmos_speaker_wall",
+   "y": 270
+  },
+  "facing=west,hanging=true,wall=false": {
+   "model": "multimedia:block/atmos_speaker_top",
+   "y": 270
+  },
+  "facing=west,hanging=true,wall=true": {
+   "model": "multimedia:block/atmos_speaker_wall",
+   "y": 270
+  }
+ }
+}

@@ -282,6 +282,10 @@ public class CinemaScreen extends Screen {
         for (int v : r.fx.eq) eq.add(v);
         j.add("eq", eq);
         j.addProperty("rev", r.fx.reverb);
+        JsonArray atmos = new JsonArray();
+        for (int v : r.atmos) atmos.add(v);
+        j.add("atmos", atmos);
+        j.addProperty("rumble", r.rumble);
         j.addProperty("slate", r.slate);
         j.addProperty("msg", r.message);
         j.addProperty("cover", r.cover);
@@ -315,11 +319,20 @@ public class CinemaScreen extends Screen {
                 }
             } else if (be instanceof ClubDeviceBlockEntity c && c.kind().isSpeaker()) {
                 o.addProperty("v", c.spkVolume);
+                o.addProperty("atmos", c.kind().atmos());
                 speakers.add(o);
             } else if (be instanceof VideoScreenBlockEntity v) {
                 o.addProperty("w", v.width);
                 o.addProperty("h", v.height);
-                o.addProperty("max", VideoScreenBlockEntity.MAX_SIZE);
+                o.addProperty("max", v.maxSize());
+                JsonObject pic = new JsonObject();
+                pic.addProperty("curve", v.curve);
+                pic.addProperty("oled", v.look.oled());
+                pic.addProperty("vivid", v.look.vivid());
+                pic.addProperty("sharp", v.look.sharp());
+                pic.addProperty("glow", v.look.glow());
+                pic.addProperty("smooth", v.look.smooth());
+                o.add("pic", pic);
                 screens.add(o);
             } else if (be instanceof ScreenBlockEntity s) {
                 boolean tv = s.getBlockState().getBlock() instanceof com.cinematv.block.TvBlock;

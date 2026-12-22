@@ -388,11 +388,13 @@ public class WebBrowser implements Page {
                 if (sink != null && "__mmAudio".equals(p.get("name").getAsString())) {
                     String v = p.get("payload").getAsString();
                     int bar = v.indexOf('|');
+                    String[] head = v.substring(0, bar).split(":");
+                    int ch = Integer.parseInt(head[1]);
                     byte[] b = Base64.getDecoder().decode(v.substring(bar + 1));
-                    int frames = b.length / 4;
-                    float[] data = new float[frames * 2]; // planaire : gauche puis droite, comme le faisait MCEF
-                    for (int i = 0; i < frames * 2; i++) data[i] = (short) ((b[i * 2] & 0xFF) | (b[i * 2 + 1] << 8)) / 32768f;
-                    sink.accept(Integer.parseInt(v.substring(0, bar)), data, frames);
+                    int frames = b.length / 2 / ch;
+                    float[] data = new float[frames * ch]; // planaire : toute la voie gauche, puis la droite…
+                    for (int i = 0; i < data.length; i++) data[i] = (short) ((b[i * 2] & 0xFF) | (b[i * 2 + 1] << 8)) / 32768f;
+                    sink.accept(Integer.parseInt(head[0]), data, frames);
                 }
             }
             case "Runtime.consoleAPICalled" -> {
@@ -501,7 +503,7 @@ public class WebBrowser implements Page {
         send("Emulation.setUserAgentOverride", p);
     }
 
-    /** Reçoit le son capturé : fréquence, échantillons planaires (gauche puis droite), nombre d'images. */
+    /** Reçoit le son capturé : fréquence, échantillons planaires (2 voies, ou 6 pour un film en 5.1), nombre d'images. */
     public interface AudioSink {
         void accept(int rate, float[] planar, int frames);
     }
@@ -519,14 +521,16 @@ public class WebBrowser implements Page {
     /** Récupère le son des vidéos de la page au lieu de le laisser sortir par le navigateur (l'appelant le joue où il veut). */
     private static final String AUDIO_JS = """
             (()=>{if(window.__mmA)return;window.__mmA=1;let ctx,dest;
-            const W="class P extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(1920);this.n=0}"
-            +"process(i){const x=i[0];if(x&&x.length){const L=x[0],R=x[1]||x[0];for(let k=0;k<L.length;k++){this.b[this.n*2]=L[k];this.b[this.n*2+1]=R[k];"
-            +"if(++this.n==960){this.port.postMessage(this.b.slice());this.n=0}}}return true}}registerProcessor('mm-tap',P)";
-            function send(f){const n=f.length/2;let s=0;for(let i=0;i<f.length;i+=16)s+=Math.abs(f[i]);if(s===0)return;
-            const b=new Int16Array(n*2);for(let i=0;i<n;i++){b[i]=Math.max(-1,Math.min(1,f[i*2]))*32767;b[n+i]=Math.max(-1,Math.min(1,f[i*2+1]))*32767}
+            // 2 voies, ou les 6 d'un film en 5.1 (G, D, centre, caisson, arrière) : n'en prendre que 2 faisait perdre les voix, qui sont au centre
+            const W="class P extends AudioWorkletProcessor{constructor(){super();this.c=2;this.b=new Float32Array(1920);this.n=0}"
+            +"process(i){const x=i[0];if(x&&x.length){const c=x.length>=6?6:2;if(c!=this.c){this.c=c;this.b=new Float32Array(960*c);this.n=0}for(let k=0;k<x[0].length;k++){"
+            +"for(let j=0;j<c;j++)this.b[this.n*c+j]=(x[j]||x[0])[k];if(++this.n==960){this.port.postMessage({c,f:this.b.slice()});this.n=0}}}return true}}registerProcessor('mm-tap',P)";
+            function send({c,f}){const n=f.length/c;let s=0;for(let i=0;i<f.length;i+=5)s+=Math.abs(f[i]);if(s===0)return;
+            const b=new Int16Array(n*c);for(let j=0;j<c;j++)for(let i=0;i<n;i++)b[j*n+i]=Math.max(-1,Math.min(1,f[i*c+j]))*32767;
             const u=new Uint8Array(b.buffer);let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode.apply(null,u.subarray(i,i+8192));
-            window.__mmAudio(ctx.sampleRate+'|'+btoa(t));}
-            function setup(){if(ctx)return;ctx=new AudioContext({latencyHint:'interactive'});dest=ctx.createGain();
+            window.__mmAudio(ctx.sampleRate+':'+c+'|'+btoa(t));}
+            function setup(){if(ctx)return;ctx=new AudioContext({latencyHint:'interactive',sampleRate:48000}); // la fréquence du mixeur, quelle que soit la carte son
+            dest=ctx.createGain();
             ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([W],{type:'application/javascript'}))).then(()=>{
             const t=new AudioWorkletNode(ctx,'mm-tap',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2]});
             t.port.onmessage=e=>send(e.data);dest.connect(t);t.connect(ctx.destination);});}
@@ -724,6 +728,8 @@ public class WebBrowser implements Page {
 
         /** Retard des images brutes sur l'heure prévue par la page (ms) : le temps du trajet, calé sur le tampon du son. */
         private static final int VIDEO_DELAY = 90;
+        /** En mode fluide, il faut aussi avoir déjà reçu l'image suivante du film. */
+        private static final int SMOOTH_DELAY = 110;
 
         private final java.util.concurrent.ConcurrentLinkedDeque<Frame> queue = new java.util.concurrent.ConcurrentLinkedDeque<>();
         private final java.util.concurrent.ConcurrentLinkedDeque<VideoFeed.Frame> video = new java.util.concurrent.ConcurrentLinkedDeque<>();
@@ -748,7 +754,7 @@ public class WebBrowser implements Page {
                 return;
             }
             video.add(f);
-            while (video.size() > 5) {
+            while (video.size() > 8) {
                 VideoFeed.Frame old = video.pollFirst();
                 if (old != null) VideoFeed.free(old);
             }
@@ -769,8 +775,50 @@ public class WebBrowser implements Page {
             return pick;
         }
 
+        private volatile Look look = Look.PLAIN;
+
+        /** Rendu voulu par l'écran qui montre cette page (à chaque image). */
+        public void look(Look l) {
+            look = l;
+        }
+
+        /** Texture de la lueur autour de l'écran, ou 0. */
+        public int glowId() {
+            return surface.glowId();
+        }
+
+        /** Image du film en préparation : rendue une fois prête. */
+        private VideoFeed.Frame making;
+
+        /** Mode fluide : garde les deux images du film qui entourent l'instant montré, et calcule celle d'entre les deux. */
+        private void smooth(Look l) {
+            double t = clock() - SMOOTH_DELAY;
+            boolean worked = false;
+            while (true) {
+                boolean late = surface.newest() < t; // l'image d'après est due : on finit de la préparer tout de suite
+                if (late && surface.ready()) {
+                    surface.advance();
+                    continue;
+                }
+                if (surface.ready() || worked && !late) break;
+                if (making == null) {
+                    // En retard de plusieurs images : seules les deux dernières comptent
+                    while (video.size() > 2 && video.stream().skip(2).findFirst().map(x -> x.time <= t).orElse(false)) VideoFeed.free(video.pollFirst());
+                    making = video.pollFirst();
+                    if (making == null) break;
+                }
+                if (surface.step(making, l)) {
+                    VideoFeed.free(making);
+                    making = null;
+                }
+                worked = true;
+                if (!VideoSurface.usable()) break;
+            }
+            surface.blend(t, net.minecraft.client.Minecraft.getInstance().getWindow().getWidth(), l);
+        }
+
         private VideoFeed.Frame dueVideo() {
-            double limit = System.currentTimeMillis() - VIDEO_DELAY;
+            double limit = clock() - VIDEO_DELAY;
             VideoFeed.Frame pick = null;
             for (VideoFeed.Frame f = video.peekFirst(); f != null && (f.time <= limit || f.time > limit + 1000); f = video.peekFirst()) {
                 video.pollFirst();
@@ -781,10 +829,17 @@ public class WebBrowser implements Page {
         }
 
         void update() {
-            VideoFeed.Frame f = dueVideo();
-            if (f != null) {
-                surface.video(f);
-                VideoFeed.free(f);
+            Look l = look;
+            if (l.smooth() && !VideoSurface.slow()) {
+                if (System.currentTimeMillis() - askedAt < 1000) smooth(l);
+            } else {
+                VideoFeed.Frame f = dueVideo();
+                if (f != null) {
+                    if (making != null) VideoFeed.free(making);
+                    making = null;
+                    surface.video(f, l);
+                    VideoFeed.free(f);
+                }
             }
             NativeImage img = due();
             if (img != null) surface.image(img);
@@ -808,11 +863,24 @@ public class WebBrowser implements Page {
             released = true;
             for (Frame f; (f = queue.pollFirst()) != null; ) f.img.close();
             for (VideoFeed.Frame f; (f = video.pollFirst()) != null; ) VideoFeed.free(f);
-            com.mojang.blaze3d.systems.RenderSystem.recordRenderCall(surface::delete);
+            com.mojang.blaze3d.systems.RenderSystem.recordRenderCall(() -> {
+                if (making != null) VideoFeed.free(making);
+                making = null;
+                surface.delete();
+            });
         }
     }
 
     // ------------------------------------------------------------ images brutes de la vidéo
+
+    private static double clockShift = Double.NaN;
+
+    /** Heure (ms) régulière au millième, calée doucement sur celle de Chrome : celle du système avance par sauts. */
+    private static double clock() {
+        double n = System.nanoTime() / 1e6, o = System.currentTimeMillis() - n;
+        clockShift = Double.isNaN(clockShift) || Math.abs(o - clockShift) > 50 ? o : clockShift + (o - clockShift) * 0.01;
+        return n + clockShift;
+    }
 
     private static final java.util.Set<WebBrowser> LIVE = ConcurrentHashMap.newKeySet();
     private final String token = java.util.UUID.randomUUID().toString().replace("-", "");

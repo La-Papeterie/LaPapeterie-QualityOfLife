@@ -120,6 +120,19 @@ def textures():
     im = flat((250, 226, 190), 5); d = ImageDraw.Draw(im)
     for _ in range(40): x, y = rnd.randint(0, 124), rnd.randint(0, 124); d.rectangle([x, y, x + 5, y + 5], fill=(96, 56, 34, 255))
     save(im, "ice_cream"); save(flat((120, 200, 214), 4), "ice_cup")
+    # IMAX : enceintes, siège 4D
+    im = Image.new("RGBA", (N, N), (20, 20, 22, 255)); d = ImageDraw.Draw(im)
+    for y in range(0, N, 5):
+        for x in range(0, N, 5):
+            o = 2 if y // 5 % 2 else 0; d.ellipse([x + o, y, x + o + 2, y + 2], fill=(44, 44, 48, 255))
+    save(im, "atmos_grille")
+    im = flat((24, 24, 27), 3); d = ImageDraw.Draw(im)
+    for r, c in ((60, (12, 12, 14)), (55, (52, 53, 58)), (51, (16, 16, 18)), (44, (34, 34, 38)), (38, (27, 27, 30)), (20, (46, 47, 52)), (16, (30, 30, 33))): d.ellipse([64 - r, 64 - r, 64 + r, 64 + r], fill=c + (255,))
+    d.arc([68 - 60, 68 - 60, 60 + 60, 60 + 60], 200, 290, fill=(86, 88, 96, 255), width=2); save(im, "atmos_cone")
+    im = Image.new("RGBA", (N, N), (30, 214, 232, 255)); save(im, "atmos_led")
+    im = flat((34, 34, 38), 5); d = ImageDraw.Draw(im)
+    for i in range(0, N, 32): d.line([(i, 0), (i, N)], fill=(20, 20, 23, 255), width=2); d.line([(i + 2, 0), (i + 2, N)], fill=(50, 50, 55, 255)); d.line([(0, i), (N, i)], fill=(20, 20, 23, 255), width=2); d.line([(0, i + 2), (N, i + 2)], fill=(50, 50, 55, 255))
+    save(im, "seat_4d_leather")
 
 # ---------------------------------------------------------------- modèles
 FACES = ("north", "south", "east", "west", "up", "down")
@@ -194,6 +207,26 @@ def models():
     m.box((1.5, 11, 2.8), (14.5, 11.7, 7.4), "cinema_grey", up=("cinema_console", FULL)); m.box((7.4, 11, 11.4), (8.6, 14, 12.4), "cinema_grey"); m.box((5, 11, 10.4), (11, 11.3, 13.4), "cinema_grey")
     m.box((.2, 13, 10.8), (7.8, 19, 11.4), "cinema_black", north=("cinema_ui1", FULL)); m.box((8.2, 13, 10.8), (15.8, 19, 11.4), "cinema_black", north=("cinema_ui2", FULL)); m.box((6.5, 14.6, 11.4), (9.5, 16, 12), "cinema_grey"); B["cinema_computer"] = (m, "cinema_black")
 
+    # ---- salle IMAX
+    m = Model(); m.box((0, 0, 14), (16, 1.5, 16), "cinema_grey"); m.box((0, 1.5, 14.2), (16, 16, 16), "cinema_black"); m.box((6.5, .5, 13.9), (9.5, .9, 14), "atmos_led", only=("north",)); B["imax_screen"] = (m, "cinema_black")
+    def cone(m, x, y, z, r, face="north"): m.box((x - r, y - r, z), (x + r, y + r, z + .4), "cinema_black", only=("north",), north=("atmos_cone", FULL))
+    # au sol : colonne avant à deux boomers et pavillon
+    m = Model(); m.box((2.6, 0, 3.6), (13.4, .8, 13.4), "cinema_black"); m.box((3, .8, 4.4), (13, 16, 13), "cinema_black"); m.box((3.4, 1.4, 4), (12.6, 15.6, 4.4), "atmos_grille"); cone(m, 8, 4.7, 3.8, 3); cone(m, 8, 10.4, 3.8, 2.6)
+    m.box((5.6, 13.4, 3.7), (10.4, 15, 4), "cinema_grey"); m.box((6.2, 13.8, 3.6), (9.8, 14.6, 3.7), "cinema_black"); m.box((2.8, 1.2, 4.5), (3, 15.6, 4.8), "atmos_led"); m.box((13, 1.2, 4.5), (13.2, 15.6, 4.8), "atmos_led"); B["atmos_speaker"] = (m, "cinema_black")
+    # au mur : caisson incliné vers la salle
+    m = Model(); m.box((6, 5, 15), (10, 11, 16), "cinema_grey"); m.box((3.5, 1.4, 10), (12.5, 14.6, 15), "cinema_black", rot=([8, 14, 15], "x", -22.5)); m.box((4, 2, 9.6), (12, 14, 10), "atmos_grille", rot=([8, 14, 15], "x", -22.5))
+    m.box((5, 3, 9.4), (11, 9, 9.6), "cinema_black", only=("north",), north=("atmos_cone", FULL), rot=([8, 14, 15], "x", -22.5)); m.box((6.4, 10.4, 9.4), (9.6, 13.2, 9.6), "cinema_black", only=("north",), north=("atmos_cone", FULL), rot=([8, 14, 15], "x", -22.5)); m.box((4, 1.5, 9.7), (12, 1.8, 10), "atmos_led", rot=([8, 14, 15], "x", -22.5)); B["atmos_speaker_wall"] = (m, "cinema_black")
+    m = Model(); m.box((2, 14.8, 2), (14, 16, 14), "cinema_black"); m.box((2.6, 14.2, 2.6), (13.4, 14.8, 13.4), "atmos_grille"); m.round(8, 8, 4.4, 13.9, 14.2, "cinema_grey"); m.box((4.2, 13.8, 4.2), (11.8, 13.9, 11.8), "cinema_black", only=("down",), down=("atmos_cone", FULL)); m.box((2.6, 14.1, 2.6), (13.4, 14.2, 3), "atmos_led"); m.box((2.6, 14.1, 13), (13.4, 14.2, 13.4), "atmos_led"); B["atmos_speaker_top"] = (m, "cinema_black")
+    m = Model(); m.box((1.2, 0, 1.6), (14.8, .8, 14.8), "cinema_black"); m.box((.6, .8, 1.4), (15.4, 15, 15.4), "cinema_black"); m.box((1.2, 1.4, 1), (14.8, 14.4, 1.4), "atmos_grille"); cone(m, 8, 7.9, .8, 5.8); m.box((1.2, .9, .9), (14.8, 1.2, 1.1), "atmos_led"); B["atmos_sub"] = (m, "cinema_black")
+    # siège 4D : assise sur vérins, repose-pieds, appuie-tête
+    L = "seat_4d_leather"; m = Model(); m.box((2, 0, 3), (14, 1, 14), "cinema_black")
+    for x in (3.4, 10.6):
+        for z in (4, 11): m.box((x, 1, z), (x + 2, 3, z + 2), "cinema_grey")
+    m.box((1, 3, 2), (15, 4.4, 14.6), "cinema_black"); m.box((2.6, 4.4, 1.4), (13.4, 7.6, 13), L); m.box((3, 7.6, 1.8), (13, 8.3, 12.6), L); m.box((3, 1.6, .2), (13, 6.4, 1.6), L, rot=([8, 6.4, 1.6], "x", 22.5))
+    m.box((2.6, 6, 12.4), (13.4, 18.6, 15.4), L, rot=([8, 6, 14], "x", 0)); m.box((3.2, 8.4, 11.6), (12.8, 14, 12.4), L); m.box((4, 15.2, 11.5), (12, 18.2, 12.4), L)
+    for x in (.4, 13.4): m.box((x, 4.4, 2.4), (x + 2.2, 10.4, 14), "cinema_black"); m.box((x, 10.4, 2), (x + 2.2, 11.3, 13.6), L); m.box((x + (0 if x < 1 else 2.1), 5, 3), (x + (.1 if x < 1 else 2.2), 5.3, 13.4), "atmos_led")
+    m.round(1.5, 4, .9, 11.3, 11.4, "cinema_black"); B["cinema_seat_4d"] = (m, "seat_4d_leather")
+
 HAND = lambda s, up=2: {"gui": {"rotation": [25, 35, 0], "translation": [0, 0, 0], "scale": [s] * 3}, "ground": {"translation": [0, 2, 0], "scale": [.5] * 3}, "fixed": {"rotation": [0, 180, 0], "scale": [1] * 3},
     "thirdperson_righthand": {"rotation": [0, 0, 0], "translation": [0, up, 1.5], "scale": [.5] * 3}, "thirdperson_lefthand": {"rotation": [0, 0, 0], "translation": [0, up, 1.5], "scale": [.5] * 3},
     "firstperson_righthand": {"rotation": [0, 35, 0], "translation": [0, up + 1, 0], "scale": [.55] * 3}, "firstperson_lefthand": {"rotation": [0, 35, 0], "translation": [0, up + 1, 0], "scale": [.55] * 3}}
@@ -225,25 +258,29 @@ def var(model, y):
     return v
 NAMES = {"cinema_computer": ("Régie de cinéma", "Cinema Control Desk"), "cinema_led_step": ("Bande LED de marche", "LED Step Strip"), "cinema_led_cornice": ("Corniche LED", "LED Cornice"), "cinema_sconce": ("Applique de cinéma", "Cinema Sconce"),
     "cinema_downlight": ("Spot de salle", "Cinema Downlight"), "cinema_projector": ("Projecteur de cinéma", "Cinema Projector"), "cinema_curtain": ("Rideau motorisé", "Motorized Curtain"), "cinema_carpet": ("Moquette de cinéma", "Cinema Carpet"),
-    "acoustic_panel": ("Panneau acoustique", "Acoustic Panel"), "exit_sign": ("Panneau de sortie", "Exit Sign"), "rope_post": ("Poteau à cordon", "Rope Post"), "popcorn_machine": ("Machine à pop-corn", "Popcorn Machine"), "snack_machine": ("Distributeur de snacks", "Snack Machine")}
+    "acoustic_panel": ("Panneau acoustique", "Acoustic Panel"), "exit_sign": ("Panneau de sortie", "Exit Sign"), "rope_post": ("Poteau à cordon", "Rope Post"), "popcorn_machine": ("Machine à pop-corn", "Popcorn Machine"), "snack_machine": ("Distributeur de snacks", "Snack Machine"),
+    "imax_screen": ("Écran IMAX courbé", "Curved IMAX Screen"), "atmos_speaker": ("Enceinte Atmos", "Atmos Speaker"), "atmos_sub": ("Caisson de basses Atmos", "Atmos Subwoofer"), "cinema_seat_4d": ("Fauteuil 4D", "4D Seat")}
 FOOD = {"popcorn_small": ("Pop-corn moyen", "Medium Popcorn"), "popcorn_large": ("Grand pop-corn", "Large Popcorn"), "nachos": ("Nachos au fromage", "Cheese Nachos"), "hotdog": ("Hot-dog", "Hot Dog"), "candy_bag": ("Sachet de bonbons", "Candy Bag"), "cinema_soda": ("Grand soda", "Large Soda"), "ice_cream_cup": ("Pot de glace", "Ice Cream Cup")}
 RECIPES = {"cinema_computer": ("CGC", "IRI", "III", {"C": "multimedia:computer", "G": "minecraft:glowstone_dust", "I": "minecraft:iron_ingot", "R": "minecraft:redstone"}, 1), "cinema_led_step": ("GGG", "III", None, {"G": "minecraft:glowstone_dust", "I": "minecraft:iron_nugget"}, 8),
     "cinema_led_cornice": ("GGG", "WWW", None, {"G": "minecraft:glowstone_dust", "W": "#minecraft:planks"}, 6), "cinema_sconce": ("N", "G", "N", {"G": "minecraft:glowstone", "N": "minecraft:gold_nugget"}, 2), "cinema_downlight": ("III", " G ", None, {"G": "minecraft:glowstone", "I": "minecraft:iron_nugget"}, 4),
     "cinema_projector": ("IRI", "LGI", "III", {"I": "minecraft:iron_ingot", "R": "minecraft:redstone", "L": "minecraft:spyglass", "G": "minecraft:glowstone"}, 1), "cinema_curtain": ("III", "WRW", "W W", {"I": "minecraft:iron_ingot", "W": "minecraft:red_wool", "R": "minecraft:redstone"}, 1), "cinema_carpet": ("WNW", "NWN", "WNW", {"W": "minecraft:red_wool", "N": "minecraft:gold_nugget"}, 8),
     "acoustic_panel": ("WW", "WW", "PP", {"W": "minecraft:red_wool", "P": "#minecraft:planks"}, 6), "exit_sign": ("GGG", "GLG", None, {"G": "minecraft:green_stained_glass_pane", "L": "minecraft:glowstone_dust"}, 2), "rope_post": ("RNR", " N ", " I ", {"R": "minecraft:red_wool", "N": "minecraft:gold_nugget", "I": "minecraft:gold_ingot"}, 2),
-    "popcorn_machine": ("RRR", "GFG", "RIR", {"R": "minecraft:red_concrete", "G": "minecraft:glass", "F": "minecraft:furnace", "I": "minecraft:iron_ingot"}, 1), "snack_machine": ("RGR", "RCR", "RIR", {"R": "minecraft:red_concrete", "G": "minecraft:glass", "C": "minecraft:chest", "I": "minecraft:redstone"}, 1)}
+    "popcorn_machine": ("RRR", "GFG", "RIR", {"R": "minecraft:red_concrete", "G": "minecraft:glass", "F": "minecraft:furnace", "I": "minecraft:iron_ingot"}, 1), "snack_machine": ("RGR", "RCR", "RIR", {"R": "minecraft:red_concrete", "G": "minecraft:glass", "C": "minecraft:chest", "I": "minecraft:redstone"}, 1),
+    "imax_screen": ("BBB", "BSB", "GGG", {"B": "minecraft:black_concrete", "S": "multimedia:video_screen", "G": "minecraft:glowstone_dust"}, 1), "atmos_speaker": ("IBI", "INI", "IBI", {"I": "minecraft:iron_ingot", "B": "minecraft:black_wool", "N": "minecraft:note_block"}, 2),
+    "atmos_sub": ("III", "NBN", "III", {"I": "minecraft:iron_ingot", "B": "minecraft:black_wool", "N": "minecraft:note_block"}, 1), "cinema_seat_4d": (" L ", "LSL", "PRP", {"L": "minecraft:leather", "S": "multimedia:cinema_seat", "P": "minecraft:piston", "R": "minecraft:redstone"}, 1)}
 
 def data():
     for n, (m, p) in BLOCKS.items(): out(f"{A}/models/block/{n}.json", m.json(p))
     for n, (m, p, d) in ITEMS.items():
         j = m.json(p, d); out(f"{A}/models/item/{n}.json", j)
     for n in NAMES:
-        disp = {"popcorn_machine": .5, "snack_machine": .42, "cinema_computer": .52, "cinema_projector": .58}.get(n)
+        disp = {"popcorn_machine": .5, "snack_machine": .42, "cinema_computer": .52, "cinema_projector": .58, "atmos_speaker": .6, "atmos_sub": .55, "cinema_seat_4d": .5}.get(n)
         j = {"parent": f"multimedia:block/{n}"}
         if disp: j["display"] = {"gui": {"rotation": [30, 225, 0], "translation": [0, -2.5 if n != "cinema_projector" else 0, 0], "scale": [disp] * 3}}
         if n in ("cinema_led_step", "cinema_led_cornice", "cinema_downlight", "cinema_sconce", "exit_sign", "acoustic_panel"): j["display"] = {"gui": {"rotation": [-25 if n == "cinema_downlight" else 25, 215, 0], "translation": [0, {"cinema_led_step": 3, "cinema_downlight": -5}.get(n, 0), 0], "scale": [.75] * 3}}
         out(f"{A}/models/item/{n}.json", j)
         if n == "cinema_led_step": v = {f"facing={f},base={b}": var(n + ("", "_slab", "_stair")[b], y) for f, y in ROT.items() for b in range(3)}
+        elif n == "atmos_speaker": v = {f"facing={f},hanging={h},wall={w}": var(n + ("_wall" if w == "true" else "_top" if h == "true" else ""), y) for f, y in ROT.items() for h in ("false", "true") for w in ("false", "true")}
         elif n == "cinema_carpet": v = {"": var(n, 0)}
         else: v = {f"facing={f}": var(n, y) for f, y in ROT.items()}
         out(f"{A}/blockstates/{n}.json", {"variants": v})

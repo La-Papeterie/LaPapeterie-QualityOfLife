@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "III",
+  "NBN",
+  "III"
+ ],
+ "key": {
+  "I": {
+   "item": "minecraft:iron_ingot"
+  },
+  "B": {
+   "item": "minecraft:black_wool"
+  },
+  "N": {
+   "item": "minecraft:note_block"
+  }
+ },
+ "result": {
+  "item": "multimedia:atmos_sub",
+  "count": 1
+ }
+}

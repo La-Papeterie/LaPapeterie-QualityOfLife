@@ -157,6 +157,9 @@ public final class CinemaRoom {
     public int volume = 80, adsVolume = 60;
     public final SoundFx fx = new SoundFx();
     public boolean slate = true, cover, test;
+    /** Enceintes Atmos, en % : entourage, plafond, caisson, mouvement 8D ; et vibration des sièges 4D. */
+    public final int[] atmos = {100, 100, 100, 0};
+    public int rumble = 60;
     public String message = "";
 
     // ------------------------------------------------------------------ temps
@@ -442,6 +445,8 @@ public final class CinemaRoom {
         t.putInt("AdsVol", adsVolume);
         t.put("Fx", fx.save());
         t.putBoolean("Slate", slate);
+        t.putIntArray("Atmos", atmos);
+        t.putInt("Rumble", rumble);
         t.putBoolean("Cover", cover);
         t.putBoolean("Test", test);
         t.putString("Msg", message);
@@ -506,6 +511,9 @@ public final class CinemaRoom {
         adsVolume = Mth.clamp(t.getInt("AdsVol"), 0, 100);
         fx.load(t.getCompound("Fx"));
         slate = t.getBoolean("Slate");
+        int[] at = t.getIntArray("Atmos"); // absent dans une salle d'avant : réglages par défaut
+        if (at.length == atmos.length) for (int i = 0; i < at.length; i++) atmos[i] = Mth.clamp(at[i], 0, i == 3 ? 100 : 200);
+        if (t.contains("Rumble")) rumble = Mth.clamp(t.getInt("Rumble"), 0, 100);
         cover = t.getBoolean("Cover");
         test = t.getBoolean("Test");
         message = t.getString("Msg");

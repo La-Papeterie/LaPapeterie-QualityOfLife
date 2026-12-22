@@ -29,12 +29,14 @@ public abstract class GameRendererMixin {
     private void cinematv_renderTick(float partialTick, long nanos, boolean renderLevel, CallbackInfo ci) {
         // La capture d'image de diffusion doit se faire sur le fil de rendu (contexte OpenGL).
         com.minephone.client.web.WebBrowser.renderTick();
+        com.cinematv.client.audio.AudioPlanner.head(partialTick);
         com.cinematv.client.BroadcastManager.get().captureTick();
     }
 
     @Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setup(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/world/entity/Entity;ZZF)V", shift = At.Shift.AFTER))
     private void cinematv_angles(float partialTick, long nanos, PoseStack pose, CallbackInfo ci) {
-        float roll = com.cinematv.client.drink.DrunkCamera.angles(((GameRenderer) (Object) this).getMainCamera(), partialTick);
+        float roll = com.cinematv.client.drink.DrunkCamera.angles(((GameRenderer) (Object) this).getMainCamera(), partialTick)
+                + com.cinematv.client.cinema.Motion4D.roll(((GameRenderer) (Object) this).getMainCamera());
         if (roll != 0) pose.mulPose(Axis.ZP.rotationDegrees(roll));
     }
 }

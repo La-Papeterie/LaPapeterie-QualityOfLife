@@ -159,5 +159,9 @@
   "item.multimedia.hotdog": "Hot Dog",
   "item.multimedia.candy_bag": "Candy Bag",
   "item.multimedia.cinema_soda": "Large Soda",
-  "item.multimedia.ice_cream_cup": "Ice Cream Cup"
+  "item.multimedia.ice_cream_cup": "Ice Cream Cup",
+  "block.multimedia.imax_screen": "Curved IMAX Screen",
+  "block.multimedia.atmos_speaker": "Atmos Speaker",
+  "block.multimedia.atmos_sub": "Atmos Subwoofer",
+  "block.multimedia.cinema_seat_4d": "4D Seat"
 }

@@ -64,7 +64,10 @@ public class ClubDeviceBlock extends BaseEntityBlock {
         UV_CANNON("uv_cannon", true, DyeColor.PURPLE, box(2, 0, 4, 14, 10, 12)),
         DERBY_LIGHT("derby_light", true, -1, box(2, 0, 2, 14, 9, 14)),
         CEILING_LASER("ceiling_laser", true, DyeColor.GREEN, box(3, 0, 3, 13, 5, 13)),
-        CINEMA_COMPUTER("cinema_computer", false, DyeColor.ORANGE, Shapes.or(box(0, 0, 2, 16, 11, 16), box(1, 11, 10, 15, 21, 13)));
+        CINEMA_COMPUTER("cinema_computer", false, DyeColor.ORANGE, Shapes.or(box(0, 0, 2, 16, 11, 16), box(1, 11, 10, 15, 21, 13))),
+        /** Enceinte de salle : au sol elle joue l'avant, au mur l'entourage, au plafond la hauteur (selon sa place face à l'écran). */
+        ATMOS_SPEAKER("atmos_speaker", true, DyeColor.CYAN, box(3, 0, 4, 13, 16, 13)),
+        ATMOS_SUB("atmos_sub", false, DyeColor.CYAN, box(0.5, 0, 1, 15.5, 15, 15.5));
 
         public final String id;
         public final boolean hangable;
@@ -86,7 +89,12 @@ public class ClubDeviceBlock extends BaseEntityBlock {
         /** Formes non symétriques : tournées selon l'orientation du bloc. */
         public boolean directional() {
             return this == BAR_SHELF || this == GLASS_SHELF || this == NEON_SIGN || this == NEON_LOGO || this == LINE_ARRAY || this == STAGE_MONITOR
-                    || this == NEON_TUBE || this == MONITOR || this == COMPUTER || this == UV_CANNON || this == CINEMA_COMPUTER;
+                    || this == NEON_TUBE || this == MONITOR || this == COMPUTER || this == UV_CANNON || this == CINEMA_COMPUTER || atmos();
+        }
+
+        /** Enceintes à son 3D (voir {@code Atmos}). */
+        public boolean atmos() {
+            return this == ATMOS_SPEAKER || this == ATMOS_SUB;
         }
 
         /** Ordinateurs qui peuvent gérer une salle de cinéma. */
@@ -96,7 +104,7 @@ public class ClubDeviceBlock extends BaseEntityBlock {
 
         /** Toutes les enceintes (diffusent le son de l'écran). */
         public boolean isSpeaker() {
-            return this == SPEAKER || this == LINE_ARRAY || this == STAGE_MONITOR;
+            return this == SPEAKER || this == LINE_ARRAY || this == STAGE_MONITOR || atmos();
         }
 
         /** Machines à effets pilotées par la table DJ (déclenchées à la main). */
@@ -127,6 +135,7 @@ public class ClubDeviceBlock extends BaseEntityBlock {
     public static final BooleanProperty WALL = BooleanProperty.create("wall");
 
     private static final VoxelShape WALL_CAMERA = Block.box(4, 3, 4, 12, 11, 16);
+    private static final VoxelShape ATMOS_WALL = Block.box(3.5, 1, 9, 12.5, 15, 16), ATMOS_TOP = Block.box(2, 13, 2, 14, 16, 14);
 
     public final Kind kind;
 
@@ -153,7 +162,7 @@ public class ClubDeviceBlock extends BaseEntityBlock {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
         Direction face = ctx.getClickedFace();
-        if (kind == Kind.CAMERA && face.getAxis().isHorizontal()) {
+        if ((kind == Kind.CAMERA || kind == Kind.ATMOS_SPEAKER) && face.getAxis().isHorizontal()) {
             // contre un mur : la caméra regarde à l'opposé du mur
             return defaultBlockState().setValue(WALL, true).setValue(FACING, face);
         }
@@ -166,7 +175,8 @@ public class ClubDeviceBlock extends BaseEntityBlock {
     @Override
     @SuppressWarnings("deprecation")
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        if (state.getValue(WALL)) return ShapeUtil.rotate(WALL_CAMERA, state.getValue(FACING));
+        if (state.getValue(WALL)) return ShapeUtil.rotate(kind == Kind.ATMOS_SPEAKER ? ATMOS_WALL : WALL_CAMERA, state.getValue(FACING));
+        if (kind == Kind.ATMOS_SPEAKER && state.getValue(HANGING)) return ATMOS_TOP;
         VoxelShape shape = state.getValue(HANGING) ? kind.ceiling : kind.floor;
         return kind.directional() ? ShapeUtil.rotate(shape, state.getValue(FACING)) : shape;
     }

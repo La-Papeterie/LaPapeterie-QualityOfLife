@@ -31,6 +31,10 @@
     "multimedia:exit_sign",
     "multimedia:rope_post",
     "multimedia:popcorn_machine",
-    "multimedia:snack_machine"
+    "multimedia:snack_machine",
+    "multimedia:imax_screen",
+    "multimedia:atmos_speaker",
+    "multimedia:atmos_sub",
+    "multimedia:cinema_seat_4d"
   ]
 }

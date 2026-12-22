@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "BBB",
+  "BSB",
+  "GGG"
+ ],
+ "key": {
+  "B": {
+   "item": "minecraft:black_concrete"
+  },
+  "S": {
+   "item": "multimedia:video_screen"
+  },
+  "G": {
+   "item": "minecraft:glowstone_dust"
+  }
+ },
+ "result": {
+  "item": "multimedia:imax_screen",
+  "count": 1
+ }
+}

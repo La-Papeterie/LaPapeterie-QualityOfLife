@@ -5,7 +5,9 @@ onmessage=async e=>{const {f,at,q}=e.data,T=performance.now();try{if(!await ok)t
 const nv=f.format=='NV12';if(!nv&&f.format!='I420')throw 'format '+f.format;const L=await f.copyTo(new Uint8Array(buf,56)),d=new DataView(buf),cs=f.colorSpace,sd=cs.matrix=='smpte170m'||cs.matrix=='bt470bg'||!cs.matrix&&r.height<720;
 [r.width,r.height,nv?0:1,L[0].stride,L[1].stride,L[1].offset,nv?0:L[2].offset,(sd?0:1)|(cs.fullRange?2:0)].forEach((v,i)=>d.setInt32(i*4,v,true));d.setFloat64(32,at,true);q.forEach((v,i)=>d.setFloat32(40+i*4,v,true));
 f.close();const t1=performance.now(),done=new Promise(r=>wait=r);ws.send(buf);await done;postMessage({c:t1-T,s:performance.now()-t1})}catch(x){try{f.close()}catch(_){}postMessage({err:String(x)})}}`;
-let free=null,v=null,gen=0,odd=0,last=0,gap=33,bad=0;
+let free=null,v=null,gen=0,odd=0,last=0,gap=33,bad=0,pm=0,pt=null;
+// Heure de l'image d'après la vidéo elle-même : l'écran de Chrome avance par pas de 16 ms, un film à 24 images/s y sort irrégulier
+function clock(m,meta){const ex=performance.timeOrigin+meta.expectedDisplayTime,mt=meta.mediaTime*1000;let t=pt===null?ex:pt+(mt-pm)/(m.playbackRate||1);if(Math.abs(ex-t)>80)t=ex;else t+=(ex-t)*.06;pm=mt;pt=t;return t}
 function lanes(){const u=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));free=[];for(let i=0;i<3;i++){const w=new Worker(u);
  w.onmessage=e=>{if(e.data.closed){bad=99;return}free.push(w);if(e.data.err){st.err=e.data.err;bad++}else{bad=0;st.n++;st.c+=e.data.c;st.s+=e.data.s}};free.push(w)}}
 // Place de l'image dans la page (fractions), selon object-fit
@@ -13,9 +15,9 @@ function place(m){const r=m.getBoundingClientRect(),W=innerWidth,H=innerHeight,f
  if(fit!='fill'){const k=fit=='cover'?Math.max(w/a,h):Math.min(w/a,h);w=k*a;h=k}return [(r.left+(r.width-w)/2)/W,(r.top+(r.height-h)/2)/H,w/W,h/H]}
 function fills(m){if(!m.videoWidth||m.paused||m.ended||m.readyState<2||getComputedStyle(m).visibility=='hidden')return false;const p=place(m);
  return (p[2]>.97||p[3]>.97)&&Math.abs(p[0]+p[2]/2-.5)<.03&&Math.abs(p[1]+p[3]/2-.5)<.03}
-function pump(m,g){m.requestVideoFrameCallback((now,meta)=>{if(g!==gen||m!==v)return;pump(m,g);const t=meta.presentationTime;if(last&&t-last<200)gap+=(t-last-gap)*.05;last=t;
+function pump(m,g){m.requestVideoFrameCallback((now,meta)=>{if(g!==gen||m!==v)return;pump(m,g);const t=meta.presentationTime;if(last&&t-last<200)gap+=(t-last-gap)*.05;last=t;const at=clock(m,meta);
  if(S.on)cast(m,now,meta.expectedDisplayTime);if(S.hold||!S.on)return;if(m.videoHeight>1440&&gap<24&&(odd^=1))return; // 4K à 60 images/s : une sur deux, régulière
- const w=free.shift();if(!w){st.skip++;return}try{const f=new VideoFrame(m);w.postMessage({f,at:performance.timeOrigin+meta.expectedDisplayTime,q:S.rect},[f])}catch(x){st.err=String(x);bad++;free.push(w)}})}
+ const w=free.shift();if(!w){st.skip++;return}try{const f=new VideoFrame(m);w.postMessage({f,at,q:S.rect},[f])}catch(x){st.err=String(x);bad++;free.push(w)}})}
 // Diffusion aux autres joueurs : la vidéo est encodée ici (720p, 30 images/s) et le jeu transmet les morceaux. Le jeu renouvelle S.cast tant qu'il en veut.
 const KINDS=[{codec:'avc1.42E01F',avc:{format:'annexb'}},{codec:'vp8'}];let enc=null,ews=null,ekey='',en=0,eskip=0,force=true,kind=-1;S.cast=0;
 function stopCast(){if(enc){try{enc.close()}catch(e){}enc=null}if(ews){ews.close();ews=null}ekey=''}
@@ -36,7 +38,7 @@ S.recv=()=>{lanes();let dec=null,c=-1,base=null;const q=new Map(),ws=new WebSock
   try{if(key&&(!dec||dec.state!='configured'||k!==c)){dec=new VideoDecoder({output:out,error:x=>{st.err='decodeur '+x;dec=null}});dec.configure({codec:KINDS[k].codec,optimizeForLatency:true});c=k}
   if(!dec||dec.state!='configured')return;q.set(t,[16,20,24,28].map(i=>d.getFloat32(i,true)));dec.decode(new EncodedVideoChunk({type:key?'key':'delta',timestamp:t,data:new Uint8Array(e.data,32)}))}catch(x){st.err=String(x);dec=null}}};
 setInterval(()=>{if(bad>20)return void(S.on=false); // protégée (DRM) ou liaison refusée : capture normale
- const l=[...document.querySelectorAll('video')].filter(fills),m=l.find(x=>x===v)||l[0];S.on=!!m&&!S.hold;if(!m)return;S.rect=place(m);if(!free)lanes();if(m!==v){v=m;gen++;last=0;pump(m,gen)}},250);
+ const l=[...document.querySelectorAll('video')].filter(fills),m=l.find(x=>x===v)||l[0];S.on=!!m&&!S.hold;if(!m)return;S.rect=place(m);if(!free)lanes();if(m!==v){v=m;gen++;last=0;pt=null;pump(m,gen)}},250);
 if(/(^|\.)youtube\.com$/.test(location.hostname))setInterval(()=>{for(const p of document.querySelectorAll('.html5-video-player'))try{const l=p.getAvailableQualityLevels?.()||[],o=['highres','hd2880','hd2160','hd1440','hd1080','hd720','large','medium'];
  const q=o.find((x,i)=>i>=o.indexOf('__MAX__')&&l.includes(x)),k=q+p.getVideoData?.().video_id;if(q&&p.__mmQ!==k){p.setPlaybackQualityRange(q,q);p.__mmQ=k}}catch(e){}},1500);
 })()

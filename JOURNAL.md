@@ -2,6 +2,22 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 22/12/2026 - Version 2.8.0 (Bready, avec Claude) : salle IMAX, son 3D et fauteuils 4D
+
+- Multimédia 1.8.0. **Serveur et joueurs en même temps** : nouveaux blocs, et `ConfigureVideoScreenPacket` porte maintenant les réglages d'image.
+- **Écran IMAX** (`imax_screen`) : un « Screen » (même entité de bloc, `VideoScreenBlockEntity`) jusqu'à 48 blocs. Courbure et rendu (`Look`) sur l'écran, clés `Curve` et `Look` ; réglables à la régie (demande `picture`) et à l'outil de réglage. Tout « Screen » les a, neutres par défaut.
+- **Image** (`VideoSurface`) : noirs, couleurs, netteté et lueur se font à la conversion de la vidéo, pas dans le monde : sans effet sur les shaders. `GlState` garde et remet l'état OpenGL ; à utiliser pour tout dessin direct.
+- **Mode fluide** : deux images du film gardées, mouvements cherchés sur la carte graphique (480 points de large, 5 niveaux), une image calculée par image du jeu. Préparation étalée sur plusieurs images du jeu. Se coupe au-delà de 5 ms. Hors jeu : 39,7 dB contre 25,5 pour un simple fondu.
+- `feed.js` : l'heure des images suit `mediaTime` ; celle de Chrome avance par pas de 16 ms.
+- **Écrans trop sombres** : `entitySolid` ombre selon la normale (26 % en moins face au nord et au sud, 50 % à l'est et à l'ouest). Une image allumée a maintenant une normale vers le haut.
+- **Son 3D** (`Atmos`, `AtmosRoom`, blocs `atmos_speaker` et `atmos_sub`) : voix, ambiance et basses séparées de la stéréo, ou vraies voies 5.1. Chaque enceinte prend sa voie selon sa place face à l'écran, puis est placée autour de la tête (retard, ombre de la tête, hauteur).
+- **Films en 5.1** : seules les deux premières voies étaient capturées, donc sans la centrale (les voix). Capture à 48 kHz quelle que soit la carte son.
+- La régie prévient si le son d'un film est en Dolby ou DTS : Chrome le lit muet.
+- **Fauteuil 4D** (`cinema_seat_4d`, `Motion4D`) : option joueur `vibrations4D`.
+- Régie : le bouton 16:9 ouvrait la page web.
+- Limite : une vidéo 10 bits (HDR) repasse par l'ancienne capture.
+- Vérifié hors jeu : images calculées, son par oreille, réglages de la régie, blocs sur un serveur sans fenêtre. **Non testé en jeu.**
+
 ## 22/12/2026 - Version 2.7.1 (Bready, avec Claude) : inventaire créatif d'origine
 
 - Multimédia 1.7.1. Côté joueur seulement : un serveur en 2.7.0 convient.

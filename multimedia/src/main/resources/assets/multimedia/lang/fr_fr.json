@@ -159,5 +159,9 @@
   "item.multimedia.hotdog": "Hot-dog",
   "item.multimedia.candy_bag": "Sachet de bonbons",
   "item.multimedia.cinema_soda": "Grand soda",
-  "item.multimedia.ice_cream_cup": "Pot de glace"
+  "item.multimedia.ice_cream_cup": "Pot de glace",
+  "block.multimedia.imax_screen": "Écran IMAX courbé",
+  "block.multimedia.atmos_speaker": "Enceinte Atmos",
+  "block.multimedia.atmos_sub": "Caisson de basses Atmos",
+  "block.multimedia.cinema_seat_4d": "Fauteuil 4D"
 }

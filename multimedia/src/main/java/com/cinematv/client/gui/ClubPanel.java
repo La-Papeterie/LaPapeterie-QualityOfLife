@@ -32,7 +32,7 @@ final class ClubPanel {
         if (be.getBlockState().getBlock() instanceof StageLightBlock) return "light";
         if (!(be.getBlockState().getBlock() instanceof ClubDeviceBlock b)) return null;
         return switch (b.kind) {
-            case SPEAKER, LINE_ARRAY, STAGE_MONITOR, DJ_BOOTH -> "sound";
+            case SPEAKER, LINE_ARRAY, STAGE_MONITOR, ATMOS_SPEAKER, ATMOS_SUB, DJ_BOOTH -> "sound";
             case SMOKE_MACHINE, CONFETTI_CANNON, FLAME_MACHINE, PYRO_FOUNTAIN, CO2_JET -> "fx";
             case CAMERA, MONITOR -> "cam";
             case COMPUTER, CINEMA_COMPUTER -> null;
@@ -49,7 +49,7 @@ final class ClubPanel {
         if (!(be.getBlockState().getBlock() instanceof ClubDeviceBlock b)) return "";
         return switch (b.kind) {
             case LASER, CEILING_LASER -> "Dessiner le laser";
-            case SPEAKER, LINE_ARRAY, STAGE_MONITOR -> "Égaliseur et effets";
+            case SPEAKER, LINE_ARRAY, STAGE_MONITOR, ATMOS_SPEAKER, ATMOS_SUB -> "Égaliseur et effets";
             case DJ_BOOTH -> "Micro de la table";
             case NEON_SIGN, NEON_LOGO -> "Texte et logo";
             case CAMERA -> "Voir et orienter";
@@ -145,7 +145,7 @@ final class ClubPanel {
         else if (EcoBar.isClub(be) || be instanceof ShopBlockEntity) ClientHooks.openShopSettings(p);
         else if (be instanceof ClubDeviceBlockEntity c) switch (c.kind()) {
             case LASER, CEILING_LASER -> mc.setScreen(new LaserEditorScreen(screen, java.util.List.of(p)));
-            case SPEAKER, LINE_ARRAY, STAGE_MONITOR -> mc.setScreen(new SpeakerSoundScreen(screen, p));
+            case SPEAKER, LINE_ARRAY, STAGE_MONITOR, ATMOS_SPEAKER, ATMOS_SUB -> mc.setScreen(new SpeakerSoundScreen(screen, p));
             case DJ_BOOTH -> mc.setScreen(new MicSettingsScreen(screen, p));
             case NEON_SIGN, NEON_LOGO -> mc.setScreen(new NeonSignScreen(screen, p));
             case CAMERA -> mc.setScreen(new CameraViewScreen(java.util.List.of(p), 0));

@@ -29,6 +29,7 @@ public class DecorBlock extends HorizontalDirectionalBlock {
         BAR_STOOL("bar_stool", box(3.5, 0, 3.5, 12.5, 13.5, 12.5), 13.5 / 16),
         COCKTAILS("cocktails", box(2, 0, 6, 13, 6, 9), 0),
         CINEMA_SEAT("cinema_seat", Shapes.or(box(0, 0, 1, 16, 7, 13), box(1, 0, 13, 15, 16, 15.5)), 7.5 / 16),
+        CINEMA_SEAT_4D("cinema_seat_4d", Shapes.or(box(0, 0, 1, 16, 8, 13), box(1, 0, 13, 15, 18, 16)), 8.5 / 16),
         MIRROR_PANEL("mirror_panel", box(0, 0, 14, 16, 16, 16), 0),
         VIP_SOFA("vip_sofa", Shapes.or(box(0, 0, 0, 16, 7, 13), box(0, 0, 12, 16, 16, 16)), 7.5 / 16),
         VIP_SOFA_END("vip_sofa_end", Shapes.or(box(0, 0, 0, 16, 7, 13), box(0, 0, 12, 16, 16, 16), box(0, 0, 0, 3, 11, 16)), 7.5 / 16),

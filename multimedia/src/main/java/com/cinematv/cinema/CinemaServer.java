@@ -342,7 +342,9 @@ public final class CinemaServer {
         switch (a) {
             case "hello" -> {}
             // séance
-            case "launch" -> r.begin(str(j, "film", 256), j.get("ads").getAsBoolean(), 0, now, MediaStore::durationMs);
+            case "launch" -> {
+                if (r.begin(str(j, "film", 256), j.get("ads").getAsBoolean(), 0, now, MediaStore::durationMs)) r.note = MediaStore.silentWarning(str(j, "film", 256));
+            }
             case "stop" -> r.cancel(now);
             case "pause" -> r.pause(now);
             case "resume" -> r.resume(now);
@@ -363,6 +365,7 @@ public final class CinemaServer {
                 r.note = f == null || MediaStore.durationMs(f) <= 0 ? "Cette vidéo n'a pas de durée lisible : elle ne peut pas être programmée."
                         : r.addShow(f, j.get("ads").getAsBoolean(), j.get("next").getAsLong(), num(j, "days", 0, 127), str(j, "zone", 64),
                                 j.get("sell").getAsBoolean(), num(j, "price", 0, 1_000_000), now);
+                if (r.note.isEmpty()) r.note = MediaStore.silentWarning(f);
             }
             case "delshow" -> r.shows.removeIf(s -> s.id == j.get("id").getAsInt());
             case "onshow" -> r.shows.stream().filter(s -> s.id == j.get("id").getAsInt()).forEach(s -> s.on = j.get("on").getAsBoolean());
@@ -401,6 +404,8 @@ public final class CinemaServer {
                 r.fx.reverb = num(j, "rev", 0, 100);
                 r.fx.clamp();
             }
+            case "atmos" -> r.atmos[num(j, "i", 0, 3)] = num(j, "v", 0, num(j, "i", 0, 3) == 3 ? 100 : 200);
+            case "rumble" -> r.rumble = num(j, "v", 0, 100);
             // écran
             case "slate" -> r.slate = j.get("on").getAsBoolean();
             case "msg" -> r.message = str(j, "v", 80);
@@ -434,6 +439,10 @@ public final class CinemaServer {
                 if (x instanceof VideoScreenBlockEntity v) v.configure(w, h, v.booth);
                 else if (x instanceof ScreenBlockEntity s) s.apply(s.getUrl(), w, h, s.getVolume(), s.isPowered(), null);
                 else if (x instanceof CinemaDeviceBlockEntity d) d.setSize(w, h);
+            }
+            case "picture" -> {
+                if (x instanceof VideoScreenBlockEntity v) v.setPicture(num(j, "curve", 0, 100), num(j, "oled", 0, 100), num(j, "vivid", 0, 100),
+                        num(j, "sharp", 0, 100), num(j, "glow", 0, 100), j.get("smooth").getAsBoolean());
             }
             case "light" -> {
                 if (x instanceof CinemaDeviceBlockEntity d) d.setLight(num(j, "z", 0, 1), num(j, "t", 0, 100), num(j, "rgb", 0, 0xFFFFFF));

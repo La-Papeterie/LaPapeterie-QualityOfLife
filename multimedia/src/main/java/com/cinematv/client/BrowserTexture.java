@@ -33,4 +33,19 @@ public class BrowserTexture extends AbstractTexture {
     public void releaseId() {
         // Ne pas supprimer : MCEF libère sa texture quand le navigateur est fermé.
     }
+
+    /** La lueur autour de l'écran, noire (donc invisible) quand l'écran n'en veut pas. */
+    public static final class Glow extends BrowserTexture {
+        private final WebBrowser.Renderer from;
+
+        public Glow(WebBrowser.Renderer renderer) {
+            super(renderer);
+            from = renderer;
+        }
+
+        @Override
+        public int getId() {
+            return from.glowId();
+        }
+    }
 }

@@ -38,6 +38,14 @@ public final class AudioPlanner {
     private static final Map<BlockPos, BrowserManager.Entry> MIXES = new HashMap<>();
     private static volatile List<BlockPos> ACTIVE = List.of();
 
+    /** À chaque image du jeu : le son 3D suit la tête sans attendre le tick suivant. */
+    public static void head(float partial) {
+        var p = Minecraft.getInstance().player;
+        if (p == null) return;
+        AudioEngine.headYaw = p.getViewYRot(partial);
+        AudioEngine.headPitch = p.getViewXRot(partial);
+    }
+
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
         AudioEngine engine = AudioEngine.get();
@@ -77,14 +85,16 @@ public final class AudioPlanner {
             Vec3 to = Vec3.atCenterOf(sp).subtract(ear);
             double len = Math.sqrt(to.x * to.x + to.z * to.z);
             float pan = len < 0.5 ? 0 : (float) ((to.x * rx + to.z * rz) / len * 0.8);
-            src.speakers.add(new AudioEngine.SpeakerPlan(sp.immutable(), g, pan, spk.speakerFx));
+            if (spk.kind().atmos()) src.atmos.add(spk);
+            else src.speakers.add(new AudioEngine.SpeakerPlan(sp.immutable(), g, pan, spk.speakerFx));
         }
 
         float master = mc.options.getSoundSourceVolume(SoundSource.MASTER) * mc.options.getSoundSourceVolume(SoundSource.RECORDS);
         List<AudioEngine.SourcePlan> plan = new ArrayList<>();
         List<BlockPos> active = new ArrayList<>();
         for (Source s : sources.values()) {
-            if (s.speakers.isEmpty()) {
+            boolean only = s.speakers.isEmpty() && !s.atmos.isEmpty();
+            if (s.speakers.isEmpty() && !only) {
                 // Pas d'enceinte : haut-parleurs intégrés (écran) ou retour casque/moniteur (table DJ), à courte portée
                 boolean screen = s.slots[0] == 0 || s.slots[0] >= ClubDeviceBlockEntity.CinemaHost.SLOT;
                 double full = screen ? 4 : 3, end = screen ? 24 : 12;
@@ -104,7 +114,10 @@ public final class AudioPlanner {
                     s.speakers.replaceAll(sp -> new AudioEngine.SpeakerPlan(sp.pos(), sp.gain() * k, sp.pan(), sp.fx()));
                 }
             }
-            plan.add(new AudioEngine.SourcePlan(s.pos, s.slots, s.gains, s.fx, s.speakers, master));
+            var room = mc.level.getBlockEntity(s.pos) instanceof ClubDeviceBlockEntity pc && pc.cinema != null ? pc.cinema : null;
+            if (!s.atmos.isEmpty()) AtmosRoom.place(s.pos, s.atmos, s.speakers, ear, only);
+            plan.add(new AudioEngine.SourcePlan(s.pos, s.slots, s.gains, s.fx, s.speakers, master, room != null
+                    ? new Atmos.Mix(room.atmos[0] / 100f, room.atmos[1] / 100f, room.atmos[2] / 100f, room.atmos[3] / 100f) : s.atmos.isEmpty() ? null : Atmos.Mix.NONE));
             BrowserManager.Entry mix = analysisMix(engine, s);
             if (mix != null && System.currentTimeMillis() - mix.lastAudioMs < 2000) active.add(s.pos);
         }
@@ -118,6 +131,8 @@ public final class AudioPlanner {
         final float[] gains;
         final SoundFx[] fx;
         final List<AudioEngine.SpeakerPlan> speakers = new ArrayList<>();
+        /** Enceintes Atmos reliées, placées toutes ensemble une fois la salle connue. */
+        final List<ClubDeviceBlockEntity> atmos = new ArrayList<>();
 
         Source(BlockPos pos, int[] slots, float[] gains, SoundFx[] fx) {
             this.pos = pos;

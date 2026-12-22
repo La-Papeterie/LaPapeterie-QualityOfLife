@@ -159,10 +159,12 @@ public class CinemaDeviceRenderer implements BlockEntityRenderer<CinemaDeviceBlo
         BlockPos s = target(be);
         if (s == null) return null;
         var x = be.getLevel().getBlockEntity(s);
-        float w, h, y0 = 0;
+        float w, h, y0 = 0, ahead = 0;
         if (x instanceof VideoScreenBlockEntity q) {
-            w = q.width;
+            float[] edge = VideoScreenRenderer.arc(q, 1); // écran courbé : ses bords avancent
+            w = edge[0] * 2;
             h = q.height;
+            ahead = edge[1];
         } else if (x instanceof ScreenBlockEntity q) {
             TvBlock tv = q.getBlockState().getBlock() instanceof TvBlock t ? t : null;
             w = tv != null ? tv.screenW() : q.getWidth();
@@ -175,7 +177,7 @@ public class CinemaDeviceRenderer implements BlockEntityRenderer<CinemaDeviceBlo
         Vector3f[] c = new Vector3f[4];
         for (int i = 0; i < 4; i++) {
             float a = (i == 0 || i == 3 ? -0.5f : 0.5f) * w, up = i < 2 ? 0 : h;
-            c[i] = new Vector3f(cx + side.getStepX() * a, cy + up, cz + side.getStepZ() * a);
+            c[i] = new Vector3f(cx + side.getStepX() * a + f.getStepX() * ahead, cy + up, cz + side.getStepZ() * a + f.getStepZ() * ahead);
         }
         return c;
     }

@@ -346,6 +346,7 @@ public class ClubDeviceBlockEntity extends BlockEntity implements NamedDevice {
             switch (b.kind) {
                 case LINE_ARRAY -> { zWest = zEast = zNorth = zSouth = 16; zUp = 8; fadeDist = 10; }
                 case STAGE_MONITOR -> { zWest = zEast = zNorth = zSouth = 4; zUp = 3; fadeDist = 3; }
+                case ATMOS_SPEAKER, ATMOS_SUB -> { zWest = zEast = zNorth = zSouth = 26; zDown = zUp = 16; fadeDist = 8; } // toute la salle
                 default -> {}
             }
         }
@@ -598,7 +599,7 @@ public class ClubDeviceBlockEntity extends BlockEntity implements NamedDevice {
         return switch (kind()) {
             case MOVING_HEAD, LASER, DISCO_BALL, CEILING_LASER, DERBY_LIGHT, UV_CANNON -> new AABB(worldPosition).inflate(24);
             case FLAME_MACHINE, PYRO_FOUNTAIN, CO2_JET -> new AABB(worldPosition).inflate(2).expandTowards(0, 6, 0).expandTowards(0, -6, 0);
-            case SPEAKER, LINE_ARRAY, STAGE_MONITOR -> new AABB(worldPosition).inflate(MAX_RANGE + 16); // pour l'aperçu de la zone et du fondu
+            case SPEAKER, LINE_ARRAY, STAGE_MONITOR, ATMOS_SPEAKER, ATMOS_SUB -> new AABB(worldPosition).inflate(MAX_RANGE + 16); // pour l'aperçu de la zone et du fondu
             case STROBE -> new AABB(worldPosition).inflate(3);
             case NEON_TUBE -> new AABB(worldPosition).inflate(8); // halo coloré sur les surfaces proches
             case NEON_SIGN, NEON_LOGO -> new AABB(worldPosition).inflate(neonSize / 100.0 * 2 + 1);

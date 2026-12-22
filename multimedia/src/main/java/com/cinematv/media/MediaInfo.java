@@ -108,5 +108,27 @@ public final class MediaInfo {
         return ones ? -1 : v;
     }
 
+    /** Son d'un film que Chrome ne sait pas décoder (la vidéo passe, mais muette) : son nom, ou null. */
+    public static String silentAudio(Path file) {
+        String[][] known = {{"A_EAC3", "Dolby Digital Plus"}, {"A_AC3", "Dolby Digital"}, {"A_TRUEHD", "Dolby TrueHD"}, {"A_DTS", "DTS"},
+                {"ec-3", "Dolby Digital Plus"}, {"ac-3", "Dolby Digital"}, {"dtsc", "DTS"}, {"dtsh", "DTS"}};
+        String[] fine = {"A_AAC", "A_OPUS", "A_VORBIS", "A_FLAC", "A_MPEG", "mp4a", "Opus", "fLaC"};
+        try (RandomAccessFile f = new RandomAccessFile(file.toFile(), "r")) {
+            long len = f.length();
+            // Les pistes sont décrites au début (MKV) ou dans moov, au début ou à la fin (MP4)
+            for (long at : new long[]{0, Math.max(0, len - (4 << 20))}) {
+                byte[] b = new byte[(int) Math.min(4 << 20, len)];
+                f.seek(at);
+                f.readFully(b);
+                String s = new String(b, java.nio.charset.StandardCharsets.ISO_8859_1);
+                int moov = s.indexOf("moov"), from = file.toString().toLowerCase(Locale.ROOT).endsWith(".mkv") || moov < 0 ? 0 : moov;
+                if (moov < 0 && at > 0) break;
+                for (String ok : fine) if (s.indexOf(ok, from) >= 0) return null;
+                for (String[] k : known) if (s.indexOf(k[0], from) >= 0) return k[1];
+            }
+        } catch (IOException | RuntimeException ignored) {}
+        return null;
+    }
+
     private MediaInfo() {}
 }

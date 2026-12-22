@@ -40,6 +40,8 @@ public final class BrowserManager {
     public static final class Entry {
         public final WebBrowser browser;
         public final ResourceLocation texture;
+        /** Lueur de l'écran sur ce qui l'entoure (voir VideoSurface). */
+        public ResourceLocation glow;
         public String loadedUrl;
         public int resW, resH;
         long lastUsed;
@@ -176,13 +178,23 @@ public final class BrowserManager {
                 return n;
             });
             // shortcut: gain réglé à l'oreille (le son d'Edge sortait ~4x plus fort que celui de MCEF), à mesurer si besoin
-            for (int i = 0; i < frames * 2; i++) data[i] *= CAPTURE_GAIN;
-            handleAudio(key, o, data, frames);
+            for (int i = 0; i < data.length; i++) data[i] *= CAPTURE_GAIN;
+            float[] six = null;
+            if (data.length == frames * 6) { // 5.1 : gardé tel quel pour les enceintes Atmos, et réduit à 2 voies pour tout le reste
+                six = data;
+                data = new float[frames * 2];
+                for (int i = 0; i < frames; i++) {
+                    float mid = 0.707f * six[2 * frames + i] + 0.5f * six[3 * frames + i];
+                    data[i] = 0.8f * (six[i] + mid + 0.6f * six[4 * frames + i]);
+                    data[frames + i] = 0.8f * (six[frames + i] + mid + 0.6f * six[5 * frames + i]);
+                }
+            }
+            handleAudio(key, o, data, six, frames);
         });
     }
 
     /** Convertit (planaire -> stéréo, rééchantillonnage 48 kHz), joue localement et envoie aux autres. */
-    private void handleAudio(Key key, AudioOut o, float[] data, int frames) {
+    private void handleAudio(Key key, AudioOut o, float[] data, float[] six, int frames) {
         measureRate(o, frames);
         int ch = o.channels;
         if (data.length < frames * ch) ch = Math.max(1, data.length / Math.max(1, frames));
@@ -205,7 +217,7 @@ public final class BrowserManager {
         o.lastL = data[frames - 1];
         o.lastR = ch > 1 ? data[frames * 2 - 1] : data[frames - 1];
         if (n == 0) return;
-        AudioEngine.get().push(key, out, n, true);
+        AudioEngine.get().push(key, out, n, true, o.rate == AudioEngine.RATE && n == frames ? six : null);
         DeckLink.Deck deck = DeckLink.peek(key);
         if (deck != null && deck.live() && !deck.paused) deck.wave.feed(out, n, deck.now(), deck.rate);
         if (key.slot() >= ClubDeviceBlockEntity.CinemaHost.SLOT && !projected(key) || !relayed(key)) return; // chacun a déjà le son chez lui
@@ -319,6 +331,8 @@ public final class BrowserManager {
         if (h instanceof ScreenBlockEntity s) browser.setTvName(NamedDevice.displayName(s.getLevel(), s.getBlockPos()));
         ResourceLocation tex = new ResourceLocation(CinemaTV.MODID, "browser/" + textureCounter++);
         Minecraft.getInstance().getTextureManager().register(tex, new BrowserTexture(browser.getRenderer()));
+        ResourceLocation glow = new ResourceLocation(CinemaTV.MODID, tex.getPath() + "_lueur");
+        Minecraft.getInstance().getTextureManager().register(glow, new BrowserTexture.Glow(browser.getRenderer()));
         captureAudio(browser);
         int q = ClientConfig.ECONOMY.get() ? 720 : ClientConfig.QUALITY.get();
         if (h.slot() != 1 && h.slot() != 2) browser.fastVideo(q >= 2160 ? 2160 : q >= 1440 ? 1440 : q >= 1080 ? 1080 : 720); // platines A et B : le son seulement
@@ -331,7 +345,9 @@ public final class BrowserManager {
             browser.onMessage(m -> DeckLink.report(key, m));
         }
         byBrowser.put(browser, key);
-        return new Entry(browser, tex, h.browserUrl(), res[0], res[1]);
+        Entry made = new Entry(browser, tex, h.browserUrl(), res[0], res[1]);
+        made.glow = glow;
+        return made;
     }
 
     private void sync(Entry e, BrowserHost h) {
@@ -510,6 +526,7 @@ public final class BrowserManager {
         byBrowser.remove(e.browser);
         audioOut.remove(e.browser);
         Minecraft.getInstance().getTextureManager().release(e.texture);
+        if (e.glow != null) Minecraft.getInstance().getTextureManager().release(e.glow);
         e.browser.setFocus(false);
         e.browser.close();
         // Chromium qui se ferme rend le curseur de la souris visible : on la recapture si aucun menu n'est ouvert

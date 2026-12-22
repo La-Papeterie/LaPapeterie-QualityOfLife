@@ -11,7 +11,7 @@ public final class ClientConfig {
     public static final ForgeConfigSpec.IntValue RESOLUTION;
     public static final ForgeConfigSpec.IntValue HEARING_DISTANCE;
     public static final ForgeConfigSpec.IntValue UNLOAD_SECONDS;
-    public static final ForgeConfigSpec.BooleanValue ECONOMY, GPU, PRELOAD;
+    public static final ForgeConfigSpec.BooleanValue ECONOMY, MOTION, GPU, PRELOAD;
     public static final ForgeConfigSpec.IntValue QUALITY;
 
     static {
@@ -31,6 +31,8 @@ public final class ClientConfig {
                 .define("modeEconomie", false);
         QUALITY = b.comment("Meilleure qualité des vidéos sur les écrans et télés : 2160 (4K), 1440, 1080 ou 720.")
                 .defineInRange("qualiteVideo", 2160, 720, 2160);
+        MOTION = b.comment("Sièges 4D : la vue tremble avec les basses du film. À couper en cas de mal de mer.")
+                .define("vibrations4D", true);
         GPU = b.comment("Le navigateur caché utilise la carte graphique (à couper si les pages restent noires).")
                 .define("carteGraphique", true);
         PRELOAD = b.comment("Télécharge en arrière-plan toutes les vidéos du serveur dès la connexion : Papeflix et le cinéma démarrent aussitôt.")

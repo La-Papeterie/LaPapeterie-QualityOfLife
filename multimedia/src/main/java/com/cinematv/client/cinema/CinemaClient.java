@@ -154,8 +154,10 @@ public final class CinemaClient {
         for (BlockPos p : ClubDeviceBlockEntity.CLIENT_CINEMA)
             if (mc.level.getBlockEntity(p) instanceof ClubDeviceBlockEntity pc && pc.cinema != null && pc.cinema.enabled
                     && distance(pc) <= ClientConfig.LOAD_DISTANCE.get()) near.add(pc);
+        if (near.isEmpty()) Motion4D.strength = 0;
         if (near.isEmpty() && !clock) return;
         near.sort(Comparator.comparingDouble(CinemaClient::distance));
+        if (!near.isEmpty()) Motion4D.strength = near.get(0).cinema.rumble / 100f;
         if (near.size() > 2) near = near.subList(0, 2);
 
         BlockPos first = near.isEmpty() ? mc.player.blockPosition() : near.get(0).getBlockPos();

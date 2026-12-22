@@ -1,3 +1,8 @@
+# 1.8.0
+- Écran IMAX : géant et légèrement courbé, noirs profonds, couleurs riches et mouvements très fluides.
+- Enceintes Atmos : au sol, au mur ou au plafond, le son vient vraiment de chacune. À écouter au casque.
+- Fauteuils 4D : ils vibrent avec les basses du film.
+- Tous les écrans et télés sont plus lumineux, et les films en 5.1 retrouvent leurs voix.
 # 1.7.1
 - Inventaire créatif : onglets, pages et cases reviennent à la disposition de Minecraft, avec notre design.
 # 1.7.0

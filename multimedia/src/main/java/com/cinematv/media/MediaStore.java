@@ -119,6 +119,19 @@ public final class MediaStore {
         return DURATIONS.computeIfAbsent(key, k -> MediaInfo.durationMs(f));
     }
 
+    /** Avertissement si Chrome lira ce film sans le son, ou "". */
+    public static String silentWarning(String raw) {
+        String name = clean(raw);
+        if (name == null || server == null) return "";
+        try {
+            Path f = find(name);
+            String k = Files.isRegularFile(f) ? MediaInfo.silentAudio(f) : null;
+            return k == null ? "" : "« " + name + " » a un son " + k + " que le navigateur ne sait pas lire : le film sera muet. Convertis son audio en AAC ou en Opus (le 5.1 est gardé).";
+        } catch (IOException e) {
+            return "";
+        }
+    }
+
     /** Durée (ms) d'une vidéo de la médiathèque ; -1 si elle n'existe pas ou n'a pas de durée lisible. */
     public static long durationMs(String raw) {
         String name = clean(raw);
