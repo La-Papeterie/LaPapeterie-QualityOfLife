@@ -1,3 +1,5 @@
+# 1.7.1
+- Inventaire créatif : onglets, pages et cases reviennent à la disposition de Minecraft, avec notre design.
 # 1.7.0
 - Assieds-toi où tu veux avec X : trois positions au sol, et les jambes dans le vide au bord d'un toit. Gauche et droite pour changer.
 - Toilettes : on s'assoit dessus, et X fait le reste.

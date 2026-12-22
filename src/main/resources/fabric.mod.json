@@ -56,9 +56,9 @@
   "suggests": { "voicechat": "*" },
   "custom": {
     "lapapeterie:modules": {
-      "multimedia": "1.7.0",
-      "minephone": "1.7.0",
-      "cinematv": "1.7.0",
+      "multimedia": "1.7.1",
+      "minephone": "1.7.1",
+      "cinematv": "1.7.1",
       "persomanager": "1.15.0",
       "lapapeterie_economie": "1.6.6",
       "lapapeterie_vehicules": "1.9.1",

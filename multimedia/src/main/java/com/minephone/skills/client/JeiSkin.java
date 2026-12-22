@@ -4,7 +4,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
@@ -61,8 +60,7 @@ public final class JeiSkin {
 
     /** Largeur prise à gauche de l'écran par la carte du personnage : les favoris de JEI se mettent plus loin. */
     public static int card(AbstractContainerScreen<?> s, int left) {
-        boolean shown = s instanceof InventoryScreen || s instanceof CreativeModeInventoryScreen && CreativeSkin.own;
-        int w = shown ? InventorySkin.cardWidth(left) : 0;
+        int w = s instanceof InventoryScreen ? InventorySkin.cardWidth(left) : 0;
         return w > 0 ? w + 4 : 0;
     }
 

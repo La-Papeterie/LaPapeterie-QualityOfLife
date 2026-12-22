@@ -2,6 +2,13 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 22/12/2026 - Version 2.7.1 (Bready, avec Claude) : inventaire créatif d'origine
+
+- Multimédia 1.7.1. Côté joueur seulement : un serveur en 2.7.0 convient.
+- **Créatif** : `CreativeSkin` et `CreativeScreenMixin` reviennent à la 2.6.1 (disposition de Minecraft, seul le dessin change). Demandé par Bready : ne plus déplacer les onglets, les pages ni les cases. La survie garde ses trois cartes.
+- **Trinkets** : cases toujours visibles et fenêtres coupées en survie seulement. En créatif, fenêtre au survol, peinte par `TrinketWindowMixin`. La survie déplace les cases d'origine : `TrinketHome` les remet en place avant d'ouvrir un onglet créatif.
+- **Non testé en jeu.**
+
 ## 22/12/2026 - Version 2.7.0 (Bready, avec Claude) : s'asseoir, toilettes, inventaires, JEI
 
 - Multimédia 1.7.0, PersoManager 1.15.0. **Serveur et joueurs en même temps** : nouveau son (`multimedia:toilet.fart`), nouveau paquet (`multimedia:sit`), et deux données de plus sur le siège (`SeatEntity`).
