@@ -180,6 +180,6 @@ final class TitleCharacter {
         String hat = c.look.ids()[ClothingSlot.HEAD.ordinal()];
         float cut = !hat.isEmpty() && !c.look.stowed() ? HairLayer.hatBottom(hat) : -99f;
         if (c.look.hood()) cut = HairLayer.HOOD;
-        HairLayer.draw(ps, buf, light, ov, c.model.head, d.hairStyle, d.hairColor, cut);
+        HairLayer.draw(ps, buf, light, ov, c.model, d, cut);
     }
 }

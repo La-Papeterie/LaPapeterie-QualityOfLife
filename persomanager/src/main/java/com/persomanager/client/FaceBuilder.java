@@ -112,7 +112,8 @@ final class FaceBuilder {
         if (st == 0) return;
         if (st == 10) { hairStyle(1); for (int y = 1; y < 4; y++) for (int i = 0; i < 8; i++) { side(true, i, y, mixPx(0.45f)); side(false, i, y, mixPx(0.45f)); } return; } // dégradé : côtés courts
         if (st == 18) { hairStyle(10); return; }                     // undercut : comme le dégradé
-        if (st >= 9) st = switch (st) { case 11, 13, 16, 17, 21, 22, 23 -> 5; case 9 -> 7; case 14, 19 -> 4; case 15 -> 6; default -> 1; };
+        boolean bob = st == 14, mullet = st == 19; // dégagés dessous ou sur les côtés : sans la couche chapeau
+        if (st >= 9) st = switch (st) { case 11, 13, 16, 21, 22, 23 -> 5; case 9, 17 -> 7; case 14, 19 -> 4; case 15 -> 6; default -> 1; };
         if (st == 8) { // crête
             for (int y = 0; y < 8; y++) { top(3, y); top(4, y); hat(8 + 3, y, hairPx()); hat(8 + 4, y, hairPx()); }
             front(3, 0, hairPx()); front(4, 0, hairPx());
@@ -126,6 +127,9 @@ final class FaceBuilder {
         boolean buzz = st == 2;
         int frontRows = st == 3 ? 3 : 1, sideRows = switch (st) { case 3 -> 4; case 4 -> 6; case 5 -> 8; case 6 -> 4; default -> 3; };
         int backRows = switch (st) { case 2 -> 4; case 4, 5 -> 8; case 6, 7 -> 6; case 3 -> 6; default -> 5; };
+
+        if (bob) { sideRows = 5; backRows = 5; }
+        if (mullet) sideRows = 3;
 
         for (int y = 0; y < 8; y++) for (int x = 0; x < 8; x++) set(8 + x, y, buzz ? mixPx(0.55f) : mul(hairPx(), 1.06f));
         for (int y = 0; y < frontRows; y++) for (int x = 0; x < 8; x++) {
@@ -147,7 +151,7 @@ final class FaceBuilder {
         for (int y = 0; y < backRows; y++) for (int x = 0; x < 8; x++) set(24 + x, 8 + y, buzz ? mixPx(0.55f) : mul(hairPx(), 0.86f));
 
         // Volume sur la couche chapeau
-        switch (st) {
+        if (!bob && !mullet) switch (st) {
             case 4 -> { for (int y = 2; y < 7; y++) for (int i = 0; i < 8; i++) if (i < 6) { hat(i, 8 + y, mul(hairPx(), 0.9f)); hat(16 + 7 - i, 8 + y, mul(hairPx(), 0.9f)); }
                         for (int y = 3; y < 8; y++) for (int x = 0; x < 8; x++) hat(24 + x, 8 + y, mul(hairPx(), 0.84f)); }
             case 5 -> { for (int y = 1; y < 8; y++) for (int i = 0; i < 7; i++) { hat(i, 8 + y, mul(hairPx(), 0.9f)); hat(16 + 7 - i, 8 + y, mul(hairPx(), 0.9f)); }
