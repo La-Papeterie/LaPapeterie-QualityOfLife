@@ -2,6 +2,12 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 22/12/2026 - Version 2.2.0 (Yahiito, avec Claude) : téléphone redessiné et commande /stats
+
+- Réunit les deux entrées Multimédia ci-dessous (Multimédia 1.3.0).
+- Serveur et joueurs doivent passer à la 2.2.0 en même temps.
+- Compilé et comparé à la 2.1.0. Non testé en jeu.
+
 ## 22/12/2026 - Multimédia (branche `multimedia`, Yahiito, avec Claude) : téléphone redessiné
 
 - **Base commune** : `App` (barre de titre, onglets, listes, boutons, écran vide, chargement), `Ui` (couleurs, tailles, texte ajusté à la place), `Icons` (pictogrammes : `phone_icons.png`, `app_icons.png` et leurs versions `_small`). Une nouvelle appli doit s'en servir au lieu de dessiner ses propres boutons ou d'écrire des symboles (‹ ✕ ⚡).
