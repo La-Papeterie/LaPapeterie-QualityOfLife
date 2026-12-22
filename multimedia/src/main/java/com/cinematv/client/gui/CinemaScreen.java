@@ -274,20 +274,26 @@ public class CinemaScreen extends Screen {
         JsonArray scenes = new JsonArray();
         for (int[] s : r.scenes) {
             JsonArray a = new JsonArray();
-            a.add(s[0]);
-            a.add(s[1]);
+            for (int v : s) a.add(v);
             scenes.add(a);
         }
+        JsonArray groups = new JsonArray();
+        for (int z = 0; z < CinemaRoom.GROUPS; z++) {
+            if (r.groups[z].isEmpty()) continue;
+            JsonObject o = new JsonObject();
+            o.addProperty("z", z);
+            o.addProperty("n", r.groups[z]);
+            o.addProperty("v", r.to[z]);
+            groups.add(o);
+        }
+        j.add("groups", groups);
+        j.addProperty("maxGroups", CinemaRoom.GROUPS);
         j.add("scenes", scenes);
         j.addProperty("curtains", r.curtains);
         j.addProperty("curtain", r.curtain);
         j.addProperty("auto", r.auto);
         j.addProperty("fade", r.fade);
         j.addProperty("credits", r.credits);
-        j.addProperty("hall", Math.round(r.light(CinemaRoom.HALL, CinemaClient.now())));
-        j.addProperty("aisle", Math.round(r.light(CinemaRoom.AISLE, CinemaClient.now())));
-        j.addProperty("hallTo", r.to[0]);
-        j.addProperty("aisleTo", r.to[1]);
 
         j.addProperty("vol", r.volume);
         j.addProperty("adsVol", r.adsVolume);
@@ -307,17 +313,40 @@ public class CinemaScreen extends Screen {
         return j;
     }
 
+    public static final int HERE = 0, AWAY = 1, ELSEWHERE = 2;
+
+    /** Où est un appareil pour cette salle : à elle ou dedans, libre et hors de toute salle, ou dans une autre salle (jamais montré). */
+    public static int place(net.minecraft.world.level.Level level, BlockPos room, BlockPos p, BlockPos linked) {
+        if (room.equals(linked)) return HERE;
+        BlockPos at = com.cinematv.cinema.CinemaZone.of(level, room).room(p);
+        return room.equals(at) ? HERE : at == null && linked == null ? AWAY : ELSEWHERE;
+    }
+
+    /** Nom de l'autre salle à laquelle un appareil est relié, "" s'il est libre ou à celle-ci. */
+    public static String other(BlockPos room, BlockPos linked) {
+        if (linked == null || linked.equals(room)) return "";
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        return level != null && level.getBlockEntity(linked) instanceof ClubDeviceBlockEntity c && c.cinema != null && c.cinema.enabled ? CinemaClient.roomName(c) : "autre source";
+    }
+
     private void devices(JsonObject j) {
         JsonArray lights = new JsonArray(), speakers = new JsonArray(), screens = new JsonArray(), stage = new JsonArray();
         List<BlockEntity> all = CinemaServer.around(minecraft.level, room);
+        boolean screen = all.stream().anyMatch(b -> (b instanceof ScreenBlockEntity || b instanceof VideoScreenBlockEntity) && room.equals(CinemaServer.linked(b)));
+        int far = 0;
         all.sort(Comparator.comparingDouble((BlockEntity b) -> b.getBlockPos().distSqr(room)).thenComparingLong(b -> b.getBlockPos().asLong()));
         for (BlockEntity be : all) {
             JsonObject o = new JsonObject();
             BlockPos p = be.getBlockPos(), l = CinemaServer.linked(be);
             o.addProperty("d", Long.toString(p.asLong()));
             o.addProperty("at", p.getX() + ", " + p.getY() + ", " + p.getZ());
+            int place = place(minecraft.level, room, p, l);
+            // Salle sans écran : on peut encore choisir le sien parmi ceux qui sont libres
+            if (place == AWAY && !screen && l == null && (be instanceof ScreenBlockEntity || be instanceof VideoScreenBlockEntity)) place = HERE;
+            if (place == ELSEWHERE || place == AWAY && ++far > 60) continue;
             o.addProperty("in", room.equals(l));
-            o.addProperty("other", l != null && !room.equals(l));
+            o.addProperty("out", place == AWAY);
+            o.addProperty("other", other(room, l));
             if (be instanceof CinemaDeviceBlockEntity c) {
                 o.addProperty("k", c.kind().name());
                 if (c.kind().light()) {

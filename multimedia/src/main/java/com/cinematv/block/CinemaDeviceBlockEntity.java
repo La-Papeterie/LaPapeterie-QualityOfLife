@@ -17,7 +17,7 @@ public class CinemaDeviceBlockEntity extends BlockEntity implements NamedDevice 
 
     /** Ordinateur de la salle, ou null (la lumière reste comme on l'a laissée). */
     public BlockPos room;
-    /** 0 = salle, 1 = allées. */
+    /** Groupe de la salle : 0 = salle, 1 = allées, puis ceux du gérant. */
     public int zone;
     public int trim = 100, rgb = WARM;
     /** Rideau : largeur et hauteur ; 0 = celles de l'écran de la salle. */
@@ -90,7 +90,7 @@ public class CinemaDeviceBlockEntity extends BlockEntity implements NamedDevice 
     public void load(CompoundTag t) {
         super.load(t);
         room = t.contains("Room") ? BlockPos.of(t.getLong("Room")) : null;
-        zone = Mth.clamp(t.getInt("Zone"), 0, 1);
+        zone = Mth.clamp(t.getInt("Zone"), 0, com.cinematv.cinema.CinemaRoom.GROUPS - 1);
         trim = Mth.clamp(t.getInt("Trim"), 0, 100);
         rgb = t.getInt("Rgb") & 0xFFFFFF;
         width = Mth.clamp(t.getInt("W"), 0, MAX_SIZE);

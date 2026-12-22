@@ -79,25 +79,46 @@ public final class CinemaServer {
         } else if (be instanceof ClubDeviceBlockEntity c) c.setLinkedSource(room);
     }
 
-    /** Relie à la salle ce qui n'est relié à rien : lumières, enceintes, et l'écran « Screen » le plus proche si elle n'en a pas. */
+    /** Cet ordinateur gère une salle ouverte. */
+    public static boolean isRoom(Level level, BlockPos pos) {
+        return level.isLoaded(pos) && level.getBlockEntity(pos) instanceof ClubDeviceBlockEntity c && c.cinema != null && c.cinema.enabled;
+    }
+
+    /**
+     * Salle que devrait avoir un appareil quand on demande de relier {@code room}, ou null s'il n'y a rien à changer : libre dans
+     * cette salle, posé ici mais relié à une autre, ou relié ici mais posé devant l'écran d'une autre.
+     */
+    public static BlockPos wanted(Level level, BlockPos room, BlockPos device, BlockPos linked) {
+        CinemaZone zone = CinemaZone.of(level, room);
+        BlockPos at = zone.room(device);
+        if (at == null || at.equals(linked)) return null;
+        if (linked == null) return at.equals(room) ? room : null;
+        return zone.hall(device) && (at.equals(room) || room.equals(linked)) && isRoom(level, linked) ? at : null;
+    }
+
+    /** Relie à la salle les appareils posés dedans, et l'écran « Screen » le plus proche si elle n'en a pas. */
     static int detect(Level level, BlockPos room) {
         int n = 0;
         BlockEntity screen = null;
         boolean hasScreen = false;
-        for (BlockEntity be : around(level, room)) {
-            if (!linkable(be)) continue;
+        List<BlockEntity> all = around(level, room);
+        for (BlockEntity be : all) {
+            if (!(be instanceof ScreenBlockEntity || be instanceof VideoScreenBlockEntity)) continue;
             BlockPos l = linked(be);
-            if (be instanceof ScreenBlockEntity || be instanceof VideoScreenBlockEntity) {
-                hasScreen |= room.equals(l);
-                if (l == null && be instanceof VideoScreenBlockEntity
-                        && (screen == null || be.getBlockPos().distSqr(room) < screen.getBlockPos().distSqr(room))) screen = be;
-            } else if (l == null) {
-                link(be, room);
-                n++;
-            }
+            hasScreen |= room.equals(l);
+            if (l == null && be instanceof VideoScreenBlockEntity
+                    && (screen == null || be.getBlockPos().distSqr(room) < screen.getBlockPos().distSqr(room))) screen = be;
         }
         if (!hasScreen && screen != null) {
             link(screen, room);
+            n++;
+        }
+        CinemaZone.forget();
+        for (BlockEntity be : all) {
+            if (!linkable(be) || be instanceof ScreenBlockEntity || be instanceof VideoScreenBlockEntity) continue;
+            BlockPos to = wanted(level, room, be.getBlockPos(), linked(be));
+            if (to == null) continue;
+            link(be, to);
             n++;
         }
         return n;
@@ -125,13 +146,21 @@ public final class CinemaServer {
         return best == null ? null : CinemaBook.key(level, best.getBlockPos());
     }
 
-    /** Une lumière qu'on vient de poser rejoint la salle la plus proche. */
-    public static void join(Level level, CinemaDeviceBlockEntity d) {
+    /** Salle où se trouve cet endroit, d'après les murs ; {@code hall} : seulement devant un écran. */
+    public static BlockPos roomAt(Level level, BlockPos p, boolean hall) {
         BlockPos best = null;
-        for (BlockEntity be : around(level, d.getBlockPos()))
+        for (BlockEntity be : around(level, p))
             if (be instanceof ClubDeviceBlockEntity c && c.cinema != null && c.cinema.enabled
-                    && (best == null || c.getBlockPos().distSqr(d.getBlockPos()) < best.distSqr(d.getBlockPos()))) best = c.getBlockPos();
-        if (best != null) d.setRoom(best);
+                    && (best == null || c.getBlockPos().distSqr(p) < best.distSqr(p))) best = c.getBlockPos();
+        if (best == null) return null;
+        CinemaZone zone = CinemaZone.of(level, best);
+        return hall && !zone.hall(p) ? null : zone.room(p);
+    }
+
+    /** Une lumière qu'on vient de poser rejoint la salle où elle est ; hors d'une salle, elle reste libre. */
+    public static void join(Level level, CinemaDeviceBlockEntity d) {
+        BlockPos room = roomAt(level, d.getBlockPos(), false);
+        if (room != null) d.setRoom(room);
     }
 
     // ------------------------------------------------------------------ chaque tick
@@ -182,11 +211,13 @@ public final class CinemaServer {
         }
         boolean beam = room.phase == CinemaRoom.Phase.ADS || room.phase == CinemaRoom.Phase.FILM || room.phase == CinemaRoom.Phase.CREDITS;
         for (BlockPos p : be.cinemaDevices) {
+            if (level.isLoaded(p) && level.getBlockEntity(p) instanceof CinemaDeviceBlockEntity d && room.group(d.zone) != d.zone)
+                d.setLight(CinemaRoom.HALL, d.trim, d.rgb); // son groupe a été supprimé
             if (!level.isLoaded(p) || !(level.getBlockEntity(p) instanceof CinemaDeviceBlockEntity d) || !pos.equals(d.room)) continue;
             int want = switch (d.kind()) {
                 case PROJECTOR -> beam ? 15 : 0;
                 case CURTAIN -> room.curtain ? 15 : 0;
-                default -> Math.round(room.light(d.zone, now) * d.trim / 100f * 0.15f);
+                default -> Math.round(room.light(room.group(d.zone), now) * d.trim / 100f * 0.15f);
             };
             // Voisins non prévenus : seule la lumière change
             if (d.getBlockState().getValue(CinemaDeviceBlock.LEVEL) != want)
@@ -377,15 +408,34 @@ public final class CinemaServer {
                 }
             }
             // lumières
-            case "dim" -> r.dim(num(j, "h", 0, 100), num(j, "l", 0, 100), num(j, "ms", 1, 30_000), now);
+            case "dim" -> { // salle et allées ensemble (application « Ambiance » du téléphone)
+                int[] goal = r.to.clone();
+                goal[CinemaRoom.HALL] = num(j, "h", 0, 100);
+                goal[CinemaRoom.AISLE] = num(j, "l", 0, 100);
+                r.dim(goal, num(j, "ms", 1, 30_000), now);
+            }
+            case "gdim" -> r.dim(num(j, "z", 0, CinemaRoom.GROUPS - 1), num(j, "v", 0, 100), 400, now);
+            case "gadd" -> {
+                int z = r.addGroup(str(j, "n", NamedDevice.MAX_NAME), now);
+                if (z < 0) r.note = "Pas plus de " + CinemaRoom.GROUPS + " groupes.";
+                else {
+                    j.addProperty("z", z);
+                    lamps(level, pos, be, j);
+                }
+            }
+            case "gname" -> {
+                String n = str(j, "n", NamedDevice.MAX_NAME).strip();
+                if (!n.isEmpty()) r.groups[num(j, "z", CinemaRoom.AISLE + 1, CinemaRoom.GROUPS - 1)] = n;
+            }
+            case "gdel" -> r.groups[num(j, "z", CinemaRoom.AISLE + 1, CinemaRoom.GROUPS - 1)] = "";
+            case "lights" -> lamps(level, pos, be, j);
             case "scene" -> r.scene(CinemaRoom.Phase.values()[num(j, "p", 0, 4)], now);
             case "setscene" -> {
                 int i = num(j, "p", 0, 4);
-                r.scenes[i][CinemaRoom.HALL] = num(j, "h", 0, 100);
-                r.scenes[i][CinemaRoom.AISLE] = num(j, "l", 0, 100);
+                for (int z = 0; z < CinemaRoom.GROUPS; z++) r.scenes[i][z] = Mth.clamp(j.getAsJsonArray("l").get(z).getAsInt(), 0, 100);
                 r.curtains = j.get("c").getAsBoolean() ? r.curtains | 1 << i : r.curtains & ~(1 << i);
                 if (r.auto && r.phase.ordinal() == i) {
-                    r.dim(r.scenes[i][CinemaRoom.HALL], r.scenes[i][CinemaRoom.AISLE], 800, now);
+                    r.dim(r.scenes[i], 800, now);
                     r.curtain = j.get("c").getAsBoolean();
                 }
             }
@@ -422,6 +472,18 @@ public final class CinemaServer {
         }
     }
 
+    /** Même réglage pour plusieurs lampes de la salle : {@code l} leurs positions, et ce qui change parmi groupe, intensité, couleur. */
+    private static void lamps(Level level, BlockPos pos, ClubDeviceBlockEntity be, JsonObject j) {
+        int n = 0;
+        for (JsonElement e : j.getAsJsonArray("l")) {
+            if (++n > 400) break;
+            JsonObject o = new JsonObject();
+            for (String k : new String[]{"z", "t", "rgb"}) if (j.has(k)) o.add(k, j.get(k));
+            o.add("d", e);
+            device(level, pos, be, "light", o);
+        }
+    }
+
     private static void device(Level level, BlockPos pos, ClubDeviceBlockEntity be, String a, JsonObject j) {
         BlockPos p = BlockPos.of(j.get("d").getAsLong());
         if (!level.isLoaded(p) || Math.abs(p.getX() - pos.getX()) > RANGE || Math.abs(p.getZ() - pos.getZ()) > RANGE
@@ -431,6 +493,7 @@ public final class CinemaServer {
         switch (a) {
             case "link" -> {
                 link(x, j.get("on").getAsBoolean() ? pos : null);
+                CinemaZone.forget();
                 be.cinemaDevices = null;
             }
             case "dname" -> ((NamedDevice) x).setDeviceName(str(j, "v", NamedDevice.MAX_NAME));
@@ -445,7 +508,8 @@ public final class CinemaServer {
                         num(j, "sharp", 0, 100), num(j, "glow", 0, 100), j.get("smooth").getAsBoolean());
             }
             case "light" -> {
-                if (x instanceof CinemaDeviceBlockEntity d) d.setLight(num(j, "z", 0, 1), num(j, "t", 0, 100), num(j, "rgb", 0, 0xFFFFFF));
+                if (x instanceof CinemaDeviceBlockEntity d) d.setLight(j.has("z") ? num(j, "z", 0, CinemaRoom.GROUPS - 1) : d.zone,
+                        j.has("t") ? num(j, "t", 0, 100) : d.trim, j.has("rgb") ? num(j, "rgb", 0, 0xFFFFFF) : d.rgb);
             }
             case "spk" -> {
                 if (x instanceof ClubDeviceBlockEntity c) c.setSound(num(j, "v", 0, 100), c.zone(), c.fadeDist, c.speakerFx);

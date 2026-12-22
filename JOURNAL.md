@@ -2,6 +2,15 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 22/12/2026 - Version 2.11.0 (Bready, avec Claude) : chaque salle de cinéma chez elle, groupes de lumières
+
+- Multimédia 1.10.0. **Serveur et joueurs en même temps, avec Electricity 1.2.0** (`breaks` dans les deux mods : l'un sans l'autre, le jeu ne démarre pas). Electricity reste facultatif.
+- **Zone d'une salle** (`CinemaZone`) : on avance dans l'air depuis l'écran de chaque salle ; murs, vitres et portes arrêtent, l'écran le plus proche l'emporte si deux salles communiquent. Gardée trois secondes. Appeler `CinemaZone.forget()` si un écran change de salle.
+- **Régie** : elle montre ce qui est relié à la salle ou posé dedans. Ce qui est libre et hors de toute salle est derrière un bouton ; ce qui est dans une autre salle n'est jamais montré (`CinemaScreen.place`).
+- Une lampe posée rejoint la salle où elle est, et plus l'ordinateur le plus proche. « Relier toutes les lampes de la salle » (`detect`) corrige aussi celles rattachées à la mauvaise salle : **à faire une fois par salle déjà construite**.
+- **Groupes** (`CinemaRoom.groups`, 8 au plus) : niveau, couleur et ambiance de chaque étape. Demandes `gdim`, `gadd`, `gname`, `gdel` et `lights` (plusieurs lampes à la fois) ; `setscene` porte maintenant une liste de niveaux. Anciennes sauvegardes relues.
+- Vérifié hors jeu : deux salles, une cabine et un couloir sur un serveur d'essai avec Electricity (relier, corriger, groupes, sauvegarde), la page dans un navigateur. **Non testé en jeu.**
+
 ## 22/12/2026 - Version 2.10.0 (Bready, avec Claude) : cinéma à l'heure du monde, menus de la régie
 
 - Multimédia 1.9.0. **Serveur et joueurs en même temps** : les séances changent de format.

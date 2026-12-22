@@ -1,4 +1,4 @@
-- Écran IMAX : géant et légèrement courbé, noirs profonds, couleurs riches et mouvements très fluides.
-- Enceintes Atmos : au sol, au mur ou au plafond, le son vient vraiment de chacune. À écouter au casque.
-- Fauteuils 4D : ils vibrent avec les basses du film.
-- Tous les écrans et télés sont plus lumineux, et les films en 5.1 retrouvent leurs voix.
+- Cinéma : la gestion d'une salle ne montre plus que ses lumières, enceintes, écrans et rideaux, jamais ceux d'une autre salle.
+- Crée des groupes de lumières et règle leur niveau et leur couleur d'un seul coup, même pour chaque étape de la séance.
+- Clique sur le nom de plusieurs lampes pour les changer ensemble.
+- Une lampe posée dans une salle la rejoint toute seule, y compris celles d'Electricity.

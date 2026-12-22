@@ -20,7 +20,8 @@ public final class CinemaRoom {
     /** WAIT : salle ouverte, pas de séance. ADS : vidéos avant le film. CREDITS : fin du film, lumières qui remontent. */
     public enum Phase { WAIT, ADS, FILM, CREDITS, PAUSE }
 
-    public static final int HALL = 0, AISLE = 1;
+    /** Groupes de lumières : la salle, les allées, et ceux que le gérant crée. */
+    public static final int HALL = 0, AISLE = 1, GROUPS = 8;
     /** Noir entre deux vidéos (ms). */
     public static final long GAP = 1500;
     public static final int MAX_SHOWS = 40, MAX_ADS = 12;
@@ -148,12 +149,14 @@ public final class CinemaRoom {
         webClean = true;
     }
 
-    // ---- Lumières : niveaux en % (salle, allées) par étape, rideau par étape (bits)
-    public final int[][] scenes = {{100, 100}, {35, 60}, {0, 15}, {30, 80}, {45, 80}};
+    // ---- Lumières : niveaux en % de chaque groupe par étape, rideau par étape (bits)
+    /** Nom des groupes ; "" : place libre. */
+    public final String[] groups = {"Salle", "Allées", "", "", "", "", "", ""};
+    public final int[][] scenes = {levels(100, 100), levels(35, 60), levels(0, 15), levels(30, 80), levels(45, 80)};
     public int curtains = 0b11110;
     public boolean auto = true, curtain;
     public int fade = 6, credits = 120;
-    public final int[] from = {100, 100}, to = {100, 100};
+    public final int[] from = levels(100, 100), to = levels(100, 100);
     public long fadeAt;
     public int fadeMs = 1;
 
@@ -376,23 +379,55 @@ public final class CinemaRoom {
 
     // ------------------------------------------------------------------ lumières
 
+    private static int[] levels(int hall, int aisle) {
+        int[] v = new int[GROUPS];
+        java.util.Arrays.fill(v, hall);
+        v[AISLE] = aisle;
+        return v;
+    }
+
+    /** Groupe d'une lampe ; celui qui a été supprimé redevient « Salle ». */
+    public int group(int z) {
+        return z > 0 && z < GROUPS && !groups[z].isEmpty() ? z : HALL;
+    }
+
+    /** Nouveau groupe, réglé comme la salle. Renvoie son numéro, -1 s'il n'y a plus de place. */
+    public int addGroup(String name, long now) {
+        name = name.strip();
+        for (int z = AISLE + 1; z < GROUPS; z++) {
+            if (!groups[z].isEmpty()) continue;
+            groups[z] = name.isEmpty() ? "Groupe " + (z - AISLE) : name;
+            for (int[] s : scenes) s[z] = s[HALL];
+            from[z] = from[HALL];
+            to[z] = to[HALL];
+            return z;
+        }
+        return -1;
+    }
+
     public void scene(Phase p, long now) {
-        dim(scenes[p.ordinal()][HALL], scenes[p.ordinal()][AISLE], fade * 1000, now);
+        dim(scenes[p.ordinal()], fade * 1000, now);
         curtain = (curtains >> p.ordinal() & 1) != 0;
     }
 
     /** Fondu vers de nouveaux niveaux, à partir de la lumière du moment. */
-    public void dim(int hall, int aisle, int ms, long now) {
-        int h = Math.round(light(HALL, now)), a = Math.round(light(AISLE, now));
-        from[HALL] = h;
-        from[AISLE] = a;
-        to[HALL] = Mth.clamp(hall, 0, 100);
-        to[AISLE] = Mth.clamp(aisle, 0, 100);
+    public void dim(int[] goal, int ms, long now) {
+        for (int z = 0; z < GROUPS; z++) {
+            from[z] = Math.round(light(z, now));
+            to[z] = Mth.clamp(goal[z], 0, 100);
+        }
         fadeAt = now;
         fadeMs = Math.max(1, ms);
     }
 
-    /** Niveau d'une zone (0..100) à l'heure {@code now}. */
+    /** Un seul groupe change ; les autres finissent le leur dans le même temps. */
+    public void dim(int group, int level, int ms, long now) {
+        int[] goal = to.clone();
+        goal[group] = level;
+        dim(goal, ms, now);
+    }
+
+    /** Niveau d'un groupe (0..100) à l'heure {@code now}. */
     public float light(int zone, long now) {
         float t = Mth.clamp((now - fadeAt) / (float) fadeMs, 0, 1);
         t = t * t * (3 - 2 * t);
@@ -438,6 +473,7 @@ public final class CinemaRoom {
         t.putInt("Ready", ready);
         t.putInt("Present", present);
         for (int i = 0; i < scenes.length; i++) t.putIntArray("Scene" + i, scenes[i]);
+        t.put("Groups", strings(List.of(groups)));
         t.putInt("Curtains", curtains);
         t.putBoolean("Auto", auto);
         t.putBoolean("Curtain", curtain);
@@ -467,7 +503,8 @@ public final class CinemaRoom {
 
     private static void ints(CompoundTag t, String key, int[] out) {
         int[] v = t.getIntArray(key);
-        if (v.length == out.length) for (int i = 0; i < v.length; i++) out[i] = Mth.clamp(v[i], 0, 100);
+        for (int i = 0; i < Math.min(v.length, out.length); i++) // deux groupes seulement avant la 2.11
+            out[i] = Mth.clamp(v[i], 0, 100);
     }
 
     public void load(CompoundTag t) {
@@ -504,6 +541,8 @@ public final class CinemaRoom {
             webClean = t.getBoolean("WebClean");
         }
         for (int i = 0; i < scenes.length; i++) ints(t, "Scene" + i, scenes[i]);
+        ListTag g = t.getList("Groups", Tag.TAG_STRING);
+        for (int z = AISLE + 1; z < GROUPS; z++) groups[z] = z < g.size() ? g.getString(z) : "";
         curtains = t.getInt("Curtains");
         auto = t.getBoolean("Auto");
         curtain = t.getBoolean("Curtain");
