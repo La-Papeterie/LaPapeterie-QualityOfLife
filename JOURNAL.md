@@ -2,6 +2,13 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 22/12/2026 - Version 2.2.4 (Yahiito, avec Claude) : zoom réparé
+
+- Multimédia (`com/cinematv/mixin/GameRendererMixin`) : le zoom de WI Zoom (touche V) ne marchait pas, car notre code réécrivait le champ de vision à chaque image, même sans rien changer. Sur `getFov`, n'appeler `setReturnValue` que si la valeur change.
+- Pendant une vue caméra ou l'ivresse, le zoom reste bloqué.
+- Versions des modules inchangées : pas de mise à jour de MineOS.
+- Compilé, **non testé en jeu**.
+
 ## 22/12/2026 - Version 2.2.3 (Bready, avec Claude) : ouvrir la page de la télé sur le PC
 
 - Multimédia 1.3.2 : bouton « Ouvrir sur le PC » dans `BrowserControlScreen` (page web ouverte avec la télécommande). Il ouvre la même fenêtre que la connexion du téléphone (`Web.login`).

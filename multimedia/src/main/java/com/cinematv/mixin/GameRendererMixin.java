@@ -15,7 +15,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class GameRendererMixin {
     @Inject(method = "getFov", at = @At("RETURN"), cancellable = true)
     private void cinematv_fov(Camera camera, float partialTick, boolean useFov, CallbackInfoReturnable<Double> cir) {
-        cir.setReturnValue(com.cinematv.client.ClientSetup.fov(cir.getReturnValue(), partialTick));
+        // setReturnValue arrête aussi les mods suivants sur getFov (WI Zoom) : seulement si la valeur change.
+        double base = cir.getReturnValue(), fov = com.cinematv.client.ClientSetup.fov(base, partialTick);
+        if (fov != base) cir.setReturnValue(fov);
     }
 
     @Inject(method = "renderItemInHand", at = @At("HEAD"), cancellable = true)
