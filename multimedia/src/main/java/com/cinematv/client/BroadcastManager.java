@@ -99,7 +99,7 @@ public final class BroadcastManager {
         if (ask) castAsked = now;
         for (Map.Entry<BrowserManager.Key, BrowserManager.Entry> me : BrowserManager.get().localEntries()) {
             int slot = me.getKey().slot();
-            boolean shown = slot == BrowserManager.SLOT_SCREEN || slot == BrowserManager.SLOT_VIDEO;
+            boolean shown = slot == BrowserManager.SLOT_SCREEN || slot == BrowserManager.SLOT_VIDEO || BrowserManager.projected(me.getKey());
             if (!shown && BrowserManager.resolve(me.getKey()) instanceof com.cinematv.block.ClubDeviceBlockEntity.DeckHost d) {
                 shown = d.booth().screenDeck == d.index; // platine A/B envoyée sur les Screens
             }

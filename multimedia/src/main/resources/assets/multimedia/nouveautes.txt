@@ -1,4 +1,1 @@
-- Table DJ refaite : deux plateaux à attraper, formes d'onde, repères, boucles, BPM mesuré tout seul et bouton SYNC.
-- Casque du DJ : écoute une platine sur une ou deux oreilles avant de l'envoyer aux enceintes.
-- La table posée dans le monde bouge avec la musique et les réglages du DJ.
-- Télés et écrans : les vidéos lancées par un autre joueur sont plus fluides et plus nettes.
+- Logiciel du cinéma : ouvre YouTube ou n'importe quel site, prépare ta vidéo, puis projette-la dans la salle.

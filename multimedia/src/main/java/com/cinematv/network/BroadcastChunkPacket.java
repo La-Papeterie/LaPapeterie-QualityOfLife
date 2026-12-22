@@ -1,6 +1,7 @@
 package com.cinematv.network;
 
 import com.cinematv.client.BroadcastManager;
+import com.cinematv.block.ClubDeviceBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
@@ -37,9 +38,12 @@ public record BroadcastChunkPacket(BlockPos pos, int slot, byte kind, int stream
         ServerPlayer sender = c.getSender();
         if (sender != null) {
             // Serveur : relais aux joueurs proches de la source (sauf l'émetteur)
-            if (p.data.length > 64 * 1024 || p.slot < 0 || p.slot > 3) return;
+            boolean cinema = p.slot == ClubDeviceBlockEntity.WebHost.SLOT;
+            if (p.data.length > 64 * 1024 || p.slot < 0 || p.slot > 3 && !cinema) return;
             if (sender.distanceToSqr(p.pos.getCenter()) > 160 * 160) return;
             ServerLevel level = (ServerLevel) sender.level();
+            if (cinema && !(level.isLoaded(p.pos) && level.getBlockEntity(p.pos) instanceof ClubDeviceBlockEntity pc && pc.cinema != null
+                    && pc.cinema.webLive() && sender.getUUID().equals(pc.cinema.webBy))) return;
             PacketDistributor.TargetPoint point = new PacketDistributor.TargetPoint(
                     sender, p.pos.getX() + 0.5, p.pos.getY() + 0.5, p.pos.getZ() + 0.5, 128, level.dimension());
             ModNetwork.CHANNEL.send(PacketDistributor.NEAR.with(() -> point), p);

@@ -29,7 +29,7 @@ public class VideoScreenRenderer implements BlockEntityRenderer<VideoScreenBlock
     /** Source affichée : la salle de cinéma liée, sinon la platine choisie de la table DJ. */
     private static com.cinematv.block.BrowserHost source(VideoScreenBlockEntity be) {
         if (be.booth != null && be.getLevel() != null && be.getLevel().getBlockEntity(be.booth) instanceof ClubDeviceBlockEntity pc && pc.cinema != null)
-            return pc.cinema.display() ? pc.cinemaHost : null;
+            return pc.onScreen();
         ClubDeviceBlockEntity dj = booth(be);
         return dj == null ? null : dj.decks[dj.screenDeck];
     }

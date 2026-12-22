@@ -86,6 +86,15 @@ public final class CinemaClient {
         ModNetwork.CHANNEL.sendToServer(new CinemaPacket(room, j.toString()));
     }
 
+    /** Demande sur la page web de la salle, avec une valeur au plus. */
+    public static void web(BlockPos room, String action, String key, Object value) {
+        JsonObject j = new JsonObject();
+        j.addProperty("a", action);
+        if (value instanceof Boolean b) j.addProperty(key, b);
+        else if (value != null) j.addProperty(key, value.toString());
+        send(room, j);
+    }
+
     // ------------------------------------------------------------------ salles proches
 
     private static Seen seen(ClubDeviceBlockEntity pc) {
@@ -155,6 +164,7 @@ public final class CinemaClient {
 
         for (ClubDeviceBlockEntity pc : near) {
             if (pc.cinemaHost.browserActive()) BrowserManager.get().request(pc.cinemaHost); // le son continue sans regarder l'écran
+            if (pc.webHost.browserActive()) BrowserManager.get().request(pc.webHost); // rien ne s'ouvre chez les autres joueurs
             if (ticks % 10 != 0 || !MediaCache.get().listed()) continue;
             boolean waiting = false;
             for (String f : pc.cinema.wanted(now())) {

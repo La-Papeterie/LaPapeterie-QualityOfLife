@@ -208,7 +208,7 @@ public final class BrowserManager {
         AudioEngine.get().push(key, out, n, true);
         DeckLink.Deck deck = DeckLink.peek(key);
         if (deck != null && deck.live() && !deck.paused) deck.wave.feed(out, n, deck.now(), deck.rate);
-        if (key.slot() >= ClubDeviceBlockEntity.CinemaHost.SLOT || !relayed(key)) return; // chacun a déjà le son chez lui
+        if (key.slot() >= ClubDeviceBlockEntity.CinemaHost.SLOT && !projected(key) || !relayed(key)) return; // chacun a déjà le son chez lui
         // Envoi réseau par blocs de 20 ms, compressés en ADPCM
         for (int i = 0; i < n; i++) {
             o.pending[o.pendingFrames * 2] = out[i * 2];
@@ -226,6 +226,11 @@ public final class BrowserManager {
     /** Faux si tous les joueurs proches lisent eux-mêmes la vidéo de cet écran : inutile de la leur envoyer. */
     static boolean relayed(Key key) {
         return !(key.slot() == 0 && resolve(key) instanceof ScreenBlockEntity s) || s.relay;
+    }
+
+    /** Page web projetée dans une salle de cinéma. */
+    static boolean projected(Key key) {
+        return key.slot() == ClubDeviceBlockEntity.WebHost.SLOT && resolve(key) instanceof ClubDeviceBlockEntity.WebHost w && w.computer().cinema.webLive();
     }
 
     private static boolean isLocalController(BrowserHost h) {
@@ -331,7 +336,8 @@ public final class BrowserManager {
 
     private void sync(Entry e, BrowserHost h) {
         if (h instanceof ScreenBlockEntity s && tick % 40 == 0) e.browser.setTvName(NamedDevice.displayName(s.getLevel(), s.getBlockPos())); // renommée
-        if (!h.browserUrl().equals(e.loadedUrl)) {
+        // Page du cinéma : le gérant navigue librement, seul CinemaWebScreen change l'adresse
+        if (!(h instanceof ClubDeviceBlockEntity.WebHost) && !h.browserUrl().equals(e.loadedUrl)) {
             e.loadedUrl = h.browserUrl();
             e.browser.loadURL(MediaUrls.resolve(e.loadedUrl));
         }
@@ -353,6 +359,7 @@ public final class BrowserManager {
             return c.decks[Math.min(k.slot() - 1, 2)];
         }
         if (k.slot() == ScreenBlockEntity.ReplayHost.SLOT && be instanceof ScreenBlockEntity s) return s.replayHost;
+        if (k.slot() == ClubDeviceBlockEntity.WebHost.SLOT && be instanceof ClubDeviceBlockEntity c && c.cinema != null) return c.webHost;
         if (k.slot() == ClubDeviceBlockEntity.CinemaHost.SLOT && be instanceof ClubDeviceBlockEntity c && c.cinema != null) return c.cinemaHost;
         return null;
     }
@@ -457,6 +464,9 @@ public final class BrowserManager {
         e.loadedUrl = cur;
         if (h instanceof ScreenBlockEntity s) {
             ClientHooks.send(s, cur, s.getWidth(), s.getHeight(), s.getVolume(), s.isPowered());
+        } else if (h instanceof ClubDeviceBlockEntity.WebHost w) {
+            w.computer().cinema.web = cur;
+            com.cinematv.client.cinema.CinemaClient.web(w.hostPos(), "weburl", "url", cur);
         } else if (h instanceof ClubDeviceBlockEntity.DeckHost d) {
             ClubDeviceBlockEntity b = d.booth();
             b.deckUrl[d.index] = cur;
@@ -470,6 +480,8 @@ public final class BrowserManager {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return Double.MAX_VALUE;
         if (h instanceof ClubDeviceBlockEntity.CinemaHost c) return com.cinematv.client.cinema.CinemaClient.distance(c.computer());
+        if (h instanceof ClubDeviceBlockEntity.WebHost c) // au bureau comme dans la salle
+            return Math.min(com.cinematv.client.cinema.CinemaClient.distance(c.computer()), Math.sqrt(c.hostPos().distToCenterSqr(mc.player.position())));
         Vec3 c = Vec3.atBottomCenterOf(h.hostPos());
         if (h instanceof ScreenBlockEntity s) c = c.add(0, s.getHeight() / 2.0, 0);
         return mc.player.position().distanceTo(c);
@@ -478,6 +490,7 @@ public final class BrowserManager {
     private static int[] resolution(BrowserHost h) {
         if (h instanceof ClubDeviceBlockEntity.CinemaHost c) return com.cinematv.client.cinema.CinemaClient.resolution(c.computer());
         if (h instanceof ScreenBlockEntity.ReplayHost r) return resolution(r.screen());
+        if (h instanceof ClubDeviceBlockEntity.WebHost) return new int[]{1920, 1080};
         // Vraie télé : toujours en 1920×1080, une vidéo Full HD s'affiche pixel pour pixel
         if (h instanceof ScreenBlockEntity s && s.getBlockState().getBlock() instanceof com.cinematv.block.TvBlock) return new int[]{1920, 1080};
         int base = ClientConfig.RESOLUTION.get();

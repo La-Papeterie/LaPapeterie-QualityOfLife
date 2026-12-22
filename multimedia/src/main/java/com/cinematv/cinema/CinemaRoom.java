@@ -122,6 +122,28 @@ public final class CinemaRoom {
     /** Joueurs prêts / présents pendant l'attente du départ. */
     public int ready, present;
 
+    // ---- Page web (YouTube, navigateur) : ouverte chez un gérant, puis projetée. Les spectateurs reçoivent son image et son son.
+    public String web = "";
+    public java.util.UUID webBy;
+    /** Projetée dans la salle ; sinon le gérant la prépare et l'écran garde son affichage. Vidéo seule : sans le site autour. */
+    public boolean webShow, webClean = true;
+
+    public boolean webOn() {
+        return enabled && !web.isEmpty() && webBy != null && !running();
+    }
+
+    /** Montrée sur les écrans de la salle. */
+    public boolean webLive() {
+        return webShow && webOn();
+    }
+
+    public void closeWeb() {
+        web = "";
+        webBy = null;
+        webShow = false;
+        webClean = true;
+    }
+
     // ---- Lumières : niveaux en % (salle, allées) par étape, rideau par étape (bits)
     public final int[][] scenes = {{100, 100}, {35, 60}, {0, 15}, {30, 80}, {45, 80}};
     public int curtains = 0b11110;
@@ -162,6 +184,7 @@ public final class CinemaRoom {
     }
 
     public Phase phaseAt(long now) {
+        if (webLive()) return Phase.FILM;
         if (!running() || start == 0 && pausedAt < 0) return Phase.WAIT;
         long pos = position(now);
         if (pausedAt < 0 && pos >= offset(durs.length)) return Phase.WAIT;
@@ -197,6 +220,7 @@ public final class CinemaRoom {
         hasAds = !q.isEmpty();
         q.add(film);
         d.add(f);
+        closeWeb(); // une séance lancée ou programmée reprend l'écran
         queue.clear();
         queue.addAll(q);
         durs = d.stream().mapToLong(Long::longValue).toArray();
@@ -219,6 +243,7 @@ public final class CinemaRoom {
     /** Arrêt à la main : les séances dont l'heure est passée pendant celle-ci sont abandonnées avec elle. */
     public void cancel(long now) {
         stop();
+        closeWeb();
         for (Show s : new ArrayList<>(shows)) if (s.on && s.next <= now) advance(s, now);
     }
 
@@ -420,6 +445,12 @@ public final class CinemaRoom {
         t.putBoolean("Cover", cover);
         t.putBoolean("Test", test);
         t.putString("Msg", message);
+        if (webBy != null) {
+            t.putString("Web", web);
+            t.putUUID("WebBy", webBy);
+            t.putBoolean("WebShow", webShow);
+            t.putBoolean("WebClean", webClean);
+        }
         return t;
     }
 
@@ -454,6 +485,13 @@ public final class CinemaRoom {
         lastEnd = t.getLong("End");
         phase = Phase.values()[Mth.clamp(t.getInt("Phase"), 0, Phase.values().length - 1)];
         note = t.getString("Note");
+        closeWeb();
+        if (t.hasUUID("WebBy")) {
+            web = t.getString("Web");
+            webBy = t.getUUID("WebBy");
+            webShow = t.getBoolean("WebShow");
+            webClean = t.getBoolean("WebClean");
+        }
         for (int i = 0; i < scenes.length; i++) ints(t, "Scene" + i, scenes[i]);
         curtains = t.getInt("Curtains");
         auto = t.getBoolean("Auto");

@@ -47,8 +47,8 @@ public class ScreenRenderer implements BlockEntityRenderer<ScreenBlockEntity> {
                     && dj.kind() == com.cinematv.block.ClubDeviceBlock.Kind.DJ_BOOTH) {
                 tex = texture(dj.decks[2]); // fenêtre VIDÉO (C) de la table
             } else if (be.getLevel() != null && be.getLevel().getBlockEntity(be.sourceBooth) instanceof com.cinematv.block.ClubDeviceBlockEntity pc
-                    && pc.cinema != null && pc.cinema.display()) {
-                tex = texture(pc.cinemaHost); // salle de cinéma
+                    && pc.onScreen() != null) {
+                tex = texture(pc.onScreen()); // salle de cinéma
             }
         }
         float front = -0.5f + 2 / 16f + 0.003f, y0 = 0;

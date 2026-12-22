@@ -47,7 +47,7 @@ public class ClubDeviceBlockEntity extends BlockEntity implements NamedDevice {
         @Override public boolean shared() { return true; }
         @Override public BlockPos hostPos() { return worldPosition; }
         @Override public int slot() { return SLOT; }
-        @Override public boolean browserActive() { return cinema != null && cinema.display(); }
+        @Override public boolean browserActive() { return cinema != null && cinema.display() && !cinema.webLive(); }
         @Override public String browserUrl() { return "cinema:player"; }
         @Override public int aspectW() { return 16; }
         @Override public int aspectH() { return 9; }
@@ -61,6 +61,34 @@ public class ClubDeviceBlockEntity extends BlockEntity implements NamedDevice {
         @Override public int fxSpeed() { return 100; }
         @Override public boolean cleanVideo() { return false; }
         @Override public java.util.UUID playController() { return null; }
+    }
+
+    public final WebHost webHost = new WebHost();
+
+    /** Page web de la salle : ouverte chez le gérant qui la pilote, envoyée aux autres quand elle est projetée. */
+    public final class WebHost implements BrowserHost {
+        public static final int SLOT = 7;
+
+        public ClubDeviceBlockEntity computer() { return ClubDeviceBlockEntity.this; }
+
+        @Override public BlockPos hostPos() { return worldPosition; }
+        @Override public int slot() { return SLOT; }
+        @Override public boolean browserActive() { return cinema != null && cinema.webOn(); }
+        @Override public String browserUrl() { return cinema.web; }
+        @Override public int aspectW() { return 16; }
+        @Override public int aspectH() { return 9; }
+        @Override public BlockPos audioCenter() { return worldPosition; }
+        @Override public int masterVolume() { return 100; }
+        @Override public float mixGain() { return cinema.volume / 100f; }
+        @Override public SoundFx soundFx() { return cinema.fx; }
+        @Override public int fxSpeed() { return 100; }
+        @Override public boolean cleanVideo() { return cinema.webLive() && cinema.webClean; }
+        @Override public java.util.UUID playController() { return cinema.webBy; }
+    }
+
+    /** Ce que montrent les écrans de la salle, ou null. */
+    public BrowserHost onScreen() {
+        return cinema == null ? null : cinema.webLive() ? webHost : cinema.display() ? cinemaHost : null;
     }
 
     public void cinemaChanged() {

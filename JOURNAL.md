@@ -2,6 +2,15 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 22/12/2026 - Version 2.5.1 (Bready, avec Claude) : crash des flex, YouTube et navigateur au cinéma
+
+- Multimédia 1.5.1, PersoManager 1.14.2.
+- **Serveur et joueurs doivent passer à la 2.5.1 en même temps** : la page web du cinéma passe par un nouvel emplacement de diffusion (7), que les versions d'avant refusent.
+- **Crash des flex** : Emote Tweaks cherche un son `emotes/<nom de l'animation>.wav`, et « Flex : … » n'est pas un nom de fichier valable sous Windows. Ne jamais mettre `< > : " / \ | ? *` dans le nom d'une animation.
+- **Page web de la salle** (`CinemaRoom.web*`, `ClubDeviceBlockEntity.WebHost`, `CinemaWebScreen`) : le navigateur tourne chez le gérant ; image et son partent aux autres seulement une fois la page projetée. Une séance lancée ou programmée la ferme, comme le départ du gérant (96 blocs).
+- Les séances programmées restent réservées aux fichiers : elles doivent pouvoir partir sans gérant.
+- Page de gestion vérifiée hors jeu. **Non testé en jeu.**
+
 ## 22/12/2026 - Version 2.5.0 (Bready, avec Claude) : table DJ, casque du DJ, vidéo partagée des télés, accroupi
 
 - Multimédia 1.5.0, PersoManager 1.14.1. Contient la 2.4.1.

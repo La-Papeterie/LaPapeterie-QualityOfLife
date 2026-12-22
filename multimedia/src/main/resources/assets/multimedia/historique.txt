@@ -1,3 +1,5 @@
+# 1.5.1
+- Logiciel du cinéma : ouvre YouTube ou n'importe quel site, prépare ta vidéo, puis projette-la dans la salle.
 # 1.5.0
 - Table DJ refaite : deux plateaux à attraper, formes d'onde, repères, boucles, BPM mesuré tout seul et bouton SYNC.
 - Casque du DJ : écoute une platine sur une ou deux oreilles avant de l'envoyer aux enceintes.

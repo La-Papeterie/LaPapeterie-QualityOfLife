@@ -149,7 +149,10 @@ public final class CinemaServer {
                 players++;
                 if (READY.getOrDefault(p.getUUID(), Set.of()).contains(first)) ready++;
             }
-            if (room.update(now, players, ready, MediaStore::durationMs)) {
+            // Le gérant est parti : plus personne n'envoie la page
+            boolean left = room.webBy != null && !(level.getPlayerByUUID(room.webBy) instanceof ServerPlayer w && w.distanceToSqr(pos.getCenter()) < 96 * 96);
+            if (left) room.closeWeb();
+            if (room.update(now, players, ready, MediaStore::durationMs) | left) {
                 be.cinemaChanged();
                 CinemaBook.publish(level, pos, name(be), room);
             }
@@ -234,11 +237,44 @@ public final class CinemaServer {
                 if (!member(player, id)) return;
                 if (!id.equals(be.cinema.company) && CinemaBook.sold(level, p.pos(), -1) > 0) be.cinema.note = "Des places sont vendues : impossible de changer d'entreprise.";
                 else be.cinema.company = id;
+            } else if (a.startsWith("web")) {
+                if (a.equals("weburl")) { // navigation : rien d'autre ne change
+                    String u = web(j);
+                    if (!player.getUUID().equals(be.cinema.webBy) || u.isEmpty()) return;
+                    be.cinema.web = u;
+                } else web(player, be.cinema, a, j);
             } else action(level, p.pos(), be, a, j);
             be.cinemaChanged();
             if (PROGRAMME.contains(a)) CinemaBook.publish(level, p.pos(), name(be), be.cinema);
         } catch (RuntimeException e) {
             com.cinematv.CinemaTV.LOGGER.warn("Cinéma : demande refusée de {} : {}", player.getName().getString(), e.toString());
+        }
+    }
+
+    /** Adresse d'une vraie page web, sinon "". */
+    private static String web(JsonObject j) {
+        String u = ScreenBlockEntity.sanitizeUrl(str(j, "url", ScreenBlockEntity.MAX_URL + 1));
+        return u.toLowerCase(java.util.Locale.ROOT).startsWith("http") ? u : "";
+    }
+
+    private static void web(ServerPlayer player, CinemaRoom r, String a, JsonObject j) {
+        switch (a) {
+            case "web" -> {
+                String u = web(j);
+                if (u.isEmpty()) return;
+                if (r.running()) {
+                    r.note = "Une séance est en cours : arrête-la avant d'ouvrir une page.";
+                    return;
+                }
+                boolean mine = player.getUUID().equals(r.webBy);
+                r.web = u;
+                r.webBy = player.getUUID();
+                if (!mine) r.webShow = false;
+            }
+            case "webshow" -> { if (r.webOn()) r.webShow = j.get("on").getAsBoolean(); }
+            case "webclean" -> r.webClean = j.get("on").getAsBoolean();
+            case "webstop" -> r.closeWeb();
+            default -> {}
         }
     }
 

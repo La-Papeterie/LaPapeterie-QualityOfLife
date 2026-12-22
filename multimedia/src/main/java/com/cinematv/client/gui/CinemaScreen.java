@@ -136,6 +136,12 @@ public class CinemaScreen extends Screen {
             switch (j.get("a").getAsString()) {
                 case "close" -> onClose();
                 case "room" -> room = BlockPos.of(Long.parseLong(j.get("d").getAsString()));
+                case "webopen" -> {
+                    ClubDeviceBlockEntity c = computer(room);
+                    if (c == null) return;
+                    if (c.cinema.running()) c.cinema.note = "Une séance est en cours : arrête-la avant d'ouvrir une page.";
+                    else minecraft.setScreen(new CinemaWebScreen(this, room, j.has("q") ? j.get("q").getAsString() : null));
+                }
                 case "import" -> MediaCache.get().pickAndUpload();
                 case "refresh" -> MediaCache.get().refresh();
                 case "view" -> {
@@ -212,6 +218,15 @@ public class CinemaScreen extends Screen {
         j.addProperty("gap", CinemaRoom.GAP);
         j.addProperty("ready", r.ready);
         j.addProperty("present", r.present);
+        if (r.webOn()) {
+            JsonObject w = new JsonObject();
+            String host = r.web.replaceFirst("(?i)^https?://(www\\.)?", "").replaceFirst("[/?#].*$", "");
+            w.addProperty("n", host);
+            w.addProperty("show", r.webShow);
+            w.addProperty("clean", r.webClean);
+            w.addProperty("mine", minecraft.player.getUUID().equals(r.webBy));
+            j.add("web", w);
+        }
         j.addProperty("note", r.note);
         JsonArray q = new JsonArray();
         for (int i = 0; i < r.queue.size(); i++) {
