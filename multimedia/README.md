@@ -275,6 +275,7 @@ Ces fonctions s'appuient sur un autre module de Quality of Life :
 | `/minebusiness mairie ajouter <joueur>` / `retirer <joueur>` | 2 | Donne ou retire le rôle mairie (valide les demandes d’entreprise). |
 | `/multimedia sim <numéro> [joueur]` | 2 | Redonne une carte SIM déjà attribuée (même numéro, PIN et PUK), par exemple après la perte du téléphone. |
 | `/multimedia revoquer <joueur>` | 2 | Révoque l'identité (comme « Révoquer » sur Info.gouv). |
+| `/stats <joueur>` | 2 | Ouvre le menu des stats du joueur, même déconnecté s'il est déjà venu : 5 compétences (niveau 0 à 100), 6 zones de muscles (%), hydratation, envie pressante, limite de sport du jour. Curseur ou valeur à taper, aperçu du personnage, rien ne change avant « Enregistrer ». Chaque changement est écrit dans le journal du serveur (`[Stats]`). |
 
 Les adresses GPS partagées se gèrent dans l'appli PC **Gestion GPS**, et les zones météo avec l'objet **Zone météo** (réservés aux admins).
 

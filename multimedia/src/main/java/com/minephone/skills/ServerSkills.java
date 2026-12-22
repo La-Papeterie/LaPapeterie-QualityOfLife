@@ -131,6 +131,15 @@ public final class ServerSkills {
         }
     }
 
+    /** Stats changées par un admin : corps, bonus, HUD et appli Santé suivent tout de suite, chez tout le monde. */
+    static void changed(ServerPlayer p) {
+        applyBonuses(p);
+        if (p.getHealth() > p.getMaxHealth()) p.setHealth(p.getMaxHealth());
+        SENT.put(p.getUUID(), percent(p));
+        for (ServerPlayer o : p.server.getPlayerList().getPlayers()) sendMuscles(o, java.util.List.of(p));
+        sync(p);
+    }
+
     public static String label(Zone z) {
         return switch (z) {
             case BRAS -> "Bras";

@@ -479,6 +479,7 @@ public final class ClientPhone {
             case "biz" -> ClientBiz.update(t);
             case "jobs" -> ClientJobs.update(t);
             case "skills", "muscles", "gym_states" -> com.minephone.skills.client.ClientSkills.receive(a, t);
+            case "stats_open" -> com.minephone.skills.client.StatsScreen.receive(t);
             case "job_tags" -> {
                 com.minephone.JobTags.CLIENT.clear();
                 CompoundTag m = t.getCompound("tags");

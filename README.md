@@ -190,6 +190,7 @@ Tout se change dans *Options › Contrôles*. Au premier lancement de la 2.0.1, 
 | `/multimedia mail`, `pro`, `sim`, `revoquer` | Comptes professionnels, carte SIM perdue, identité à révoquer |
 | `/creditcraft donner`, `amende` | Banque du téléphone |
 | `/minebusiness mairie ajouter`, `retirer <joueur>` | Qui valide les entreprises |
+| `/stats <joueur>` | Menu pour changer ses compétences, ses muscles, son hydratation, son envie pressante et sa limite de sport du jour |
 | `/temps <minutes>`, `pause`, `reprendre`, `date set`, `reload` | Temps et calendrier |
 
 Le détail de chaque commande est dans le guide de son module.
