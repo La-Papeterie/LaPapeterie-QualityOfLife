@@ -267,7 +267,7 @@ public final class ServerSpeaker {
                 ServerPhone.send(p, "bt_list", r);
             }
             case "bt_connect" -> {
-                if (t.contains("id")) {
+                if (t.contains("id", Tag.TAG_STRING)) { // « id » seul : UUID du téléphone, ajouté à chaque action
                     connectExt(p, t.getString("id"));
                     return;
                 }

@@ -2,6 +2,16 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 22/12/2026 - Version 2.2.2 (Bready, avec Claude) : Bluetooth réparé
+
+- Multimédia 1.3.1.
+- **Enceinte toujours « hors de portée »** : `ClientPhone.action()` met l'UUID du téléphone dans `id`, et `ServerSpeaker` le prenait pour l'identifiant d'un appareil externe. Il ne regarde plus que les `id` en texte.
+- **Voiture, enceinte et téléphone sans AirPods entendus seulement par leur propriétaire** : depuis Multimédia 1.0.12, le navigateur caché des auditeurs (`ClientBt`) était en version mobile. YouTube mobile ne charge la vidéo qu'après un appui sur l'écran. Il reste maintenant en version ordinateur. Ne pas y remettre `setDevice(PHONE)`.
+- Notes du téléphone : `nouveautes.txt` ne contient plus que la 1.3.1 ; celles de la 1.2.0 et de la 1.3.0 sont passées dans `historique.txt`.
+- **Pas résolu** : le son des télés entendu seulement par celui qui les contrôle. Capture et compression vérifiées hors jeu, cause pas trouvée.
+- Serveur et joueurs doivent passer à la 2.2.2 en même temps.
+- Vérifié hors jeu avec Chrome (mobile : jamais de lecture ; ordinateur : lecture), compilé et comparé à la 2.2.1. Non testé en jeu.
+
 ## 22/12/2026 - Version 2.2.1 (Yahiito, avec Claude) : changer de sexe
 
 - PersoManager 1.12.0 : `/perso ouvrir <joueur>` permet de choisir le sexe (détails ci-dessous). Multimédia inchangé : pas de mise à jour de MineOS.

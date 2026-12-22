@@ -410,7 +410,7 @@ public final class ClientBt {
                 if (!Web.isInitialized()) continue;
                 try {
                     l.browser = Web.createBrowser(l.url, false, 64, 64);
-                    l.browser.setDevice(com.minephone.client.web.WebBrowser.Device.PHONE);
+                    // Reste en version ordinateur : la version mobile de YouTube ne charge la vidéo qu'après un appui sur l'écran.
                 } catch (Throwable t) {
                     continue;
                 }

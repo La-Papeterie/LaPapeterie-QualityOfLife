@@ -1,9 +1,2 @@
-- MineTravail, nouvelle appli du Store : offres d'emploi, candidatures et suivi de tes réponses.
-- Ton métier s'affiche devant ton pseudo, et ton salaire est versé sur ton compte.
-- Texte de tout le téléphone mieux espacé (« le joueur » ne se colle plus en « lejoueur »).
-- Santé, nouvelle appli installée d'office : tes muscles, ton cardio, tes compétences et ta limite du jour.
-- FaceTime en vrai : ton correspondant voit ce que filme ton téléphone. Touche ta vignette pour retourner la caméra, glisse sur l'image pour viser.
-- Tout le téléphone est redessiné : mêmes boutons, listes, titres et tailles de texte partout, en clair comme en sombre.
-- Nouvelles icônes d'applis et vrais pictogrammes à la place des petits symboles.
-- Les écrans vides expliquent quoi faire, et les chargements se voient.
-- Les longues notes et les longs mails défilent enfin jusqu'au bout.
+- Enceinte Bluetooth : la connexion remarche (elle répondait toujours « hors de portée »).
+- Voiture en Bluetooth et téléphone sans AirPods : les joueurs autour entendent de nouveau la musique.
