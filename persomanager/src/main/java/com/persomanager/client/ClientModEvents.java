@@ -13,6 +13,7 @@ public final class ClientModEvents implements ClientModInitializer {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public void onInitializeClient() {
         ClientNet.register();
+        TitleCharacter.register();
         ClothingLayer.registerDefinitions();
         var hood = net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.registerKeyBinding(new net.minecraft.client.KeyMapping("key.persomanager.hood", org.lwjgl.glfw.GLFW.GLFW_KEY_H, "key.categories.persomanager"));
         var cap = net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.registerKeyBinding(new net.minecraft.client.KeyMapping("key.persomanager.cap", org.lwjgl.glfw.GLFW.GLFW_KEY_F8, "key.categories.persomanager"));

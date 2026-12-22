@@ -2,6 +2,16 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 22/12/2026 - Version 2.2.6 (Yahiito, avec Claude) : le personnage sur l'écran titre (PersoManager 1.13.0)
+
+- Sur `TitleScreen`, à droite : corps, visage, cheveux, vêtements et formes du joueur, qui suit la souris (`TitleCharacter`). Indépendant de FancyMenu.
+- Sans monde ni joueur : dessiné depuis un instantané (`Snapshot`, `config/persomanager_menu/<compte>_<serveur>.nbt`), enregistré en jeu quand l'apparence change. Rien en solo ni en LAN. Ni nom ni état civil dedans.
+- Seul le serveur `minecolonies.boxtoplay.com` est montré, à l'adresse exacte (pas par IP). Il faut s'y être connecté une fois avec cette version.
+- Toute erreur au menu est journalisée une fois et coupe l'affichage.
+- `ClothingLayer` dessine maintenant à partir d'un `Look`, sans entité ; `Morph` et `SkinTinter` acceptent une forme toute prête.
+- Armure, cape et objets tenus ne sont pas montrés.
+- Compilé seulement, **non testé en jeu** : à vérifier, le menu avec FancyMenu, Sodium et Iris, en plusieurs tailles de fenêtre.
+
 ## 22/12/2026 - Version 2.2.5 (Bready, avec Claude) : entreprises dans MineTravail et le GPS, Papeflix réparé
 
 - Multimédia 1.3.3. Contient la 2.2.4 (zoom).

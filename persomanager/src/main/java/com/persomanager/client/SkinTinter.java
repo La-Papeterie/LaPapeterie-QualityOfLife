@@ -45,7 +45,11 @@ public final class SkinTinter {
 
     /** @return la texture générée, ou null si le skin d'origine n'est pas encore lisible. */
     public static ResourceLocation get(UUID player, ResourceLocation skin, CharacterData d, boolean slim) {
-        BodyShape m = Morph.muscles(player, d);
+        return get(player, skin, d, slim, Morph.muscles(player, d));
+    }
+
+    /** @param m muscles fournis par l'appelant (écran titre : ceux de l'instantané) */
+    static ResourceLocation get(UUID player, ResourceLocation skin, CharacterData d, boolean slim, BodyShape m) {
         BodyShape relief = new BodyShape(step(m.arms), step(m.shoulders), step(m.pecs), step(m.back), step(m.legs), 0, d.bust, d.female(), 0);
         StringBuilder k = new StringBuilder(d.headMode == 0 ? skin.toString() : "").append('|').append(d.looksKey()).append('|').append(slim);
         if (relief.arms + relief.shoulders + relief.pecs + relief.back + relief.legs > 0)

@@ -278,7 +278,7 @@ public class HairLayer<T extends net.minecraft.world.entity.LivingEntity, M exte
     private static final java.util.Map<String, Float> HAT_BOTTOM = new java.util.HashMap<>();
 
     /** Jusqu'où descend un couvre-chef sur la tête : dernière rangée opaque de sa texture (faces avant/côtés/arrière). */
-    private static float hatBottom(String id) {
+    static float hatBottom(String id) {
         if (id == null || id.isEmpty()) return 0.5f;
         return HAT_BOTTOM.computeIfAbsent(id, k -> {
             try (var in = net.minecraft.client.Minecraft.getInstance().getResourceManager()

@@ -159,9 +159,19 @@ public class ClothingLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
         if (entity.isInvisible()) return;
         // Dans l'éditeur, l'aperçu montre la tenue en cours de choix ; sinon, ce qui est dans les emplacements Curios.
         CharacterData pd = CharacterStore.of(entity);
-        M parent = getParentModel();
-        int overlay = LivingEntityRenderer.getOverlayCoords(entity, 0f);
-        String[] tops = tops(entity, pd);
+        String[] ids = new String[4];
+        for (ClothingSlot s : ClothingSlot.values()) ids[s.ordinal()] = s == ClothingSlot.TOP ? "" : wornId(entity, pd, s);
+        ItemStack hat = Clothes.worn(entity, ClothingSlot.HEAD);
+        draw(ps, buffers, light, LivingEntityRenderer.getOverlayCoords(entity, 0f), getParentModel(), true,
+                new Look(tops(entity, pd), ids, ClothingItem.stowed(hat), ClothingItem.reversed(hat), hoodUp(entity)));
+    }
+
+    /** Ce qui est à dessiner : hauts par couche ({@link Layers}), ids par emplacement (le haut est dans {@code tops}), état des accessoires. */
+    record Look(String[] tops, String[] ids, boolean stowed, boolean reversed, boolean hood) {}
+
+    /** Dessin seul, sans entité : sert aussi au personnage de l'écran titre ({@code spa} faux). */
+    void draw(PoseStack ps, MultiBufferSource buffers, int light, int overlay, HumanoidModel<T> parent, boolean spa, Look look) {
+        String[] tops = look.tops();
         int last = tops[2].isEmpty() ? tops[1].isEmpty() ? 0 : 1 : 2; // les volumes en relief ne sont dessinés qu'au-dessus
         // de l'intérieur vers l'extérieur : sous-vêtements (haut, bas), t-shirt, bas, chaussures, tête, pull, doudoune
         for (int e : new int[]{7, 8, 1, 2, 3, 0, 4, 5}) {
@@ -169,10 +179,10 @@ public class ClothingLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
             ClothingSlot slot = slotOf(k);
             int level = k < 4 ? 0 : k - 3;
             boolean under = e >= 7;
-            String id = under ? tops[e - 4] : slot == ClothingSlot.TOP ? tops[level] : wornId(entity, pd, slot);
+            String id = under ? tops[e - 4] : slot == ClothingSlot.TOP ? tops[level] : look.ids()[slot.ordinal()];
             if (id == null || id.isEmpty()) continue;
-            if (slot == ClothingSlot.HEAD && ClothingItem.stowed(Clothes.worn(entity, slot))) continue; // rangé par la touche
-            HumanoidModel<T> rig = SpaCompat.clothing(parent, slot, k, INFLATE[k]);
+            if (slot == ClothingSlot.HEAD && look.stowed()) continue; // rangé par la touche
+            HumanoidModel<T> rig = spa ? SpaCompat.clothing(parent, slot, k, INFLATE[k]) : null;
             HumanoidModel<T> m = rig != null ? rig : models[k];
             parent.copyPropertiesTo(m); // Smooth Player Animations : plie aussi le modèle du vêtement
             copyScale(parent.head, m.head);
@@ -183,7 +193,7 @@ public class ClothingLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
                 case LEGS, FEET -> { m.leftLeg.visible = true; m.rightLeg.visible = true; }
             }
             Morph.drape(DRAPE[k]);
-            boolean rev = slot == ClothingSlot.HEAD && ClothingItem.reversed(Clothes.worn(entity, slot)); // casquette tournée
+            boolean rev = slot == ClothingSlot.HEAD && look.reversed(); // casquette tournée
             if (rev) { m.head.yRot += (float) Math.PI; m.head.xRot = -m.head.xRot; } // Rz·Ry(y+π)·Rx(-x) = Rz·Ry(y)·Rx(x)·Ry(π) : suit la tête
             String sfx = slot == ClothingSlot.TOP && slim && rig == null ? "_slim" : ""; // le maillage plié de SPA est à bras larges
             String mdl = Clothes.MODEL.get(id);
@@ -197,7 +207,7 @@ public class ClothingLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
             VertexConsumer vc = buffers.getBuffer(RenderType.entityTranslucent(tex));
             m.renderToBuffer(ps, vc, light, overlay, 1f, 1f, 1f, 1f);
 
-            if (slot == ClothingSlot.TOP && ClothingItem.hasHood(id) && hoodUp(entity)) {
+            if (slot == ClothingSlot.TOP && ClothingItem.hasHood(id) && look.hood()) {
                 int c = hoodColor(id);
                 ps.pushPose();
                 parent.head.translateAndRotate(ps);

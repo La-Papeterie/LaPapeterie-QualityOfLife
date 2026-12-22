@@ -56,6 +56,12 @@ public final class Morph {
         top();
     }
 
+    /** Forme d'un personnage dessiné sans entité (écran titre), à terminer par {@code end(null)}. */
+    static void begin(BodyShape s) {
+        STACK.push(new Frame(null, s, false));
+        top();
+    }
+
     public static void end(LivingEntity e) {
         while (!STACK.isEmpty() && STACK.pop().entity != e) { }
         top();

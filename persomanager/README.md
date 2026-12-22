@@ -38,6 +38,7 @@
 - Deux silhouettes : homme (bras larges) et femme (bras fins, poitrine en relief, sous-vêtements féminins).
 - **Musculature** : le corps change avec le sport, zone par zone (bras, épaules, pectoraux, dos, jambes, fessiers), en volume et en relief sur la peau. Au départ, le corps est celui d'origine. Visible aussi à la première personne et dans les aperçus.
 - **Vêtements et armures à la forme du corps** : poitrine, muscles et fessiers ne traversent plus. Les armures gardent leur texture, leur teinture, leurs ornements et leur reflet d'enchantement. Sous une armure au modèle spécial, le volume est réduit. Jupes, robes et bas de manteau suivent les jambes.
+- **Écran titre** : après une connexion à `minecolonies.boxtoplay.com`, votre personnage apparaît en entier dans la moitié droite du menu et suit la souris. Il est gardé sur votre PC (`config/persomanager_menu/`), par compte et par serveur ; le solo n'y touche pas.
 - Hitbox et hauteur des yeux à la taille du personnage : moins de 1,5 bloc passe debout sous un plafond de 1,5 bloc ; 85 % ou moins passe accroupi sous un bloc.
 - Plus de passage automatique en position « crawl » sous un plafond bas.
 
