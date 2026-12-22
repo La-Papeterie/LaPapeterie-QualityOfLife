@@ -17,7 +17,6 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -383,7 +382,7 @@ public class DressingScreen extends Screen {
         p.yHeadRot = p.getYRot();
         p.yHeadRotO = p.getYRot();
         g.enableScissor(px + 4, 22, px + pw - 4, height - 8);
-        InventoryScreen.renderEntityInInventory(g, px + pw / 2, floor, scale, pose, cam, p);
+        Ui.entity(g, px + pw / 2, floor, scale, pose, cam, p);
         g.disableScissor();
         p.yBodyRot = body; p.setYRot(yRot); p.setXRot(xRot); p.yHeadRotO = headO; p.yHeadRot = head;
     }

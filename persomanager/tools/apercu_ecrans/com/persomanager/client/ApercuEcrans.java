@@ -126,8 +126,9 @@ public final class ApercuEcrans {
 
         @Override public int drawString(Font f, FormattedCharSequence s, int x, int y, int c, boolean shadow) {
             StringBuilder b = new StringBuilder();
-            s.accept((i, st, cp) -> { b.appendCodePoint(cp); return true; });
-            return drawString(f, b.toString(), x, y, c, shadow);
+            int[] k = {c};
+            s.accept((i, st, cp) -> { b.appendCodePoint(cp); if (st.getColor() != null) k[0] = c & 0xFF000000 | st.getColor().getValue(); return true; });
+            return drawString(f, b.toString(), x, y, k[0], shadow);
         }
 
         @Override public void enableScissor(int x0, int y0, int x1, int y1) { CLIP.push(clip().intersection(new Rectangle(x0 * gs, y0 * gs, (x1 - x0) * gs, (y1 - y0) * gs))); }
@@ -278,7 +279,11 @@ public final class ApercuEcrans {
             @Override public String getOrDefault(String k, String d) { return fr.getOrDefault(k, d); }
             @Override public boolean has(String k) { return fr.containsKey(k); }
             @Override public boolean isDefaultRightToLeft() { return false; }
-            @Override public FormattedCharSequence getVisualOrder(net.minecraft.network.chat.FormattedText t) { return FormattedCharSequence.forward(t.getString(), net.minecraft.network.chat.Style.EMPTY); }
+            @Override public FormattedCharSequence getVisualOrder(net.minecraft.network.chat.FormattedText t) { 
+                java.util.List<FormattedCharSequence> l = new java.util.ArrayList<>();
+                t.visit((st, x) -> { l.add(FormattedCharSequence.forward(x, st)); return java.util.Optional.empty(); }, net.minecraft.network.chat.Style.EMPTY);
+                return FormattedCharSequence.composite(l);
+            }
         });
 
         mc = (Minecraft) UNSAFE.allocateInstance(Minecraft.class);
@@ -290,11 +295,19 @@ public final class ApercuEcrans {
         set(com.minephone.client.Hd.class, null, "menu", f);
         LocalPlayer p = (LocalPlayer) UNSAFE.allocateInstance(LocalPlayer.class);
         mc.player = p;
+        set(net.minecraft.world.entity.player.Player.class, p, "gameProfile", new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "Joueur"));
         var level = (net.minecraft.client.multiplayer.ClientLevel) UNSAFE.allocateInstance(net.minecraft.client.multiplayer.ClientLevel.class);
         UNSAFE.putBoolean(level, UNSAFE.objectFieldOffset(net.minecraft.world.level.Level.class.getDeclaredField("isClientSide")), true);
         set(net.minecraft.world.entity.Entity.class, p, "level", level);
 
         String[] names = {"infos", "corps", "visage", "peau", "tenue"};
+        for (int i = 0; i < 10; i++) { // 1080p plein écran, échelle automatique : le plus courant
+            CharacterData c = look();
+            if (i < 5) { c.firstName = c.lastName = c.birth = c.place = ""; }
+            CharacterScreen s = new CharacterScreen(c, i < 5, i == 5);
+            field(s, "page", page(i % 5));
+            shot(s, 480, 270, 4, 0, 0, new File(dir, "hd_" + (i < 5 ? "creer_" : "modifier_") + names[i % 5] + ".png"));
+        }
         for (int i = 0; i < 5; i++) {
             CharacterScreen s = new CharacterScreen(look(), i == 0 || i == 4, false);
             field(s, "page", page(i));
@@ -326,6 +339,11 @@ public final class ApercuEcrans {
         shot(d, 640, 360, 2, 0, 0, new File(dir, "boutique.png"));
         field(d, "editing", true);
         shot(d, 427, 240, 3, 0, 0, new File(dir, "boutique_admin.png"));
+        shot(d, 480, 270, 4, 0, 0, new File(dir, "hd_boutique_admin.png"));
+        d = new DressingScreen(state(false));
+        shot(d, 480, 270, 4, 0, 0, new File(dir, "hd_armoire.png"));
+        field(d, "tab", 4);
+        shot(d, 480, 270, 4, 0, 0, new File(dir, "hd_armoire_tenues.png"));
         print.println("Signes absents d'Outfit : " + MISSING);
     }
 }

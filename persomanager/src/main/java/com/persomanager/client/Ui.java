@@ -69,11 +69,35 @@ final class Ui {
         g.disableScissor();
     }
 
+    /** Personnage dans son cadre (découpe active) : tourné ou zoomé, il n'est coupé par rien, et rien ne passe derrière lui ensuite. */
+    static void entity(GuiGraphics g, int x, int y, int scale, org.joml.Quaternionf pose, org.joml.Quaternionf cam, net.minecraft.world.entity.LivingEntity e) {
+        clearDepth(g);
+        net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventory(g, x, y, scale, pose, cam, e);
+        clearDepth(g);
+    }
+
+    /** Remet la profondeur à zéro dans la découpe en cours. */
+    private static void clearDepth(GuiGraphics g) {
+        g.flush();
+        com.mojang.blaze3d.systems.RenderSystem.depthMask(true);
+        com.mojang.blaze3d.systems.RenderSystem.clear(256, net.minecraft.client.Minecraft.ON_OSX);
+    }
+
     /** Raccourcit un texte avec « … » pour qu'il tienne dans {@code w} pixels. */
     static String fit(Font font, String s, int w) {
         if (w <= 0) return "";
         if (font.width(s) <= w) return s;
         return font.plainSubstrByWidth(s, Math.max(0, w - font.width("…"))) + "…";
+    }
+
+    /** Plus grande taille, entre {@code min} et {@code max}, où ces textes tiennent côte à côte dans {@code room} (la police change de taille par paliers). */
+    static float shrink(float room, float max, float min, String... texts) {
+        for (float k = max; k > min; k -= 0.05f) {
+            float w = 0;
+            for (String t : texts) w += width(t, k);
+            if (w <= room) return k;
+        }
+        return min;
     }
 
     /** Texte sur une ligne, raccourci à la largeur {@code w}. */
@@ -123,7 +147,8 @@ final class Ui {
                 case TAB -> {
                     if (sel || hov) round(g, x + 4, y, w - 8, h, BTN_R + 0.5f, sel ? 0x24FFFFFF : 0x16FFFFFF);
                     if (sel) round(g, x + 8.5f, y + h / 2 - 4, 2.4f, 8, 1.2f, OR_HAUT, OR_BAS);
-                    line(g, s, x + (sel ? 15 : 10), ty, w - 22, 1, sel ? 0xFFFFFFFF : hov ? BLANC : 0xFFC9CCD3, 0);
+                    float t = shrink(w - 20, 1, 0.75f, s);
+                    line(g, s, x + (sel ? 15 : 10), ty + (1 - t) * 3.5f, w - 20, t, sel ? 0xFFFFFFFF : hov ? BLANC : 0xFFC9CCD3, 0);
                     return;
                 }
                 case CHIP -> {
@@ -137,7 +162,7 @@ final class Ui {
                 }
                 default -> round(g, x, y, w, h, BTN_R, !active ? 0x0AFFFFFF : hov ? 0x38FFFFFF : 0x20FFFFFF);
             }
-            float k = scale > 0 ? scale : Mth.clamp((w - 6) / Math.max(1, width(s, 1)), 0.8f, 1); // un peu plus petit avant d'être coupé
+            float k = scale > 0 ? scale : shrink(w - 4, 1, 0.75f, s); // un peu plus petit avant d'être coupé
             line(g, s, x + w / 2, ty + (1 - k) * 3.5f, w - 4, k, color, 0.5f);
         }
 

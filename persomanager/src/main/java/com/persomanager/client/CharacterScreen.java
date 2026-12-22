@@ -17,7 +17,6 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
@@ -153,7 +152,7 @@ public class CharacterScreen extends Screen {
             addRenderableWidget(new Btn(px + 4, by, pw - 8, 16, firstTime ? "Créer" : "Enregistrer", Style.ACCENT, null, this::trySave));
             if (!firstTime) addRenderableWidget(new Btn(px + 4, by - 19, pw - 8, 16, "Annuler", Style.GHOST, null, this::onClose));
         } else {
-            side = Mth.clamp(width / 5, 96, 130);
+            side = Mth.clamp(width / 5, 102, 130);
             cx = m + side + 10 + 8;
             cw = px - 10 - 8 - cx;
             int ty = top + 44;
@@ -169,12 +168,13 @@ public class CharacterScreen extends Screen {
         // Sélecteur de catégorie en haut du contenu (Visage : cheveux, yeux… ; Tenue : tête, haut…)
         String[] subs = page == Page.VISAGE ? FACE_SUBS : page == Page.TENUE && firstTime ? OUTFIT_SUBS : null;
         if (subs != null) {
-            int n = subs.length, gap = 2, sy = viewTop, used = 0;
-            for (String t : subs) used += font.width(t);
-            float room = cw - gap * (n - 1), k0 = Mth.clamp((room - 7 * n) / used, 0.6f, 1), pad = (room - used * k0) / n, x = cx; // largeur selon le texte, même taille partout
+            int n = subs.length, gap = 2, sy = viewTop;
+            float room = cw - gap * (n - 1), k0 = Ui.shrink(room - 6 * n, 1, 0.55f, subs), used = 0, x = cx; // largeur selon le texte, même taille partout
+            for (String t : subs) used += HudDraw.width(t, k0);
+            float pad = (room - used) / n;
             for (int i = 0; i < n; i++) {
                 int k = i, bx = Math.round(x);
-                x += font.width(subs[i]) * k0 + pad + gap;
+                x += HudDraw.width(subs[i], k0) + pad + gap;
                 int bw = Math.round(x) - gap - bx;
                 String label = subs[i];
                 if (page == Page.VISAGE) addRenderableWidget(new Btn(bx, sy, bw, 16, label, Style.CHIP, () -> sub == k, () -> { sub = k; scroll = 0; rebuildWidgets(); }).scale(k0));
@@ -223,8 +223,8 @@ public class CharacterScreen extends Screen {
 
     private void text(String s, int color) {
         for (FormattedCharSequence line : font.split(Component.literal(s), cw)) {
-            int yy = y;
-            deco.add(g -> g.drawString(font, line, cx, yy, color, false));
+            int x = cx, yy = y;
+            deco.add(g -> g.drawString(font, line, x, yy, color, false));
             y += 10;
         }
     }
@@ -550,7 +550,8 @@ public class CharacterScreen extends Screen {
         if (!compact) {
             Ui.panel(g, m, top, side, bottom - top);
             Ui.line(g, firstTime ? "Nouveau" : "Modifier", m + 10, top + 8, side - 20, 0.85f, Ui.ACCENT, 0);
-            Ui.line(g, "Personnage", m + 10, top + 18.5f, side - 20, 1.5f, Ui.TEXT, 0);
+            float k = Ui.shrink(side - 20, 1.5f, 1, "Personnage");
+            Ui.line(g, "Personnage", m + 10, top + 18.5f + (1.5f - k) * 3.5f, side - 20, k, Ui.TEXT, 0);
             Ui.separator(g, m + 10, top + 37, side - 20);
         }
 
@@ -620,9 +621,10 @@ public class CharacterScreen extends Screen {
             int scale = shown;
             closeUp = Math.max(1, pw * 1.35f / scale); // gros plan : la tête et ses cheveux remplissent le cadre
             float z = zoom != null ? zoom : page == Page.VISAGE ? closeUp : 1f;
-            // on garde le haut de la tête au même endroit : le corps descend sous le cadre
-            int feet = floorY + Math.round((z - 1) * scale * 1.85f * data.height);
+            float tall = 1.875f * data.height, near = closeUp > 1 ? Mth.clamp((z - 1) / (closeUp - 1), 0, 1) : 0;
+            float headTop = Mth.lerp(near, floorY - scale * tall, top + 32 + 0.14f * scale * z); // de près, la tête remonte en haut du cadre
             scale = Math.round(scale * z);
+            int feet = Math.round(headTop + scale * tall);
             float bodyRot = p.yBodyRot, yRot = p.getYRot(), xRot = p.getXRot(), headO = p.yHeadRotO, head = p.yHeadRot;
             Quaternionf pose = new Quaternionf().rotateZ((float) Math.PI);
             Quaternionf cam = new Quaternionf().rotateX((float) Math.toRadians(-8));
@@ -633,7 +635,7 @@ public class CharacterScreen extends Screen {
             p.yHeadRot = p.getYRot();
             p.yHeadRotO = p.getYRot();
             g.enableScissor(px + 4, top + 30, px + pw - 4, floorY + 4);
-            InventoryScreen.renderEntityInInventory(g, midX, feet, scale, pose, cam, p);
+            Ui.entity(g, midX, feet, scale, pose, cam, p);
             g.disableScissor();
             p.yBodyRot = bodyRot; p.setYRot(yRot); p.setXRot(xRot); p.yHeadRotO = headO; p.yHeadRot = head;
         }
