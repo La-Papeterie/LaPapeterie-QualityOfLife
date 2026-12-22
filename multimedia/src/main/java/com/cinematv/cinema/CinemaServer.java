@@ -152,7 +152,7 @@ public final class CinemaServer {
             // Le gérant est parti : plus personne n'envoie la page
             boolean left = room.webBy != null && !(level.getPlayerByUUID(room.webBy) instanceof ServerPlayer w && w.distanceToSqr(pos.getCenter()) < 96 * 96);
             if (left) room.closeWeb();
-            if (room.update(now, players, ready, MediaStore::durationMs) | left) {
+            if (room.update(now, CineTime.now(level), players, ready, MediaStore::durationMs) | left) {
                 be.cinemaChanged();
                 CinemaBook.publish(level, pos, name(be), room);
             }
@@ -345,7 +345,7 @@ public final class CinemaServer {
             case "launch" -> {
                 if (r.begin(str(j, "film", 256), j.get("ads").getAsBoolean(), 0, now, MediaStore::durationMs)) r.note = MediaStore.silentWarning(str(j, "film", 256));
             }
-            case "stop" -> r.cancel(now);
+            case "stop" -> r.cancel(CineTime.now(level));
             case "pause" -> r.pause(now);
             case "resume" -> r.resume(now);
             case "seek" -> r.seek(j.get("v").getAsLong(), now);
@@ -363,8 +363,8 @@ public final class CinemaServer {
             case "addshow" -> {
                 String f = MediaStore.clean(str(j, "film", 256));
                 r.note = f == null || MediaStore.durationMs(f) <= 0 ? "Cette vidéo n'a pas de durée lisible : elle ne peut pas être programmée."
-                        : r.addShow(f, j.get("ads").getAsBoolean(), j.get("next").getAsLong(), num(j, "days", 0, 127), str(j, "zone", 64),
-                                j.get("sell").getAsBoolean(), num(j, "price", 0, 1_000_000), now);
+                        : r.addShow(f, j.get("ads").getAsBoolean(), j.get("day").getAsLong(), num(j, "min", 0, 1439), num(j, "days", 0, 127),
+                                j.get("sell").getAsBoolean(), num(j, "price", 0, 1_000_000), CineTime.now(level));
                 if (r.note.isEmpty()) r.note = MediaStore.silentWarning(f);
             }
             case "delshow" -> r.shows.removeIf(s -> s.id == j.get("id").getAsInt());

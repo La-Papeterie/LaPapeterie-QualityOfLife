@@ -28,8 +28,6 @@ import org.lwjgl.glfw.GLFW;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -56,7 +54,6 @@ public class DjScreen extends Screen implements DjView.Host {
     private static final int[] ECHO_TIMES = {125, 250, 375, 500, 750};
     private static final String[] ECHO_NAMES = {"1/4", "1/2", "3/4", "1", "3/2"};
     private static final int[] FX = {DjActionPacket.SMOKE_BURST, DjActionPacket.CONFETTI, DjActionPacket.FLAMES, DjActionPacket.PYRO, DjActionPacket.CO2};
-    private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm");
 
     private final BlockPos pos;
     private final DjView view = new DjView();
@@ -447,7 +444,7 @@ public class DjScreen extends Screen implements DjView.Host {
         model.range = b.smokeRange;
         model.uv = b.uvLevel;
         model.strobe = b.strobeHold;
-        model.clock = LocalTime.now().format(CLOCK);
+        model.clock = fr.lapapeterie.temps.Horloge.text(minecraft.level);
         for (int d = 0; d < ClubDeviceBlockEntity.DECKS; d++) {
             DjView.Deck k = model.d[d];
             BrowserManager.Entry e = BrowserManager.get().request(b.decks[d]); // garde les platines ouvertes

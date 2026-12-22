@@ -207,7 +207,7 @@ public class CineShopScreen extends Screen {
     public void render(GuiGraphics g, int mx, int my, float pt) {
         Look.backdrop(g, width, height, false);
         var be = be();
-        Look.header(g, font, width, CineShop.name(be), seatsTab ? show == null ? "Séances en heure réelle" : show.getString("film") + " · "
+        Look.header(g, font, width, CineShop.name(be), seatsTab ? show == null ? "Séances" : show.getString("film") + " · "
                 + ClientCine.day(show.getLong("at")) + " à " + ClientCine.hour(show.getLong("at")) : "Snacks", Look.GOLD);
         Look.inset(g, lx - 4, ly - 4, lx + lw + 4, ly + lh + 2, 5, 0xFF1A1513);
         g.enableScissor(lx, ly, lx + lw, ly + lh);

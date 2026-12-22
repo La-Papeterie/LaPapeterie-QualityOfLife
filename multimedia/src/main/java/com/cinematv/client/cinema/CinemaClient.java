@@ -4,6 +4,7 @@ import com.cinematv.CinemaTV;
 import com.cinematv.block.ClubDeviceBlockEntity;
 import com.cinematv.block.ScreenBlockEntity;
 import com.cinematv.block.VideoScreenBlockEntity;
+import com.cinematv.cinema.CineTime;
 import com.cinematv.cinema.CinemaRoom;
 import com.cinematv.cinema.CinemaServer;
 import com.cinematv.client.BrowserManager;
@@ -50,7 +51,7 @@ public final class CinemaClient {
     // ------------------------------------------------------------------ heure du serveur
 
     /** Heure du serveur - heure d'ici, mesurée sur l'aller-retour le plus court des derniers essais. */
-    private static long offset, bestRtt = Long.MAX_VALUE;
+    private static long offset, countdown, bestRtt = Long.MAX_VALUE;
     private static int pings;
 
     public static long now() {
@@ -169,7 +170,7 @@ public final class CinemaClient {
             if (pc.webHost.browserActive()) BrowserManager.get().request(pc.webHost); // rien ne s'ouvre chez les autres joueurs
             if (ticks % 10 != 0 || !MediaCache.get().listed()) continue;
             boolean waiting = false;
-            for (String f : pc.cinema.wanted(now())) {
+            for (String f : pc.cinema.wanted(now(), CineTime.now(pc.getLevel()))) {
                 if (waiting) break;
                 if (!known(f)) continue;
                 if (MediaCache.get().prefetch(f)) told(pc.getBlockPos(), f);
@@ -412,9 +413,14 @@ public final class CinemaClient {
         JsonArray items = new JsonArray();
         for (int i = 0; i < r.queue.size(); i++) items.add(item(r.queue.get(i), r.durs[i]));
         j.add("items", items);
-        CinemaRoom.Show next = r.shows.stream().filter(s -> s.on && s.next > now()).min(Comparator.comparingLong(s -> s.next)).orElse(null);
+        long world = CineTime.now(pc.getLevel());
+        CinemaRoom.Show next = r.shows.stream().filter(s -> s.on && s.next > world).min(Comparator.comparingLong(s -> s.next)).orElse(null);
         if (next != null) {
-            j.addProperty("next", next.next - shift);
+            // Compte à rebours en temps réel ; l'estimation bouge un peu à chaque tick, on garde la précédente tant qu'elle reste juste
+            long at = System.currentTimeMillis() + CineTime.real(next.next - world);
+            if (Math.abs(at - countdown) > 1500) countdown = at;
+            j.addProperty("next", countdown);
+            j.addProperty("nextAt", CineTime.day(next.next, world) + " à " + CineTime.hour(next.next));
             j.addProperty("nextTitle", title(next.film));
         }
         return j;

@@ -14,8 +14,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import org.lwjgl.glfw.GLFW;
 
-import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
@@ -119,7 +117,7 @@ public class CameraViewScreen extends Screen {
         boolean blink = (System.currentTimeMillis() / 600) % 2 == 0;
         if (blink) g.drawString(font, "●", m + 8, m + 8, 0xFFE53935);
         g.drawString(font, "REC   CAM " + (index + 1) + "/" + cams.size(), m + 18, m + 8, 0xFFFFFFFF);
-        String time = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss"));
+        String time = fr.lapapeterie.temps.Horloge.text(minecraft.level);
         g.drawString(font, time, width - m - 8 - font.width(time), m + 8, 0xFFFFFFFF);
         String zoom = "x" + String.format(java.util.Locale.ROOT, "%.1f", 70 / fov);
         g.drawString(font, zoom, width - m - 8 - font.width(zoom), height - m - 16, 0xFFFFFFFF);

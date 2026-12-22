@@ -12,8 +12,6 @@ import org.lwjgl.glfw.GLFW;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
 
 /** L'OS de la télé : écran d'accueil avec applis, barre d'adresse, réglages. */
 public class TvOsScreen extends Screen {
@@ -151,7 +149,7 @@ public class TvOsScreen extends Screen {
         g.fillGradient(0, 0, width, height, BG_TOP, BG_BOTTOM);
         g.fill(0, 0, width, 22, 0xC0000000);
         g.drawString(font, "CinemaTV OS", 8, 7, ACCENT);
-        String time = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"));
+        String time = fr.lapapeterie.temps.Horloge.text(minecraft.level);
         g.drawString(font, time, width - font.width(time) - 8, 7, 0xFFFFFFFF);
         String status = be.isPowered() ? "● Allumé" : "○ Éteint";
         g.drawCenteredString(font, status + "  —  " + be.getWidth() + "×" + be.getHeight() + " blocs",

@@ -1,39 +1,19 @@
 package com.cinematv.compat;
 
-import java.lang.reflect.Method;
+import fr.lapapeterie.temps.Horloge;
+import fr.lapapeterie.temps.WorldCalendar;
 
-/**
- * Date et heure du monde : calendrier de MinePhone (s'il est installé), sinon « Jour N ».
- * Les heures suivent le cycle du jeu (0 tick = 6 h).
- */
+/** Date et heure du monde, données par La Papeterie - Temps, pour les tickets et les abonnements. */
 public final class Cal {
-    private static Method ofTime;
-    private static boolean tried;
-
     private Cal() {}
 
-    /** « Lundi 3 Mars 2026 » (ou « Jour 12 »). */
+    /** « Lundi 3 Mars 2026 ». */
     public static String date(long dayTime) {
-        if (!tried) {
-            tried = true;
-            try {
-                ofTime = Class.forName("com.minephone.WorldCalendar").getMethod("ofTime", long.class);
-            } catch (Exception ignored) {
-            }
-        }
-        if (ofTime != null) {
-            try {
-                Object d = ofTime.invoke(null, dayTime);
-                return (String) d.getClass().getMethod("full").invoke(d);
-            } catch (Exception ignored) {
-            }
-        }
-        return "Jour " + (Math.floorDiv(dayTime, 24000) + 1);
+        return WorldCalendar.ofTime(dayTime).full();
     }
 
     public static String time(long dayTime) {
-        long t = Math.floorMod(dayTime + 6000, 24000);
-        return String.format("%02d:%02d", t / 1000, t % 1000 * 60 / 1000);
+        return Horloge.text(dayTime);
     }
 
     public static String full(long dayTime) {

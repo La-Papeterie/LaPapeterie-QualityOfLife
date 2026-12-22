@@ -610,7 +610,7 @@ public class ClubDeviceRenderer implements BlockEntityRenderer<ClubDeviceBlockEn
         }
 
         // Textes
-        String big, line2, line3 = java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss"));
+        String big, line2, line3 = fr.lapapeterie.temps.Horloge.text(mc.level);
         int bigColor = 0xFFFFFFFF;
         boolean rec = false;
         BlockPos cam = be.linkedCamera;

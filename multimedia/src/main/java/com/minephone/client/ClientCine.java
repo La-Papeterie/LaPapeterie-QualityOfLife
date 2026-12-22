@@ -1,24 +1,18 @@
 package com.minephone.client;
 
+import com.cinematv.cinema.CineTime;
 import com.minephone.network.Net;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 
 /** Mineciné : cinémas, séances en vente et billets du joueur, reçus du serveur. */
 public final class ClientCine {
     public static final List<CompoundTag> cinemas = new ArrayList<>(), mine = new ArrayList<>();
     public static boolean loaded;
-    /** Heure du serveur - heure d'ici (ms). */
-    private static long shift;
 
     private ClientCine() {}
 
@@ -32,7 +26,6 @@ public final class ClientCine {
     }
 
     static void update(CompoundTag t) {
-        shift = t.getLong("now") - System.currentTimeMillis();
         cinemas.clear();
         for (Tag x : t.getList("cinemas", Tag.TAG_COMPOUND)) cinemas.add((CompoundTag) x);
         cinemas.sort(Comparator.comparing(c -> c.getString("name")));
@@ -42,8 +35,10 @@ public final class ClientCine {
         loaded = true;
     }
 
+    /** Heure du calendrier du monde ({@link CineTime}), celle des séances. */
     public static long now() {
-        return System.currentTimeMillis() + shift;
+        var l = net.minecraft.client.Minecraft.getInstance().level;
+        return l == null ? 0 : CineTime.now(l);
     }
 
     public static CompoundTag cinema(String id) {
@@ -66,22 +61,12 @@ public final class ClientCine {
         return null;
     }
 
-    // Séances en heure réelle : l'heure du monde (celle du téléphone) passe bien plus vite
-
-    private static java.time.ZonedDateTime local(long ms) {
-        return Instant.ofEpochMilli(ms - shift).atZone(ZoneId.systemDefault());
+    public static String hour(long at) {
+        return CineTime.hour(at);
     }
 
-    public static String hour(long ms) {
-        return local(ms).format(DateTimeFormatter.ofPattern("HH'h'mm"));
-    }
-
-    public static String day(long ms) {
-        LocalDate d = local(ms).toLocalDate(), today = LocalDate.now();
-        if (d.equals(today)) return "Aujourd'hui";
-        if (d.equals(today.plusDays(1))) return "Demain";
-        String s = d.format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRENCH));
-        return s.substring(0, 1).toUpperCase(Locale.FRENCH) + s.substring(1);
+    public static String day(long at) {
+        return CineTime.day(at, now());
     }
 
     public static String length(long ms) {

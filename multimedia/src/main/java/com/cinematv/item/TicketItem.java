@@ -36,7 +36,7 @@ public class TicketItem extends Item {
         return s;
     }
 
-    /** Billet d'une séance : valable d'une heure avant le film jusqu'à sa fin, en heure réelle, dans sa salle seulement. */
+    /** Billet d'une séance : valable de 6 h avant le film jusqu'à sa fin, au calendrier du monde ({@link com.cinematv.cinema.CineTime}), dans sa salle seulement. */
     public static ItemStack cinema(String holder, String company, String film, long at, long end, String room, String hall, String seat, String code) {
         ItemStack s = make(com.cinematv.CinemaTV.ENTRY_TICKET.get(), holder, company, film, 0, 0, 0);
         CompoundTag t = s.getTag();
@@ -53,12 +53,6 @@ public class TicketItem extends Item {
 
     public static boolean isCinema(ItemStack s) {
         return s.hasTag() && s.getTag().contains("CineAt");
-    }
-
-    /** Heure réelle, affichée comme telle : l'heure du monde n'a rien à voir. */
-    public static String realTime(long ms) {
-        return java.time.ZonedDateTime.ofInstant(java.time.Instant.ofEpochMilli(ms), java.time.ZoneId.systemDefault())
-                .format(DateTimeFormatter.ofPattern("EEEE d MMMM 'à' HH'h'mm", java.util.Locale.FRENCH));
     }
 
     public static boolean timed(ItemStack s) {
@@ -108,7 +102,7 @@ public class TicketItem extends Item {
     /** Valide à l'instant {@code dayTime} du monde. */
     public static boolean valid(ItemStack s, long dayTime) {
         if (isCinema(s)) {
-            long now = System.currentTimeMillis();
+            long now = com.cinematv.cinema.CineTime.of(dayTime);
             return now >= s.getTag().getLong("CineAt") - com.cinematv.cinema.CinemaBook.EARLY_MS && now <= s.getTag().getLong("CineEnd");
         }
         if (timed(s)) return dayTime >= fromT(s) && dayTime < untilT(s);
@@ -118,7 +112,7 @@ public class TicketItem extends Item {
 
     /** Raison du refus, pour le validateur. */
     public static String refusal(ItemStack s, long dayTime) {
-        if (isCinema(s)) return System.currentTimeMillis() > s.getTag().getLong("CineEnd") ? "Séance terminée" : "La salle ouvre une heure avant la séance";
+        if (isCinema(s)) return com.cinematv.cinema.CineTime.of(dayTime) > s.getTag().getLong("CineEnd") ? "Séance terminée" : "La salle ouvre 6 h avant la séance";
         if (timed(s)) return dayTime < fromT(s) ? "Pas encore valable" : "Expiré depuis le " + Cal.full(untilT(s));
         LocalDate u = until(s);
         return u == null ? "Ticket vierge" : "Expiré (" + u.format(FR) + ")";
@@ -139,7 +133,9 @@ public class TicketItem extends Item {
         if (isCinema(s)) {
             CompoundTag t = s.getTag();
             tip.add(Component.literal(t.getString("CineHall") + " · place " + t.getString("Seat")).withStyle(ChatFormatting.AQUA));
-            tip.add(Component.literal(realTime(t.getLong("CineAt")) + " (heure réelle)").withStyle(valid(s, 0) ? ChatFormatting.GREEN : ChatFormatting.GRAY));
+            long at = t.getLong("CineAt");
+            tip.add(Component.literal(com.cinematv.cinema.CineTime.date(at).full() + " à " + com.cinematv.cinema.CineTime.hour(at))
+                    .withStyle(level != null && valid(s, level.getDayTime()) ? ChatFormatting.GREEN : ChatFormatting.GRAY));
             tip.add(Component.literal("N° " + t.getString("Code")).withStyle(ChatFormatting.DARK_GRAY));
             return;
         }

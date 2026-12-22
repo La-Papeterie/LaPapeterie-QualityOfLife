@@ -187,7 +187,6 @@ public class MineCineApp extends App {
             px += pw + 1;
         }
         cy += 18;
-        cy = note(g, "Horaires en heure réelle", cy) + 4;
         for (CompoundTag s : shows) {
             if (!ClientCine.day(s.getLong("at")).equals(day)) continue;
             int left = s.getInt("rows") * s.getInt("cols") - s.getIntArray("taken").length;
@@ -339,7 +338,7 @@ public class MineCineApp extends App {
         cy += bh + 8;
         cy = note(g, "Au contrôle, fais un clic droit sur le scanner : ta place est reconnue. Tu peux aussi imprimer ton billet au distributeur du cinéma.", cy) + 6;
         long left = t.getLong("at") - ClientCine.now();
-        if (left > 15 * 60_000L) {
+        if (left > com.cinematv.cinema.CinemaBook.CANCEL_MS) {
             Ui.pill(g, confirm ? "Confirmer l'annulation" : "Annuler et me faire rembourser", x + 8, cy, w - 16, 18, confirm ? RED : CARD, confirm ? 0xFFFFFFFF : RED);
             os.hit(x + 8, cy, w - 16, 18, () -> {
                 if (!confirm) {
@@ -353,7 +352,7 @@ public class MineCineApp extends App {
                 confirm = false;
             });
             cy += 22;
-            cy = note(g, "Possible jusqu'à 15 min avant la séance.", cy);
+            cy = note(g, "Possible jusqu'à 2 h avant la séance.", cy);
         }
         return cy + 6;
     }

@@ -8,9 +8,6 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.util.Mth;
 
-import java.time.Instant;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.ToLongFunction;
@@ -28,25 +25,31 @@ public final class CinemaRoom {
     public static final long GAP = 1500;
     public static final int MAX_SHOWS = 40, MAX_ADS = 12;
 
-    /** Séance programmée. {@code days} : bit 0 = lundi ... bit 6 = dimanche ; 0 = une seule fois. */
+    /** Séance programmée, à l'heure du calendrier du monde ({@link CineTime}). {@code days} : un bit par jour de la semaine du calendrier ; 0 = une seule fois. */
     public static final class Show {
         public int id, days;
-        public String film = "", zone = "Europe/Paris";
+        public String film = "";
         public boolean ads = true, on = true;
         /** En vente sur Mineciné et aux distributeurs, et prix de la place (centimes). */
         public boolean sell;
         public long price;
         /** Places vendues pour les séances à venir (affichage). */
         public int sold;
-        /** Heure du prochain départ (ms). */
+        /** Prochain départ ({@link CineTime}). */
         public long next;
 
-        /** Date suivante d'une séance répétée, à la même heure locale. */
+        /** Même heure, au prochain jour de la semaine choisi. */
         long after(long at) {
-            ZonedDateTime t = ZonedDateTime.ofInstant(Instant.ofEpochMilli(at), CinemaRoom.zone(zone));
-            do t = t.plusDays(1);
-            while ((days >> (t.getDayOfWeek().getValue() - 1) & 1) == 0);
-            return t.toInstant().toEpochMilli();
+            for (int i = 0; i < 64; i++) {
+                at += CineTime.DAY;
+                if (plays(at)) break;
+            }
+            return at;
+        }
+
+        /** Le jour de cet instant fait-il partie de ceux de la séance ? */
+        boolean plays(long at) {
+            return (days >> CineTime.date(at).weekday() & 1) != 0;
         }
 
         /** Départs à venir, sur 8 jours au plus. */
@@ -54,7 +57,7 @@ public final class CinemaRoom {
             List<Long> out = new ArrayList<>();
             if (!on) return out;
             boolean repeat = (days & 0x7F) != 0;
-            for (long at = next; at < now + 8 * 86_400_000L; at = after(at)) {
+            for (long at = next; at < now + 8 * CineTime.DAY; at = after(at)) {
                 if (at > now) out.add(at);
                 if (!repeat) break;
             }
@@ -70,9 +73,8 @@ public final class CinemaRoom {
             c.putBoolean("Sell", sell);
             c.putLong("Price", price);
             c.putInt("Sold", sold);
-            c.putLong("Next", next);
+            c.putLong("At", next);
             c.putInt("Days", days);
-            c.putString("Zone", zone);
             return c;
         }
 
@@ -85,9 +87,9 @@ public final class CinemaRoom {
             s.sell = c.getBoolean("Sell");
             s.price = c.getLong("Price");
             s.sold = c.getInt("Sold");
-            s.next = c.getLong("Next");
+            // Avant la 2.10, l'heure était réelle : elle est ramenée au calendrier au premier passage (update).
+            s.next = c.contains("At") ? c.getLong("At") : -c.getLong("Next");
             s.days = c.getInt("Days");
-            s.zone = c.getString("Zone");
             return s;
         }
     }
@@ -116,6 +118,8 @@ public final class CinemaRoom {
     /** Position (ms) si la séance est en pause, sinon -1. */
     public long pausedAt = -1;
     private long lastBegin, lastEnd;
+    /** Dernier passage, en temps réel et dans le calendrier : repère un saut dans le temps. */
+    private long seenAt, seenWorld;
     public Phase phase = Phase.WAIT;
     /** Dernier problème, affiché dans le logiciel. */
     public String note = "";
@@ -244,10 +248,10 @@ public final class CinemaRoom {
     }
 
     /** Arrêt à la main : les séances dont l'heure est passée pendant celle-ci sont abandonnées avec elle. */
-    public void cancel(long now) {
+    public void cancel(long world) {
         stop();
         closeWeb();
-        for (Show s : new ArrayList<>(shows)) if (s.on && s.next <= now) advance(s, now);
+        for (Show s : new ArrayList<>(shows)) if (s.on && s.next <= world) advance(s, world);
     }
 
     public void pause(long now) {
@@ -268,17 +272,25 @@ public final class CinemaRoom {
     }
 
     /**
-     * Avance la salle à l'heure {@code now}. {@code players} : joueurs présents ; {@code readyNow} : ceux qui ont déjà
+     * Avance la salle à l'heure {@code now} (réelle) et {@code world} (calendrier, {@link CineTime}). {@code players} : joueurs présents ; {@code readyNow} : ceux qui ont déjà
      * la première vidéo. Renvoie vrai si quelque chose a changé.
      */
-    public boolean update(long now, int players, int readyNow, ToLongFunction<String> duration) {
+    public boolean update(long now, long world, int players, int readyNow, ToLongFunction<String> duration) {
         boolean changed = false;
+        for (Show s : shows) if (s.next < 0) {
+            s.next = (world + Math.max(CineTime.MINUTE, CineTime.world(-s.next - now))) / CineTime.MINUTE * CineTime.MINUTE;
+            changed = true;
+        }
+        // Nuit passée à dormir, /time set : les séances de ce saut n'ont pas encore commencé.
+        boolean jump = seenAt != 0 && world - seenWorld > CineTime.world(now - seenAt) + 10 * CineTime.MINUTE;
+        seenAt = now;
+        seenWorld = world;
         if (running() && start != 0 && pausedAt < 0 && now - start >= offset(durs.length)) {
             lastEnd = start + offset(durs.length);
             stop();
             changed = true;
         }
-        if (!running()) changed |= startDue(now, players, duration);
+        if (!running()) changed |= startDue(now, world, jump, players, duration);
         if (running() && start == 0) {
             changed |= ready != readyNow || present != players;
             ready = readyNow;
@@ -300,20 +312,20 @@ public final class CinemaRoom {
     }
 
     /** Lance la séance programmée dont l'heure est passée, s'il y en a une. */
-    private boolean startDue(long now, int players, ToLongFunction<String> duration) {
+    private boolean startDue(long now, long world, boolean jump, int players, ToLongFunction<String> duration) {
         boolean changed = false;
         for (Show s : new ArrayList<>(shows)) {
             if (running()) break; // les suivantes attendent la fin de celle-ci
-            if (!s.on || s.next > now) continue;
-            long due = s.next;
+            if (!s.on || s.next > world) continue;
+            long at = s.next, due = jump ? now : now - CineTime.real(world - at);
             boolean delayed = due >= lastBegin && due < lastEnd; // son heure est tombée pendant la séance d'avant
-            advance(s, now);
+            advance(s, world);
             changed = true;
             boolean late = now - due > 5000 && !delayed;
             // Salle vide ou pas chargée à l'heure dite : le film a commencé sans attendre, on le prend en cours
             if (!begin(s.film, s.ads, late || players == 0 ? (delayed ? now : due) : 0, now, duration)) {
                 failedShow = s.id;
-                failedAt = due;
+                failedAt = at;
                 continue;
             }
             if (start != 0 && now - start >= offset(durs.length)) stop();
@@ -321,34 +333,28 @@ public final class CinemaRoom {
         return changed;
     }
 
-    /** Prochaine date d'une séance qui se répète (même heure locale, changement d'heure compris) ; sinon elle est retirée. */
-    private void advance(Show s, long now) {
+    /** Prochaine date d'une séance qui se répète ; sinon elle est retirée. */
+    private void advance(Show s, long world) {
         if ((s.days & 0x7F) == 0) {
             shows.remove(s);
             return;
         }
         do s.next = s.after(s.next);
-        while (s.next <= now);
+        while (s.next <= world);
     }
 
-    static ZoneId zone(String id) {
-        try {
-            return ZoneId.of(id);
-        } catch (Exception e) {
-            return ZoneId.of("Europe/Paris");
-        }
-    }
-
-    public String addShow(String film, boolean withAds, long next, int days, String zone, boolean sell, long price, long now) {
+    /** {@code day} : numéro du jour dans le calendrier, {@code minute} depuis minuit. Une séance répétée commence au premier jour choisi. */
+    public String addShow(String film, boolean withAds, long day, int minute, int days, boolean sell, long price, long world) {
         if (shows.size() >= MAX_SHOWS) return "Pas plus de " + MAX_SHOWS + " séances.";
-        if (next <= now || next > now + 366L * 86_400_000L) return "Choisis une heure à venir.";
         Show s = new Show();
+        s.days = days & 0x7F;
+        long next = day * CineTime.DAY + minute * CineTime.MINUTE;
+        if (s.days != 0 && next <= world + 800 * CineTime.DAY) for (int i = 0; i < 1000 && (next <= world || !s.plays(next)); i++) next += CineTime.DAY;
+        if (next <= world || next > world + 800 * CineTime.DAY) return "Choisis une heure à venir.";
         s.id = nextId++;
         s.film = film;
         s.ads = withAds;
         s.next = next;
-        s.days = days & 0x7F;
-        s.zone = zone(zone).getId();
         s.sell = sell;
         s.price = Math.max(0, Math.min(price, 1_000_000));
         shows.add(s);
@@ -357,11 +363,11 @@ public final class CinemaRoom {
     }
 
     /** Vidéos dont un joueur présent aura besoin : la suite de la séance, puis celles des séances des 30 minutes à venir. */
-    public List<String> wanted(long now) {
+    public List<String> wanted(long now, long world) {
         var out = new java.util.LinkedHashSet<String>();
         if (running()) for (int i = index(position(now)); i < queue.size(); i++) out.add(queue.get(i));
         for (Show s : shows) {
-            if (!s.on || s.next > now + 1_800_000) continue;
+            if (!s.on || s.next > world + CineTime.world(1_800_000)) continue;
             if (s.ads) out.addAll(ads);
             out.add(s.film);
         }

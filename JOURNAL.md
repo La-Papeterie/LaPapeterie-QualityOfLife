@@ -2,6 +2,17 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 22/12/2026 - Version 2.10.0 (Bready, avec Claude) : cinéma à l'heure du monde, menus de la régie
+
+- Multimédia 1.9.0. **Serveur et joueurs en même temps** : les séances changent de format.
+- **Séances** (`CineTime`) : date et heure du calendrier de Temps partout (régie, Mineciné, distributeur, billets, écran d'attente), plus celles du PC. Un instant est stocké en millisecondes du calendrier : il suit une nuit passée à dormir, `/temps date set` et un serveur éteint. La lecture du film reste en temps réel.
+- Une séance tombée pendant une nuit sautée démarre du début si des joueurs sont dans la salle.
+- Délais au calendrier : contrôle des billets 6 h avant (18 min réelles), annulation jusqu'à 2 h avant (6 min réelles).
+- **Reprise** : une séance d'avant la 2.10 est ramenée au calendrier au premier passage. Les places déjà vendues sont remboursées.
+- `Cal` cherchait l'ancien calendrier de MinePhone : tickets et abonnements affichaient « Jour N ». Corrigé. Caméras, moniteurs, table DJ et accueil des télés affichent aussi l'heure du monde.
+- **Régie** (`cinema/pc.html`) : les listes (film, salle, zone d'une lampe), l'heure et la couleur ne s'ouvraient pas. Le navigateur caché n'envoie que l'image de la page : une fenêtre du système n'y est jamais. Elles sont dessinées dans la page (`drop`), à la souris et au clavier.
+- Vérifié hors jeu : la page dans un navigateur (listes, heure, couleur, envoi d'une séance), jar comparé à la 2.9.0. **Non testé en jeu**, à regarder : départ d'une séance à l'heure du monde, reprise des anciennes séances, billets.
+
 ## 22/12/2026 - Version 2.9.0 (Yahiito, avec Claude) : cheveux, visages et écrans du personnage
 
 - PersoManager 1.16.0. **Serveur et joueurs en même temps** : un serveur plus ancien ne garde pas les nouveaux choix.

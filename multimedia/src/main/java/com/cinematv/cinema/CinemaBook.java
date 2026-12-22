@@ -32,8 +32,8 @@ import java.util.UUID;
  * et places vendues. L'argent est crédité à l'entreprise à l'achat, et rendu si la séance n'a pas lieu.
  */
 public final class CinemaBook extends SavedData {
-    /** Une place peut être annulée jusqu'à 15 min avant ; un billet passe au contrôle de 60 min avant à la fin du film. */
-    public static final long CANCEL_MS = 15 * 60_000L, EARLY_MS = 60 * 60_000L;
+    /** Heures du calendrier ({@link CineTime}). Une place peut être annulée jusqu'à 2 h avant ; un billet passe au contrôle de 6 h avant à la fin du film. */
+    public static final long CANCEL_MS = 2 * CineTime.HOUR, EARLY_MS = 6 * CineTime.HOUR;
     public static final int MAX_SEATS = 6;
 
     static final class Room {
@@ -70,6 +70,11 @@ public final class CinemaBook extends SavedData {
 
     public static String key(Level level, BlockPos pos) {
         return level.dimension().location() + "|" + pos.asLong();
+    }
+
+    /** Heure du calendrier, la même dans toutes les dimensions. */
+    private static long now(MinecraftServer s) {
+        return CineTime.now(s.overworld());
     }
 
     private static String title(String file) {
@@ -110,7 +115,7 @@ public final class CinemaBook extends SavedData {
             r.failedShow = -1;
             b.refund(s, x -> x.room.equals(k) && x.show == id && x.at == at, "séance annulée");
         }
-        long now = System.currentTimeMillis();
+        long now = now(s);
         b.refund(s, x -> {
             if (!x.room.equals(k) || x.at <= now) return false;
             CinemaRoom.Show sh = o.show(x.show);
@@ -126,7 +131,7 @@ public final class CinemaBook extends SavedData {
 
     private void remove(MinecraftServer s, String k) {
         if (rooms.remove(k) == null) return;
-        long now = System.currentTimeMillis();
+        long now = now(s);
         refund(s, x -> x.room.equals(k) && x.at > now, "salle fermée");
         setDirty();
     }
@@ -172,7 +177,7 @@ public final class CinemaBook extends SavedData {
         MinecraftServer s = p.server;
         CinemaBook b = get(s);
         Room r = b.rooms.get(room);
-        long now = System.currentTimeMillis();
+        long now = now(s);
         CinemaRoom.Show sh = r == null ? null : r.show(show);
         if (sh == null || !sh.sell || !company.isEmpty() && !r.company.equals(company) || !sh.dates(now).contains(at)) return "Cette séance n'est plus en vente";
         if (BusinessApi.get(s, r.company) == null) return "Ce cinéma est fermé";
@@ -195,7 +200,7 @@ public final class CinemaBook extends SavedData {
             x.room = room;
             x.show = show;
             x.at = at;
-            x.end = at + r.length(sh);
+            x.end = at + CineTime.world(r.length(sh));
             x.film = sh.film;
             x.seat = i;
             x.paid = free ? 0 : each;
@@ -230,7 +235,7 @@ public final class CinemaBook extends SavedData {
         int n = 0;
         for (Seat x : b.seats) {
             Room r = b.rooms.get(x.room);
-            if (!x.player.equals(p.getUUID()) || x.printed || r == null || !r.company.equals(company) || x.end < System.currentTimeMillis()) continue;
+            if (!x.player.equals(p.getUUID()) || x.printed || r == null || !r.company.equals(company) || x.end < now(p.server)) continue;
             print(p, r, x);
             n++;
         }
@@ -246,7 +251,7 @@ public final class CinemaBook extends SavedData {
      */
     public static String admit(ServerPlayer p, String room) {
         CinemaBook b = get(p.server);
-        long now = System.currentTimeMillis();
+        long now = now(p.server);
         for (Seat x : b.seats) {
             Room r = b.rooms.get(x.room);
             if (x.player.equals(p.getUUID()) && r != null && (room == null || room.equals(x.room)) && now >= x.at - EARLY_MS && now <= x.end)
@@ -289,7 +294,7 @@ public final class CinemaBook extends SavedData {
                 CinemaBook b = get(p.server);
                 for (Seat x : new ArrayList<>(b.seats)) {
                     if (!x.code.equals(t.getString("code")) || !x.player.equals(p.getUUID())) continue;
-                    if (x.at - System.currentTimeMillis() < CANCEL_MS) toast(p, "Trop tard pour annuler cette place");
+                    if (x.at - now(p.server) < CANCEL_MS) toast(p, "Trop tard pour annuler cette place");
                     else b.giveBack(p.server, x, "place annulée");
                 }
             }
@@ -300,8 +305,8 @@ public final class CinemaBook extends SavedData {
     /** Cinémas, séances en vente et billets du joueur. */
     public static void sync(ServerPlayer p) {
         CinemaBook b = get(p.server);
-        long now = System.currentTimeMillis();
-        if (b.seats.removeIf(x -> x.end < now - 86_400_000L)) b.setDirty();
+        long now = now(p.server);
+        if (b.seats.removeIf(x -> x.end < now - CineTime.DAY)) b.setDirty();
         CompoundTag out = new CompoundTag();
         out.putString("a", "cine");
         out.putLong("now", now);
@@ -364,7 +369,7 @@ public final class CinemaBook extends SavedData {
     /** Places vendues d'une salle pour les séances à venir ; {@code show} = -1 : toutes les séances. */
     static int sold(Level level, BlockPos pos, int show) {
         String k = key(level, pos);
-        long now = System.currentTimeMillis();
+        long now = now(level.getServer());
         int n = 0;
         for (Seat x : get(level.getServer()).seats) if (x.room.equals(k) && x.at > now && (show < 0 || x.show == show)) n++;
         return n;

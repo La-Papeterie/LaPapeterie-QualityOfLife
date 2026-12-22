@@ -33,6 +33,6 @@ function step(){if(!S)return;const n=S.items.length,now=Date.now();
 function load(i){show('load');$('#load h1').textContent=S.items[i].n;$('#load i').style.width=S.items[i].p+'%';$('#load .k').textContent=S.items[i].p>=100?'La séance va commencer':'Chargement… '+S.items[i].p+' %'}
 function slate(now){show('slate');$('.room').textContent=S.room;$('.m').textContent=S.msg;const left=S.next?Math.max(0,S.next-now):0;
  $('#slate .k').textContent=S.next?'Prochaine séance':'';$('#slate h1').textContent=S.next?S.nextTitle:'Bienvenue';let c='';
- if(S.next){const s=Math.ceil(left/1000);c=s<3600?String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0'):new Date(S.next).toLocaleString('fr-FR',{weekday:'long',hour:'2-digit',minute:'2-digit'})}$('#slate .c').textContent=c}
+ if(S.next){const s=Math.ceil(left/1000);c=s<600?String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0'):S.nextAt}$('#slate .c').textContent=c}
 setInterval(step,200);
 </script></body></html>

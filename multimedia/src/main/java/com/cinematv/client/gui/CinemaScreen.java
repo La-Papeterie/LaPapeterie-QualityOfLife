@@ -7,6 +7,7 @@ import com.cinematv.block.ClubDeviceBlockEntity;
 import com.cinematv.block.NamedDevice;
 import com.cinematv.block.ScreenBlockEntity;
 import com.cinematv.block.VideoScreenBlockEntity;
+import com.cinematv.cinema.CineTime;
 import com.cinematv.cinema.CinemaRoom;
 import com.cinematv.cinema.CinemaServer;
 import com.cinematv.client.BrowserTexture;
@@ -239,6 +240,7 @@ public class CinemaScreen extends Screen {
         JsonArray ads = new JsonArray();
         r.ads.forEach(ads::add);
         j.add("ads", ads);
+        long world = CineTime.now(minecraft.level);
         JsonArray shows = new JsonArray();
         for (CinemaRoom.Show s : r.shows) {
             JsonObject o = new JsonObject();
@@ -247,7 +249,7 @@ public class CinemaScreen extends Screen {
             o.addProperty("n", CinemaClient.title(s.film));
             o.addProperty("ads", s.ads);
             o.addProperty("on", s.on);
-            o.addProperty("next", s.next - shift);
+            o.addProperty("when", CineTime.day(s.next, world) + " à " + CineTime.hour(s.next));
             o.addProperty("days", s.days);
             o.addProperty("sell", s.sell);
             o.addProperty("price", s.price);
@@ -255,8 +257,19 @@ public class CinemaScreen extends Screen {
             shows.add(o);
         }
         j.add("shows", shows);
-        j.addProperty("shift", shift);
-        j.addProperty("zone", java.time.ZoneId.systemDefault().getId());
+        // Calendrier du monde : jours à venir, semaine et heure affichée
+        JsonArray days = new JsonArray(), week = new JsonArray();
+        long today = Math.floorDiv(world, CineTime.DAY);
+        for (long d = today; d < today + 60; d++) {
+            JsonObject o = new JsonObject();
+            o.addProperty("v", d);
+            o.addProperty("n", d == today ? "Aujourd'hui" : CineTime.date(d * CineTime.DAY).weekdayName() + " " + CineTime.date(d * CineTime.DAY).day() + " " + CineTime.date(d * CineTime.DAY).monthName());
+            days.add(o);
+        }
+        for (String w : fr.lapapeterie.temps.WorldCalendar.cfg.weekdays) if (week.size() < 7) week.add(w);
+        j.add("cal", days);
+        j.add("week", week);
+        j.addProperty("clock", CineTime.date(world).full() + ", " + CineTime.hour(world));
 
         JsonArray scenes = new JsonArray();
         for (int[] s : r.scenes) {
