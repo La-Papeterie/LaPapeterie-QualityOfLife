@@ -1,6 +1,6 @@
 package com.persomanager.client;
 
-import net.minecraft.client.Minecraft;
+import com.minephone.client.Hd;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
@@ -13,19 +13,60 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-/** Petits composants "plats" pour l'éditeur de personnage. */
+import static com.minephone.skills.client.HudDraw.*;
+
+/** Composants des écrans de PersoManager, au style des menus, du HUD et des inventaires ({@code HudDraw}, police Outfit). */
 final class Ui {
     private Ui() {}
 
-    static final int BG = 0xF00E1015, PANEL = 0xE0181B22, CARD = 0xFF20242D, BORDER = 0xFF2E3440;
-    static final int ACCENT = 0xFFE3AE4F, ACCENT_DARK = 0xFFB8862F, TEXT = 0xFFF2F2F2, MUTED = 0xFF8C93A3, ERROR = 0xFFFF6B6B;
+    static final int ACCENT = OR, TEXT = BLANC, MUTED = GRIS, ERROR = ROUGE, FAINT = 0xFF6F7686;
+    /** Rayon des panneaux, des boutons et des cases. */
+    static final float PANEL_R = 9, BTN_R = 5.5f, CELL_R = 5;
 
-    static void frame(GuiGraphics g, int x, int y, int w, int h, int fill, int border) {
-        g.fill(x, y, x + w, y + h, fill);
-        g.fill(x, y, x + w, y + 1, border);
-        g.fill(x, y + h - 1, x + w, y + h, border);
-        g.fill(x, y, x + 1, y + h, border);
-        g.fill(x + w - 1, y, x + w, y + h, border);
+    static Font font() { return Hd.menu(); }
+
+    /** Fond de l'écran : le monde assombri. */
+    static void backdrop(GuiGraphics g, int w, int h) { g.fillGradient(0, 0, w, h, 0xC4090C12, 0xE6090C12); }
+
+    static void panel(GuiGraphics g, float x, float y, float w, float h) { plate(g, x, y, w, h, PANEL_R, 0.97f); }
+
+    /** Encart clair dans un panneau. */
+    static void card(GuiGraphics g, float x, float y, float w, float h, boolean hover) {
+        round(g, x, y, w, h, CELL_R + 1, hover ? 0x2CFFFFFF : 0x16FFFFFF, hover ? 0x20FFFFFF : 0x0EFFFFFF);
+    }
+
+    /** Champ de saisie. */
+    static void field(GuiGraphics g, float x, float y, float w, float h, boolean focus) {
+        round(g, x - 0.5f, y - 0.5f, w + 1, h + 1, BTN_R + 0.5f, focus ? 0xC0E3AE4F : 0x30FFFFFF);
+        round(g, x, y, w, h, BTN_R, 0xFF07090D);
+    }
+
+    /** Case : dorée si choisie, plus claire sous la souris. */
+    static void cell(GuiGraphics g, float x, float y, float w, float h, boolean sel, boolean hover) {
+        if (sel) chosen(g, x + 0.5f, y + 0.5f, w - 1, h - 1, CELL_R);
+        else round(g, x, y, w, h, CELL_R, hover ? 0x3AFFFFFF : 0x1CFFFFFF, hover ? 0x2CFFFFFF : 0x12FFFFFF);
+    }
+
+    static void separator(GuiGraphics g, float x, float y, float w) { round(g, x, y, w, 0.8f, 0.4f, 0x20FFFFFF); }
+
+    /** « Aucun » : cercle barré. */
+    static void none(GuiGraphics g, float cx, float cy, float r) {
+        ring(g, cx, cy, r, 1.1f, 1, MUTED);
+        g.pose().pushPose();
+        g.pose().translate(cx, cy, 0);
+        g.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees(-45));
+        round(g, -r, -0.55f, r * 2, 1.1f, 0.5f, MUTED);
+        g.pose().popPose();
+    }
+
+    /** Lumière derrière le personnage, comme dans l'inventaire : des cheveux ou une peau sombres se détachent aussi. */
+    static void stage(GuiGraphics g, float x, float y, float w, float h, float feet, float size) {
+        float cx = x + w / 2;
+        round(g, x, y, w, h, 7, 0xFF4A4D58, 0xFF1B1F29);
+        g.enableScissor(Math.round(x), Math.round(y), Math.round(x + w), Math.round(y + h));
+        glow(g, cx, feet - size * 1.05f, w * 0.52f, size * 1.1f, 0x90F2DDB8);
+        glow(g, cx, feet, size * 0.6f, size * 0.13f, 0xB0000000);
+        g.disableScissor();
     }
 
     /** Raccourcit un texte avec « … » pour qu'il tienne dans {@code w} pixels. */
@@ -35,25 +76,24 @@ final class Ui {
         return font.plainSubstrByWidth(s, Math.max(0, w - font.width("…"))) + "…";
     }
 
-    static void label(GuiGraphics g, String s, int x, int y) {
-        g.drawString(Minecraft.getInstance().font, s.toUpperCase(), x, y, MUTED, false);
+    /** Texte sur une ligne, raccourci à la largeur {@code w}. */
+    static void line(GuiGraphics g, String s, float x, float y, float w, float scale, int color, float align) {
+        Font f = font();
+        text(g, width(s, scale) <= w ? s : fit(f, s, (int) (w / Math.max(0.01f, width("0", scale) / f.width("0")))), x, y, scale, color, align);
     }
 
-    static void title(GuiGraphics g, String s, int x, int y, float scale, int color) {
-        g.pose().pushPose();
-        g.pose().translate(x, y, 0);
-        g.pose().scale(scale, scale, 1);
-        g.drawString(Minecraft.getInstance().font, s, 0, 0, color, true);
-        g.pose().popPose();
-    }
+    /** Petit intitulé gris au-dessus d'un réglage. */
+    static void label(GuiGraphics g, String s, float x, float y, float w) { line(g, s, x, y, w, 0.85f, MUTED, 0); }
 
     enum Style { NORMAL, ACCENT, TAB, CHIP, GHOST }
 
-    /** Bouton plat. {@code selected} : onglet ou puce active. */
+    /** Bouton. {@code selected} : onglet ou puce active. */
     static class Btn extends AbstractButton {
         private final Runnable action;
         private final Style style;
         private final BooleanSupplier selected;
+        /** Taille du texte imposée (même taille pour toute une rangée) ; 0 = selon la place. */
+        private float scale;
 
         Btn(int x, int y, int w, int h, String text, Style style, BooleanSupplier selected, Runnable action) {
             super(x, y, w, h, Component.literal(text));
@@ -62,43 +102,49 @@ final class Ui {
             this.selected = selected == null ? () -> false : selected;
         }
 
+        Btn scale(float s) { scale = s; return this; }
+
         @Override public void onPress() { action.run(); }
 
         @Override
         protected void renderWidget(GuiGraphics g, int mx, int my, float pt) {
-            Font font = Minecraft.getInstance().font;
             boolean hov = isHoveredOrFocused() && active, sel = selected.getAsBoolean();
-            int x = getX(), y = getY(), w = width, h = height;
-            int textColor = active ? TEXT : MUTED;
+            float x = getX(), y = getY(), w = width, h = height, ty = y + (h - 7.5f) / 2;
+            String s = getMessage().getString();
+            int color = !active ? FAINT : hov ? 0xFFFFFFFF : BLANC;
             switch (style) {
                 case ACCENT -> {
-                    g.fill(x, y, x + w, y + h, hov ? 0xFFF0C26A : ACCENT);
-                    g.fill(x, y + h - 2, x + w, y + h, ACCENT_DARK);
-                    textColor = 0xFF1A1408;
+                    if (active) {
+                        round(g, x - 1.5f, y - 1, w + 3, h + 3.5f, BTN_R + 1.5f, hov ? 0x50E3AE4F : 0x2CE3AE4F);
+                        round(g, x, y, w, h, BTN_R, hov ? 0xFFFFD489 : OR_HAUT, hov ? 0xFFEDB658 : OR_BAS);
+                        color = ENCRE;
+                    } else round(g, x, y, w, h, BTN_R, 0x12FFFFFF);
                 }
                 case TAB -> {
-                    if (sel) {
-                        g.fill(x, y, x + w, y + h, 0x40E3AE4F);
-                        g.fill(x, y, x + 2, y + h, ACCENT);
-                    } else if (hov) g.fill(x, y, x + w, y + h, 0x20FFFFFF);
-                    textColor = sel ? ACCENT : hov ? TEXT : 0xFFB9BFCC;
-                    g.drawString(font, fit(font, getMessage().getString(), w - 14), x + 10, y + (h - 8) / 2, textColor, false);
+                    if (sel || hov) round(g, x + 4, y, w - 8, h, BTN_R + 0.5f, sel ? 0x24FFFFFF : 0x16FFFFFF);
+                    if (sel) round(g, x + 8.5f, y + h / 2 - 4, 2.4f, 8, 1.2f, OR_HAUT, OR_BAS);
+                    line(g, s, x + (sel ? 15 : 10), ty, w - 22, 1, sel ? 0xFFFFFFFF : hov ? BLANC : 0xFFC9CCD3, 0);
                     return;
                 }
                 case CHIP -> {
-                    frame(g, x, y, w, h, sel ? 0x50E3AE4F : hov ? 0xFF2A2F3A : CARD, sel ? ACCENT : BORDER);
-                    textColor = sel ? ACCENT : textColor;
+                    if (sel) chosen(g, x + 0.5f, y + 0.5f, w - 1, h - 1, BTN_R);
+                    else round(g, x, y, w, h, BTN_R, hov ? 0x34FFFFFF : 0x1AFFFFFF);
+                    if (sel) color = OR_HAUT;
                 }
-                case GHOST -> frame(g, x, y, w, h, hov ? 0xFF2A2F3A : 0x00000000, hov ? MUTED : BORDER);
-                default -> frame(g, x, y, w, h, hov ? 0xFF2C323E : CARD, hov ? MUTED : BORDER);
+                case GHOST -> {
+                    round(g, x, y, w, h, BTN_R, !active ? 0x08FFFFFF : hov ? 0x2AFFFFFF : 0x10FFFFFF);
+                    if (active && !hov) color = 0xFFC9CCD3;
+                }
+                default -> round(g, x, y, w, h, BTN_R, !active ? 0x0AFFFFFF : hov ? 0x38FFFFFF : 0x20FFFFFF);
             }
-            g.drawCenteredString(font, fit(font, getMessage().getString(), w - 6), x + w / 2, y + (h - 8) / 2, textColor);
+            float k = scale > 0 ? scale : Mth.clamp((w - 6) / Math.max(1, width(s, 1)), 0.8f, 1); // un peu plus petit avant d'être coupé
+            line(g, s, x + w / 2, ty + (1 - k) * 3.5f, w - 4, k, color, 0.5f);
         }
 
         @Override protected void updateWidgetNarration(NarrationElementOutput out) { defaultButtonNarrationText(out); }
     }
 
-    /** Curseur plat : libellé à gauche, valeur à droite, piste dorée. */
+    /** Curseur : libellé à gauche, valeur dorée à droite, bouton rond. */
     static class Slider extends AbstractSliderButton {
         private final String label;
         private final float min, max;
@@ -119,16 +165,15 @@ final class Ui {
 
         @Override
         public void renderWidget(GuiGraphics g, int mx, int my, float pt) {
-            Font font = Minecraft.getInstance().font;
-            int x = getX(), y = getY(), w = width;
+            float x = getX(), y = getY(), w = width, ty = y + 14, kx = x + 4 + (float) value * (w - 8);
+            boolean hov = isHoveredOrFocused();
             String v = fmt.apply(real());
-            g.drawString(font, fit(font, label, w - font.width(v) - 6), x, y, isHoveredOrFocused() ? TEXT : 0xFFC9CED8, false);
-            g.drawString(font, v, x + w - font.width(v), y, ACCENT, false);
-            int ty = y + 14;
-            g.fill(x, ty, x + w, ty + 3, BORDER);
-            int kx = x + (int) (value * (w - 6));
-            g.fill(x, ty, kx + 3, ty + 3, ACCENT_DARK);
-            g.fill(kx, ty - 3, kx + 6, ty + 6, isHoveredOrFocused() ? 0xFFFFFFFF : ACCENT);
+            line(g, label, x, y, w - width(v, 1) - 6, 1, hov ? 0xFFFFFFFF : 0xFFC9CCD3, 0);
+            text(g, v, x + w, y, 1, OR, 1);
+            round(g, x, ty, w, 3, 1.5f, 0x2CFFFFFF);
+            round(g, x, ty, kx - x, 3, 1.5f, OR_HAUT, OR_BAS);
+            if (hov) disc(g, kx, ty + 1.5f, 6, 0x30E3AE4F);
+            disc(g, kx, ty + 1.5f, 4, hov ? 0xFFFFFFFF : BLANC);
         }
     }
 }

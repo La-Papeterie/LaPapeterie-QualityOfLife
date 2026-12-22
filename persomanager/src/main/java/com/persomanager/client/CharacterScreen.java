@@ -6,6 +6,7 @@ import com.persomanager.Network;
 import com.persomanager.clothing.Clothes;
 import com.persomanager.clothing.ClothingSlot;
 import com.persomanager.clothing.Layers;
+import com.minephone.skills.client.HudDraw;
 import com.persomanager.client.Ui.Btn;
 import com.persomanager.client.Ui.Slider;
 import com.persomanager.client.Ui.Style;
@@ -117,6 +118,7 @@ public class CharacterScreen extends Screen {
     @Override
     protected void init() {
         Minecraft mc = Minecraft.getInstance();
+        font = Ui.font();
         if (npc != null) {
             com.persomanager.api.PersoApi.editing = npc;
             com.persomanager.api.PersoApi.editingData = data;
@@ -167,12 +169,16 @@ public class CharacterScreen extends Screen {
         // Sélecteur de catégorie en haut du contenu (Visage : cheveux, yeux… ; Tenue : tête, haut…)
         String[] subs = page == Page.VISAGE ? FACE_SUBS : page == Page.TENUE && firstTime ? OUTFIT_SUBS : null;
         if (subs != null) {
-            int n = subs.length, gap = 2, bw = (cw + gap) / n - gap, sy = viewTop;
+            int n = subs.length, gap = 2, sy = viewTop, used = 0;
+            for (String t : subs) used += font.width(t);
+            float room = cw - gap * (n - 1), k0 = Mth.clamp((room - 7 * n) / used, 0.6f, 1), pad = (room - used * k0) / n, x = cx; // largeur selon le texte, même taille partout
             for (int i = 0; i < n; i++) {
-                int k = i;
-                String label = Ui.fit(font, subs[i], bw - 4);
-                if (page == Page.VISAGE) addRenderableWidget(new Btn(cx + i * (bw + gap), sy, bw, 16, label, Style.CHIP, () -> sub == k, () -> { sub = k; scroll = 0; rebuildWidgets(); }));
-                else addRenderableWidget(new Btn(cx + i * (bw + gap), sy, bw, 16, label, Style.CHIP, () -> open == k, () -> { open = k; scroll = 0; rebuildWidgets(); }));
+                int k = i, bx = Math.round(x);
+                x += font.width(subs[i]) * k0 + pad + gap;
+                int bw = Math.round(x) - gap - bx;
+                String label = subs[i];
+                if (page == Page.VISAGE) addRenderableWidget(new Btn(bx, sy, bw, 16, label, Style.CHIP, () -> sub == k, () -> { sub = k; scroll = 0; rebuildWidgets(); }).scale(k0));
+                else addRenderableWidget(new Btn(bx, sy, bw, 16, label, Style.CHIP, () -> open == k, () -> { open = k; scroll = 0; rebuildWidgets(); }).scale(k0));
             }
             viewTop += 20;
         }
@@ -211,7 +217,7 @@ public class CharacterScreen extends Screen {
     private void section(String title) {
         y += 4;
         int yy = y;
-        deco.add(g -> Ui.label(g, Ui.fit(font, title.toUpperCase(), cw), cx, yy));
+        deco.add(g -> Ui.label(g, title, cx, yy, cw));
         y += 12;
     }
 
@@ -227,11 +233,11 @@ public class CharacterScreen extends Screen {
         EditBox b = new EditBox(font, x + 6, yy + 6, w - 12, 10, Component.literal(hint));
         b.setBordered(false);
         b.setMaxLength(max);
-        b.setHint(Component.literal(hint).withStyle(s -> s.withColor(0x5C6372)));
+        b.setHint(Component.literal(hint).withStyle(s -> s.withColor(0x6F7686)));
         b.setValue(value);
         if (onChange != null) b.setResponder(onChange);
-        b.setTextColor(0xF2F2F2);
-        deco.add(g -> Ui.frame(g, x, yy, w, 20, 0xFF101319, b.isFocused() ? Ui.ACCENT : Ui.BORDER));
+        b.setTextColor(0xF5F3EE);
+        deco.add(g -> Ui.field(g, x, yy, w, 20, b.isFocused()));
         return add(b);
     }
 
@@ -240,7 +246,7 @@ public class CharacterScreen extends Screen {
                                 String l2, String h2, String v2, int m2, Consumer<String> c2) {
         if (cw >= 220) {
             int half = (cw - 8) / 2, yy = y;
-            deco.add(g -> { Ui.label(g, Ui.fit(font, l1.toUpperCase(), half), cx, yy); Ui.label(g, Ui.fit(font, l2.toUpperCase(), half), cx + half + 8, yy); });
+            deco.add(g -> { Ui.label(g, l1, cx, yy, half); Ui.label(g, l2, cx + half + 8, yy, half); });
             EditBox a = field(cx, y + 11, half, h1, v1, m1, c1);
             EditBox b = field(cx + half + 8, y + 11, half, h2, v2, m2, c2);
             y += 38;
@@ -330,7 +336,7 @@ public class CharacterScreen extends Screen {
                 for (EditBox b : p)
                     b.setFormatter((s, i) -> FormattedCharSequence.forward("•".repeat(s.length()), net.minecraft.network.chat.Style.EMPTY));
                 int yy = y;
-                deco.add(g -> g.drawString(font, Ui.fit(font, "Adresse : " + mailPreview(), cw), cx, yy, 0xFFE3C98F, false));
+                deco.add(g -> Ui.line(g, "Adresse : " + mailPreview(), cx, yy, cw, 1, HudDraw.OR_HAUT, 0));
                 y += 12;
                 text("Ta carte d'identité te sera remise.", Ui.MUTED);
             }
@@ -345,11 +351,11 @@ public class CharacterScreen extends Screen {
             y += 4;
             int yy = y, h = sexAllowed ? 40 : 58;
             deco.add(g -> {
-                Ui.frame(g, cx, yy, cw, h, 0xFF101319, Ui.BORDER);
-                Ui.label(g, Ui.fit(font, "ÉTAT CIVIL (VERROUILLÉ)", cw - 16), cx + 8, yy + 7);
-                g.drawString(font, Ui.fit(font, "Né(e) le " + orDash(data.birth) + " à " + orDash(data.place), cw - 16), cx + 8, yy + 22, Ui.TEXT, false);
-                if (!sexAllowed) g.drawString(font, "Sexe : " + switch (data.sex) { case "M" -> "Homme"; case "F" -> "Femme"; case "X" -> "Autre"; default -> "—"; },
-                        cx + 8, yy + 36, Ui.TEXT, false);
+                Ui.card(g, cx, yy, cw, h, false);
+                Ui.label(g, "État civil (verrouillé)", cx + 8, yy + 7, cw - 16);
+                Ui.line(g, "Né(e) le " + orDash(data.birth) + " à " + orDash(data.place), cx + 8, yy + 22, cw - 16, 1, Ui.TEXT, 0);
+                if (!sexAllowed) Ui.line(g, "Sexe : " + switch (data.sex) { case "M" -> "Homme"; case "F" -> "Femme"; case "X" -> "Autre"; default -> "—"; },
+                        cx + 8, yy + 36, cw - 16, 1, Ui.TEXT, 0);
             });
             y += h + 4;
         }
@@ -381,7 +387,7 @@ public class CharacterScreen extends Screen {
             case 3 -> { section("Nez"); lookTiles(FaceBuilder.NOSE_NAMES, 6, () -> data.nose, i -> data.nose = i, (d, i) -> d.nose = i, 0f, 2.6f, 3);
                 slider("Hauteur du nez", 0, 6, data.noseY, v -> data.noseY = (int) Math.round(v), v -> Math.round(v) + 1 + " / 7"); }
             case 4 -> visageMouth();
-            case 5 -> { section("Barbe"); lookTiles(FaceBuilder.BEARD_NAMES, 4, () -> data.beard, i -> data.beard = i, (d, i) -> d.beard = i, 20f, 1f, 0); }
+            case 5 -> { section("Barbe"); lookTiles(FaceBuilder.BEARD_NAMES, 4, () -> data.beard, i -> data.beard = i, (d, i) -> d.beard = i, 20f, 1.4f, 0); }
             default -> { section("Signes particuliers"); chips(FaceBuilder.MARK_NAMES, () -> data.marks, i -> data.marks = i); }
         }
     }
@@ -431,7 +437,7 @@ public class CharacterScreen extends Screen {
     private void pageTenue() {
         if (!firstTime) {
             int yy = y;
-            deco.add(g -> Ui.frame(g, cx, yy, cw, contentFrameH, 0xFF101319, Ui.BORDER));
+            deco.add(g -> Ui.card(g, cx, yy, cw, contentFrameH, false));
             int x0 = cx;
             cx += 8; cw -= 16; y += 8;
             text("Tes vêtements se changent à l'armoire : tête, haut, bas et chaussures.", Ui.TEXT);
@@ -446,7 +452,7 @@ public class CharacterScreen extends Screen {
             int i = open;
             add(new Btn(cx, y, 64, 18, "‹ Retour", Style.GHOST, null, () -> { open = -1; scroll = 0; rebuildWidgets(); }));
             int yy = y;
-            deco.add(g -> g.drawString(font, Ui.fit(font, pieceLabel(i) + " : " + Clothes.name(piece(i)), cw - 72), cx + 72, yy + 5, Ui.ACCENT, false));
+            deco.add(g -> Ui.line(g, pieceLabel(i) + " : " + Clothes.name(piece(i)), cx + 72, yy + 5, cw - 72, 1, Ui.ACCENT, 0));
             y += 24;
             List<String> ids = pieces(i);
             int t = 26, cols = Math.max(1, (cw + 4) / (t + 4));
@@ -463,12 +469,12 @@ public class CharacterScreen extends Screen {
             int ry = y;
             int i = k;
             deco.add(g -> {
-                Ui.frame(g, cx, ry, cw, 26, 0xFF101319, Ui.BORDER);
-                g.fill(cx + 3, ry + 3, cx + 23, ry + 23, Ui.CARD);
-                Ui.label(g, Ui.fit(font, pieceLabel(i).toUpperCase(), cw - 46), cx + 30, ry + 4);
+                Ui.card(g, cx, ry, cw, 26, false);
+                Ui.cell(g, cx + 3, ry + 3, 20, 20, false, false);
+                Ui.label(g, pieceLabel(i), cx + 30, ry + 4.5f, cw - 46);
                 String id = piece(i);
-                g.drawString(font, Ui.fit(font, Clothes.name(id), cw - 46), cx + 30, ry + 15, id.isEmpty() ? Ui.MUTED : Ui.TEXT, false);
-                g.drawString(font, "›", cx + cw - 12, ry + 9, Ui.ACCENT, false);
+                Ui.line(g, Clothes.name(id), cx + 30, ry + 14, cw - 46, 1, id.isEmpty() ? Ui.MUTED : Ui.TEXT, 0);
+                HudDraw.arrow(g, cx + cw - 12, ry + 13, 3, Ui.ACCENT);
             });
             add(new Tile(cx, ry, cw, 26, Clothes.stack(piece(i)), null, () -> false, () -> { open = i; scroll = 0; rebuildWidgets(); }));
             y += 30;
@@ -476,11 +482,11 @@ public class CharacterScreen extends Screen {
         y += 4;
         if (cw >= 200) {
             int bw = (cw - 8) / 2;
-            add(new Btn(cx, y, bw, 20, "⚄ Aléatoire", Style.NORMAL, null, () -> data.worn = Clothes.random(new Random(), data.sex)));
+            add(new Btn(cx, y, bw, 20, "Aléatoire", Style.NORMAL, null, () -> data.worn = Clothes.random(new Random(), data.sex)));
             add(new Btn(cx + bw + 8, y, bw, 20, "Tout retirer", Style.GHOST, null, () -> data.worn = new String[]{"", "", "", ""}));
             y += 24;
         } else {
-            add(new Btn(cx, y, cw, 20, "⚄ Aléatoire", Style.NORMAL, null, () -> data.worn = Clothes.random(new Random(), data.sex)));
+            add(new Btn(cx, y, cw, 20, "Aléatoire", Style.NORMAL, null, () -> data.worn = Clothes.random(new Random(), data.sex)));
             y += 24;
             add(new Btn(cx, y, cw, 20, "Tout retirer", Style.GHOST, null, () -> data.worn = new String[]{"", "", "", ""}));
             y += 24;
@@ -538,27 +544,27 @@ public class CharacterScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
-        g.fillGradient(0, 0, width, height, 0xF0141821, 0xF0090A0E);
+        Ui.backdrop(g, width, height);
         int m = top;
 
         if (!compact) {
-            Ui.frame(g, m, top, side, bottom - top, Ui.PANEL, Ui.BORDER);
-            Ui.title(g, firstTime ? "NOUVEAU" : "MODIFIER", m + 10, top + 10, 1f, Ui.ACCENT);
-            Ui.title(g, Ui.fit(font, "Personnage", (int) ((side - 20) / 1.25f)), m + 10, top + 22, 1.25f, Ui.TEXT);
-            g.fill(m + 10, top + 38, m + side - 10, top + 39, Ui.BORDER);
+            Ui.panel(g, m, top, side, bottom - top);
+            Ui.line(g, firstTime ? "Nouveau" : "Modifier", m + 10, top + 8, side - 20, 0.85f, Ui.ACCENT, 0);
+            Ui.line(g, "Personnage", m + 10, top + 18.5f, side - 20, 1.5f, Ui.TEXT, 0);
+            Ui.separator(g, m + 10, top + 37, side - 20);
         }
 
         // Panneau de contenu
         int panelTop = compact ? top + 18 : top;
-        Ui.frame(g, cx - 8, panelTop, cw + 16, bottom - panelTop, Ui.PANEL, Ui.BORDER);
+        Ui.panel(g, cx - 8, panelTop, cw + 16, bottom - panelTop);
         if (!compact) {
             float ts = cw >= 180 ? 1.5f : 1.2f;
-            Ui.title(g, Ui.fit(font, page.title, (int) (cw / ts)), cx, top + 10, ts, Ui.TEXT);
-            g.drawString(font, Ui.fit(font, page.subtitle, cw), cx, top + 26, Ui.MUTED, false);
-            g.fill(cx, top + 38, cx + cw, top + 39, Ui.BORDER);
+            Ui.line(g, page.title, cx, top + 7.5f, cw, ts, Ui.TEXT, 0);
+            Ui.line(g, page.subtitle, cx, top + 25.5f, cw, 1, Ui.MUTED, 0);
+            Ui.separator(g, cx, top + 37, cw);
         } else if (height >= 200) {
-            Ui.title(g, Ui.fit(font, page.title, (int) (cw / 1.2f)), cx, top + 24, 1.2f, Ui.TEXT);
-            g.fill(cx, top + 37, cx + cw, top + 38, Ui.BORDER);
+            Ui.line(g, page.title, cx, top + 24, cw, 1.25f, Ui.TEXT, 0);
+            Ui.separator(g, cx, top + 37, cw);
         }
 
         // Contenu défilant, découpé à la zone visible
@@ -571,42 +577,49 @@ public class CharacterScreen extends Screen {
         // Barre de défilement
         int vh = viewBottom - viewTop;
         if (contentHeight > vh) {
-            int bx = cx + cw + 4, th = Math.max(16, vh * vh / contentHeight);
+            float bx = cx + cw + 3.5f;
+            int th = Math.max(16, vh * vh / contentHeight);
             int ty = viewTop + (int) ((vh - th) * (scroll / (float) (contentHeight - vh)));
-            g.fill(bx, viewTop, bx + 2, viewBottom, 0x40FFFFFF);
-            g.fill(bx, ty, bx + 2, ty + th, Ui.ACCENT);
-            if (scroll < contentHeight - vh) g.fillGradient(cx - 6, viewBottom - 10, cx + cw + 4, viewBottom, 0x00181B22, 0xC0181B22);
+            HudDraw.round(g, bx, viewTop, 2.5f, vh, 1.25f, 0x14FFFFFF);
+            HudDraw.round(g, bx, ty, 2.5f, th, 1.25f, 0x60FFFFFF);
+            if (scroll < contentHeight - vh) g.fillGradient(cx - 4, viewBottom - 10, cx + cw + 2, viewBottom, 0x000C1017, 0xE00C1017);
         }
 
+        renderPreview(g); // avant les boutons : en petite fenêtre, « Enregistrer » est dans ce panneau
         super.render(g, mx, my, pt);
 
-        if (!error.isEmpty()) g.drawCenteredString(font, Ui.fit(font, error, cw), cx + cw / 2, bottom - 12, Ui.ERROR);
-
-        renderPreview(g);
+        if (!error.isEmpty()) Ui.line(g, error, cx + cw / 2f, bottom - 12, cw, 1, Ui.ERROR, 0.5f);
 
         for (AbstractWidget w : content)
             if (w instanceof Tile t && t.tip != null && t.isHovered() && inView(my))
                 g.renderTooltip(font, Component.literal(t.tip), mx, my);
     }
 
+    /** Zoom automatique de la page Visage. */
+    private float closeUp = 2.5f;
+
+    /** Taille du personnage entier dans son cadre. */
+    private int fitScale(int floorY) {
+        return (int) Mth.clamp(Math.min((floorY - top - 40) / (1.95f * Math.max(0.9f, data.height)), pw / 1.4f), 12, 140);
+    }
+
     private void renderPreview(GuiGraphics g) {
-        Ui.frame(g, px, top, pw, bottom - top, Ui.PANEL, Ui.BORDER);
+        Ui.panel(g, px, top, pw, bottom - top);
         int midX = px + pw / 2;
         int footer = compact ? (firstTime ? 26 : 46) : 40;
         int floorY = bottom - footer - 6;
-        g.fillGradient(px + 1, top + 1, px + pw - 1, floorY, 0x00000000, 0x30E3AE4F);
-        g.fill(midX - pw / 3, floorY, midX + pw / 3, floorY + 2, 0x60E3AE4F);
+        int shown = fitScale(floorY);
+        Ui.stage(g, px + 4, top + 30, pw - 8, floorY + 4 - top - 30, floorY, shown);
 
         String name = npc != null ? data.rpName() : data.rpName().isEmpty() ? (minecraft.player != null ? minecraft.player.getGameProfile().getName() : "") : data.rpName();
-        g.drawCenteredString(font, Ui.fit(font, name, pw - 8), midX, top + 8, Ui.TEXT);
-        g.drawCenteredString(font, String.format("%.2f m", 1.8f * data.height).replace('.', ','), midX, top + 19, Ui.MUTED);
+        Ui.line(g, name, midX, top + 5.5f, pw - 10, 1.2f, Ui.TEXT, 0.5f);
+        Ui.line(g, String.format("%.2f m", 1.8f * data.height).replace('.', ','), midX, top + 18.5f, pw - 10, 0.9f, Ui.MUTED, 0.5f);
 
         net.minecraft.world.entity.LivingEntity p = npc != null ? npc : minecraft.player;
         if (p != null) {
-            int avail = floorY - top - 34;
-            int scale = (int) Mth.clamp(avail / (1.95f * Math.max(0.9f, data.height)), 12, 80);
-            scale = Math.min(scale, (int) (pw / 1.4f));
-            float z = zoom != null ? zoom : page == Page.VISAGE ? 3.2f : 1f;
+            int scale = shown;
+            closeUp = Math.max(1, pw * 1.35f / scale); // gros plan : la tête et ses cheveux remplissent le cadre
+            float z = zoom != null ? zoom : page == Page.VISAGE ? closeUp : 1f;
             // on garde le haut de la tête au même endroit : le corps descend sous le cadre
             int feet = floorY + Math.round((z - 1) * scale * 1.85f * data.height);
             scale = Math.round(scale * z);
@@ -619,14 +632,14 @@ public class CharacterScreen extends Screen {
             p.setXRot(0);
             p.yHeadRot = p.getYRot();
             p.yHeadRotO = p.getYRot();
-            g.enableScissor(px + 1, top + 30, px + pw - 1, floorY + 4);
+            g.enableScissor(px + 4, top + 30, px + pw - 4, floorY + 4);
             InventoryScreen.renderEntityInInventory(g, midX, feet, scale, pose, cam, p);
             g.disableScissor();
             p.yBodyRot = bodyRot; p.setYRot(yRot); p.setXRot(xRot); p.yHeadRotO = headO; p.yHeadRot = head;
         }
         if (!compact) {
-            g.drawCenteredString(font, Ui.fit(font, "glisse : tourner · molette : zoom", pw - 8), midX, bottom - 30, 0xFF5C6372);
-            if (firstTime) g.drawCenteredString(font, Ui.fit(font, "Modifiable ensuite par un admin", pw - 8), midX, bottom - 16, 0xFF5C6372);
+            Ui.line(g, "Glisser : tourner · Molette : zoom", midX, bottom - 29, pw - 10, 0.85f, Ui.MUTED, 0.5f);
+            if (firstTime) Ui.line(g, "Modifiable ensuite par un admin", midX, bottom - 16, pw - 10, 0.85f, Ui.MUTED, 0.5f);
         }
     }
 
@@ -653,7 +666,7 @@ public class CharacterScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mx, double my, double delta) {
         if (mx >= px && mx < px + pw && my >= top && my < bottom) {
-            float z = zoom != null ? zoom : page == Page.VISAGE ? 3.2f : 1f;
+            float z = zoom != null ? zoom : page == Page.VISAGE ? closeUp : 1f;
             zoom = Mth.clamp(z + (float) delta * 0.25f, 1f, 4f);
             return true;
         }
@@ -739,13 +752,13 @@ public class CharacterScreen extends Screen {
         protected void renderWidget(GuiGraphics g, int mx, int my, float pt) {
             int x = getX(), y = getY();
             if (tip == null) { // ligne de catégorie
+                if (isHoveredOrFocused()) Ui.card(g, x, y, width, height, true);
                 if (!stack.isEmpty()) g.renderItem(stack, x + 5, y + 5);
-                if (isHoveredOrFocused()) Ui.frame(g, x, y, width, height, 0x18FFFFFF, Ui.ACCENT);
                 return;
             }
             boolean sel = selected.getAsBoolean(), hov = isHoveredOrFocused();
-            Ui.frame(g, x, y, width, height, sel ? 0x50E3AE4F : hov ? 0xFF2A2F3A : Ui.CARD, sel ? Ui.ACCENT : hov ? Ui.MUTED : Ui.BORDER);
-            if (stack.isEmpty()) g.drawCenteredString(Minecraft.getInstance().font, "∅", x + width / 2, y + (height - 8) / 2, Ui.MUTED);
+            Ui.cell(g, x, y, width, height, sel, hov);
+            if (stack.isEmpty()) Ui.none(g, x + width / 2f, y + height / 2f, 4.5f);
             else g.renderItem(stack, x + (width - 16) / 2, y + (height - 16) / 2);
         }
 
@@ -755,7 +768,7 @@ public class CharacterScreen extends Screen {
     /** Pastille de couleur (-1 = couleur d'origine). */
     /** Grille de vignettes : la tête du perso avec chaque coupe, comme un menu de création d'avatar. */
     private void hairTiles() {
-        lookTiles(FaceBuilder.HAIR_NAMES, 0, () -> data.hairStyle, i -> data.hairStyle = i, (d, i) -> d.hairStyle = i, 25f, 1f, 0);
+        lookTiles(FaceBuilder.HAIR_NAMES, 0, () -> data.hairStyle, i -> data.hairStyle = i, (d, i) -> d.hairStyle = i, 25f, 1.4f, 0);
     }
 
     /**
@@ -798,8 +811,9 @@ public class CharacterScreen extends Screen {
         protected void renderWidget(GuiGraphics g, int mx, int my, float pt) {
             int x = getX(), y = getY(), s = width;
             boolean sel = selected.getAsBoolean(), hov = isHoveredOrFocused();
-            Ui.frame(g, x, y, s, s, Ui.CARD, sel ? Ui.ACCENT : hov ? Ui.MUTED : Ui.BORDER);
-            if (sel) Ui.frame(g, x + 1, y + 1, s - 2, s - 2, 0, Ui.ACCENT);
+            if (sel) Ui.cell(g, x, y, s, s, true, false);
+            float in = sel ? 1.7f : 0; // fond clair : des cheveux noirs restent lisibles
+            HudDraw.round(g, x + in, y + in, s - in * 2, s - in * 2, Ui.CELL_R - in * 0.7f, hov || sel ? 0xFF656978 : 0xFF4A4D58, hov || sel ? 0xFF2C313E : 0xFF1F232E);
             g.enableScissor(x + 2, y + 2, x + s - 2, y + s - 2);
             HeadPreview.render(g, x + s / 2f, y + s / 2f, s * 0.62f * zoom, look.get(), slot, yaw, focus);
             g.disableScissor();
@@ -824,13 +838,14 @@ public class CharacterScreen extends Screen {
         protected void renderWidget(GuiGraphics g, int mx, int my, float pt) {
             int x = getX(), y = getY(), s = width;
             boolean sel = selected.getAsBoolean(), hov = isHoveredOrFocused();
-            Ui.frame(g, x, y, s, s, Ui.CARD, sel ? Ui.ACCENT : hov ? Ui.MUTED : Ui.BORDER);
-            if (sel) Ui.frame(g, x + 1, y + 1, s - 2, s - 2, 0, Ui.ACCENT);
+            float cx = x + s / 2f, cy = y + s / 2f;
             if (color < 0) {
-                g.drawCenteredString(Minecraft.getInstance().font, "∅", x + s / 2, y + (s - 8) / 2, Ui.MUTED);
+                Ui.none(g, cx, cy, s * 0.36f);
                 return;
             }
-            g.fill(x + 3, y + 3, x + s - 3, y + s - 3, 0xFF000000 | color);
+            HudDraw.disc(g, cx, cy, s * 0.5f - 1.5f, hov && !sel ? 0x90FFFFFF : 0x30FFFFFF); // filet : une couleur sombre se voit aussi
+            HudDraw.disc(g, cx, cy, s * 0.5f - (sel ? 3.6f : 2.2f), 0xFF000000 | color);
+            if (sel) HudDraw.ring(g, cx, cy, s * 0.5f - 1.4f, 1.6f, 1, Ui.ACCENT);
         }
 
         @Override protected void updateWidgetNarration(NarrationElementOutput out) { defaultButtonNarrationText(out); }

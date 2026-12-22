@@ -120,7 +120,7 @@ public final class ApercuCheveux {
 
     /** La peau du jeu : visage et cheveux peints, puis tête en haute définition. */
     static BufferedImage skin(CharacterData d) {
-        return SKINS.computeIfAbsent(d.hairStyle + "/" + d.hairColor + "/" + d.skinColor + "/" + d.sex, k -> {
+        return SKINS.computeIfAbsent(d.looksKey(), k -> {
             NativeImage img = new NativeImage(64, 64, true);
             img.fillRect(0, 0, 64, 64, 0);
             FaceBuilder.paint(img, d, d.skinColor);
@@ -139,6 +139,7 @@ public final class ApercuCheveux {
     /** Une image : coiffure, tenue, pose de la tête et du corps. */
     static final class Shot {
         int style = 5, color = 0x6A4A32, skin = 0xE8B894; boolean female = true, hood, helmet, clothes = true, far; String hat = "";
+        CharacterData data; // personnage complet, à la place des réglages ci-dessus
         float yaw = 28, pitch, headX, headY, bodyX, run;
         Shot(int style) { this.style = style; }
     }
@@ -162,6 +163,7 @@ public final class ApercuCheveux {
     static void draw(Shot s, float ox, float oy, float sc) throws Exception {
         CharacterData d = new CharacterData();
         d.headMode = 1; d.base = 1; d.sex = s.female ? "F" : "M"; d.skinColor = s.skin; d.hairStyle = s.style; d.hairColor = s.color; d.brows = 1; d.eyeColor = 0x3E7D3A; d.eyeY = 4; d.eyeGap = 3; d.mouthY = 3; d.mouth = 1;
+        if (s.data != null) d = s.data;
         PlayerModel<?> m = model(0, s.female, 64);
         pose(m, s);
         PoseStack ps = new PoseStack();
@@ -205,6 +207,21 @@ public final class ApercuCheveux {
             ps.popPose();
         }
         hair(ps, buf, m, s, cut);
+    }
+
+    /** Tête seule, comme {@link HeadPreview}. */
+    static void head(CharacterData d, float yaw, int focus, float ox, float oy, float sc) {
+        PlayerModel<?> m = model(0, false, 64);
+        PoseStack ps = new PoseStack();
+        ps.scale(1, -1, -1);
+        ps.mulPose(Axis.XP.rotationDegrees(focus == 0 ? -10 : 0));
+        ps.mulPose(Axis.YP.rotationDegrees(yaw));
+        float fy = focus == 3 ? (3.5f + 0.25f * d.eyeY + Math.min(7.6f, 5.5f + 0.5f * d.mouthY)) / 2 : focus == 1 ? 3.5f + 0.25f * d.eyeY : focus == 2 ? Math.min(7.6f, 5.5f + 0.5f * d.mouthY) : 4f;
+        ps.translate(0, (8 - fy) / 16f, 0);
+        Pen p = new Pen(skin(d), ox, oy, sc);
+        m.head.render(ps, p, 15728880, 0);
+        m.hat.render(ps, p, 15728880, 0);
+        if (focus == 0) HairLayer.draw(ps, source(ox, oy, sc), 15728880, 0, m.head, d.hairStyle, d.hairColor, -99f);
     }
 
     static void pose(PlayerModel<?> m, Shot s) {

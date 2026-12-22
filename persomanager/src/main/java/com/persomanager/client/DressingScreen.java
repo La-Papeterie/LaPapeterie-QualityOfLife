@@ -2,6 +2,7 @@ package com.persomanager.client;
 
 import com.persomanager.CharacterData;
 import com.persomanager.CharacterStore;
+import com.minephone.skills.client.HudDraw;
 import com.persomanager.client.Ui.Btn;
 import com.persomanager.client.Ui.Style;
 import com.persomanager.clothing.Clothes;
@@ -95,6 +96,7 @@ public class DressingScreen extends Screen {
 
     @Override
     protected void init() {
+        font = Ui.font();
         pw = Mth.clamp((int) (width * 0.3f), 90, 190);
         px = width - 6 - pw;
         cw = px - 16;
@@ -103,9 +105,18 @@ public class DressingScreen extends Screen {
     }
 
     private void button(int x, int y, int w, Component label, Style style, boolean active, java.util.function.BooleanSupplier sel, Runnable run) {
-        Btn b = new Btn(x, y, w, 16, Ui.fit(font, label.getString(), w - 4), style, sel, run);
+        Btn b = new Btn(x, y, w, 16, label.getString(), style, sel, run);
         b.active = active;
         addRenderableWidget(b);
+    }
+
+    /** Champ de saisie de 16 px de haut, dans un cadre du style des menus. */
+    private EditBox input(int x, int y, int w, Component name) {
+        EditBox box = new EditBox(font, x + 5, y + 4, w - 10, 10, name);
+        box.setBordered(false);
+        box.setTextColor(0xF5F3EE);
+        addRenderableOnly((g, mx, my, pt) -> Ui.field(g, x, y, w, 16, box.isFocused()));
+        return addRenderableWidget(box);
     }
 
     private void tabs(int y, String[] labels, int current, java.util.function.IntConsumer pick) {
@@ -194,12 +205,11 @@ public class DressingScreen extends Screen {
             int k = i, y = 42 + (i - scroll) * step;
             boolean used = all.contains(Integer.toString(i));
             if (names[i] == null || names[i].isEmpty()) names[i] = all.getCompound(Integer.toString(i)).getString("name");
-            EditBox box = new EditBox(font, 9, y + 1, cw - 3 * (bw + 2) - 2, 14, tr("outfit_name"));
+            EditBox box = input(8, y, cw - 3 * (bw + 2), tr("outfit_name"));
             box.setMaxLength(24);
             box.setValue(names[i]);
             box.setHint(tr("outfit_n", i + 1));
             box.setResponder(v -> names[k] = v);
-            addRenderableWidget(box);
             int x = 8 + cw - 3 * (bw + 2) + 2;
             button(x, y, bw, tr("save"), Style.NORMAL, true, null, () -> send("save", "", a -> {
                 a.putInt("index", k);
@@ -285,12 +295,11 @@ public class DressingScreen extends Screen {
         if (editing && !selected.isEmpty()) {
             ShopData.Entry e = ShopData.entry(saved, family);
             if (price == null) price = String.valueOf(e.price() / 100);
-            EditBox box = new EditBox(font, 9, by + 1, 50, 14, tr("price"));
+            EditBox box = input(8, by, 52, tr("price"));
             box.setMaxLength(7);
             box.setFilter(v -> v.matches("\\d*"));
             box.setValue(price);
             box.setResponder(v -> price = v);
-            addRenderableWidget(box);
             button(62, by, 56, tr("set_price"), Style.NORMAL, true, null,
                     () -> admin(e, price.isEmpty() ? e.price() : Long.parseLong(price) * 100, e.category(), e.sold()));
             // la catégorie d'un article ne peut pas être « tout »
@@ -339,16 +348,21 @@ public class DressingScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
-        Ui.frame(g, 4, 4, px - 8, height - 8, Ui.BG, Ui.BORDER);
-        Ui.frame(g, px, 4, pw, height - 8, Ui.PANEL, Ui.BORDER);
+        Ui.backdrop(g, width, height);
+        Ui.panel(g, 4, 4, px - 8, height - 8);
+        Ui.panel(g, px, 4, pw, height - 8);
         String head = title.getString();
         if (dressing) head += " · " + s("slot." + state.getString("slot").toLowerCase());
-        g.drawString(font, Ui.fit(font, head, cw), 8, 10, Ui.ACCENT, false);
+        float room = cw;
         if (dressing && state.getLong("balance") >= 0) {
             String bal = Shop.money(state.getLong("balance"));
-            g.drawString(font, bal, 8 + cw - font.width(bal), 10, Ui.TEXT, false);
+            float bw = HudDraw.width(bal, 1) + 12;
+            HudDraw.round(g, 8 + cw - bw, 6.5f, bw, 13, 6.5f, 0x24E3AE4F);
+            HudDraw.text(g, bal, 8 + cw - bw / 2, 9.5f, 1, HudDraw.OR_HAUT, 0.5f);
+            room -= bw + 6;
         }
-        if (dressing && !selected.isEmpty()) g.drawString(font, Ui.fit(font, Clothes.name(selected), pw - 8), px + 4, 10, Ui.TEXT, false);
+        Ui.line(g, head, 9, 8, room, 1.15f, Ui.TEXT, 0);
+        if (dressing && !selected.isEmpty()) Ui.line(g, Clothes.name(selected), px + pw / 2f, 9.5f, pw - 10, 1, Ui.TEXT, 0.5f);
         avatar(g);
         super.render(g, mx, my, pt);
     }
@@ -357,7 +371,8 @@ public class DressingScreen extends Screen {
         var p = minecraft == null ? null : minecraft.player;
         if (p == null) return;
         int floor = height - 16;
-        int scale = Mth.clamp((int) Math.min((floor - 30) / 2.1f, pw / 1.4f), 12, 90);
+        int scale = Mth.clamp((int) Math.min((floor - 30) / 2.1f, pw / 1.4f), 12, 140);
+        Ui.stage(g, px + 4, 22, pw - 8, height - 30, floor, scale);
         float body = p.yBodyRot, yRot = p.getYRot(), xRot = p.getXRot(), headO = p.yHeadRotO, head = p.yHeadRot;
         Quaternionf pose = new Quaternionf().rotateZ((float) Math.PI);
         Quaternionf cam = new Quaternionf().rotateX((float) Math.toRadians(-8));
@@ -367,7 +382,7 @@ public class DressingScreen extends Screen {
         p.setXRot(0);
         p.yHeadRot = p.getYRot();
         p.yHeadRotO = p.getYRot();
-        g.enableScissor(px + 1, 22, px + pw - 1, height - 6);
+        g.enableScissor(px + 4, 22, px + pw - 4, height - 8);
         InventoryScreen.renderEntityInInventory(g, px + pw / 2, floor, scale, pose, cam, p);
         g.disableScissor();
         p.yBodyRot = body; p.setYRot(yRot); p.setXRot(xRot); p.yHeadRotO = headO; p.yHeadRot = head;
@@ -434,8 +449,8 @@ public class DressingScreen extends Screen {
         @Override
         protected void renderWidget(GuiGraphics g, int mx, int my, float pt) {
             boolean sel = selected.getAsBoolean(), hov = isHoveredOrFocused();
-            Ui.frame(g, getX(), getY(), width, height, sel ? 0x50E3AE4F : hov ? 0xFF2A2F3A : dim ? 0xFF3A2024 : Ui.CARD,
-                    sel ? Ui.ACCENT : hov ? Ui.MUTED : Ui.BORDER);
+            Ui.cell(g, getX(), getY(), width, height, sel, hov);
+            if (dim) HudDraw.round(g, getX() + 1.5f, getY() + 1.5f, width - 3, height - 3, Ui.CELL_R - 1, 0x40E5735F);
             g.renderItem(stack, getX() + (width - 16) / 2, getY() + (height - 16) / 2);
         }
 
