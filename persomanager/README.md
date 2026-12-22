@@ -9,7 +9,7 @@
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-DBD0B4)
 ![Java](https://img.shields.io/badge/Java-17-007396)
-![Version](https://img.shields.io/badge/version-1.15.0-6C5CE7)
+![Version](https://img.shields.io/badge/version-1.16.0-6C5CE7)
 ![Licence](https://img.shields.io/badge/licence-All%20Rights%20Reserved-lightgrey)
 
 </div>
@@ -43,14 +43,16 @@
 - Plus de passage automatique en position « crawl » sous un plafond bas.
 
 ### 🙂 Visage et peau
-- Couleur de peau réglable ; visage en haute définition (jusqu’à 256x256).
-- Yeux : plusieurs formes, couleur, taille, hauteur et écart réglables.
-- Sourcils, nez (forme et hauteur), bouche (forme, taille et hauteur), barbe, taches de rousseur ou grain de beauté.
-- Menu à vignettes de face pour la coiffure, les yeux, les sourcils, le nez, la bouche et la barbe.
+- Couleur de peau réglable ; visage en haute définition, 512x512 de près et 256x256 au-delà de 16 blocs, dessiné en arrière-plan.
+- Yeux : 12 formes, couleur (différente pour chaque œil si on veut), taille, hauteur et écart réglables.
+- 8 sourcils, 9 nez (hauteur réglable), 14 bouches (taille, hauteur et rouge à lèvres) et 9 barbes, à la couleur des cheveux ou à une autre.
+- Âge du visage, et signes particuliers : taches de rousseur, grains de beauté, cicatrices, fossettes, vitiligo, pansement, cernes.
+- **Style** : 6 maquillages et 7 bijoux (oreilles, nez, arcade, labret), couleur au choix.
+- Menu à vignettes pour chaque choix, au style des menus de La Papeterie.
 - La bouche bouge quand on parle dans Simple Voice Chat (si ce mod est installé).
 
 ### 💇 Coiffures
-- Coiffures en relief 3D, mèche par mèche : court, frange, mi-long, long, bouclé, chignon, crête, queue de cheval, dégradé, tresses, plaqué, carré, afro, ondulé, couettes, undercut, mulet, et d’autres.
+- 24 coiffures en relief 3D, mèche par mèche ; les cheveux longs suivent le buste : court, frange, mi-long, long, bouclé, chignon, crête, queue de cheval, dégradé, tresses, plaqué, carré, afro, ondulé, couettes, undercut, mulet, et d’autres.
 - Couleur des cheveux libre ; sous un chapeau, seule la partie couverte disparaît.
 
 ### 👕 Vêtements

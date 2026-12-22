@@ -19,7 +19,7 @@ Un seul mod, un seul jar. Il réunit cinq mods La Papeterie, qui n'existent plus
 | Module | En bref | Version | Guide complet |
 |---|---|---|---|
 | 📱 **Multimédia and More** | Téléphones, ordinateurs, télévisions, cinéma, boîte de nuit, métiers, compétences et sport | 1.8.0 | [multimedia](multimedia/README.md) |
-| 🧍 **PersoManager** | Création du personnage, coiffures, vêtements, armoire et boutiques | 1.15.0 | [persomanager](persomanager/README.md) |
+| 🧍 **PersoManager** | Création du personnage, coiffures, vêtements, armoire et boutiques | 1.16.0 | [persomanager](persomanager/README.md) |
 | 💶 **Économie** | Euros, comptes, cartes bancaires, distributeurs et magasins | 1.6.6 | [economie](economie/README.md) |
 | 🚗 **Véhicules** | Stations-service, radars, amendes et cartes grises pour Immersive Vehicles | 1.9.1 | [vehicules](vehicules/README.md) |
 | 🕰️ **Temps** | Durée des journées, saisons, météo et calendrier | 1.0.4 | [temps](temps/README.md) |
@@ -74,8 +74,8 @@ Un seul mod, un seul jar. Il réunit cinq mods La Papeterie, qui n'existent plus
 
 - **Identité** : prénom et nom RP, date et lieu de naissance, sexe. Le nom RP s'affiche en jeu et dans la liste des joueurs.
 - **Corps** : taille, carrure, tête, poitrine, silhouette homme ou femme. La taille du personnage change aussi l'espace qu'il occupe.
-- **Visage** : couleur de peau, yeux, sourcils, nez, bouche, barbe, taches de rousseur. La bouche bouge quand on parle dans le chat vocal.
-- **Coiffures en 3D**, mèche par mèche, à la couleur de son choix.
+- **Visage** : couleur de peau, yeux, sourcils, nez, bouche, barbe et signes particuliers, avec maquillage, bijoux et âge du visage. La bouche bouge quand on parle dans le chat vocal.
+- **24 coiffures en 3D**, mèche par mèche, à la couleur de son choix ; les cheveux longs suivent le buste.
 - **Plus de 130 vêtements** : hauts, bas, chaussures, couvre-chefs et robes, avec des marques fictives.
 - **Sous-vêtements** : la couche de base, qu'on change à l'armoire sans pouvoir la retirer.
 - **Armoire** : collection personnelle, couches superposées et 10 tenues enregistrées. Clic droit avec un vêtement en main pour le ranger dedans.

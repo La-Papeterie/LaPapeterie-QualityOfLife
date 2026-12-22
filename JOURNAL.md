@@ -2,6 +2,18 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 22/12/2026 - Version 2.9.0 (Yahiito, avec Claude) : cheveux, visages et écrans du personnage
+
+- PersoManager 1.16.0. **Serveur et joueurs en même temps** : un serveur plus ancien ne garde pas les nouveaux choix.
+- **Coiffures** (`HairLayer`) : les 24 refaites, mèches taillées, cheveux longs qui suivent le buste. Noms et numéros inchangés.
+- **Visages** (`FaceHD`) : tout est redessiné en formes calculées, à deux finesses. `FaceBuilder` ne peint plus que la peau et les cheveux.
+- **Textures** (`SkinTinter`, `SkinTexture`) : 512 à moins de 16 blocs, 256 au-delà, avec versions réduites jusqu'à 64. Première apparition dessinée tout de suite (environ 1,8 ms), le reste sur un fil d'arrière-plan (environ 6 ms). Libérées après une minute sans être vues : ne jamais garder le `ResourceLocation` rendu par `PersoClientApi.skin`, le redemander à chaque image.
+- **Nouveaux choix** : maquillage, bijoux, rouge à lèvres, second œil, couleur de barbe, âge. Enregistrés à part (tableau `style`), absents = valeurs neutres. Nouvelles formes ajoutées **à la fin** des listes : ne jamais changer l'ordre.
+- `PersoApi.randomLook` garde ses anciennes bornes : les PNJ ne changent pas de visage.
+- **Écrans** (`CharacterScreen`, `DressingScreen`, `Ui`) : style des menus, du HUD et des inventaires.
+- Images sans lancer le jeu : `persomanager/tools/apercu_cheveux`, `apercu_visages`, `apercu_ecrans`.
+- Vérifié hors jeu : images, 2 000 personnages enregistrés puis relus. **Non testé en jeu**, à regarder : passage de la version simple à la fine, shaders, casque sur les coiffures.
+
 ## 22/12/2026 - Version 2.8.0 (Bready, avec Claude) : salle IMAX, son 3D et fauteuils 4D
 
 - Multimédia 1.8.0. **Serveur et joueurs en même temps** : nouveaux blocs, et `ConfigureVideoScreenPacket` porte maintenant les réglages d'image.
