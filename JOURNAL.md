@@ -13,6 +13,14 @@ Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de c
 - Aucun identifiant, réglage, message réseau ni donnée enregistrée n'a changé.
 - Contrôlé hors jeu, en images fabriquées avec le vrai code des écrans. **Non testé en jeu** : FaceTime, carte du GPS, appareil photo, pages web, parties à deux, images par seconde.
 
+## 22/12/2026 - Multimédia (Yahiito, avec Claude) : commande admin `/stats <joueur>`
+
+- Menu pour changer compétences, muscles, hydratation, envie pressante et limite de sport du jour d'un joueur, connecté ou déjà venu. Serveur : `AdminStats`. Menu : `StatsScreen`.
+- Le serveur revérifie la permission 2, le joueur et les bornes à chaque enregistrement, n'applique que les valeurs changées et écrit chaque changement dans son journal (`[Stats]`). La limite du jour n'est ni appliquée ni consommée.
+- « Tout à 0 » et « Tout au maximum » ne touchent que les compétences et les muscles : une hydratation à 0 blesse le joueur.
+- Fixer un niveau remet l'avancement vers le niveau suivant à zéro.
+- Serveur et joueurs doivent avoir la même version. Compilé, menu contrôlé en image ; **non testé en jeu**, ni l'aperçu du personnage.
+
 ## 22/12/2026 - Version 2.1.0 (Yahiito, avec Claude) : santé, muscles et FaceTime
 
 - Réunit les deux entrées ci-dessous : Multimédia 1.2.0 et PersoManager 1.11.0. Lien entre les deux : `fr.lapapeterie.qualityoflife.Musculature`.

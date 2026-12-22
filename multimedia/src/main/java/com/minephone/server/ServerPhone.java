@@ -223,6 +223,10 @@ public final class ServerPhone {
             com.minephone.skills.ServerSkills.input(p, t);
             return;
         }
+        if (a.equals("stats_set")) {
+            com.minephone.skills.AdminStats.save(p, t);
+            return;
+        }
         if (a.equals("printer_copy")) {
             com.minephone.block.PrinterBlock.copy(p, t);
             return;

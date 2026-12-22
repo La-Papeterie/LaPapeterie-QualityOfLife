@@ -196,6 +196,7 @@ public class MinePhone implements net.fabricmc.api.ModInitializer {
     /** /creditcraft donner <joueur> <montant> : pour tester la banque en attendant le mod d'économie. */
     private static void commands(com.mojang.brigadier.CommandDispatcher<net.minecraft.commands.CommandSourceStack> d) {
         businessCommands(d);
+        com.minephone.skills.AdminStats.command(d);
         d.register(net.minecraft.commands.Commands.literal("multimedia")
                 .requires(src -> src.hasPermission(2))
                 .then(net.minecraft.commands.Commands.literal("mail")

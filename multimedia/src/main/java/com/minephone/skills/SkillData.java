@@ -57,6 +57,19 @@ public class SkillData extends SavedData {
         p.put("muscles", m);
     }
 
+    /** Valeurs fixées par un admin. */
+    public void setXp(UUID id, Skill s, double v) {
+        CompoundTag p = of(id), xp = p.getCompound("xp");
+        xp.putDouble(s.key(), v);
+        p.put("xp", xp);
+    }
+
+    public void setMuscle(UUID id, Zone z, double v) {
+        CompoundTag p = of(id), m = p.getCompound("muscles");
+        m.putDouble(key(z), v);
+        p.put("muscles", m);
+    }
+
     public static String key(Zone z) {
         return z.name().toLowerCase(java.util.Locale.ROOT);
     }
