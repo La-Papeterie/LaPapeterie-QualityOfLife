@@ -31,7 +31,7 @@ public record ConfigureDevicePacket(BlockPos pos, int color, int mode, boolean s
         ServerPlayer player = ctx.get().getSender();
         if (player == null) return;
         var level = player.level();
-        if (!level.isLoaded(p.pos) || player.distanceToSqr(p.pos.getCenter()) > 32 * 32) return;
+        if (!level.isLoaded(p.pos) || player.distanceToSqr(p.pos.getCenter()) > 96 * 96) return;
         BlockState st = level.getBlockState(p.pos);
         if (!(st.getBlock() instanceof ClubDeviceBlock) && !(st.getBlock() instanceof StageLightBlock)) return;
         StageLightBlock.Mode[] modes = StageLightBlock.Mode.values();

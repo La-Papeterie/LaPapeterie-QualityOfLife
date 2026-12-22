@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "N",
+  "G",
+  "N"
+ ],
+ "key": {
+  "G": {
+   "item": "minecraft:glowstone"
+  },
+  "N": {
+   "item": "minecraft:gold_nugget"
+  }
+ },
+ "result": {
+  "item": "multimedia:cinema_sconce",
+  "count": 2
+ }
+}

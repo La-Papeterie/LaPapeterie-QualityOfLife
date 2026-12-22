@@ -477,6 +477,7 @@ public final class ClientPhone {
             }
             case "eco_msg" -> ClientEco.message(t.getString("app").isEmpty() ? "bank" : t.getString("app"), t.getString("text"));
             case "biz" -> ClientBiz.update(t);
+            case "cine" -> ClientCine.update(t);
             case "jobs" -> ClientJobs.update(t);
             case "skills", "muscles", "gym_states" -> com.minephone.skills.client.ClientSkills.receive(a, t);
             case "stats_open" -> com.minephone.skills.client.StatsScreen.receive(t);

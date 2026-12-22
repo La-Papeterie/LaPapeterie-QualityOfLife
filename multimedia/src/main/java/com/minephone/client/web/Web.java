@@ -152,7 +152,12 @@ public final class Web {
             // allow-file-access-from-files : sans elle, une vidéo locale (Papeflix) reste bloquée à 0 s, car la capture du son y est interdite
             Process pr = new ProcessBuilder(exe, "--headless=new", "--remote-debugging-port=0", "--remote-allow-origins=*",
                     "--user-data-dir=" + dir, "--autoplay-policy=no-user-gesture-required", "--allow-file-access-from-files", "--no-first-run",
-                    "--no-default-browser-check", "--disable-features=Translate,MediaRouter", "--hide-scrollbars", "--disable-gpu", "--disable-gpu-compositing", "--disable-features=UseSkiaRenderer", "about:blank")
+                    "--no-default-browser-check", "--hide-scrollbars",
+                    // Un seul --disable-features : Chrome ne garde que le dernier. LocalNetwork* : la page parle au jeu sur ce PC (VideoFeed)
+                    "--disable-features=Translate,MediaRouter,LocalNetworkAccessChecks,LocalNetworkAccessChecksWebSockets",
+                    // Carte graphique : décode la 4K sans charger le processeur (réglage « carteGraphique » pour revenir au calcul logiciel)
+                    com.cinematv.ClientConfig.GPU.get() ? "--ignore-gpu-blocklist" : "--disable-gpu",
+                    com.cinematv.ClientConfig.GPU.get() ? "--enable-gpu-rasterization" : "--disable-gpu-compositing", "about:blank")
                     .redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
             process = pr;
             Runtime.getRuntime().addShutdownHook(new Thread(pr::destroy));

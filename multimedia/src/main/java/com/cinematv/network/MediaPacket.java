@@ -9,11 +9,11 @@ import java.util.function.Supplier;
 
 /**
  * Médiathèque du serveur (fichiers importés : musiques, vidéos, images), dans les deux sens.
- * Client -> serveur : LIST_REQ, UPLOAD (morceau), DOWNLOAD_REQ, DELETE.
+ * Client -> serveur : LIST_REQ, UPLOAD (morceau), DOWNLOAD_REQ, DELETE, ACK (octets reçus d'un téléchargement).
  * Serveur -> client : LIST, CHUNK (morceau d'un fichier demandé), INFO (message).
  */
 public record MediaPacket(int op, String name, long offset, long total, byte[] data) {
-    public static final int LIST_REQ = 0, UPLOAD = 1, DOWNLOAD_REQ = 2, DELETE = 3;
+    public static final int LIST_REQ = 0, UPLOAD = 1, DOWNLOAD_REQ = 2, DELETE = 3, ACK = 4;
     public static final int LIST = 10, CHUNK = 11, INFO = 12;
     public static final int MAX_CHUNK = 30 * 1024;
 

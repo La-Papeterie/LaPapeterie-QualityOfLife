@@ -40,11 +40,15 @@ public class ScreenRenderer implements BlockEntityRenderer<ScreenBlockEntity> {
         ResourceLocation tex = null;
         if (be.isPowered()) {
             if (!be.hasSource()) {
-                tex = texture(be);
+                tex = com.cinematv.client.cinema.CinemaClient.replay(be); // spectateur : sa propre lecture, sinon la diffusion
+                if (tex == null) tex = texture(be);
             } else if (be.getLevel() != null
                     && be.getLevel().getBlockEntity(be.sourceBooth) instanceof com.cinematv.block.ClubDeviceBlockEntity dj
                     && dj.kind() == com.cinematv.block.ClubDeviceBlock.Kind.DJ_BOOTH) {
                 tex = texture(dj.decks[2]); // fenêtre VIDÉO (C) de la table
+            } else if (be.getLevel() != null && be.getLevel().getBlockEntity(be.sourceBooth) instanceof com.cinematv.block.ClubDeviceBlockEntity pc
+                    && pc.cinema != null && pc.cinema.display()) {
+                tex = texture(pc.cinemaHost); // salle de cinéma
             }
         }
         float front = -0.5f + 2 / 16f + 0.003f, y0 = 0;

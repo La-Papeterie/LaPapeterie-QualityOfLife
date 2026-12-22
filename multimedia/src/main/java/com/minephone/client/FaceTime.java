@@ -37,19 +37,24 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Vidéo FaceTime. Tant que l'appel est à l'écran, la caméra du jeu se place là où est le téléphone (avant ou arrière) :
+ * Vidéo FaceTime. Appel ouvert à l'écran : la caméra du jeu se place là où est le téléphone (avant ou arrière) et
  * l'image du monde, prise avant l'interface, est réduite puis envoyée au correspondant. Rien n'est dessiné deux fois,
- * donc Sodium et les shaders d'Iris sont dans l'image. Les autres joueurs voient le bras tendu.
+ * donc Sodium et les shaders d'Iris sont dans l'image. Téléphone seulement tenu en main : le joueur garde sa vue et
+ * {@link Selfie} dessine à part ce que voit la caméra avant. Les autres joueurs voient le bras tendu.
  */
 public final class FaceTime {
     private FaceTime() {}
 
-    private static final int W = 176, H = 352, FRAME_MS = 125, MAX_BYTES = 14_000;
+    private static final int W = 208, H = 416, FRAME_MS = 50, SLOW_MS = 200, MAX_BYTES = 20_000, MIN_BYTES = 9_000;
+    /** Images envoyées et pas encore vues par le correspondant : au-delà, on ralentit au lieu de prendre du retard. */
+    private static final int WINDOW = 4;
     private static final long LOST_MS = 2500;
     private static final double FRONT_DIST = 1.0, BACK_DIST = 0.75;
 
     public static boolean front = true;
-    private static boolean on, pending, broken;
+    private static boolean on, held, pending, broken;
+    /** Numéro de la dernière image envoyée, de la dernière reçue, et de la dernière que le correspondant dit avoir reçue. */
+    private static int sent, got, seen;
     private static CameraType before;
     private static long lastFrame, lastBeat;
     private static TextureTarget small;
@@ -81,24 +86,45 @@ public final class FaceTime {
     /** À chaque début d'image : prend ou rend la caméra (appel terminé, réduit, téléphone rangé, mort, déconnexion). */
     static void frameStart() {
         Minecraft mc = Minecraft.getInstance();
-        boolean want = ClientPhone.callFt && ClientPhone.callState.equals("active") && ClientPhone.callPeer != null
-                && mc.player != null && mc.player.isAlive() && !mc.player.isSleeping() && !CameraMode.active
-                && mc.screen instanceof PhoneScreen ps && ps.callShown();
+        boolean want = calling() && !CameraMode.active && mc.screen instanceof PhoneScreen ps && ps.callShown();
         if (want && !on) {
             before = mc.options.getCameraType();
             front = true;
             pending = selfReady = broken = false;
         }
+        boolean hand = !want && calling() && !CameraMode.active && phoneInHand(mc.player);
+        if (hand && !held && !on) Selfie.reset();
+        if (hand && !held) {
+            front = true;
+            pending = selfReady = broken = false;
+        }
+        held = hand;
         // vue de l'extérieur dans les deux sens : la main et le téléphone ne sont pas dessinés devant l'objectif
         if (want) mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
         else if (on) mc.options.setCameraType(before);
         on = want;
-        if (!ClientPhone.callFt) peerAt = 0;
+        if (!ClientPhone.callFt) {
+            peerAt = 0;
+            sent = got = seen = 0;
+        }
     }
 
-    /** Place de l'objectif : {x, y, z, lacet, tangage}, ou null hors FaceTime. */
+    private static boolean calling() {
+        var p = Minecraft.getInstance().player;
+        return ClientPhone.callFt && ClientPhone.callState.equals("active") && ClientPhone.callPeer != null
+                && p != null && p.isAlive() && !p.isSleeping();
+    }
+
+    private static boolean phoneInHand(LivingEntity e) {
+        return phone(e.getMainHandItem()) || phone(e.getOffhandItem());
+    }
+
+    /** Place de la caméra du jeu : {x, y, z, lacet, tangage}, ou null si elle reste au joueur. */
     public static double[] lens(Entity e, float pt) {
-        if (!on || e != Minecraft.getInstance().player) return null;
+        return on && e == Minecraft.getInstance().player ? place(e, pt) : null;
+    }
+
+    private static double[] place(Entity e, float pt) {
         float yaw = e.getViewYRot(pt), pitch = e.getViewXRot(pt);
         if (front) pitch = Mth.clamp(pitch, -35, 35) * 0.5f; // le visage reste cadré même en regardant ses pieds
         Vec3 eye = e.getEyePosition(pt), dir = Vec3.directionFromRotation(pitch, yaw);
@@ -137,8 +163,7 @@ public final class FaceTime {
             if (pending) {
                 pending = false;
                 read();
-            } else if (now - lastFrame >= FRAME_MS) {
-                lastFrame = now;
+            } else if (due(now)) {
                 shrink();
                 pending = true;
             }
@@ -148,10 +173,45 @@ public final class FaceTime {
         }
     }
 
-    private static void shrink() {
+    /** Une image toutes les 50 ms ; bien moins si le correspondant n'a pas encore reçu les précédentes. */
+    private static boolean due(long now) {
+        if (now - lastFrame < (behind() > WINDOW ? SLOW_MS : FRAME_MS)) return false;
+        lastFrame = now;
+        return true;
+    }
+
+    private static int behind() {
+        return sent - seen & 0xFFFF;
+    }
+
+    /** À chaque fin d'image, téléphone tenu en main : même rythme que {@link #capture}, avec l'image de {@link Selfie}. */
+    static void selfie(float pt) {
+        if (!held) return;
+        long now = System.currentTimeMillis();
+        if (broken) {
+            if (now - lastBeat > 1000) send(new byte[0], true);
+            return;
+        }
+        try {
+            if (pending) {
+                pending = false;
+                read();
+            } else if (due(now)) {
+                target();
+                Selfie.render(small, place(Minecraft.getInstance().player, pt), pt);
+                pending = selfReady = true;
+            }
+        } catch (Exception e) {
+            broken = true;
+            Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
+            MinePhone.LOGGER.warn("FaceTime : image impossible téléphone en main, vue de secours", e);
+        }
+    }
+
+    private static void target() {
         Minecraft mc = Minecraft.getInstance();
         if (small == null) {
-            small = new TextureTarget(W, H, false, Minecraft.ON_OSX);
+            small = new TextureTarget(W, H, true, Minecraft.ON_OSX);
             small.setFilterMode(GL11.GL_LINEAR);
             TextureTarget t = small;
             mc.getTextureManager().register(SELF, new AbstractTexture() {
@@ -160,6 +220,11 @@ public final class FaceTime {
                 @Override public void releaseId() {}
             });
         }
+    }
+
+    private static void shrink() {
+        target();
+        Minecraft mc = Minecraft.getInstance();
         var main = mc.getMainRenderTarget();
         int bw = Math.min(main.width, main.height * W / H), bh = Math.min(main.height, bw * H / W);
         int x0 = (main.width - bw) / 2, y0 = (main.height - bh) / 2;
@@ -178,6 +243,7 @@ public final class FaceTime {
     private static void read() {
         if (!ENCODING.compareAndSet(false, true)) return; // l'encodeur est en retard : image sautée
         boolean f = front;
+        int room = behind() > 1 ? MIN_BYTES : MAX_BYTES;
         NativeImage ni = new NativeImage(W, H, false);
         try {
             RenderSystem.bindTexture(small.getColorTextureId());
@@ -190,7 +256,7 @@ public final class FaceTime {
         WORK.execute(() -> {
             byte[] jpg;
             try (ni) {
-                jpg = PhotoCache.small(ni, MAX_BYTES);
+                jpg = PhotoCache.small(ni, room);
             } catch (Exception e) {
                 jpg = new byte[0];
             } finally {
@@ -198,7 +264,7 @@ public final class FaceTime {
             }
             byte[] img = jpg;
             Minecraft.getInstance().execute(() -> {
-                if (on) send(img, f);
+                if (on || held) send(img, f);
             });
         });
     }
@@ -208,6 +274,15 @@ public final class FaceTime {
         lastBeat = System.currentTimeMillis();
         CompoundTag t = new CompoundTag();
         t.putString("a", "ft_frame");
+        if (img.length > 0) { // 4 octets après le JPEG : numéro de cette image, et de la dernière reçue du correspondant
+            sent = sent + 1 & 0xFFFF;
+            img = java.util.Arrays.copyOf(img, img.length + 4);
+            int o = img.length - 4;
+            img[o] = (byte) (sent >> 8);
+            img[o + 1] = (byte) sent;
+            img[o + 2] = (byte) (got >> 8);
+            img[o + 3] = (byte) got;
+        }
         t.putByteArray("img", img);
         t.putBoolean("front", f);
         Net.toServer(t);
@@ -217,7 +292,11 @@ public final class FaceTime {
 
     static void receive(CompoundTag t) {
         byte[] img = t.getByteArray("img");
-        if (img.length == 0 || !ClientPhone.callFt || !DECODING.compareAndSet(false, true)) return;
+        if (img.length < 5 || !ClientPhone.callFt) return;
+        int o = img.length - 4;
+        got = (img[o] & 0xFF) << 8 | img[o + 1] & 0xFF;
+        seen = (img[o + 2] & 0xFF) << 8 | img[o + 3] & 0xFF;
+        if (!DECODING.compareAndSet(false, true)) return; // la précédente se décode encore : on saute celle-ci
         boolean f = t.getBoolean("front");
         WORK.execute(() -> {
             NativeImage ni = null;
@@ -258,7 +337,7 @@ public final class FaceTime {
 
     /** Ce que filme notre téléphone, ou null. */
     public static ResourceLocation selfImage() {
-        return on && selfReady && !broken ? SELF : null;
+        return (on || held) && selfReady && !broken ? SELF : null;
     }
 
     /** Dessine une image vidéo en remplissant la zone (bords coupés si besoin). */
@@ -283,6 +362,7 @@ public final class FaceTime {
     static void reset() {
         FILMING.clear();
         peerAt = 0;
+        sent = got = seen = 0;
     }
 
     public static boolean filming(LivingEntity e) {
@@ -303,7 +383,8 @@ public final class FaceTime {
         ModelPart arm = right ? m.rightArm : m.leftArm;
         float w = GymAnim.ease((System.currentTimeMillis() - since) / 350f);
         float pitch = Mth.clamp(m.head.xRot, -0.6f, 0.6f) * 0.5f;
-        arm.xRot = Mth.lerp(w, arm.xRot, -Mth.HALF_PI + pitch);
+        arm.xRot = Mth.lerp(w, arm.xRot, -Mth.HALF_PI + 0.35f + pitch);
+        com.persomanager.client.Joints.bend(arm, Mth.lerp(w, com.persomanager.client.Joints.bend(arm), -0.7f)); // coude souple
         arm.yRot = Mth.lerp(w, arm.yRot, m.head.yRot + (right ? -0.45f : 0.45f));
         arm.zRot = Mth.lerp(w, arm.zRot, 0);
         return true;
@@ -313,7 +394,7 @@ public final class FaceTime {
 
     /** Objet dessiné dans la main principale : un joueur qui filme avec le téléphone resté dans l'inventaire en tient quand même un. */
     public static ItemStack hand(LivingEntity e, ItemStack held) {
-        if (on && e == Minecraft.getInstance().player) return ItemStack.EMPTY; // rien devant l'objectif
+        if ((on || Selfie.filming) && e == Minecraft.getInstance().player) return ItemStack.EMPTY; // rien devant l'objectif
         if (!filming(e) || phone(held) || phone(e.getOffhandItem())) return held;
         if (shown == null) shown = new ItemStack(MinePhone.PHONES.get(0).get());
         return shown;

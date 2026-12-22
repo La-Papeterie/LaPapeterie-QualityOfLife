@@ -57,6 +57,7 @@ public record ShopPacket(BlockPos pos, int op, CompoundTag settings, int index, 
             // Ordinateur de gestion : jusqu'à 64 blocs
             if (d > 64 * 64 || p.settings == null || !shop.canManage(player)) return;
             shop.applySettings(p.settings);
+            if (p.settings.contains("Biz")) shop.setBiz(player, p.settings.getString("Biz"));
             player.displayClientMessage(net.minecraft.network.chat.Component.literal("§aRéglages enregistrés"), true);
         } else if (d <= 8 * 8) {
             Sales.buy(player, shop, p.index, p.card, p.pin);

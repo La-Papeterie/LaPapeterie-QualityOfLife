@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "RGR",
+  "RCR",
+  "RIR"
+ ],
+ "key": {
+  "R": {
+   "item": "minecraft:red_concrete"
+  },
+  "G": {
+   "item": "minecraft:glass"
+  },
+  "C": {
+   "item": "minecraft:chest"
+  },
+  "I": {
+   "item": "minecraft:redstone"
+  }
+ },
+ "result": {
+  "item": "multimedia:snack_machine",
+  "count": 1
+ }
+}

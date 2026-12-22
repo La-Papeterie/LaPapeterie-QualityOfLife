@@ -42,6 +42,8 @@ public class ShopBlockEntity extends BlockEntity {
     private String shopName = "";
     /** Mode « boîte de nuit » : la caisse sert de carte au bar (barman de CinemaTV), avec ses prix. */
     private boolean club;
+    /** Option « cinéma » : la caisse vend les places des séances et les snacks (prix dans barPrices). */
+    private boolean cinema;
     /** Prix du bar (centimes) : « G_&lt;boisson&gt; » pour un verre, « B_&lt;boisson&gt; » pour une bouteille ; 0 = pas à la carte. */
     private final Map<String, Long> barPrices = new java.util.HashMap<>();
     private final List<Line> cart = new ArrayList<>();
@@ -95,7 +97,14 @@ public class ShopBlockEntity extends BlockEntity {
     public String getBusinessName() { return businessName; }
     public String getShopName() { return shopName; }
     public boolean isClub() { return club; }
-    public void setClub(boolean club) { this.club = club; changed(); }
+    public boolean isCinema() { return cinema; }
+    /** Fonction de la caisse : magasin, boîte de nuit (carte du bar) puis cinéma (places et snacks). */
+    public void nextMode() {
+        boolean wasClub = club;
+        club = !club && !cinema;
+        cinema = wasClub;
+        changed();
+    }
     public Map<String, Long> getBarPrices() { return barPrices; }
     /** Prix d'un article du bar, ou {@code def} s'il n'a jamais été réglé. */
     public long barPrice(String key, long def) { return barPrices.getOrDefault(key, def); }
@@ -205,6 +214,7 @@ public class ShopBlockEntity extends BlockEntity {
         tag.putString("businessName", businessName);
         tag.putString("shopName", shopName);
         tag.putBoolean("club", club);
+        tag.putBoolean("cinema", cinema);
         CompoundTag bar = new CompoundTag();
         barPrices.forEach(bar::putLong);
         tag.put("barPrices", bar);
@@ -253,6 +263,7 @@ public class ShopBlockEntity extends BlockEntity {
         businessName = tag.getString("businessName");
         shopName = tag.getString("shopName");
         club = tag.getBoolean("club");
+        cinema = tag.getBoolean("cinema");
         barPrices.clear();
         CompoundTag bar = tag.getCompound("barPrices");
         for (String k : bar.getAllKeys()) barPrices.put(k, bar.getLong(k));

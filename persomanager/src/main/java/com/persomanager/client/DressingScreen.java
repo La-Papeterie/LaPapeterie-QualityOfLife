@@ -148,9 +148,13 @@ public class DressingScreen extends Screen {
             return;
         }
         if (tab == TAB_UNDER) {
-            // on change de sous-vêtement, on ne l'enlève pas (sauf le haut d'un perso non féminin)
-            button(8, 42, 90, tr("remove_3"), Style.GHOST, !top(Layers.UNDER_TOP).isEmpty() && !state.getBoolean("female"), null,
-                    () -> send("off", "", a -> { a.putString("slot", ClothingSlot.TOP.name()); a.putInt("layer", Layers.UNDER_TOP); }));
+            int bw = Math.min(90, (cw - 4) / 3);
+            for (int i = 0; i < 2; i++) {
+                int layer = Layers.UNDER_TOP + i;
+                button(8 + i * (bw + 2), 42, bw, tr("remove_" + layer), Style.GHOST, !top(layer).isEmpty(), null,
+                        () -> send("off", "", a -> { a.putString("slot", ClothingSlot.TOP.name()); a.putInt("layer", layer); }));
+            }
+            button(8 + 2 * (bw + 2), 42, bw, tr("strip"), Style.NORMAL, true, null, () -> send("strip", ""));
             gridY = 62;
             Set<String> have = owned();
             List<String> pieces = new ArrayList<>(Clothes.UNDER);

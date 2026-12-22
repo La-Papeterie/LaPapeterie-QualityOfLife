@@ -1,0 +1,97 @@
+package com.cinematv.media;
+
+import java.io.EOFException;
+import java.io.IOException;
+import java.io.RandomAccessFile;
+import java.nio.file.Path;
+import java.util.Locale;
+
+/** Durée d'une vidéo lue dans son en-tête (MP4/MOV et WebM/MKV), sans rien décoder. */
+public final class MediaInfo {
+    /** Durée en millisecondes, ou -1 si le fichier n'en donne pas. */
+    public static long durationMs(Path file) {
+        String n = file.getFileName().toString().toLowerCase(Locale.ROOT);
+        try (RandomAccessFile f = new RandomAccessFile(file.toFile(), "r")) {
+            long ms = n.endsWith(".mp4") || n.endsWith(".mov") ? mp4(f, 0, f.length())
+                    : n.endsWith(".webm") || n.endsWith(".mkv") ? matroska(f) : -1;
+            return ms > 0 && ms < 24 * 3600_000L ? ms : -1;
+        } catch (IOException | RuntimeException e) {
+            return -1;
+        }
+    }
+
+    /** Boîtes MP4 : moov (au début ou à la fin du fichier) puis mvhd (échelle et durée). */
+    private static long mp4(RandomAccessFile f, long from, long to) throws IOException {
+        for (long p = from; p + 8 <= to; ) {
+            f.seek(p);
+            long size = f.readInt() & 0xFFFFFFFFL;
+            int type = f.readInt();
+            int head = 8;
+            if (size == 1) {
+                size = f.readLong();
+                head = 16;
+            } else if (size == 0) size = to - p;
+            if (size < head) return -1;
+            if (type == 0x6D6F6F76) return mp4(f, p + head, Math.min(to, p + size)); // moov
+            if (type == 0x6D766864) { // mvhd
+                int version = f.readByte();
+                f.skipBytes(3 + (version == 1 ? 16 : 8));
+                long scale = f.readInt() & 0xFFFFFFFFL, dur = version == 1 ? f.readLong() : f.readInt() & 0xFFFFFFFFL;
+                return scale == 0 ? -1 : (long) (dur * 1000.0 / scale);
+            }
+            p += size;
+        }
+        return -1;
+    }
+
+    /** Éléments EBML : Segment (0x18538067) > Info (0x1549A966) > TimecodeScale et Duration. */
+    private static long matroska(RandomAccessFile f) throws IOException {
+        long end = f.length(), scale = 1_000_000;
+        double dur = -1;
+        for (long p = 0; p < end; ) {
+            f.seek(p);
+            int id = (int) vint(f, true);
+            long size = vint(f, false), data = f.getFilePointer();
+            if (id == 0x18538067) { // on entre dedans
+                p = data;
+                continue;
+            }
+            if (id == 0x1549A966) {
+                long stop = data + size;
+                for (long q = data; q < stop; ) {
+                    f.seek(q);
+                    int k = (int) vint(f, true);
+                    int s = (int) vint(f, false);
+                    long d = f.getFilePointer();
+                    if (k == 0x2AD7B1) {
+                        scale = 0;
+                        for (int i = 0; i < s; i++) scale = scale << 8 | f.readUnsignedByte();
+                    } else if (k == 0x4489) dur = s == 4 ? f.readFloat() : f.readDouble();
+                    q = d + s;
+                }
+                return dur <= 0 ? -1 : (long) (dur * scale / 1_000_000);
+            }
+            if (size < 0) return -1; // taille inconnue (flux en direct)
+            p = data + size;
+        }
+        return -1;
+    }
+
+    /** Entier EBML de longueur variable ; {@code keep} garde le bit de longueur (identifiants). -1 = taille inconnue. */
+    private static long vint(RandomAccessFile f, boolean keep) throws IOException {
+        int b = f.read();
+        if (b < 0) throw new EOFException();
+        int len = Integer.numberOfLeadingZeros(b) - 24 + 1;
+        if (len > 8) throw new IOException("EBML");
+        long v = keep ? b : b & (0xFF >> len);
+        boolean ones = !keep && v == (0xFF >> len);
+        for (int i = 1; i < len; i++) {
+            int x = f.readUnsignedByte();
+            ones &= x == 0xFF;
+            v = v << 8 | x;
+        }
+        return ones ? -1 : v;
+    }
+
+    private MediaInfo() {}
+}

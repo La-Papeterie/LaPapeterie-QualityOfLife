@@ -22,10 +22,17 @@ public class ModelPartMixin implements MorphPart {
     @Shadow @Final private List<ModelPart.Cube> cubes;
     @Shadow @Final private Map<String, ModelPart> children;
     @Unique private int persomanager$zone;
+    @Unique private float persomanager$bend;
 
     @Override public int persomanager$zone() { return persomanager$zone; }
     @Override public void persomanager$zone(int zone) { persomanager$zone = zone; }
     @Override public List<ModelPart.Cube> persomanager$cubes() { return cubes; }
+    @Override public float persomanager$bend() { return persomanager$bend; }
+    @Override public void persomanager$bend(float angle) { persomanager$bend = angle; }
+
+    /** Manches, vêtements et armures prennent la pose du corps : le coude et le genou aussi. */
+    @Inject(method = "copyFrom", at = @At("TAIL"))
+    private void persomanager$copyBend(ModelPart from, CallbackInfo ci) { persomanager$bend = ((MorphPart) (Object) from).persomanager$bend(); }
 
     @Inject(method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;IIFFFF)V", at = @At("HEAD"), cancellable = true)
     private void persomanager$shape(PoseStack ps, VertexConsumer vc, int light, int overlay, float r, float g, float b, float a, CallbackInfo ci) {

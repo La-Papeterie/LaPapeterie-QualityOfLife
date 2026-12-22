@@ -14,6 +14,7 @@ public final class ClientSetup implements net.fabricmc.api.ClientModInitializer 
             net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(CinemaTV.STAGE_LIGHT_BE.get(), StageLightRenderer::new);
             net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(CinemaTV.CLUB_BE.get(), ClubDeviceRenderer::new);
             net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(CinemaTV.GLASS_BE.get(), com.cinematv.client.drink.GlassRenderer::new);
+            net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(CinemaTV.CINEMA_BE.get(), CinemaDeviceRenderer::new);
             net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(CinemaTV.SEAT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
             net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(CinemaTV.CLUB_NPC.get(), com.cinematv.client.npc.NpcRenderer::new);
         }
@@ -38,6 +39,7 @@ public final class ClientSetup implements net.fabricmc.api.ClientModInitializer 
         net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register((s, layer) -> layer == 0 && !com.cinematv.drink.GlassItem.contents(s).empty() ? 0xFF000000 | com.cinematv.drink.GlassItem.contents(s).color() : -1, CinemaTV.GLASS_ITEM.get(), CinemaTV.FLUTE_ITEM.get());
 
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            com.cinematv.client.cinema.CinemaClient.tick();
             BrowserManager.get().tick();
             BroadcastManager.get().tick();
             com.cinematv.client.audio.AudioPlanner.tick();
@@ -49,6 +51,7 @@ public final class ClientSetup implements net.fabricmc.api.ClientModInitializer 
             com.cinematv.item.MicrophoneItem.CROWD.clear();
             mc.execute(BrowserManager.get()::closeAll); // GL : doit tourner sur le fil de rendu
             BroadcastManager.get().clear();
+            com.cinematv.client.cinema.CinemaClient.clear();
         });
     }
 

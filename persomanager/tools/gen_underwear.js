@@ -51,22 +51,23 @@ function skin(type, color, pattern) {
     const band = (x, y, lx, r, rr) => set(x, y, rr === 0 ? dark : base);
     switch (type) {
         case 'slip': case 'culotte':
-            body(8, 11, (x, y, lx, r, w) => {
-                if (w === 4 && r > 9) return; // échancrure sur les côtés
-                if (r === 8) set(x, y, type === 'slip' ? dark : light); else fill(x, y, lx, r);
-            });
+            // taille basse : 2 pixels de tronc, puis le haut des cuisses ; échancrure devant et sur les côtés
+            body(10, 11, (x, y, lx, r) => { if (r === 10) set(x, y, type === 'slip' ? dark : light); else fill(x, y, lx, r); });
+            for (const [x0, y0, inner] of [[4, 20, 1], [20, 52, -1]]) for (let r = 0; r <= 1; r++) for (let x = 0; x < 4; x++) {
+                const out = inner > 0 ? x : 3 - x; // distance au bord extérieur
+                if (out >= r * 2 + 1) fill(x0 + x, y0 + r, x, r);
+            }
             // haut des cuisses, derrière et dehors : la pièce couvre aussi les fessiers quand ils prennent du volume
             for (const [x0, y0] of [[12, 20], [28, 52]]) for (let r = 0; r <= 1; r++) for (let x = 0; x < 4; x++) fill(x0 + x, y0 + r, x, r);
             for (const x0 of [0, 26]) for (let x = 0; x < 2; x++) fill(x0 + x, x0 ? 52 : 20, x, 0);
-            for (const x0 of [16, 30]) for (let r = 10; r <= 11; r++) for (let x = 0; x < 2; x++) fill(x0 + x, 20 + r, x, r);
             break;
         case 'shorty':
-            body(8, 11, (x, y, lx, r) => r === 8 ? set(x, y, light) : fill(x, y, lx, r));
+            body(10, 11, (x, y, lx, r) => r === 10 ? set(x, y, light) : fill(x, y, lx, r));
             legs(0, 1, fill);
             break;
         case 'boxer': case 'calecon': {
             const n = type === 'boxer' ? 3 : 5;
-            body(8, 11, (x, y, lx, r) => r === 8 ? set(x, y, dark) : fill(x, y, lx, r));
+            body(10, 11, (x, y, lx, r) => r === 10 ? set(x, y, dark) : fill(x, y, lx, r));
             legs(0, n, (x, y, lx, r) => r === n ? set(x, y, dark) : fill(x, y, lx, r));
             break;
         }

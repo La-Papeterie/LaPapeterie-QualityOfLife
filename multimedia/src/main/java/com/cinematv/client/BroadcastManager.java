@@ -91,13 +91,16 @@ public final class BroadcastManager {
             if (!shown && BrowserManager.resolve(me.getKey()) instanceof com.cinematv.block.ClubDeviceBlockEntity.DeckHost d) {
                 shown = d.booth().screenDeck == d.index; // platine A/B envoyée sur les Screens
             }
-            if (shown) capture(me.getKey(), me.getValue());
+            if (shown && BrowserManager.relayed(me.getKey())) capture(me.getKey(), me.getValue());
         }
     }
 
     private void capture(BrowserManager.Key key, BrowserManager.Entry e) {
         int tex = e.browser.getRenderer().getTextureID();
-        int w = e.resW, h = e.resH;
+        // Lecture d'une version déjà réduite de l'image : relire la pleine taille figeait le jeu à chaque envoi
+        int level = 0, fw = e.browser.getRenderer().width(), fh = e.browser.getRenderer().height();
+        while (fw >> level > 1300) level++;
+        int w = Math.max(1, fw >> level), h = Math.max(1, fh >> level);
         if (tex <= 0 || w <= 0 || h <= 0) return;
         int need = w * h * 4;
         if (readback == null || readbackCap < need) {
@@ -108,7 +111,7 @@ public final class BroadcastManager {
         readback.clear();
         int prev = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
         GL11.glBindTexture(GL11.GL_TEXTURE_2D, tex);
-        GL11.glGetTexImage(GL11.GL_TEXTURE_2D, 0, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, readback);
+        GL11.glGetTexImage(GL11.GL_TEXTURE_2D, level, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, readback);
         GL11.glBindTexture(GL11.GL_TEXTURE_2D, prev);
         // Copie brute (rapide) sur le fil de rendu ; la réduction et la compression se font en arrière-plan
         byte[] raw = pool.poll();

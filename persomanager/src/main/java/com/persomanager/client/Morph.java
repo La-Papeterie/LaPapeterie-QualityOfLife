@@ -78,12 +78,11 @@ public final class Morph {
 
     private static BodyShape shapeOf(LivingEntity e) {
         CharacterData d = CharacterStore.of(e);
-        if (d == null) return null;
+        if (d == null) return e instanceof Player ? PLAIN : null; // un joueur sans personnage a quand même des coudes et des genoux
         BodyShape s = muscles(e.getUUID(), d);
         boolean upper = special(e.getItemBySlot(EquipmentSlot.CHEST)), lower = special(e.getItemBySlot(EquipmentSlot.LEGS));
         if (upper || lower) s = s.reduced(upper, lower);
-        for (int z = BodyShape.BODY; z <= BodyShape.LEFT_LEG; z++) if (!s.flat(z)) return s;
-        return null;
+        return s;
     }
 
     /** Forme d'un personnage ; les PNJ n'ont pas de musculature, seulement leur poitrine. */
@@ -145,7 +144,9 @@ public final class Morph {
         for (ModelPart.Cube c : cubes) {
             BodyMesh m = MESHES.get(new Key(c, key, far));
             if (m == null) MESHES.put(new Key(c, key, far), m = mesh(c, zone, s, null));
-            emit(ps.last(), vc, m, Bend.apply(c, m), light, overlay, r, g, b, a);
+            float emote = Bend.hinge(c); // emote en cours : c'est elle qui plie, avec notre arrondi et notre biceps
+            float[] bent = !Float.isNaN(emote) && zone > BodyShape.BODY ? Joints.fold(m, zone, emote, s) : Bend.apply(c, m);
+            emit(ps.last(), vc, m, bent != null ? bent : Joints.fold(m, zone, ((MorphPart) (Object) part).persomanager$bend(), s), light, overlay, r, g, b, a);
         }
         for (ModelPart child : children) child.render(ps, vc, light, overlay, r, g, b, a);
         ps.popPose();
@@ -168,7 +169,7 @@ public final class Morph {
                 Matrix4f rot = new Matrix4f().rotationZYX(box.zRot, box.yRot, box.xRot);
                 MESHES.put(new Key(c, key, far), m = mesh(c, zone, s, rot));
             }
-            emit(ps.last(), vc, m, skirt ? Skirt.follow(m, legs, angles) : null, light, overlay, r, g, b, 1f);
+            emit(ps.last(), vc, m, skirt ? Skirt.follow(m, legs, angles) : Joints.fold(m, zone, ((MorphPart) (Object) support).persomanager$bend(), s), light, overlay, r, g, b, 1f);
         }
         return true;
     }

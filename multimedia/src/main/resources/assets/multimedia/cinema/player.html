@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}html,body{height:100%;background:#000;overflow:hidden;color:#f6efe8;font-family:"Segoe UI",Arial,sans-serif}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;visibility:hidden}.cover video{object-fit:cover}video.on{visibility:visible}
+section{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6vh 8vw}section.on{display:flex}
+#slate{background:radial-gradient(ellipse at 50% 120%,#5a2a1c,#1b1210 60%,#0c0808)}
+.room{position:absolute;top:7vh;font-size:3.2vh;letter-spacing:.3em;text-transform:uppercase;color:#f2b33d}
+h1{font-size:11vh;line-height:1.05;font-weight:700;max-width:84vw}.k{font-size:3.4vh;color:#cbb9ab;margin-bottom:2vh}.c{font-size:8vh;font-weight:300;color:#f2b33d;margin-top:4vh;font-variant-numeric:tabular-nums}
+.m{position:absolute;bottom:7vh;font-size:3.4vh;color:#cbb9ab}.bar{width:50vw;height:.8vh;background:#3a302c;border-radius:1vh;margin-top:4vh;overflow:hidden}.bar i{display:block;height:100%;background:#f2b33d}
+#test{padding:0;flex-direction:row}#test div{flex:1;height:100%}#test p{position:absolute;background:#000;padding:2vh 5vh;font-size:5vh}#test b{position:absolute;inset:2vh;border:.4vh solid #fff}
+</style></head><body><video playsinline></video><video playsinline></video>
+<section id="slate"><div class="room"></div><div class="k"></div><h1></h1><div class="c"></div><div class="m"></div></section>
+<section id="load"><div class="k">Chargement du film</div><h1></h1><div class="bar"><i></i></div></section><section id="test"><b></b><p></p></section>
+<script>
+const $=(q,r=document)=>r.querySelector(q),V=[...document.querySelectorAll('video')];let S=null,seekAt=0,bias=.15;
+for(const c of ['#fff','#ff0','#0ff','#0f0','#f0f','#f00','#00f','#000']){const d=document.createElement('div');d.style.background=c;$('#test').prepend(d)}
+V.forEach(v=>v.onerror=()=>{if(v.dataset.f&&window.__mmMsg)__mmMsg('error|'+v.dataset.f)});
+window.cine=s=>{S=s;document.body.className=s.cover?'cover':'';step()};
+const show=id=>document.querySelectorAll('section').forEach(e=>e.classList.toggle('on',e.id===id));
+function use(i){const it=S.items[i];if(!it||!it.u)return null;let v=V.find(x=>x.dataset.f===it.f);if(!v){v=V.find(x=>!x.classList.contains('on'))||V[0];v.dataset.f=it.f;v.preload='auto';v.src=it.u}return v}
+function off(){V.forEach(v=>{v.classList.remove('on');if(!v.paused)v.pause()})}
+function step(){if(!S)return;const n=S.items.length,now=Date.now();
+ if(!n){off();if(S.test){show('test');$('#test p').textContent=S.room;return}return slate(now)}
+ const pos=S.paused>=0?S.paused:S.t0?now-S.t0:-1;if(pos<0){off();use(0);if(!S.t0&&S.paused<0){load(0);return}show('');return}
+ let i=0,t=0;while(i<n-1&&pos>=t+S.items[i].d+S.gap){t+=S.items[i].d+S.gap;i++}const it=S.items[i],at=(pos-t)/1000;
+ if(at*1000>it.d){off();show('');use(i+1);return}const v=use(i);if(!v){off();load(i);return}
+ show('');V.forEach(x=>{if(x!==v){x.classList.remove('on');if(!x.paused)x.pause()}});v.classList.add('on');if(i+1<n&&S.items[i+1].f!==it.f)use(i+1);
+ if(v.readyState<1)return;
+ if(S.paused>=0){if(!v.paused)v.pause();if(Math.abs(v.currentTime-at)>.05&&!v.seeking)v.currentTime=at;return}
+ if(v.paused&&!v.ended)v.play().catch(()=>{});if(v.seeking)return;const d=v.currentTime-at;
+ // Gros écart : saut, avec l'avance mesurée au saut d'avant ; petit écart : vitesse à peine changée
+ if(Math.abs(d)>.6){if(now-seekAt>3000){if(seekAt&&now-seekAt<8000)bias=Math.max(0,Math.min(2,bias-d));seekAt=now;v.playbackRate=1;v.currentTime=Math.min(it.d/1000,at+bias)}}
+ else v.playbackRate=Math.abs(d)<.015?1:1-Math.max(-.06,Math.min(.06,d*.5))}
+function load(i){show('load');$('#load h1').textContent=S.items[i].n;$('#load i').style.width=S.items[i].p+'%';$('#load .k').textContent=S.items[i].p>=100?'La séance va commencer':'Chargement… '+S.items[i].p+' %'}
+function slate(now){show('slate');$('.room').textContent=S.room;$('.m').textContent=S.msg;const left=S.next?Math.max(0,S.next-now):0;
+ $('#slate .k').textContent=S.next?'Prochaine séance':'';$('#slate h1').textContent=S.next?S.nextTitle:'Bienvenue';let c='';
+ if(S.next){const s=Math.ceil(left/1000);c=s<3600?String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0'):new Date(S.next).toLocaleString('fr-FR',{weekday:'long',hour:'2-digit',minute:'2-digit'})}$('#slate .c').textContent=c}
+setInterval(step,200);
+</script></body></html>

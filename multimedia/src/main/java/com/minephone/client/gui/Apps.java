@@ -57,6 +57,8 @@ public final class Apps {
                 "Navigation", 54.7f, false, GpsApp::new);
         add("minetravail", "MineTravail", "Mairie", "Les offres d'emploi de la ville : postule, suis tes candidatures et ton poste.",
                 "Productivité", 18.4f, false, MineTravailApp::new);
+        add("minecine", "Mineciné", "Mineciné", "Les séances des cinémas de la ville : choisis ton film et tes places, et garde tes billets sur toi.",
+                "Vidéo", 31.5f, false, MineCineApp::new);
         add("boussole", "Boussole", "Apple", "Orientation et coordonnées.", "Utilitaires", 3.1f, false, CompassApp::new);
     }
 

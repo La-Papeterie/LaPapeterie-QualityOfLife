@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "multimedia:block/cinema_curtain"
+  },
+  "facing=east": {
+   "model": "multimedia:block/cinema_curtain",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "multimedia:block/cinema_curtain",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "multimedia:block/cinema_curtain",
+   "y": 270
+  }
+ }
+}

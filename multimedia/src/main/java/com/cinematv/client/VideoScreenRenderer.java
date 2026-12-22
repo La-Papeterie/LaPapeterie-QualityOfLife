@@ -26,6 +26,14 @@ public class VideoScreenRenderer implements BlockEntityRenderer<VideoScreenBlock
 
     public VideoScreenRenderer(BlockEntityRendererProvider.Context ctx) {}
 
+    /** Source affichée : la salle de cinéma liée, sinon la platine choisie de la table DJ. */
+    private static com.cinematv.block.BrowserHost source(VideoScreenBlockEntity be) {
+        if (be.booth != null && be.getLevel() != null && be.getLevel().getBlockEntity(be.booth) instanceof ClubDeviceBlockEntity pc && pc.cinema != null)
+            return pc.cinema.display() ? pc.cinemaHost : null;
+        ClubDeviceBlockEntity dj = booth(be);
+        return dj == null ? null : dj.decks[dj.screenDeck];
+    }
+
     /** Table source : celle choisie, sinon la plus proche (recherchée toutes les 2 s). */
     static ClubDeviceBlockEntity booth(VideoScreenBlockEntity be) {
         var level = be.getLevel();
@@ -62,8 +70,8 @@ public class VideoScreenRenderer implements BlockEntityRenderer<VideoScreenBlock
         Matrix4f m = pose.last().pose();
         Matrix3f n = pose.last().normal();
 
-        ClubDeviceBlockEntity dj = booth(be);
-        ResourceLocation tex = dj == null ? null : ScreenRenderer.texture(dj.decks[dj.screenDeck]);
+        com.cinematv.block.BrowserHost src = source(be);
+        ResourceLocation tex = src == null ? null : ScreenRenderer.texture(src);
         float front = -0.5f + 2 / 16f + 0.003f, back = -0.5f - 0.003f;
         float x0 = -w / 2, x1 = w / 2;
         VertexConsumer vc = buffers.getBuffer(RenderType.entitySolid(tex != null ? tex : OFF));

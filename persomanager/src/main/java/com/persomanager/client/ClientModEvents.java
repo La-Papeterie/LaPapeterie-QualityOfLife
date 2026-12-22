@@ -19,6 +19,7 @@ public final class ClientModEvents implements ClientModInitializer {
         var cap = net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.registerKeyBinding(new net.minecraft.client.KeyMapping("key.persomanager.cap", org.lwjgl.glfw.GLFW.GLFW_KEY_F8, "key.categories.persomanager"));
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (hood.consumeClick()) if (mc.player != null) ClientNet.toggleWorn(0);
+            Emotes.tick();
             while (cap.consumeClick()) if (mc.player != null) ClientNet.toggleWorn(1);
         });
         for (var en : com.persomanager.clothing.Clothes.TINT.entrySet()) { // déclinaisons de couleur : calque 1 de l'icône teint

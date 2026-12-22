@@ -1,5 +1,6 @@
 package com.minephone.skills.client;
 
+import com.persomanager.client.Joints;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -8,8 +9,8 @@ import net.minecraft.world.entity.LivingEntity;
 
 /**
  * Animations du personnage pendant le sport, pilotées par la phase du mouvement (clics) : entrée et sortie fondues,
- * courbes douces, rebond, respiration, tremblement dans l'effort. Le modèle n'a ni coudes ni genoux : un bras plié
- * est simulé en le raccourcissant (vu en perspective), une jambe levée pareil.
+ * courbes douces, rebond, respiration, tremblement dans l'effort. Les coudes et les genoux sont ceux de PersoManager
+ * ({@link com.persomanager.client.Joints}) : les mains restent sur la barre, les pieds sur le tapis.
  */
 public final class GymAnim {
     private GymAnim() {}
@@ -17,7 +18,7 @@ public final class GymAnim {
     private static final class Pose {
         float hx, hy, hz, bx, by, bz, rax, ray, raz, lax, lay, laz, rlx, rly, rlz, llx, lly, llz;
         float off, legOff, rArmZ, lArmZ;
-        float ras = 1, las = 1, rls = 1, lls = 1; // longueur apparente des bras / jambes
+        float re, le, rk, lk; // coudes (négatif = plié vers l'avant) et genoux (positif = talon vers l'arrière)
     }
 
     public static float ease(float t) {
@@ -94,7 +95,9 @@ public final class GymAnim {
         set(m.leftArm, p.lax, p.lay, p.laz, w);
         set(m.rightLeg, p.rlx, p.rly, p.rlz, w);
         set(m.leftLeg, p.llx, p.lly, p.llz, w);
-        float o = p.off * w;
+        float o = p.off * w, hip = 12 * Mth.sin(p.bx) * w; // buste penché : les hanches reculent avec lui
+        m.rightLeg.z += hip;
+        m.leftLeg.z += hip;
         m.head.y += o;
         m.body.y += o;
         m.rightArm.y += o;
@@ -103,11 +106,26 @@ public final class GymAnim {
         m.leftLeg.y += (o + p.legOff * w);
         m.rightArm.z += p.rArmZ * w;
         m.leftArm.z += p.lArmZ * w;
-        m.rightArm.yScale = Mth.lerp(w, 1, p.ras);
-        m.leftArm.yScale = Mth.lerp(w, 1, p.las);
-        m.rightLeg.yScale = Mth.lerp(w, 1, p.rls);
-        m.leftLeg.yScale = Mth.lerp(w, 1, p.lls);
+        bend(m.rightArm, p.re, w);
+        bend(m.leftArm, p.le, w);
+        bend(m.rightLeg, p.rk, w);
+        bend(m.leftLeg, p.lk, w);
         return true;
+    }
+
+    private static void bend(ModelPart part, float angle, float w) {
+        Joints.bend(part, Mth.lerp(w, Joints.bend(part), angle));
+    }
+
+    /**
+     * Bras dont la main est à {@code d} pixels de l'épaule, dans la direction {@code toward} (sens de xRot) : {épaule, coude}.
+     * Bras 4 pixels, avant-bras 6.
+     */
+    private static float[] grip(float d, float toward) {
+        d = Mth.clamp(d, 2.6f, 9.98f);
+        float shoulder = (float) Math.acos(Mth.clamp((16 + d * d - 36) / (8 * d), -1, 1));
+        float elbow = Mth.PI - (float) Math.acos(Mth.clamp((52 - d * d) / 48, -1, 1));
+        return new float[]{toward + shoulder, -elbow};
     }
 
     private static void set(ModelPart part, float x, float y, float z, float w) {
@@ -129,31 +147,32 @@ public final class GymAnim {
         g.strideT = t;
         g.stride += dt * cadence;
         float ph = g.stride, s = Mth.sin(ph), c = Mth.cos(ph);
-        float amp = 0.3f + 0.75f * speed;
-        // la jambe qui passe devant se plie (genou haut), celle de derrière reste tendue
-        p.rlx = s * amp;
-        p.llx = -s * amp;
-        p.rlx *= p.rlx < 0 ? 1.15f : 0.8f; // xRot négatif = jambe devant
-        p.llx *= p.llx < 0 ? 1.15f : 0.8f;
-        p.rls = 1 - Math.max(0, -p.rlx) * 0.28f * speed;
-        p.lls = 1 - Math.max(0, -p.llx) * 0.28f * speed;
-        // bras pliés : plus courts, portés vers l'avant, contre-temps des jambes
-        float arm = 0.25f + 0.85f * speed;
-        p.rax = -s * arm - 0.45f * speed;
-        p.lax = s * arm - 0.45f * speed;
-        p.ras = p.las = 1 - 0.3f * speed;
+        float move = Mth.clamp(cadence * 8, 0, 1), lift = (1.6f + 5f * speed) * move, stride = (4.4f + 3.8f * speed) * move;
+        float bounce = -Math.abs(c) * 1.2f * speed + 0.6f * move;
+        float[] foot = new float[2], leg = new float[2];
+        for (int i = 0; i < 2; i++) {
+            Joints.foot(ph + i * Mth.PI, stride, lift, foot);
+            Joints.reach(12 - foot[1] - bounce, foot[0] - 1.2f * speed - 12 * Mth.sin(0.08f + 0.14f * speed), leg);
+            if (i == 0) { p.rlx = leg[0]; p.rk = leg[1]; } else { p.llx = leg[0]; p.lk = leg[1]; }
+        }
+        // bras à angle droit, à contre-temps des jambes
+        float arm = 0.35f + 0.4f * speed;
+        p.rax = -c * arm - 0.1f * speed;
+        p.lax = c * arm - 0.1f * speed;
+        p.re = -(0.35f + 1.05f * speed + 0.2f * Math.max(0, c));
+        p.le = -(0.35f + 1.05f * speed + 0.2f * Math.max(0, -c));
         p.raz = 0.08f + 0.06f * speed;
         p.laz = -p.raz;
-        p.ray = 0.1f * speed;
-        p.lay = -0.1f * speed;
+        p.ray = -0.14f * speed;
+        p.lay = 0.14f * speed;
         // buste : penché, rotation avec les épaules, roulis du bassin
         p.bx = 0.08f + 0.14f * speed;
-        p.by = -s * 0.14f * speed;
-        p.bz = c * 0.03f * speed;
+        p.by = -c * 0.16f * speed;
+        p.bz = s * 0.03f * speed;
         p.hx = -0.08f - 0.06f * speed;
         p.hy = -p.by * 0.8f;
         p.hz = -p.bz;
-        p.off = -Math.abs(c) * (0.35f + 1.0f * speed) + 0.4f * speed;
+        p.off = bounce;
     }
 
     /**
@@ -163,39 +182,41 @@ public final class GymAnim {
      */
     private static void box(Pose p, float t, ClientSkills.Gym g, long now) {
         float hop = Mth.sin(t * 0.42f), sway = Mth.sin(t * 0.13f);
-        p.rax = p.lax = -1.95f;
-        p.ray = -0.45f;
-        p.lay = 0.45f;
-        p.raz = 0.1f;
-        p.laz = -0.1f;
-        p.ras = p.las = 0.62f; // bras pliés en garde
+        p.rax = p.lax = -0.85f;
+        p.ray = -0.42f;
+        p.lay = 0.42f;
+        p.raz = 0.12f;
+        p.laz = -0.12f;
+        p.re = p.le = -1.95f; // garde : poings au menton
         p.hx = 0.28f; // menton rentré
-        p.rlx = 0.28f + hop * 0.06f;
-        p.llx = -0.32f - hop * 0.06f;
+        p.rlx = 0.1f + hop * 0.05f; // jambes fléchies, ressort sur les genoux
+        p.llx = -0.52f - hop * 0.05f;
+        p.rk = 0.42f + hop * 0.1f;
+        p.lk = 0.4f + hop * 0.1f;
         p.rlz = 0.12f;
         p.llz = -0.12f;
         p.by = sway * 0.12f;
         p.bz = sway * 0.04f;
-        p.off = Math.abs(hop) * -0.6f + 0.3f;
+        p.off = Math.abs(hop) * -0.6f + 0.7f;
         p.legOff = Math.abs(hop) * 0.3f;
         float k = (now - g.punchAt) / 200f;
         if (k < 1.3f) {
             float strike = k < 0.35f ? ease(k / 0.35f) : 1 - ease((k - 0.35f) / 0.95f);
             float rot = (g.punchLeft ? 1 : -1) * 0.5f * strike;
             if (g.punchLeft) {
-                p.lax = Mth.lerp(strike, -1.95f, -1.62f);
-                p.lay = Mth.lerp(strike, 0.45f, 0.0f);
-                p.las = Mth.lerp(strike, 0.62f, 1.05f);
+                p.lax = Mth.lerp(strike, -0.85f, -1.6f);
+                p.lay = Mth.lerp(strike, 0.42f, 0.0f);
+                p.le = Mth.lerp(strike, -1.95f, -0.05f);
                 p.lArmZ = -2.8f * strike;
-                p.rax = -2.15f; // l'autre poing protège le visage
+                p.re = -2.1f; // l'autre poing protège le visage
                 p.llx -= 0.2f * strike;
                 p.rlx += 0.15f * strike;
             } else {
-                p.rax = Mth.lerp(strike, -1.95f, -1.62f);
-                p.ray = Mth.lerp(strike, -0.45f, 0.0f);
-                p.ras = Mth.lerp(strike, 0.62f, 1.05f);
+                p.rax = Mth.lerp(strike, -0.85f, -1.6f);
+                p.ray = Mth.lerp(strike, -0.42f, 0.0f);
+                p.re = Mth.lerp(strike, -1.95f, -0.05f);
                 p.rArmZ = -2.8f * strike;
-                p.lax = -2.15f;
+                p.le = -2.1f;
                 p.rlx += 0.3f * strike; // pivot du pied arrière
                 p.llx -= 0.1f * strike;
             }
@@ -213,16 +234,18 @@ public final class GymAnim {
     private static void pullup(Pose p, float t, ClientSkills.Gym g) {
         float up = phase(g), u = ease(up), ef = effort(g);
         float shake = Mth.sin(t * 2.7f) * 0.025f * ef;
-        p.rax = p.lax = Mth.lerp(u, -3.1f, -2.95f) + shake;
-        p.raz = Mth.lerp(u, 0.0f, -1.05f); // bras levé : zRot négatif = coude vers l'extérieur
-        p.laz = -p.raz;
-        p.ras = p.las = Mth.lerp(u, 1f, 0.5f);
-        p.off = -8.5f * u;
+        float[] arm = grip(10 - 6.6f * u, -Mth.PI); // la main reste sur la barre au-dessus de l'épaule, le coude avance
+        p.rax = p.lax = arm[0] + shake;
+        p.re = p.le = arm[1];
+        p.raz = -0.1f; // bras levé : zRot négatif = vers l'extérieur
+        p.laz = 0.1f;
+        p.off = -6.6f * u;
         float swing = Mth.sin(t * 0.11f) * (1 - u * 0.6f);
         p.bx = Mth.lerp(u, 0.04f, -0.12f) + swing * 0.05f;
-        p.rlx = 0.5f + 0.25f * u + swing * 0.12f;
-        p.llx = 0.62f + 0.25f * u + swing * 0.12f;
-        p.rls = p.lls = 0.85f - 0.1f * u; // genoux pliés
+        p.rlx = 0.12f - 0.2f * u + swing * 0.1f;
+        p.llx = 0.2f - 0.2f * u + swing * 0.1f;
+        p.rk = 0.95f + 0.4f * u; // genoux pliés
+        p.lk = 1.1f + 0.4f * u;
         p.rlz = 0.06f;
         p.llz = 0.1f; // jambes croisées
         p.hx = Mth.lerp(u, 0.3f, -0.45f) - shake;
@@ -240,28 +263,30 @@ public final class GymAnim {
         float ef = ending || s < 1 ? 0 : effort(g);
         float shake = Mth.sin(t * 2.9f) * 0.03f * ef;
         float bend = (1 - ext) * reach;
-        p.rax = p.lax = Mth.lerp(reach, 0.15f, -Mth.HALF_PI) + shake;
-        p.ray = 0.22f + 0.5f * bend; // prise large, coudes qui s'ouvrent en bas
-        p.lay = -p.ray;
-        p.ras = p.las = Mth.lerp(bend, 1f, 0.42f);
-        p.rArmZ = p.lArmZ = 1.6f * bend;
+        float[] arm = grip(10 - 7.4f * bend, -Mth.HALF_PI); // la barre descend à la poitrine, à la verticale de l'épaule
+        p.rax = p.lax = Mth.lerp(reach, 0.15f, arm[0]) + shake;
+        p.re = p.le = arm[1] * reach;
+        p.ray = 0.16f; // prise large
+        p.lay = -0.16f;
+        p.raz = 0.95f * bend; // coudes qui s'ouvrent en bas
+        p.laz = -0.95f * bend;
         // jambes : vers le sol, écartées de chaque côté du banc
-        p.rlx = p.llx = 1.25f;
+        p.rlx = p.llx = 0.72f;
         p.rly = -0.5f;
         p.lly = 0.5f;
-        p.rls = p.lls = 0.95f;
+        p.rk = p.lk = 0.75f;
         p.hx = -0.15f - 0.25f * ef - 0.1f * (1 - ext);
         p.bx = shake * 0.3f;
     }
 
-    /** Haltères : flexions alternées, l'avant-bras remonte (bras raccourci), descente lente, buste qui compense. */
+    /** Haltères : flexions alternées, l'avant-bras remonte et le biceps se contracte, descente lente, buste qui compense. */
     private static void curl(Pose p, float t) {
         float c = (t % 36) / 36f;
         float r = c < 0.5f ? 0.5f - 0.5f * Mth.cos(c * 2 * Mth.TWO_PI) : 0, l = c >= 0.5f ? 0.5f - 0.5f * Mth.cos((c - 0.5f) * 2 * Mth.TWO_PI) : 0;
-        p.rax = -0.1f - r * 1.35f;
-        p.lax = -0.1f - l * 1.35f;
-        p.ras = 1 - 0.45f * r;
-        p.las = 1 - 0.45f * l;
+        p.rax = -0.06f - r * 0.3f;
+        p.lax = -0.06f - l * 0.3f;
+        p.re = -0.15f - r * 2.05f;
+        p.le = -0.15f - l * 2.05f;
         p.raz = 0.06f;
         p.laz = -0.06f;
         p.bx = -0.04f * (r + l);

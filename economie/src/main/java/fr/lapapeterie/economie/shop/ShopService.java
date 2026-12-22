@@ -206,6 +206,7 @@ public final class ShopService {
         data.putString("owner", caisse.getOwnerName());
         data.putBoolean("isOwner", player.getUUID().equals(caisse.getOwner()));
         data.putBoolean("club", caisse.isClub());
+        data.putBoolean("cinema", caisse.isCinema());
         data.putBoolean("clubMod", net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("cinematv"));
         data.putString("account", caisse.getBusinessName().isEmpty() ? "Compte de " + caisse.getOwnerName() : caisse.getBusinessName());
         data.putString("status", caisse.getStatus().name());
@@ -360,7 +361,7 @@ public final class ShopService {
                 }
             }
             case CLUB -> {
-                if (owner) shop.setClub(!shop.isClub());
+                if (owner) shop.nextMode();
             }
             case RENAME -> {
                 if (owner) {

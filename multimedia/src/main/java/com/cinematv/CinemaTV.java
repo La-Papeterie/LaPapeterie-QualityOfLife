@@ -151,12 +151,13 @@ public class CinemaTV implements net.fabricmc.api.ModInitializer {
                             .mapColor(MapColor.WOOD)
                             .strength(0.8f)
                             .sound(switch (kind) {
-                                case BAR_STOOL, POLE, SINK -> SoundType.METAL;
-                                case VIP_SOFA, VIP_SOFA_END, CINEMA_SEAT -> SoundType.WOOL;
+                                case BAR_STOOL, POLE, SINK, ROPE_POST, EXIT_SIGN -> SoundType.METAL;
+                                case VIP_SOFA, VIP_SOFA_END, CINEMA_SEAT, ACOUSTIC_PANEL -> SoundType.WOOL;
                                 case WOOD_SLATS, WOOD_SLATS_DARK, VIP_TABLE, WINE_RACK -> SoundType.WOOD;
                                 case URINAL, TOILET -> SoundType.STONE;
                                 default -> SoundType.GLASS;
                             })
+                            .lightLevel(st -> kind == DecorBlock.Kind.EXIT_SIGN ? 4 : 0)
                             .noOcclusion()));
             DECOR_ITEMS.put(kind, ITEMS.register(kind.id, () -> new BlockItem(block.get(), new Item.Properties())));
         }
@@ -167,6 +168,52 @@ public class CinemaTV implements net.fabricmc.api.ModInitializer {
             () -> BlockEntityType.Builder.of(ClubDeviceBlockEntity::new,
                     java.util.stream.Stream.concat(CLUB_BLOCKS.values().stream(), BAR_VARIANT_BLOCKS.stream())
                             .map(RegistryObject::get).toArray(Block[]::new)).build(null));
+
+    /** Équipements de salle de cinéma pilotés par l'ordinateur (lumières à fondu, projecteur, rideau). */
+    public static final Map<com.cinematv.block.CinemaDeviceBlock.Kind, RegistryObject<Block>> CINEMA_BLOCKS = new EnumMap<>(com.cinematv.block.CinemaDeviceBlock.Kind.class);
+    public static final java.util.List<RegistryObject<Item>> CINEMA_ITEMS = new java.util.ArrayList<>();
+
+    static {
+        for (com.cinematv.block.CinemaDeviceBlock.Kind kind : com.cinematv.block.CinemaDeviceBlock.Kind.values()) {
+            RegistryObject<Block> block = BLOCKS.register(kind.id, () -> {
+                var props = BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1f).sound(SoundType.METAL).noOcclusion()
+                        .lightLevel(st -> Math.round(st.getValue(com.cinematv.block.CinemaDeviceBlock.LEVEL) * kind.glow / 15f));
+                return new com.cinematv.block.CinemaDeviceBlock(kind, kind == com.cinematv.block.CinemaDeviceBlock.Kind.PROJECTOR ? props : props.noCollission());
+            });
+            CINEMA_BLOCKS.put(kind, block);
+            CINEMA_ITEMS.add(ITEMS.register(kind.id, () -> new BlockItem(block.get(), new Item.Properties())));
+        }
+        RegistryObject<Block> carpet = BLOCKS.register("cinema_carpet", () -> new Block(
+                BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(0.8f).sound(SoundType.WOOL)));
+        CINEMA_ITEMS.add(ITEMS.register("cinema_carpet", () -> new BlockItem(carpet.get(), new Item.Properties())));
+    }
+
+    /** Machine à pop-corn et distributeur de snacks. */
+    public static final RegistryObject<Block> POPCORN_MACHINE = snackMachine("popcorn_machine", true), SNACK_MACHINE = snackMachine("snack_machine", false);
+    @SuppressWarnings("DataFlowIssue")
+    public static final RegistryObject<BlockEntityType<com.cinematv.block.SnackMachineBlockEntity>> SNACK_MACHINE_BE = BLOCK_ENTITIES.register("snack_machine",
+            () -> BlockEntityType.Builder.of(com.cinematv.block.SnackMachineBlockEntity::new, POPCORN_MACHINE.get(), SNACK_MACHINE.get()).build(null));
+    public static final Map<com.cinematv.cinema.Snack, RegistryObject<Item>> SNACKS = new EnumMap<>(com.cinematv.cinema.Snack.class);
+
+    static {
+        for (com.cinematv.cinema.Snack s : com.cinematv.cinema.Snack.ALL) {
+            RegistryObject<Item> it = ITEMS.register(s.id, () -> new com.cinematv.item.SnackItem(s));
+            SNACKS.put(s, it);
+            CINEMA_ITEMS.add(it);
+        }
+    }
+
+    private static RegistryObject<Block> snackMachine(String id, boolean popcorn) {
+        RegistryObject<Block> b = BLOCKS.register(id, () -> new com.cinematv.block.SnackMachineBlock(popcorn, BlockBehaviour.Properties.of()
+                .mapColor(MapColor.METAL).strength(3f).sound(SoundType.METAL).noOcclusion().lightLevel(s -> 9)));
+        CINEMA_ITEMS.add(ITEMS.register(id, () -> new BlockItem(b.get(), new Item.Properties())));
+        return b;
+    }
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final RegistryObject<BlockEntityType<com.cinematv.block.CinemaDeviceBlockEntity>> CINEMA_BE = BLOCK_ENTITIES.register("cinema_device",
+            () -> BlockEntityType.Builder.of(com.cinematv.block.CinemaDeviceBlockEntity::new,
+                    CINEMA_BLOCKS.values().stream().map(RegistryObject::get).toArray(Block[]::new)).build(null));
 
     public static final DeferredRegister<net.minecraft.world.entity.EntityType<?>> ENTITIES =
             DeferredRegister.create(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE, MODID);
@@ -288,6 +335,7 @@ public class CinemaTV implements net.fabricmc.api.ModInitializer {
                 out.accept(POLISHED_CONCRETE_SLAB_ITEM.get());
                 out.accept(STAGE_LIGHT_ITEM.get());
                 CLUB_ITEMS.values().forEach(i -> out.accept(i.get()));
+                CINEMA_ITEMS.forEach(i -> out.accept(i.get()));
                 BAR_VARIANT_ITEMS.forEach(i -> out.accept(i.get()));
                 DECOR_ITEMS.values().forEach(i -> out.accept(i.get()));
                 out.accept(GLASS_ITEM.get());
@@ -311,6 +359,9 @@ public class CinemaTV implements net.fabricmc.api.ModInitializer {
             com.cinematv.compat.MicRouter.tick(server);
             com.cinematv.shop.Subscriptions.tick(server);
         });
+
+        net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((h, server) ->
+                com.cinematv.cinema.CinemaServer.forget(h.player.getUUID()));
 
         ClientConfig.SPEC.load("cinematv-client.properties");
         DrunkConfig.SPEC.load("cinematv-common.properties");

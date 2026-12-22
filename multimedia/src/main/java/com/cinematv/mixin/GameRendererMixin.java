@@ -28,6 +28,7 @@ public abstract class GameRendererMixin {
     @Inject(method = "render", at = @At("HEAD"))
     private void cinematv_renderTick(float partialTick, long nanos, boolean renderLevel, CallbackInfo ci) {
         // La capture d'image de diffusion doit se faire sur le fil de rendu (contexte OpenGL).
+        com.minephone.client.web.WebBrowser.renderTick();
         com.cinematv.client.BroadcastManager.get().captureTick();
     }
 

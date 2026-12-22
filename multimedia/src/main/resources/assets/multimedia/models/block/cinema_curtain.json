@@ -1,0 +1,147 @@
+{
+ "parent": "minecraft:block/block",
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "cinema_black": "multimedia:block/cinema_black",
+  "cinema_brass": "multimedia:block/cinema_brass",
+  "particle": "multimedia:block/cinema_black"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    6
+   ],
+   "to": [
+    16,
+    1.6,
+    10
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      1.6
+     ],
+     "texture": "#cinema_black"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      1.6
+     ],
+     "texture": "#cinema_black"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      4,
+      1.6
+     ],
+     "texture": "#cinema_black"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      4,
+      1.6
+     ],
+     "texture": "#cinema_black"
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      16,
+      4
+     ],
+     "texture": "#cinema_black"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      16,
+      4
+     ],
+     "texture": "#cinema_black"
+    }
+   }
+  },
+  {
+   "from": [
+    5,
+    1.6,
+    6.6
+   ],
+   "to": [
+    11,
+    2,
+    9.4
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      6,
+      0.4
+     ],
+     "texture": "#cinema_brass"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      6,
+      0.4
+     ],
+     "texture": "#cinema_brass"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      2.8,
+      0.4
+     ],
+     "texture": "#cinema_brass"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      2.8,
+      0.4
+     ],
+     "texture": "#cinema_brass"
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      6,
+      2.8
+     ],
+     "texture": "#cinema_brass"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      6,
+      2.8
+     ],
+     "texture": "#cinema_brass"
+    }
+   }
+  }
+ ]
+}

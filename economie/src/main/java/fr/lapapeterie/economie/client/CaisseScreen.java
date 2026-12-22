@@ -102,11 +102,11 @@ public class CaisseScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal(candidate.isEmpty() ? "Embaucher (approchez la personne)" : "Embaucher " + candidate),
                 b -> send(ShopActionPacket.Action.ADD_STAFF, "", 0)).bounds(left + 12, top + 90, WIDTH - 24, 20).build());
         if (data.getBoolean("clubMod")) {
-            // Option « boîte de nuit » : la caisse devient la carte du bar (prix des verres et bouteilles)
-            boolean club = data.getBoolean("club");
-            addRenderableWidget(Button.builder(Component.literal("Boîte de nuit : " + (club ? "§aOui" : "Non")),
+            // Boîte de nuit : la caisse devient la carte du bar ; cinéma : elle vend les places et les snacks
+            boolean club = data.getBoolean("club"), cinema = data.getBoolean("cinema");
+            addRenderableWidget(Button.builder(Component.literal("Type : " + (club ? "§dBoîte de nuit" : cinema ? "§6Cinéma" : "Magasin")),
                     b -> send(ShopActionPacket.Action.CLUB, "", 0)).bounds(left + 12, top + HEIGHT - 26, 150, 18).build());
-            if (club) addRenderableWidget(Button.builder(Component.literal("Prix du bar…"), b -> {
+            if (club || cinema) addRenderableWidget(Button.builder(Component.literal(club ? "Prix du bar…" : "Prix des snacks…"), b -> {
                 try {
                     Class.forName("com.cinematv.client.ClientHooks").getMethod("openClubPrices", BlockPos.class).invoke(null, pos);
                 } catch (Exception ignored) {

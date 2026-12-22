@@ -20,6 +20,18 @@ import java.util.UUID;
 public abstract class ShopBlockEntity extends BlockEntity {
     public UUID owner;
     public String ownerName = "", company = "";
+    /** Entreprise MineBusiness qui touche les ventes ("" : le compte du gérant). */
+    public String bizId = "";
+
+    /** Choix de l'entreprise : seulement une dont le joueur fait partie. */
+    public void setBiz(net.minecraft.server.level.ServerPlayer p, String id) {
+        if (id.equals(bizId)) return;
+        var b = com.minephone.api.BusinessApi.businessesOf(p.server, p.getUUID()).stream().filter(x -> x.id().equals(id)).findFirst().orElse(null);
+        if (!id.isEmpty() && b == null) return;
+        bizId = id;
+        if (b != null) company = clip(b.name(), 32);
+        sync();
+    }
 
     protected ShopBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -74,6 +86,7 @@ public abstract class ShopBlockEntity extends BlockEntity {
         super.saveAdditional(tag);
         if (owner != null) tag.putUUID("Owner", owner);
         tag.putString("OwnerName", ownerName);
+        if (!bizId.isEmpty()) tag.putString("Biz", bizId);
         tag.merge(settings());
     }
 
@@ -82,6 +95,7 @@ public abstract class ShopBlockEntity extends BlockEntity {
         super.load(tag);
         owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
         ownerName = tag.getString("OwnerName");
+        bizId = tag.getString("Biz");
         company = tag.getString("Company");
         readSettings(tag);
     }

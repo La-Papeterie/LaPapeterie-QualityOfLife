@@ -1,5 +1,6 @@
 package com.persomanager.wardrobe;
 
+import com.persomanager.CharacterData;
 import com.persomanager.CharacterStore;
 import com.persomanager.Network;
 import com.persomanager.clothing.Clothes;
@@ -70,7 +71,8 @@ public final class Wardrobe {
 
     /** Un personnage créé porte toujours des sous-vêtements (le haut pour un perso féminin) ; le reste se met par-dessus. */
     public static void dress(ServerPlayer p) {
-        if (!CharacterStore.get(p).created) return;
+        CharacterData c = CharacterStore.get(p);
+        if (!c.created || c.bare) return;
         String[] tops = Layers.of(Clothes.worn(p, ClothingSlot.TOP));
         String[] def = Layers.defaultUnder(CharacterStore.get(p).sex);
         boolean change = false;
@@ -79,6 +81,32 @@ public final class Wardrobe {
         if (!change) return;
         for (String id : tops) if (!id.isEmpty()) give(p, id);
         Layers.equip(p, tops);
+    }
+
+    /** Il faut un personnage majeur (date de naissance de l'état civil) pour rester sans sous-vêtements. */
+    public static boolean adult(ServerPlayer p) {
+        String b = CharacterStore.get(p).birth;
+        if (b.isEmpty()) return false;
+        var now = fr.lapapeterie.temps.WorldCalendar.today(p.level());
+        int age = now.year() - Integer.parseInt(b.substring(6)), month = now.month() - Integer.parseInt(b.substring(3, 5));
+        return age > 18 || age == 18 && (month > 0 || month == 0 && now.day() >= Integer.parseInt(b.substring(0, 2)));
+    }
+
+    /** Note si le joueur a choisi de rester sans sous-vêtements ; sinon {@link #dress} les lui remettrait. */
+    private static void noteBare(ServerPlayer p) {
+        CharacterData c = CharacterStore.get(p);
+        String[] tops = Layers.of(Clothes.worn(p, ClothingSlot.TOP));
+        boolean bare = tops[Layers.UNDER_BOTTOM].isEmpty() || c.female() && tops[Layers.UNDER_TOP].isEmpty();
+        if (!c.created || bare == c.bare) return;
+        c.bare = bare;
+        CharacterStore.save(p, c);
+        Network.syncAround(p);
+    }
+
+    private static boolean refused(ServerPlayer p) {
+        if (adult(p)) return false;
+        p.displayClientMessage(Component.translatable("msg.persomanager.not_adult").withStyle(ChatFormatting.RED), true);
+        return true;
     }
 
     /** Changement de sexe : ce qui est porté et réservé à l'autre sexe est remplacé ; l'original reste dans la collection. */
@@ -162,7 +190,10 @@ public final class Wardrobe {
         if (p.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) > 64 || !p.level().isLoaded(pos)) return;
         if (!(p.level().getBlockState(pos).getBlock() instanceof ClothesBlock block)) return;
         String type = a.getString("type"), id = a.getString("id");
-        if (block.slot == null) wardrobe(p, type, id, a);
+        if (block.slot == null) {
+            wardrobe(p, type, id, a);
+            noteBare(p);
+        }
         else dressing(p, block.slot, pos, type, id, a);
         dress(p);
         send(p, pos, false);
@@ -177,15 +208,20 @@ public final class Wardrobe {
             case "off" -> {
                 ClothingSlot s = slot(a.getString("slot"));
                 if (s == ClothingSlot.TOP) {
-                    // on retire le haut, le pull ou la veste ; le sous-vêtement du haut seulement pour un perso non féminin ; jamais le bas
                     int layer = a.getInt("layer");
                     String[] tops = Layers.of(Clothes.worn(p, s));
-                    if (layer >= 0 && layer < Layers.UNDER_BOTTOM && (layer != Layers.UNDER_TOP || !CharacterStore.get(p).female())) {
+                    boolean needed = layer == Layers.UNDER_BOTTOM || layer == Layers.UNDER_TOP && CharacterStore.get(p).female();
+                    if (layer >= 0 && layer < Layers.COUNT && !(needed && refused(p))) {
                         tops[layer] = "";
                         Layers.equip(p, tops);
                         sound(p, 0.8f);
                     }
                 } else if (s != null) { Clothes.equip(p, s, ItemStack.EMPTY); sound(p, 0.8f); }
+            }
+            case "strip" -> { // tout enlever
+                if (refused(p)) return;
+                for (ClothingSlot s : ClothingSlot.values()) Clothes.equip(p, s, ItemStack.EMPTY);
+                sound(p, 0.8f);
             }
             case "hood" -> ClothingItem.toggle(p, ClothingSlot.TOP, "Capuche");
             case "visor" -> ClothingItem.toggle(p, ClothingSlot.HEAD, "Envers");
@@ -243,7 +279,7 @@ public final class Wardrobe {
             String id = o.getString(key);
             if (own.contains(id)) tops[Layers.slot(id)] = id;
         }
-        if (tops[Layers.UNDER_BOTTOM].isEmpty()) tops[Layers.UNDER_BOTTOM] = now[Layers.UNDER_BOTTOM];
+        if (tops[Layers.UNDER_BOTTOM].isEmpty()) tops[Layers.UNDER_BOTTOM] = now[Layers.UNDER_BOTTOM].isEmpty() ? Layers.defaultUnder(CharacterStore.get(p).sex)[1] : now[Layers.UNDER_BOTTOM];
         if (!o.contains("TOP") && now[0].length() > 0 && tops[0].isEmpty()) tops[0] = now[0];
         Layers.equip(p, tops);
     }

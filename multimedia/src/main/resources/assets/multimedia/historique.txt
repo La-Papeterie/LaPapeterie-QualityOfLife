@@ -1,3 +1,8 @@
+# 1.4.0
+- Nouvelle appli Mineciné : choisis un cinéma, une séance et tes places, paie, et garde tes billets sur toi.
+- MineBusiness : une entreprise a maintenant un type (Cinéma, Boîte de nuit ou Autre), qui ouvre le logiciel de gestion. Pour une entreprise déjà créée, choisis-le une fois dans l'appli. L'onglet Ventes montre toutes les ventes.
+- Télés et écrans : image plus nette et plus fluide, et chacun lit la vidéo chez lui.
+- FaceTime : image plus nette et plus fluide. Tu peux fermer l'écran du téléphone et le garder en main pendant l'appel.
 # 1.3.3
 - MineBusiness : ton entreprise a maintenant une adresse, visible dans le GPS de tout le monde. Pour une entreprise déjà créée, ajoute-la dans l'appli.
 - MineTravail sur ordinateur : ton entreprise apparaît directement, publie tes postes et embauche. Les salaires sont payés par son compte.

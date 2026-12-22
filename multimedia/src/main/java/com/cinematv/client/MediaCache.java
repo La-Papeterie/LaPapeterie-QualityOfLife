@@ -32,7 +32,8 @@ public final class MediaCache {
         return INSTANCE;
     }
 
-    public record Item(String name, long size) {}
+    /** {@code dur} : durée d'une vidéo en ms, -1 si inconnue. */
+    public record Item(String name, long size, long dur) {}
 
     private volatile List<Item> list = List.of();
     public volatile String lastInfo = "";
@@ -49,6 +50,18 @@ public final class MediaCache {
 
     public List<Item> list() {
         return list;
+    }
+
+    /** Vrai si la liste du serveur est arrivée (sans elle, un vieux fichier du cache serait pris pour bon). */
+    public boolean listed() {
+        return !list.isEmpty();
+    }
+
+    /** Lance le téléchargement s'il n'est ni fini ni en cours. Un seul fichier à la fois : renvoie faux s'il faut attendre. */
+    public boolean prefetch(String name) {
+        if (cachedUri(name) != null) return true;
+        if (downloading.isEmpty()) localUrl(name);
+        return false;
     }
 
     public void refresh() {
@@ -110,10 +123,10 @@ public final class MediaCache {
             case MediaPacket.LIST -> {
                 List<Item> out = new ArrayList<>();
                 for (String line : new String(p.data(), StandardCharsets.UTF_8).split("\n")) {
-                    int t = line.indexOf('\t');
-                    if (t <= 0) continue;
+                    String[] c = line.split("\t");
+                    if (c.length < 3) continue;
                     try {
-                        out.add(new Item(line.substring(0, t), Long.parseLong(line.substring(t + 1).trim())));
+                        out.add(new Item(c[0], Long.parseLong(c[1]), Long.parseLong(c[2].trim())));
                     } catch (NumberFormatException ignored) {
                     }
                 }
@@ -139,6 +152,7 @@ public final class MediaCache {
             }
             long got = p.offset() + p.data().length;
             progress.put(p.name(), got);
+            ModNetwork.CHANNEL.sendToServer(new MediaPacket(MediaPacket.ACK, p.name(), got, p.total(), new byte[0]));
             if (got >= p.total()) {
                 Files.move(part, dir().resolve(p.name()), StandardCopyOption.REPLACE_EXISTING);
                 downloading.remove(p.name());

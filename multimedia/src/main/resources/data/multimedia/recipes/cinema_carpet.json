@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "WNW",
+  "NWN",
+  "WNW"
+ ],
+ "key": {
+  "W": {
+   "item": "minecraft:red_wool"
+  },
+  "N": {
+   "item": "minecraft:gold_nugget"
+  }
+ },
+ "result": {
+  "item": "multimedia:cinema_carpet",
+  "count": 8
+ }
+}

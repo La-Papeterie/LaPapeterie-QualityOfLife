@@ -33,6 +33,8 @@ public final class MediaStore {
     public static final String[] EXTENSIONS = {"mp3", "ogg", "wav", "flac", "m4a", "aac", "opus", "webm", "mp4", "mkv", "mov",
             "png", "jpg", "jpeg", "gif", "webp", "bmp"};
     private static final int CHUNKS_PER_TICK = 6;
+    /** Octets envoyés et pas encore reçus par le joueur : au-delà, on attend (sa connexion ne suit pas). */
+    private static final long WINDOW = 1024 * 1024;
 
     private static MinecraftServer server;
 
@@ -41,7 +43,7 @@ public final class MediaStore {
         final String name;
         final Path file;
         final long size;
-        long offset;
+        long offset, acked;
 
         Download(UUID player, String name, Path file, long size) {
             this.player = player;
@@ -76,6 +78,26 @@ public final class MediaStore {
         }
     }
 
+    /** Durées déjà lues : « nom, taille, date » vers millisecondes. */
+    private static final Map<String, Long> DURATIONS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static long duration(Path f) throws IOException {
+        String key = f.getFileName() + "|" + Files.size(f) + "|" + Files.getLastModifiedTime(f).toMillis();
+        return DURATIONS.computeIfAbsent(key, k -> MediaInfo.durationMs(f));
+    }
+
+    /** Durée (ms) d'une vidéo de la médiathèque ; -1 si elle n'existe pas ou n'a pas de durée lisible. */
+    public static long durationMs(String raw) {
+        String name = clean(raw);
+        if (name == null || server == null) return -1;
+        try {
+            Path f = find(name);
+            return Files.isRegularFile(f) ? duration(f) : -1;
+        } catch (IOException e) {
+            return -1;
+        }
+    }
+
     /** Nom de fichier sûr (pas de chemin, caractères simples, extension autorisée) ou null. */
     public static String clean(String name) {
         if (name == null) return null;
@@ -104,6 +126,10 @@ public final class MediaStore {
                 case MediaPacket.UPLOAD -> upload(player, p);
                 case MediaPacket.DOWNLOAD_REQ -> download(player, p.name());
                 case MediaPacket.DELETE -> delete(player, p.name());
+                case MediaPacket.ACK -> {
+                    for (Download d : DOWNLOADS)
+                        if (d.player.equals(player.getUUID()) && d.name.equals(p.name())) d.acked = Math.max(d.acked, p.offset());
+                }
                 default -> {}
             }
         } catch (IOException e) {
@@ -123,7 +149,7 @@ public final class MediaStore {
                 String name = clean(f.getFileName().toString());
                 if (name == null) return;
                 try {
-                    sb.append(name).append('\t').append(Files.size(f)).append('\n');
+                    sb.append(name).append('\t').append(Files.size(f)).append('\t').append(duration(f)).append('\n');
                 } catch (IOException ignored) {
                 }
             });
@@ -193,7 +219,7 @@ public final class MediaStore {
             int n = sent.getOrDefault(d.player, 0);
             try {
                 try (RandomAccessFile raf = new RandomAccessFile(d.file.toFile(), "r")) {
-                    while (n < CHUNKS_PER_TICK && d.offset < d.size) {
+                    while (n < CHUNKS_PER_TICK && d.offset < d.size && d.offset - d.acked < WINDOW) {
                         int len = (int) Math.min(MediaPacket.MAX_CHUNK, d.size - d.offset);
                         byte[] b = new byte[len];
                         raf.seek(d.offset);

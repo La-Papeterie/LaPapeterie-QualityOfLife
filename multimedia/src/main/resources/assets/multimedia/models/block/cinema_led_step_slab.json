@@ -1,0 +1,161 @@
+{
+ "parent": "minecraft:block/block",
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "cinema_grey": "multimedia:block/cinema_grey",
+  "cinema_diffuser": "multimedia:block/cinema_diffuser",
+  "particle": "multimedia:block/cinema_grey"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    -9.6,
+    -1
+   ],
+   "to": [
+    16,
+    -8.5,
+    0
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      1.1
+     ],
+     "texture": "#cinema_grey"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      1,
+      1.1
+     ],
+     "texture": "#cinema_grey"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      1,
+      1.1
+     ],
+     "texture": "#cinema_grey"
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      16,
+      1
+     ],
+     "texture": "#cinema_grey"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      16,
+      1
+     ],
+     "texture": "#cinema_grey"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    -9.5,
+    -1.02
+   ],
+   "to": [
+    16,
+    -8.6,
+    -0.9
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      0.9
+     ],
+     "texture": "#cinema_diffuser"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    -8.5,
+    -1
+   ],
+   "to": [
+    16,
+    -8,
+    1
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      0.5
+     ],
+     "texture": "#cinema_grey"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      0.5
+     ],
+     "texture": "#cinema_grey"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      2,
+      0.5
+     ],
+     "texture": "#cinema_grey"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      2,
+      0.5
+     ],
+     "texture": "#cinema_grey"
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      16,
+      2
+     ],
+     "texture": "#cinema_grey"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      16,
+      2
+     ],
+     "texture": "#cinema_grey"
+    }
+   }
+  }
+ ]
+}

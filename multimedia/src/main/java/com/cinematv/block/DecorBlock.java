@@ -41,7 +41,10 @@ public class DecorBlock extends HorizontalDirectionalBlock {
         SINK("sink", box(1, 0, 6, 15, 15, 16), 0),
         WINE_RACK("wine_rack", box(0, 0, 8, 16, 16, 16), 0),
         CHAMPAGNE_TOWER("champagne_tower", box(2, 0, 2, 14, 12, 14), 0),
-        SPIRITS("spirits", box(1, 0, 5, 15, 12, 11), 0);
+        SPIRITS("spirits", box(1, 0, 5, 15, 12, 11), 0),
+        ROPE_POST("rope_post", box(6, 0, 6, 10, 16, 10), 0),
+        ACOUSTIC_PANEL("acoustic_panel", box(0, 0, 14, 16, 16, 16), 0),
+        EXIT_SIGN("exit_sign", box(1, 5, 14, 15, 12, 16), 0);
 
         public final String id;
         final VoxelShape north;

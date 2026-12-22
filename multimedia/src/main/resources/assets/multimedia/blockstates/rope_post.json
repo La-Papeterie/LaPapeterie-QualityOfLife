@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "multimedia:block/rope_post"
+  },
+  "facing=east": {
+   "model": "multimedia:block/rope_post",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "multimedia:block/rope_post",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "multimedia:block/rope_post",
+   "y": 270
+  }
+ }
+}

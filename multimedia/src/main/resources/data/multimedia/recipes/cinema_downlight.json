@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "III",
+  " G "
+ ],
+ "key": {
+  "G": {
+   "item": "minecraft:glowstone"
+  },
+  "I": {
+   "item": "minecraft:iron_nugget"
+  }
+ },
+ "result": {
+  "item": "multimedia:cinema_downlight",
+  "count": 4
+ }
+}

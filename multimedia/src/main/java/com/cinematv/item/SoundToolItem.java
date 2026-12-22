@@ -58,7 +58,7 @@ public class SoundToolItem extends Item {
         var be = level.getBlockEntity(pos);
         boolean speaker = be instanceof ClubDeviceBlockEntity c && c.kind().isSpeaker();
         boolean source = be instanceof ScreenBlockEntity
-                || be instanceof ClubDeviceBlockEntity d && d.kind() == ClubDeviceBlock.Kind.DJ_BOOTH;
+                || be instanceof ClubDeviceBlockEntity d && (d.kind() == ClubDeviceBlock.Kind.DJ_BOOTH || d.cinema != null && d.cinema.enabled);
         if (!speaker && !source) return InteractionResult.PASS;
         boolean sneak = player != null && player.isShiftKeyDown();
 
@@ -94,7 +94,7 @@ public class SoundToolItem extends Item {
                 }
             }
             setSelection(stack, new ArrayList<>());
-            msg(player, n + " enceinte(s) liée(s) à " + (be instanceof ScreenBlockEntity ? "ce SmartScreen" : "cette table DJ"));
+            msg(player, n + " enceinte(s) liée(s) à " + (be instanceof ScreenBlockEntity ? "ce SmartScreen" : be instanceof ClubDeviceBlockEntity d && d.cinema != null ? "cette salle de cinéma" : "cette table DJ"));
         }
         return InteractionResult.SUCCESS;
     }

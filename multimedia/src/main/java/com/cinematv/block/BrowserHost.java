@@ -43,4 +43,9 @@ public interface BrowserHost {
 
     /** Joueur qui fait tourner le navigateur de cette source (les autres reçoivent la diffusion). */
     UUID playController();
+
+    /** Vrai si chaque joueur lit la source chez lui (salle de cinéma) : personne ne diffuse aux autres. */
+    default boolean shared() {
+        return false;
+    }
 }

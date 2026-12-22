@@ -1,0 +1,284 @@
+{
+ "parent": "minecraft:block/block",
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "cinema_black": "multimedia:block/cinema_black",
+  "cinema_brass": "multimedia:block/cinema_brass",
+  "cinema_diffuser": "multimedia:block/cinema_diffuser",
+  "particle": "multimedia:block/cinema_black"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    9,
+    12.6
+   ],
+   "to": [
+    16,
+    10,
+    16
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      1
+     ],
+     "texture": "#cinema_black"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      1
+     ],
+     "texture": "#cinema_black"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      3.4,
+      1
+     ],
+     "texture": "#cinema_black"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      3.4,
+      1
+     ],
+     "texture": "#cinema_black"
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      16,
+      3.4
+     ],
+     "texture": "#cinema_black"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      16,
+      3.4
+     ],
+     "texture": "#cinema_black"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    10,
+    12.6
+   ],
+   "to": [
+    16,
+    14,
+    13.4
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      4
+     ],
+     "texture": "#cinema_black"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      4
+     ],
+     "texture": "#cinema_black"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      0.8,
+      4
+     ],
+     "texture": "#cinema_black"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      0.8,
+      4
+     ],
+     "texture": "#cinema_black"
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      16,
+      0.8
+     ],
+     "texture": "#cinema_black"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      16,
+      0.8
+     ],
+     "texture": "#cinema_black"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    10,
+    12.2
+   ],
+   "to": [
+    16,
+    10.6,
+    12.6
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      0.6
+     ],
+     "texture": "#cinema_brass"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      0.6
+     ],
+     "texture": "#cinema_brass"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      0.4,
+      0.6
+     ],
+     "texture": "#cinema_brass"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      0.4,
+      0.6
+     ],
+     "texture": "#cinema_brass"
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      16,
+      0.4
+     ],
+     "texture": "#cinema_brass"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      16,
+      0.4
+     ],
+     "texture": "#cinema_brass"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    13,
+    13.4
+   ],
+   "to": [
+    16,
+    13.5,
+    15
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      0.5
+     ],
+     "texture": "#cinema_diffuser"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      0.5
+     ],
+     "texture": "#cinema_diffuser"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      1.6,
+      0.5
+     ],
+     "texture": "#cinema_diffuser"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      1.6,
+      0.5
+     ],
+     "texture": "#cinema_diffuser"
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      16,
+      1.6
+     ],
+     "texture": "#cinema_diffuser"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      16,
+      1.6
+     ],
+     "texture": "#cinema_diffuser"
+    }
+   }
+  }
+ ]
+}

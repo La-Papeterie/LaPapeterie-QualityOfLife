@@ -67,6 +67,51 @@ public class ScreenBlockEntity extends BlockEntity implements NamedDevice, Brows
         if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
     }
 
+    // ---- Lecture chez chaque spectateur : vidéo regardée par celui qui contrôle l'écran, calée sur l'heure du serveur
+    /** "yt:identifiant", "media:fichier", ou "" quand la page n'est pas une vidéo qu'on peut relire ailleurs. */
+    public String replay = "";
+    /** Heure du serveur où la vidéo était à 0 s, et position (ms) si elle est en pause, sinon -1. */
+    public long replayT0, replayPaused = -1;
+    /** Au moins un joueur proche n'arrive pas à la lire lui-même : l'image et le son lui sont diffusés comme avant. */
+    public boolean relay = true;
+    public final ReplayHost replayHost = new ReplayHost();
+
+    public static String cleanReplay(String k) {
+        if (k.matches("yt:[A-Za-z0-9_-]{6,20}")) return k;
+        String m = k.startsWith("media:") ? com.cinematv.media.MediaStore.clean(k.substring(6)) : null;
+        return m == null ? "" : "media:" + m;
+    }
+
+    /** Côté serveur. */
+    public void setReplay(String key, long t0, long paused, boolean relay) {
+        replay = cleanReplay(key);
+        replayT0 = t0;
+        replayPaused = paused;
+        this.relay = relay;
+        if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+    }
+
+    public final class ReplayHost implements BrowserHost {
+        public static final int SLOT = 6;
+
+        public ScreenBlockEntity screen() { return ScreenBlockEntity.this; }
+
+        @Override public boolean shared() { return true; }
+        @Override public BlockPos hostPos() { return worldPosition; }
+        @Override public int slot() { return SLOT; }
+        @Override public boolean browserActive() { return powered && !hasSource() && !replay.isEmpty(); }
+        @Override public String browserUrl() { return replay.startsWith("yt:") ? "https://www.youtube.com/watch?v=" + replay.substring(3) : "cinema:player"; }
+        @Override public int aspectW() { return width; }
+        @Override public int aspectH() { return height; }
+        @Override public BlockPos audioCenter() { return worldPosition; }
+        @Override public int masterVolume() { return volume; }
+        @Override public float mixGain() { return 1f; }
+        @Override public SoundFx soundFx() { return ScreenBlockEntity.this.soundFx(); }
+        @Override public int fxSpeed() { return 100; }
+        @Override public boolean cleanVideo() { return replay.startsWith("yt:"); }
+        @Override public UUID playController() { return null; }
+    }
+
     // ---- BrowserHost
     @Override public BlockPos hostPos() { return worldPosition; }
     @Override public int slot() { return 0; }
@@ -126,6 +171,7 @@ public class ScreenBlockEntity extends BlockEntity implements NamedDevice, Brows
         this.height = Mth.clamp(height, 1, MAX_SIZE);
         this.volume = Mth.clamp(volume, 0, 100);
         this.powered = powered;
+        if (!powered) replay = "";
         setChanged();
         if (level != null) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
@@ -160,6 +206,12 @@ public class ScreenBlockEntity extends BlockEntity implements NamedDevice, Brows
         tag.putIntArray("EQ", eq);
         tag.putInt("Rev", reverb);
         tag.putInt("Spd", speed);
+        if (!replay.isEmpty()) {
+            tag.putString("Replay", replay);
+            tag.putLong("ReplayT0", replayT0);
+            tag.putLong("ReplayP", replayPaused);
+        }
+        tag.putBoolean("Relay", relay);
         if (hasSource()) {
             tag.putLong("SrcBooth", sourceBooth.asLong());
             tag.putInt("SrcDeck", sourceDeck);
@@ -179,6 +231,10 @@ public class ScreenBlockEntity extends BlockEntity implements NamedDevice, Brows
         int[] e = tag.getIntArray("EQ");
         for (int i = 0; i < eq.length; i++) eq[i] = i < e.length ? Mth.clamp(e[i], -12, 12) : 0;
         reverb = Mth.clamp(tag.getInt("Rev"), 0, 100);
+        replay = cleanReplay(tag.getString("Replay"));
+        replayT0 = tag.getLong("ReplayT0");
+        replayPaused = tag.contains("ReplayP") ? tag.getLong("ReplayP") : -1;
+        relay = !tag.contains("Relay") || tag.getBoolean("Relay");
         speed = tag.contains("Spd") ? Mth.clamp(tag.getInt("Spd"), 50, 150) : 100;
         sourceBooth = tag.contains("SrcBooth") ? BlockPos.of(tag.getLong("SrcBooth")) : null;
         sourceDeck = tag.contains("SrcDeck") ? Mth.clamp(tag.getInt("SrcDeck"), 0, 2) : -1;

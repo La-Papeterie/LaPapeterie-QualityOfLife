@@ -17,7 +17,7 @@ final class BodyMesh {
     private static final float[][] CUT_X = {{-1, -0.75f, -0.5f, -0.25f, 0, 0.25f, 0.5f, 0.75f, 1}, {-1, -0.5f, 0, 0.5f, 1}};
     private static final float[][] CUT_Y = {{0, 1, 2, 3, 4, 5, 6, 7, 8.5f, 10, 11, 12}, {0, 2, 4, 6, 8, 10, 12}};
     private static final float[] LIMB_X = {-1, -0.5f, 0, 0.5f, 1}, FAR_X = {-1, 0, 1};
-    private static final float[][] LIMB_Y = {{0, 1, 2, 3.2f, 4.5f, 5.8f, 7, 8.2f, 9.5f, 12}, {0, 2, 4.5f, 7, 9.5f, 12}};
+    private static final float[][] LIMB_Y = {{0, 1, 2, 3.2f, 4.5f, 5.3f, 6, 6.8f, 7.6f, 8.6f, 9.6f, 10.6f, 12}, {0, 2, 4.5f, 6, 7.5f, 9.5f, 10.6f, 12}};
 
     /**
      * @param quads   faces de la boîte : 4 sommets de 5 nombres (x, y, z, u, v)

@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "GGG",
+  "WWW"
+ ],
+ "key": {
+  "G": {
+   "item": "minecraft:glowstone_dust"
+  },
+  "W": {
+   "tag": "minecraft:planks"
+  }
+ },
+ "result": {
+  "item": "multimedia:cinema_led_cornice",
+  "count": 6
+ }
+}

@@ -80,14 +80,14 @@ public class ConfigToolItem extends Item {
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
-        if (clicked instanceof com.cinematv.block.ClubDeviceBlockEntity dj && dj.kind() == ClubDeviceBlock.Kind.DJ_BOOTH
+        if (clicked instanceof com.cinematv.block.ClubDeviceBlockEntity dj && (dj.kind() == ClubDeviceBlock.Kind.DJ_BOOTH || dj.cinema != null && dj.cinema.enabled)
                 && stack.hasTag() && stack.getTag().contains("LinkScreen")) {
             if (!level.isClientSide) {
                 var sp = net.minecraft.core.BlockPos.of(stack.getTag().getLong("LinkScreen"));
                 stack.getTag().remove("LinkScreen");
                 if (level.getBlockEntity(sp) instanceof com.cinematv.block.VideoScreenBlockEntity v) {
                     v.configure(v.width, v.height, ctx.getClickedPos());
-                    if (player != null) player.displayClientMessage(Component.literal("Screen lié à cette table DJ"), true);
+                    if (player != null) player.displayClientMessage(Component.literal(dj.cinema != null ? "Screen lié à cette salle de cinéma" : "Screen lié à cette table DJ"), true);
                 }
             }
             return InteractionResult.sidedSuccess(level.isClientSide);

@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "multimedia:block/cinema_projector"
+  },
+  "facing=east": {
+   "model": "multimedia:block/cinema_projector",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "multimedia:block/cinema_projector",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "multimedia:block/cinema_projector",
+   "y": 270
+  }
+ }
+}

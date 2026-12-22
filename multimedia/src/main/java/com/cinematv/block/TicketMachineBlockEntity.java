@@ -18,6 +18,10 @@ public class TicketMachineBlockEntity extends ShopBlockEntity {
     public final long[] price = {1000, 5000, 15000};
     public final int[] days = {1, 7, 30};
     public final boolean[] enabled = {true, true, true};
+    /** Billetterie de cinéma : vend les places des séances de l'entreprise au lieu des formules. */
+    public boolean cinema;
+    /** Prix d'une place à ce distributeur (centimes), ou -1 pour le prix de chaque séance. */
+    public long seatPrice = -1;
 
     public TicketMachineBlockEntity(BlockPos pos, BlockState state) {
         super(CinemaTV.TICKET_MACHINE_BE.get(), pos, state);
@@ -26,6 +30,8 @@ public class TicketMachineBlockEntity extends ShopBlockEntity {
     @Override
     protected void writeSettings(CompoundTag t) {
         t.putString("Event", event);
+        t.putBoolean("Cinema", cinema);
+        t.putLong("SeatPrice", seatPrice);
         for (int i = 0; i < 3; i++) {
             t.putLong("Price" + i, price[i]);
             t.putInt("Days" + i, days[i]);
@@ -36,6 +42,8 @@ public class TicketMachineBlockEntity extends ShopBlockEntity {
     @Override
     protected void readSettings(CompoundTag t) {
         event = clip(t.getString("Event"), 32);
+        cinema = t.getBoolean("Cinema");
+        seatPrice = t.contains("SeatPrice") ? Mth.clamp((int) t.getLong("SeatPrice"), -1, 1_000_000) : -1;
         for (int i = 0; i < 3; i++) {
             if (t.contains("Price" + i)) price[i] = Math.max(0L, Math.min(100_000_000L, t.getLong("Price" + i)));
             if (t.contains("Days" + i)) days[i] = Mth.clamp(t.getInt("Days" + i), 1, 3650);

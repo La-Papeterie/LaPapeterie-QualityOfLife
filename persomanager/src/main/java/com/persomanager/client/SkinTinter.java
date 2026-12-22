@@ -34,10 +34,11 @@ public final class SkinTinter {
 
     /**
      * Quand le joueur porte de vrais sous-vêtements, on ne peint plus ceux du corps généré : ils dépasseraient
-     * sous une pièce plus petite. Sans sous-vêtement porté, ceux du corps restent (jamais de corps nu).
+     * sous une pièce plus petite. Sans sous-vêtement porté, ceux du corps restent, sauf si le joueur les a retirés à l'armoire :
+     * le corps est alors lisse, sans aucun détail.
      */
     public static CharacterData bare(net.minecraft.world.entity.player.Player p, CharacterData d) {
-        if (d.base != 1 || ClothingLayer.tops(p, d)[com.persomanager.clothing.Layers.UNDER_BOTTOM].isEmpty()) return d;
+        if (d.base != 1 || !d.bare && ClothingLayer.tops(p, d)[com.persomanager.clothing.Layers.UNDER_BOTTOM].isEmpty()) return d;
         CharacterData c = d.copy();
         c.base = 2;
         return c;

@@ -21,6 +21,11 @@ public class BrowserTexture extends AbstractTexture {
         return renderer.getTextureID();
     }
 
+    /** Le rendu des blocs demande une lecture sans lissage, qui pixelisait les écrans : l'image reste lissée. */
+    @Override
+    public void setFilter(boolean blur, boolean mipmap) {
+    }
+
     @Override
     public void load(ResourceManager manager) {}
 

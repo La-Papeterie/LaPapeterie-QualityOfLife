@@ -30,6 +30,8 @@ public class MineBusinessApp extends App {
     private final TextField member = new TextField("Pseudo du joueur à ajouter");
     private final TextField reason = new TextField("Motif (facultatif)");
     private final TextField addr = new TextField("Adresse (rechercher dans le GPS)");
+    private static final String[] TYPES = {"cinema", "club", ""}, TYPE_NAMES = {"Cinéma", "Boîte de nuit", "Autre"};
+    private int type = 2;
     /** Adresse choisie : label, x, y, z et, pour un lieu du GPS, son identifiant (place). */
     private CompoundTag addrSel;
 
@@ -187,6 +189,9 @@ public class MineBusinessApp extends App {
         cy += 24;
         act.render(os, g, x + 8, cy, w - 16, 18, fieldBg());
         cy += 24;
+        segmented(g, TYPE_NAMES, type, x + 8, cy, w - 16, i -> type = i);
+        cy += 20;
+        if (type < 2) cy = small(g, type == 0 ? "Donne accès au logiciel de gestion de cinéma." : "Donne accès au logiciel de gestion de boîte de nuit.", cy) + 2;
         cy = addressPicker(g, cy) + 6;
         name.onEnter = v -> os.focused = act;
         act.onEnter = v -> os.focused = addr;
@@ -206,6 +211,7 @@ public class MineBusinessApp extends App {
             CompoundTag t = addrSel.copy();
             t.putString("name", name.value.trim());
             t.putString("act", act.value.trim());
+            t.putString("type", TYPES[type]);
             ClientBiz.send("biz_request", t);
             name.value = "";
             act.value = "";
@@ -347,6 +353,18 @@ public class MineBusinessApp extends App {
             }
             cy += 23;
         }
+        if (boss && !b.getBoolean("typed") || ClientBiz.mod) {
+            // Entreprise créée avant ce choix : le patron le fait une fois ; la mairie peut toujours le corriger
+            Ui.small(g, "Type d'entreprise" + (ClientBiz.mod ? "" : " (choix définitif)"), x + 10, cy, w - 20, Ui.sub());
+            int cur = java.util.Arrays.asList(TYPES).indexOf(b.getString("type"));
+            segmented(g, TYPE_NAMES, b.getBoolean("typed") || cur < 2 ? cur : -1, x + 8, cy + 9, w - 16, i -> {
+                CompoundTag t = new CompoundTag();
+                t.putString("id", bizId);
+                t.putString("type", TYPES[i]);
+                ClientBiz.send("biz_type", t);
+            });
+            cy += 30;
+        }
         String[][] tabs = {{"compte", "Compte"}, {"membres", "Membres"}, {"ventes", "Ventes"}};
         int tw = (w - 16) / 3;
         for (int i = 0; i < 3; i++) {
@@ -467,29 +485,27 @@ public class MineBusinessApp extends App {
         ListTag s = b.getList("sales", Tag.TAG_COMPOUND);
         long total = 0, today = 0;
         long dayStart = System.currentTimeMillis() - 24L * 3600 * 1000;
-        int stations = 0;
+        int count = 0;
         for (Tag t : s) {
             CompoundTag c = (CompoundTag) t;
-            if (!c.getString("src").startsWith("station")) continue;
-            stations++;
+            count++;
             total += c.getLong("amt");
             if (c.getLong("ts") > dayStart) today += c.getLong("amt");
         }
-        Icons.draw(g, "fuel", x + 14, cy + 3, 12, Ui.fg());
-        Ui.text(g, "Stations-service", x + 23, cy, Ui.fg());
+        Icons.draw(g, "coin", x + 14, cy + 3, 12, Ui.fg());
+        Ui.text(g, "Ventes", x + 23, cy, Ui.fg());
         cy += 12;
         Ui.roundRect(g, x + 6, cy, w - 12, 30, 7, Ui.card());
         Ui.fit(g, "24 h", x + 12, cy + 5, w - 20, Ui.SMALL, Ui.sub(), false);
         Ui.fit(g, ClientEco.money(today), x + 12, cy + 15, w / 2 - 16, 1f, Ui.fg(), false);
-        Ui.fit(g, "Total (" + stations + (stations > 1 ? " ventes)" : " vente)"), x + w / 2, cy + 5, (int) (x + w - 8 - (x + w / 2)), Ui.SMALL, Ui.sub(), false);
+        Ui.fit(g, "Total (" + count + (count > 1 ? " ventes)" : " vente)"), x + w / 2, cy + 5, (int) (x + w - 8 - (x + w / 2)), Ui.SMALL, Ui.sub(), false);
         Ui.fit(g, ClientEco.money(total), x + w / 2, cy + 15, w / 2 - 12, 1f, Ui.fg(), false);
         cy += 36;
-        if (stations == 0) {
-            cy = small(g, "Aucune vente. Relie une station-service à cette entreprise (mod Véhicules) : chaque plein payé y sera crédité.", cy);
+        if (count == 0) {
+            cy = small(g, "Aucune vente. Relie à cette entreprise une caisse, un distributeur, une salle de cinéma ou une station-service.", cy);
         }
         for (int i = s.size() - 1; i >= 0 && i >= s.size() - 50; i--) {
             CompoundTag c = s.getCompound(i);
-            if (!c.getString("src").startsWith("station")) continue;
             CompoundTag l = c.copy();
             String src = c.getString("src").contains(":") ? c.getString("src").substring(c.getString("src").indexOf(':') + 1) : "";
             if (!src.isEmpty()) l.putString("label", src + " · " + c.getString("label"));

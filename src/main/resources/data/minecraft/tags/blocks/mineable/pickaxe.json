@@ -20,6 +20,17 @@
     "lapapeterie_vehicules:radar_pedagogique",
     "lapapeterie_vehicules:borne_prefecture",
     "lapapeterie_vehicules:totem_prix",
-    "lapapeterie_vehicules:partie_structure"
+    "lapapeterie_vehicules:partie_structure",
+    "multimedia:cinema_computer",
+    "multimedia:cinema_led_step",
+    "multimedia:cinema_led_cornice",
+    "multimedia:cinema_sconce",
+    "multimedia:cinema_downlight",
+    "multimedia:cinema_projector",
+    "multimedia:cinema_curtain",
+    "multimedia:exit_sign",
+    "multimedia:rope_post",
+    "multimedia:popcorn_machine",
+    "multimedia:snack_machine"
   ]
 }

@@ -345,6 +345,10 @@ public final class ServerPhone {
             ServerJobs.handle(p, t);
             return;
         }
+        if (a.startsWith("cine_")) {
+            com.cinematv.cinema.CinemaBook.handle(p, t);
+            return;
+        }
         if (a.startsWith("biz_")) {
             ServerBusiness.handle(p, t);
             return;

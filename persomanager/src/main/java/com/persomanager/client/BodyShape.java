@@ -39,8 +39,7 @@ final class BodyShape {
     boolean flat(int zone) {
         return switch (zone) {
             case BODY -> pecs == 0 && back == 0 && glutes == 0 && bust == 0;
-            case RIGHT_ARM, LEFT_ARM -> arms == 0 && shoulders == 0;
-            case RIGHT_LEG, LEFT_LEG -> legs == 0 && glutes == 0;
+            case RIGHT_ARM, LEFT_ARM, RIGHT_LEG, LEFT_LEG -> false; // bras et jambes ont toujours leur forme (biceps, avant-bras, mollet)
             default -> true;
         };
     }
@@ -117,6 +116,13 @@ final class BodyShape {
     private float thighOut(float y) { return legs * muscle() * (0.5f * bump(y, 3.9f, 4.1f) + 0.25f * bump(y, 8.3f, 2.6f)); }
     private float thighBack(float y) { return legs * muscle() * (0.4f * bump(y, 4.4f, 3.6f) + 0.7f * bump(y, 8.2f, 2.9f)); }
 
+    // Forme naturelle, même sans sport : biceps, coude, avant-bras et poignet ; cuisse, genou, mollet et cheville
+    private float armForm(float y) {
+        return (female ? 0.12f : 0.26f) * bump(y, 4.2f, 2.6f) - 0.16f * bump(y, 6.3f, 1.4f) + (female ? 0.08f : 0.16f) * bump(y, 8, 1.9f) - 0.42f * bump(y, 10.6f, 1.5f);
+    }
+    private static float legForm(float y) { return 0.2f * bump(y, 2.6f, 3) - 0.14f * bump(y, 6.4f, 1.5f) - 0.4f * bump(y, 10.6f, 1.6f); }
+    private static float calf(float y) { return 0.42f * bump(y, 8.2f, 2.2f); }
+
     /**
      * Déplacement d'un point de la surface.
      * @param nx, nz position sur le membre, de -1 à 1 (nz = -1 devant)
@@ -146,14 +152,17 @@ final class BodyShape {
                 float b = a * (0.75f * bump(y, 4.4f, 3.2f) + 0.3f * bump(y, 8.1f, 2.5f)) + s * 0.5f * bump(y, 1.7f, 3.2f);
                 float o = a * (0.45f * bump(y, 4.8f, 3.1f) + 0.4f * bump(y, 7.9f, 2.7f)) + s * 1.05f * bump(y, 1.8f, 3.3f);
                 float in = a * 0.2f * bump(y, 5f, 3f);
-                dz = (-front * f + rear * b) * roundX;
-                dx = nx * (out1 > 0 ? o : in) * roundZ;
+                float form = armForm(y);
+                dz = (-front * (f + form) + rear * (b + 0.7f * form)) * roundX;
+                dx = nx * ((out1 > 0 ? o : in) + 0.7f * form) * roundZ;
                 dy = -s * 0.4f * smooth(1.2f, 0, y) * (1 - 0.7f * nx * nx) * roundZ;
             }
             case RIGHT_LEG, LEFT_LEG -> {
                 float side = zone == RIGHT_LEG ? -1 : 1, out1 = nx * side;
                 dz = -front * quads(y) * roundX + rear * (thighBack(y) * roundX + glutes(side * 1.9f + 2.1f * nx, y + 12));
-                dx = out1 > 0 ? nx * (thighOut(y) * roundZ + hips(y + 12)) : 0;
+                float form = legForm(y);
+                dz += (-front * form + rear * (form + calf(y))) * roundX;
+                dx = (out1 > 0 ? nx * (thighOut(y) * roundZ + hips(y + 12)) : 0) + nx * 0.7f * form * roundZ * (y < 2.6f ? out1 > 0 ? 1 : 0 : 1);
             }
             default -> { }
         }

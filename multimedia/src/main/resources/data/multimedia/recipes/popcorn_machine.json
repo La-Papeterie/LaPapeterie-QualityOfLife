@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "RRR",
+  "GFG",
+  "RIR"
+ ],
+ "key": {
+  "R": {
+   "item": "minecraft:red_concrete"
+  },
+  "G": {
+   "item": "minecraft:glass"
+  },
+  "F": {
+   "item": "minecraft:furnace"
+  },
+  "I": {
+   "item": "minecraft:iron_ingot"
+  }
+ },
+ "result": {
+  "item": "multimedia:popcorn_machine",
+  "count": 1
+ }
+}

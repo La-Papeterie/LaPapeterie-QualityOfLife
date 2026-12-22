@@ -60,7 +60,14 @@ public class TicketScannerBlock extends HorizontalDirectionalBlock {
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         ItemStack held = player.getItemInHand(hand);
         if (level.isClientSide) return InteractionResult.SUCCESS;
+        String room = com.cinematv.cinema.CinemaServer.roomKey(level, pos); // salle de cinéma contrôlée, ou null
         if (!(held.getItem() instanceof TicketItem)) {
+            // Place réservée sur Mineciné : pas besoin de billet papier
+            String seat = room == null ? null : com.cinematv.cinema.CinemaBook.admit((net.minecraft.server.level.ServerPlayer) player, room);
+            if (seat != null) {
+                open(state, level, pos, player, "§a✔ " + seat);
+                return InteractionResult.CONSUME;
+            }
             player.displayClientMessage(Component.literal("§cPrésente ton ticket d'entrée"), true);
             level.playSound(null, pos, SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.BLOCKS, 1f, 0.5f);
             return InteractionResult.CONSUME;
@@ -68,6 +75,16 @@ public class TicketScannerBlock extends HorizontalDirectionalBlock {
         long now = level.getDayTime();
         boolean ok = TicketItem.valid(held, now);
         String why = ok ? "" : TicketItem.refusal(held, now);
+        if (ok && TicketItem.isCinema(held)) {
+            var t = held.getTag();
+            if (room != null && !room.equals(t.getString("CineRoom"))) {
+                ok = false;
+                why = "Ce billet est pour « " + t.getString("CineHall") + " »";
+            } else if (!com.cinematv.cinema.CinemaBook.known(level.getServer(), t.getString("Code"))) {
+                ok = false;
+                why = "Billet annulé et remboursé";
+            }
+        }
         if (held.getItem() instanceof com.cinematv.item.SubscriptionCardItem && level.getServer() != null) {
             // Abonnement : c'est l'abonnement payé qui compte, pas la date imprimée
             var sub = com.cinematv.shop.Subscriptions.get(level.getServer()).find(com.cinematv.item.SubscriptionCardItem.subId(held));
@@ -77,16 +94,21 @@ public class TicketScannerBlock extends HorizontalDirectionalBlock {
         }
         if (ok) {
             String h = TicketItem.holder(held);
-            player.displayClientMessage(Component.literal("§a✔ Ticket valide" + (h.isEmpty() ? "" : " — bienvenue " + h) + " !"), true);
-            level.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.BLOCKS, 1f, 1.6f);
-            level.setBlock(pos, state.setValue(POWERED, true), Block.UPDATE_ALL);
-            updateNeighbours(level, pos, state);
-            level.scheduleTick(pos, this, 60);
+            open(state, level, pos, player, TicketItem.isCinema(held) ? "§a✔ " + TicketItem.event(held) + " · place " + held.getTag().getString("Seat")
+                    : "§a✔ Ticket valide" + (h.isEmpty() ? "" : " — bienvenue " + h) + " !");
         } else {
             player.displayClientMessage(Component.literal("§c✖ " + why), true);
             level.playSound(null, pos, SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.BLOCKS, 1f, 0.5f);
         }
         return InteractionResult.CONSUME;
+    }
+
+    private void open(BlockState state, Level level, BlockPos pos, Player player, String msg) {
+        player.displayClientMessage(Component.literal(msg), true);
+        level.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.BLOCKS, 1f, 1.6f);
+        level.setBlock(pos, state.setValue(POWERED, true), Block.UPDATE_ALL);
+        updateNeighbours(level, pos, state);
+        level.scheduleTick(pos, this, 60);
     }
 
     @Override

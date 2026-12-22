@@ -86,6 +86,7 @@ public final class TvOs {
 
     /** Bandeau de volume affiché sur n'importe quelle page, comme une vraie télé. */
     public static void volumeOverlay(BrowserManager.Entry e, int vol) {
+        e.browser.touch();
         e.browser.executeJavaScript("""
                 (function(v){var o=document.getElementById('__ctv_vol');
                 if(!o){o=document.createElement('div');o.id='__ctv_vol';o.style.cssText='position:fixed;left:50%;bottom:8%;transform:translateX(-50%);'

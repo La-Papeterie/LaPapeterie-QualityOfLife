@@ -42,6 +42,11 @@ public final class ClientBiz {
         Banners.push("minebusiness", "MineBusiness", text);
     }
 
+    /** Mes entreprises de ce type ("cinema", "club"). */
+    public static List<CompoundTag> of(String type) {
+        return mine.stream().filter(b -> b.getString("type").equals(type)).toList();
+    }
+
     public static CompoundTag find(String id) {
         for (CompoundTag b : mine) if (b.getString("id").equals(id)) return b;
         return null;

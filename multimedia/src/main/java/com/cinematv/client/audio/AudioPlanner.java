@@ -85,11 +85,12 @@ public final class AudioPlanner {
         for (Source s : sources.values()) {
             if (s.speakers.isEmpty()) {
                 // Pas d'enceinte : haut-parleurs intégrés (écran) ou retour casque/moniteur (table DJ), à courte portée
-                boolean screen = s.slots[0] == 0;
+                boolean screen = s.slots[0] == 0 || s.slots[0] == ClubDeviceBlockEntity.CinemaHost.SLOT;
                 double full = screen ? 4 : 3, end = screen ? 24 : 12;
-                double d = Math.sqrt(s.pos.distToCenterSqr(ear));
+                BlockPos from = s.slots[0] == ClubDeviceBlockEntity.CinemaHost.SLOT ? com.cinematv.client.cinema.CinemaClient.soundPos(s.pos) : s.pos;
+                double d = Math.sqrt(from.distToCenterSqr(ear));
                 float g = (float) Math.max(0, Math.min(1, (end - d) / (end - full)));
-                Vec3 to = Vec3.atCenterOf(s.pos).subtract(ear);
+                Vec3 to = Vec3.atCenterOf(from).subtract(ear);
                 double len = Math.sqrt(to.x * to.x + to.z * to.z);
                 float pan = len < 0.5 ? 0 : (float) ((to.x * rx + to.z * rz) / len * 0.8);
                 s.speakers.add(new AudioEngine.SpeakerPlan(s.pos, g, pan, NEUTRAL));
@@ -131,18 +132,24 @@ public final class AudioPlanner {
         if (be instanceof ScreenBlockEntity s) {
             float g = s.isPowered() ? s.getVolume() / 100f : 0f;
             // voie 4 = micro (voix d'un joueur, via Simple Voice Chat)
-            sources.put(pos.immutable(), new Source(pos.immutable(), new int[]{0, 4}, new float[]{g, 1f},
-                    new SoundFx[]{s.soundFx(), MIC_FX}));
+            // voie 6 = la vidéo lue par ce joueur : elle remplace alors le son diffusé
+            boolean own = com.cinematv.client.cinema.CinemaClient.replaying(s);
+            sources.put(pos.immutable(), new Source(pos.immutable(), new int[]{0, 4, ScreenBlockEntity.ReplayHost.SLOT}, new float[]{own ? 0 : g, 1f, own ? g : 0},
+                    new SoundFx[]{s.soundFx(), MIC_FX, s.soundFx()}));
         } else if (be instanceof ClubDeviceBlockEntity dj && dj.kind() == ClubDeviceBlock.Kind.DJ_BOOTH) {
             sources.put(pos.immutable(), new Source(pos.immutable(), new int[]{1, 2, 4},
                     new float[]{dj.decks[0].crossGain(), dj.decks[1].crossGain(), 1f},
                     new SoundFx[]{dj.deckFx[0], dj.deckFx[1], dj.micFx}));
+        } else if (be instanceof ClubDeviceBlockEntity pc && pc.cinema != null) {
+            sources.put(pos.immutable(), new Source(pos.immutable(), new int[]{ClubDeviceBlockEntity.CinemaHost.SLOT},
+                    new float[]{pc.cinemaHost.mixGain()}, new SoundFx[]{pc.cinema.fx}));
         }
     }
 
     /** Analyse "ce qu'on entend" d'une source : pour une table DJ, mélange des platines selon le crossfader. */
     private static BrowserManager.Entry analysisMix(AudioEngine engine, Source s) {
-        if (s.slots[0] == 0) return engine.analysis(new BrowserManager.Key(s.pos, 0)); // SmartScreen (le micro n'anime pas les lumières)
+        if (s.slots[0] == 0 || s.slots[0] == ClubDeviceBlockEntity.CinemaHost.SLOT)
+            return engine.analysis(new BrowserManager.Key(s.pos, s.slots.length > 2 && s.gains[2] > 0 ? s.slots[2] : s.slots[0])); // SmartScreen, cinéma (le micro n'anime pas les lumières)
         float wSum = 0, bass = 0, voice = 0, maxG = 0;
         long lastBeat = 0, lastAudio = 0;
         int beats = 0;
@@ -186,10 +193,13 @@ public final class AudioPlanner {
         if (level == null) return null;
         var be = level.getBlockEntity(pos);
         AudioEngine engine = AudioEngine.get();
-        if (be instanceof ScreenBlockEntity) return engine.analysis(new BrowserManager.Key(pos, 0));
+        if (be instanceof ScreenBlockEntity s)
+            return engine.analysis(new BrowserManager.Key(pos, com.cinematv.client.cinema.CinemaClient.replaying(s) ? ScreenBlockEntity.ReplayHost.SLOT : 0));
         if (be instanceof ClubDeviceBlockEntity dj && dj.kind() == ClubDeviceBlock.Kind.DJ_BOOTH) {
             return MIXES.get(pos);
         }
+        if (be instanceof ClubDeviceBlockEntity pc && pc.cinema != null)
+            return engine.analysis(new BrowserManager.Key(pos, ClubDeviceBlockEntity.CinemaHost.SLOT));
         return null;
     }
 

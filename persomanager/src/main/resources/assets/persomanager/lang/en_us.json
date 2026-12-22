@@ -724,5 +724,8 @@
   "item.persomanager.maillot_corps_noir": "Black undershirt",
   "gui.persomanager.remove_0": "− Top",
   "gui.persomanager.remove_3": "Take off top",
+  "gui.persomanager.remove_4": "Remove bottom",
+  "gui.persomanager.strip": "Take everything off",
+  "msg.persomanager.not_adult": "Your character must be an adult to go without underwear.",
   "gui.persomanager.under": "Underwear"
 }

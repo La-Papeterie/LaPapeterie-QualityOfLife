@@ -92,12 +92,15 @@ public final class HeldPhoneScreen {
 
     /**
      * Redessine les écrans hors écran tant qu'un téléphone est visible : 4 fois par seconde en Qualité Réaliste,
-     * une fois par seconde sinon (repli léger).
+     * une fois par seconde sinon (repli léger), 25 fois par seconde pendant un FaceTime.
      */
-    public static void refresh() {
+    public static void refresh(float pt) {
+        FaceTime.selfie(pt);
         long now = System.currentTimeMillis();
         boolean other = otherSeen;
-        if (now - lastDraw < (realistic() ? 250 : 1000) || !(holding() || other)) return;
+        // appel vidéo : l'écran du téléphone suit l'image ; appel audio : la durée avance
+        int every = inCall() && holding() ? ClientPhone.callFt ? 40 : 250 : realistic() ? 250 : 1000;
+        if (now - lastDraw < every || !(holding() || other)) return;
         lastDraw = now;
         otherSeen = false;
         // Interface ouverte et capturée (Réaliste) : on ne la remplace pas par l'écran verrouillé
@@ -205,7 +208,8 @@ public final class HeldPhoneScreen {
         RenderSystem.applyModelViewMatrix();
         try {
             GuiGraphics g = new GuiGraphics(mc, mc.renderBuffers().bufferSource());
-            drawLock(g, 0, 0, W, H, i == 0);
+            if (i == 0 && inCall() && ClientPhone.deviceOk) drawCall(g);
+            else drawLock(g, 0, 0, W, H, i == 0);
             g.flush();
         } catch (Exception ignored) {
         } finally {
@@ -214,6 +218,39 @@ public final class HeldPhoneScreen {
             RenderSystem.setProjectionMatrix(proj, sort);
             mc.getMainRenderTarget().bindWrite(true);
         }
+    }
+
+    private static boolean inCall() {
+        return !ClientPhone.callState.isEmpty();
+    }
+
+    /** Appel en cours, vu sur le téléphone tenu en main : FaceTime en direct avec sa vignette, ou appel audio. */
+    private static void drawCall(GuiGraphics g) {
+        boolean active = ClientPhone.callState.equals("active"), video = ClientPhone.callFt;
+        ResourceLocation live = video && active ? FaceTime.peerImage() : null;
+        if (live != null) FaceTime.draw(g, live, 0, 0, W, H, false);
+        else g.fillGradient(0, 0, W, H, 0xFF3A4660, 0xFF12151E);
+        g.fillGradient(0, 0, W, 62, 0xB0000000, 0x00000000);
+        g.fillGradient(0, H - 70, W, H, 0x00000000, 0xC0000000);
+        String sub = !active ? ClientPhone.callState.equals("in") ? (video ? "Appel FaceTime entrant" : "Appel entrant") : "Appel en cours…"
+                : (video ? "FaceTime · " : "") + Ui.duration(System.currentTimeMillis() - ClientPhone.callSince);
+        if (live != null) {
+            Ui.fit(g, ClientPhone.callName(), 9, 22, W * 2 / 3 - 18, 1.2f, 0xFFFFFFFF, false);
+            Ui.small(g, sub, 9, 35, W * 2 / 3 - 18, 0xFFE8E8EC);
+        } else {
+            Ui.circle(g, W / 2, H / 3, 27, 0xFF7A86A3);
+            Icons.draw(g, video ? "video" : "person", W / 2f, H / 3f, 26, 0xFFFFFFFF);
+            Ui.fit(g, ClientPhone.callName(), W / 2f, H / 3f + 38, W - 16, 1.4f, 0xFFFFFFFF, true);
+            Ui.fit(g, video && active ? "Caméra en pause" : sub, W / 2f, H / 3f + 55, W - 16, 0.9f, 0xFFD0D4DE, true);
+        }
+        ResourceLocation self = video && active ? FaceTime.selfImage() : null;
+        if (self != null) {
+            int pw = W / 3, ph = pw * 4 / 3, px = W - pw - 7, py = 20;
+            Ui.roundRect(g, px - 1, py - 1, pw + 2, ph + 2, 5, 0xFFFFFFFF);
+            FaceTime.draw(g, self, px, py, pw, ph, true);
+        }
+        Ui.circle(g, W / 2, H - 34, 14, 0xFFFF3B30);
+        Icons.draw(g, "hangup", W / 2f, H - 34, 15, 0xFFFFFFFF);
     }
 
     /** Écran verrouillé façon iPhone, sans interaction. */
@@ -266,7 +303,7 @@ public final class HeldPhoneScreen {
             var me = Minecraft.getInstance().player;
             boolean own = ctx.firstPerson() || me != null && (stack == me.getMainHandItem() || stack == me.getOffhandItem());
             boolean third = ctx == ItemDisplayContext.THIRD_PERSON_LEFT_HAND || ctx == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND;
-            if (own && third && FaceTime.on()) return; // l'objectif, c'est lui : il ne se filme pas
+            if (own && third && (FaceTime.on() || Selfie.filming)) return; // l'objectif, c'est lui : il ne se filme pas
             var ir = Minecraft.getInstance().getItemRenderer();
             BakedModel shown = ir.getModel(stack, null, null, 0);
             BakedModel orig = ORIGINAL.getOrDefault(shown, shown);

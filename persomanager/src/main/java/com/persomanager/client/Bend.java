@@ -38,6 +38,20 @@ final class Bend {
         }
     }
 
+    /** Pli d'un coude ou d'un genou par une emote, NaN si la boîte n'est pas pliée ou l'est dans un autre sens. */
+    @SuppressWarnings("unchecked")
+    static float hinge(ModelPart.Cube cube) {
+        if (off) return Float.NaN;
+        try {
+            Tuple<String, ?> t = (Tuple<String, ?>) active.invoke(cube);
+            if (t == null || !bendable.isInstance(t.getB()) || Math.abs((float) axis.invoke(t.getB())) > 0.02f) return Float.NaN;
+            float angle = (float) bend.invoke(t.getB());
+            return Math.abs(angle) < 1e-4f ? Float.NaN : angle;
+        } catch (ReflectiveOperationException e) {
+            return Float.NaN;
+        }
+    }
+
     /** Position et normale pliées de chaque sommet (6 nombres), ou null si la boîte n'est pas pliée. */
     @SuppressWarnings("unchecked")
     static float[] apply(ModelPart.Cube cube, BodyMesh mesh) {

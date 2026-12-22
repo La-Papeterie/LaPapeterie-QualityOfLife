@@ -101,6 +101,8 @@ final class EmoteDriver {
         Vec3f rot = p.get3DTransform(name, TransformType.ROTATION, pt, new Vec3f(part.xRot, part.yRot, part.zRot));
         part.setPos(pos.getX(), pos.getY(), pos.getZ());
         part.setRotation(rot.getX(), rot.getY(), rot.getZ());
+        if (name.endsWith("Arm") || name.endsWith("Leg")) // coudes et genoux de l'emote
+            com.persomanager.client.Joints.bend(part, p.get3DTransform(name, TransformType.BEND, pt, Vec3f.ZERO).getY());
     }
 
     static boolean pose(ClubNpc e, PlayerModel<?> m, float pt) {

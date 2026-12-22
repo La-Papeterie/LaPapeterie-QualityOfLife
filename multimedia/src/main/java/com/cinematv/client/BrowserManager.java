@@ -206,6 +206,7 @@ public final class BrowserManager {
         o.lastR = ch > 1 ? data[frames * 2 - 1] : data[frames - 1];
         if (n == 0) return;
         AudioEngine.get().push(key, out, n, true);
+        if (key.slot() >= ClubDeviceBlockEntity.CinemaHost.SLOT || !relayed(key)) return; // chacun a déjà le son chez lui
         // Envoi réseau par blocs de 20 ms, compressés en ADPCM
         for (int i = 0; i < n; i++) {
             o.pending[o.pendingFrames * 2] = out[i * 2];
@@ -220,7 +221,13 @@ public final class BrowserManager {
 
     // ================================================================= navigateurs
 
+    /** Faux si tous les joueurs proches lisent eux-mêmes la vidéo de cet écran : inutile de la leur envoyer. */
+    static boolean relayed(Key key) {
+        return !(key.slot() == 0 && resolve(key) instanceof ScreenBlockEntity s) || s.relay;
+    }
+
     private static boolean isLocalController(BrowserHost h) {
+        if (h.shared()) return true;
         var mc = Minecraft.getInstance();
         return mc.player != null && h.playController() != null && mc.player.getUUID().equals(h.playController());
     }
@@ -306,6 +313,12 @@ public final class BrowserManager {
         ResourceLocation tex = new ResourceLocation(CinemaTV.MODID, "browser/" + textureCounter++);
         Minecraft.getInstance().getTextureManager().register(tex, new BrowserTexture(browser.getRenderer()));
         captureAudio(browser);
+        int q = ClientConfig.ECONOMY.get() ? 720 : ClientConfig.QUALITY.get();
+        if (h.slot() != 1 && h.slot() != 2) browser.fastVideo(q >= 2160 ? 2160 : q >= 1440 ? 1440 : q >= 1080 ? 1080 : 720); // platines A et B : le son seulement
+        if (h instanceof ClubDeviceBlockEntity.CinemaHost c) com.cinematv.client.cinema.CinemaClient.opened(browser, c.computer());
+        if (h instanceof ScreenBlockEntity) browser.onMessage(m -> {
+            if (m.startsWith("tv|")) Minecraft.getInstance().execute(() -> com.cinematv.client.cinema.CinemaClient.reported(key.pos(), m));
+        });
         byBrowser.put(browser, key);
         return new Entry(browser, tex, h.browserUrl(), res[0], res[1]);
     }
@@ -333,6 +346,8 @@ public final class BrowserManager {
         if (k.slot() > 0 && be instanceof ClubDeviceBlockEntity c && c.kind() == ClubDeviceBlock.Kind.DJ_BOOTH) {
             return c.decks[Math.min(k.slot() - 1, 2)];
         }
+        if (k.slot() == ScreenBlockEntity.ReplayHost.SLOT && be instanceof ScreenBlockEntity s) return s.replayHost;
+        if (k.slot() == ClubDeviceBlockEntity.CinemaHost.SLOT && be instanceof ClubDeviceBlockEntity c && c.cinema != null) return c.cinemaHost;
         return null;
     }
 
@@ -365,11 +380,15 @@ public final class BrowserManager {
             if (!keep) {
                 close(e);
                 it.remove();
+            } else if (h.shared()) { // la salle de cinéma règle elle-même sa page (vitesse comprise)
+                com.cinematv.client.cinema.CinemaClient.drive(e, h);
+                if (h.cleanVideo() && tick % 10 == 0) e.browser.executeJavaScript(String.format(Locale.ROOT, CLEAN_JS, true), "", 0);
             } else if (tick % 10 == 0) {
                 e.browser.executeJavaScript(String.format(Locale.ROOT, PAGE_JS, h.fxSpeed() / 100.0), e.browser.getURL(), 0);
                 e.browser.executeJavaScript(String.format(Locale.ROOT, CLEAN_JS, h.cleanVideo()), e.browser.getURL(), 0);
                 if (h instanceof ClubDeviceBlockEntity.DeckHost d) DeckLoop.apply(e.browser, d.booth(), d.index);
                 if (tick % 40 == 0) followUrl(e, h);
+                if (tick % 40 == 0 && h instanceof ScreenBlockEntity) com.cinematv.client.cinema.CinemaClient.report(e);
                 if (e.loadedUrl.startsWith("tvos:") && h instanceof ScreenBlockEntity s) TvOs.poll(e, s);
             }
         }
@@ -441,12 +460,15 @@ public final class BrowserManager {
     private static double distanceTo(BrowserHost h) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return Double.MAX_VALUE;
+        if (h instanceof ClubDeviceBlockEntity.CinemaHost c) return com.cinematv.client.cinema.CinemaClient.distance(c.computer());
         Vec3 c = Vec3.atBottomCenterOf(h.hostPos());
         if (h instanceof ScreenBlockEntity s) c = c.add(0, s.getHeight() / 2.0, 0);
         return mc.player.position().distanceTo(c);
     }
 
     private static int[] resolution(BrowserHost h) {
+        if (h instanceof ClubDeviceBlockEntity.CinemaHost c) return com.cinematv.client.cinema.CinemaClient.resolution(c.computer());
+        if (h instanceof ScreenBlockEntity.ReplayHost r) return resolution(r.screen());
         // Vraie télé : toujours en 1920×1080, une vidéo Full HD s'affiche pixel pour pixel
         if (h instanceof ScreenBlockEntity s && s.getBlockState().getBlock() instanceof com.cinematv.block.TvBlock) return new int[]{1920, 1080};
         int base = ClientConfig.RESOLUTION.get();

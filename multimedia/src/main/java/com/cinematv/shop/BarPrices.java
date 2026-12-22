@@ -17,6 +17,8 @@ public final class BarPrices {
     public final BlockPos pos;
     public final long[] glass = new long[MENU.length], bottle = new long[MENU.length];
     public String company = "Bar";
+    /** Entreprise MineBusiness reliée à la caisse, ou "". */
+    public String biz = "";
     public UUID owner;
     public String ownerName = "";
 

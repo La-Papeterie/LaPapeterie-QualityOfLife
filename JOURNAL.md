@@ -2,6 +2,26 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 22/12/2026 - Version 2.3.0 (Bready, avec Claude) : cinéma, vidéo 4K et corps articulé
+
+- Multimédia 1.4.0, PersoManager 1.14.0, Économie 1.6.6. Contient la 2.2.6 (écran titre).
+- **Cinéma** (`com/cinematv/cinema/`) : bloc `cinema_computer`, séances programmées, vidéos avant le film, phases et fondus de lumière. Tout se calcule depuis l'heure du serveur et `CinemaRoom.start` : une salle rechargée ou un serveur relancé retombe au bon endroit. Clé `Cinema` de l'ordinateur.
+- **Lecture chez chaque joueur** (`CinemaClient`, emplacement 5) : chacun télécharge le film et le lit calé sur l'horloge du serveur. Télés et écrans : pareil pour YouTube et la médiathèque (`ScreenBlockEntity.replay`, emplacement 6) ; l'ancienne diffusion ne sert plus que de repli.
+- **Images brutes** (`VideoFeed`, `VideoSurface`, `web/feed.js`) : la vidéo passe de Chrome au jeu sans JPEG, jusqu'en 4K à 30 images/s. Le JPEG perdait une image sur deux. Réglages joueur `qualiteVideo` et `carteGraphique`. Chrome ne garde que le dernier `--disable-features` : n'en mettre qu'un.
+- Écrans : l'image était lue sans lissage ; elle a maintenant des mipmaps.
+- **Logiciel de gestion refait** (`cinema/pc.html`, `CinemaScreen`, `ClubPanel`). `ComputerScreen`, `ConsoleScreen` et `ShopPickerScreen` sont supprimés.
+- **Type d'entreprise** (`type` : `cinema`, `club` ou vide) : ouvre le côté cinéma ou boîte de nuit. Déduit de l'activité pour les anciennes, réglable une fois par le patron, puis par la mairie.
+- **Billetterie** (`CinemaBook`, sauvegarde `multimedia_cinemas`) et appli Mineciné. Places remboursées si la séance est supprimée, coupée ou impossible. Horaires en heure réelle.
+- **Snacks** : machine à pop-corn, distributeur, 7 produits. Caisse d'Économie : type Magasin, Boîte de nuit ou Cinéma (clé `cinema`). Les ventes du bar, des tickets et des snacks vont à l'entreprise reliée, sinon au gérant.
+- Téléchargement des médias : au plus 1 Mo en route par joueur, pour ne pas saturer sa connexion.
+- Modèles et textures : `multimedia/tools/gen_cinema.py`.
+- **Corps articulé** (PersoManager, `Joints`, `PlayerAnim`) : coudes et genoux qui plient en arrondi, biceps, avant-bras, cuisse et mollet ; vêtements, armures et objets tenus suivent. Animations refaites : repos, marche, course, accroupi, saut, chute, échelle, assis, frappe, repas. Le sport (`GymAnim`) et les emotes des danseuses utilisent les mêmes articulations.
+- **Emotes** : 6 poses de flex pour Emotecraft (`assets/persomanager/emotes`, `tools/gen_emotes.py`).
+- **Sous-vêtements** plus bas sur les hanches. Armoire : « Tout enlever » et retrait de chaque couche. Sans sous-vêtements, le corps est lisse et le personnage doit avoir 18 ans (clé `bare`, vérifié par le serveur).
+- **FaceTime** : 208 x 416 à 20 images/s au plus, et l'appel continue téléphone en main (`Selfie`).
+- Serveur et joueurs doivent passer à la 2.3.0 en même temps.
+- Vérifié hors jeu : séances (26 cas), synchro de deux Chrome (moins de 50 ms), 4K jusqu'à la carte graphique, une séance sur serveur sans joueur. **Non testé en jeu** : le son des télés chez les autres joueurs, YouTube chez les spectateurs, les achats, les remboursements, les animations du corps (surtout les mains sur le volant) et FaceTime.
+
 ## 22/12/2026 - Version 2.2.6 (Yahiito, avec Claude) : le personnage sur l'écran titre (PersoManager 1.13.0)
 
 - Sur `TitleScreen`, à droite : corps, visage, cheveux, vêtements et formes du joueur, qui suit la souris (`TitleCharacter`). Indépendant de FancyMenu.

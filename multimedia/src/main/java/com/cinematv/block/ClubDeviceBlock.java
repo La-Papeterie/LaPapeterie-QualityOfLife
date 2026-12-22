@@ -63,7 +63,8 @@ public class ClubDeviceBlock extends BaseEntityBlock {
         CO2_JET("co2_jet", true, DyeColor.WHITE, box(4, 0, 4, 12, 10, 12)),
         UV_CANNON("uv_cannon", true, DyeColor.PURPLE, box(2, 0, 4, 14, 10, 12)),
         DERBY_LIGHT("derby_light", true, -1, box(2, 0, 2, 14, 9, 14)),
-        CEILING_LASER("ceiling_laser", true, DyeColor.GREEN, box(3, 0, 3, 13, 5, 13));
+        CEILING_LASER("ceiling_laser", true, DyeColor.GREEN, box(3, 0, 3, 13, 5, 13)),
+        CINEMA_COMPUTER("cinema_computer", false, DyeColor.ORANGE, Shapes.or(box(0, 0, 2, 16, 11, 16), box(1, 11, 10, 15, 21, 13)));
 
         public final String id;
         public final boolean hangable;
@@ -85,7 +86,12 @@ public class ClubDeviceBlock extends BaseEntityBlock {
         /** Formes non symétriques : tournées selon l'orientation du bloc. */
         public boolean directional() {
             return this == BAR_SHELF || this == GLASS_SHELF || this == NEON_SIGN || this == NEON_LOGO || this == LINE_ARRAY || this == STAGE_MONITOR
-                    || this == NEON_TUBE || this == MONITOR || this == COMPUTER || this == UV_CANNON;
+                    || this == NEON_TUBE || this == MONITOR || this == COMPUTER || this == UV_CANNON || this == CINEMA_COMPUTER;
+        }
+
+        /** Ordinateurs qui peuvent gérer une salle de cinéma. */
+        public boolean cinema() {
+            return this == COMPUTER || this == CINEMA_COMPUTER;
         }
 
         /** Toutes les enceintes (diffusent le son de l'écran). */
@@ -128,7 +134,7 @@ public class ClubDeviceBlock extends BaseEntityBlock {
         super(props);
         this.kind = kind;
         registerDefaultState(stateDefinition.any()
-                .setValue(MODE, kind == Kind.NEON_TUBE || kind == Kind.CAMERA || kind == Kind.MONITOR || kind == Kind.COMPUTER
+                .setValue(MODE, kind == Kind.NEON_TUBE || kind == Kind.CAMERA || kind == Kind.MONITOR || kind.cinema()
                         || kind == Kind.FLAME_MACHINE || kind == Kind.PYRO_FOUNTAIN || kind == Kind.CO2_JET || kind == Kind.UV_CANNON ? StageLightBlock.Mode.STATIC
                         : kind == Kind.LED_FLOOR || kind.isSpeaker() || kind.ambient() ? StageLightBlock.Mode.BASS : StageLightBlock.Mode.BEAT)
                 .setValue(COLOR, kind.defaultColor)
@@ -177,6 +183,8 @@ public class ClubDeviceBlock extends BaseEntityBlock {
 
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        if (!level.isClientSide && kind.cinema())
+            return createTickerHelper(type, CinemaTV.CLUB_BE.get(), (lvl, pos, st, be) -> com.cinematv.cinema.CinemaServer.tick(lvl, pos, be));
         if (!level.isClientSide || (kind != Kind.SMOKE_MACHINE && kind != Kind.CONFETTI_CANNON && kind != Kind.FLAME_MACHINE
                 && kind != Kind.PYRO_FOUNTAIN && kind != Kind.CO2_JET)) return null;
         return createTickerHelper(type, CinemaTV.CLUB_BE.get(),
@@ -184,8 +192,15 @@ public class ClubDeviceBlock extends BaseEntityBlock {
     }
 
     @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState st, net.minecraft.world.entity.LivingEntity by, ItemStack stack) {
+        if (!level.isClientSide && kind == Kind.CINEMA_COMPUTER && level.getBlockEntity(pos) instanceof ClubDeviceBlockEntity be)
+            com.cinematv.cinema.CinemaServer.enable(level, pos, be);
+    }
+
+    @Override
     @SuppressWarnings("deprecation")
     public void onRemove(BlockState s, Level level, BlockPos pos, BlockState ns, boolean moving) {
+        if (!s.is(ns.getBlock()) && !level.isClientSide && kind.cinema()) com.cinematv.cinema.CinemaServer.release(level, pos);
         if (!s.is(ns.getBlock()) && !level.isClientSide && level.getBlockEntity(pos) instanceof ClubDeviceBlockEntity be)
             for (var it : be.shelf)
                 if (!it.isEmpty()) net.minecraft.world.Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, it.copy());
@@ -202,10 +217,14 @@ public class ClubDeviceBlock extends BaseEntityBlock {
             InteractionResult r = com.cinematv.drink.Shelf.use(shelf, kind == Kind.BAR_SHELF, state.getValue(FACING), player, hand, hit);
             if (r != InteractionResult.PASS) return r;
         }
-        if (kind == Kind.COMPUTER && !player.isShiftKeyDown()
-                && !(player.getItemInHand(hand).getItem() instanceof com.cinematv.item.ConfigToolItem)) {
+        if (kind.cinema() && !player.isShiftKeyDown()
+                && !(player.getItemInHand(hand).getItem() instanceof com.cinematv.item.ConfigToolItem)
+                && !(player.getItemInHand(hand).getItem() instanceof com.cinematv.item.SoundToolItem)) {
             if (level.isClientSide) {
-                com.cinematv.Plat.client(() -> () -> com.cinematv.client.ClientHooks.openComputer(pos));
+                com.cinematv.Plat.client(() -> () -> {
+                    if (kind == Kind.COMPUTER) com.cinematv.client.ClientHooks.openComputer(pos);
+                    else com.cinematv.client.ClientHooks.openCinema(null, pos);
+                });
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }

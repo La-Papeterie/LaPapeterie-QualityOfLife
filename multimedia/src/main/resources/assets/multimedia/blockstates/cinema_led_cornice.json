@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "multimedia:block/cinema_led_cornice"
+  },
+  "facing=east": {
+   "model": "multimedia:block/cinema_led_cornice",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "multimedia:block/cinema_led_cornice",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "multimedia:block/cinema_led_cornice",
+   "y": 270
+  }
+ }
+}

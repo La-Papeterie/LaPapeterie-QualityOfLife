@@ -75,7 +75,13 @@ public final class ClientHooks {
 
     public static void openComputer(BlockPos pos) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level != null) mc.setScreen(new com.cinematv.client.gui.ComputerScreen(pos));
+        if (mc.level != null) mc.setScreen(new com.cinematv.client.gui.CinemaScreen(null, pos));
+    }
+
+    /** Logiciel de gestion du cinéma, sur la salle gérée par l'ordinateur en {@code pos}. */
+    public static void openCinema(net.minecraft.client.gui.screens.Screen parent, BlockPos pos) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null) mc.setScreen(new com.cinematv.client.gui.CinemaScreen(parent, pos));
     }
 
     public static void openToolConfig(net.minecraft.world.InteractionHand hand) {
@@ -96,7 +102,9 @@ public final class ClientHooks {
 
     public static void openShop(BlockPos pos) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level != null) mc.setScreen(new com.cinematv.client.gui.ShopScreen(pos));
+        if (mc.level == null) return;
+        if (com.cinematv.shop.CineShop.is(mc.level.getBlockEntity(pos))) mc.setScreen(new com.cinematv.client.gui.CineShopScreen(pos));
+        else mc.setScreen(new com.cinematv.client.gui.ShopScreen(pos));
     }
 
     /** Réglages d'un appareil payant (distributeur ou caisse), depuis l'outil ou l'ordinateur de gestion. */
@@ -105,13 +113,15 @@ public final class ClientHooks {
         if (mc.level == null) return;
         var be = mc.level.getBlockEntity(pos);
         if (com.cinematv.compat.EcoBar.isClub(be)) mc.setScreen(new com.cinematv.client.gui.BarRegisterScreen(mc.screen, pos));
+        else if (com.cinematv.compat.EcoBar.isCinema(be) || be instanceof com.cinematv.block.SnackMachineBlockEntity)
+            mc.setScreen(new com.cinematv.client.gui.SnackPricesScreen(mc.screen, pos));
         else if (be instanceof com.cinematv.block.TicketMachineBlockEntity) mc.setScreen(new com.cinematv.client.gui.TicketMachineScreen(mc.screen, pos));
     }
 
     /** Depuis les réglages de la caisse Économie (option « boîte de nuit ») : prix du bar. */
     public static void openClubPrices(BlockPos pos) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level != null) mc.setScreen(new com.cinematv.client.gui.BarRegisterScreen(mc.screen, pos));
+        if (mc.level != null) openShopSettings(pos);
     }
 
     public static void openNeonSign(BlockPos pos) {

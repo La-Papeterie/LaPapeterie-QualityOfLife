@@ -36,8 +36,8 @@ import java.util.UUID;
  * {@code EconomyAPI.deposit(accountId, cents, label)}, mais la vente n'apparaîtra alors pas dans « Ventes ».
  */
 public final class BusinessApi {
-    /** Une entreprise acceptée. {@code account} : UUID de son compte bancaire. */
-    public record Business(String id, String name, String activity, UUID owner, List<UUID> members, UUID account) {}
+    /** Une entreprise acceptée. {@code account} : UUID de son compte bancaire. {@code type} : "cinema", "club" ou "". */
+    public record Business(String id, String name, String activity, UUID owner, List<UUID> members, UUID account, String type) {}
 
     private BusinessApi() {}
 
@@ -45,7 +45,7 @@ public final class BusinessApi {
         List<UUID> m = new ArrayList<>();
         for (var t : b.getList("members", net.minecraft.nbt.Tag.TAG_STRING)) m.add(UUID.fromString(t.getAsString()));
         return new Business(id, b.getString("name"), b.getString("act"), UUID.fromString(b.getString("owner")), List.copyOf(m),
-                ServerBusiness.accountId(id));
+                ServerBusiness.accountId(id), ServerBusiness.type(b));
     }
 
     /** Entreprises dont le joueur est patron ou membre. */

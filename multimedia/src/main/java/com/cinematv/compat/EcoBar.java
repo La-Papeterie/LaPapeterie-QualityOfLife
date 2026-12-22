@@ -45,6 +45,52 @@ public final class EcoBar {
         }
     }
 
+    /** Caisse réglée en « cinéma ». */
+    public static boolean isCinema(BlockEntity be) {
+        if (!isCaisse(be)) return false;
+        try {
+            return (boolean) call(be, "isCinema");
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** Entreprise MineBusiness reliée à la caisse, ou "". */
+    public static String biz(BlockEntity be) {
+        try {
+            return (String) call(be, "getBusinessId");
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    /** Prix d'un snack à cette caisse (centimes, 0 = pas à la carte). */
+    public static long snackPrice(BlockEntity be, com.cinematv.cinema.Snack s) {
+        try {
+            return (long) call(be, "barPrice", s.key(), (long) s.price);
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    public static void snackPrices(BlockEntity be, java.util.function.ToLongFunction<com.cinematv.cinema.Snack> price) {
+        try {
+            for (var s : com.cinematv.cinema.Snack.ALL) call(be, "setBarPrice", s.key(), Math.max(0L, Math.min(1_000_000L, price.applyAsLong(s))));
+            call(be, "changed");
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** Nom et gérant de la caisse : {nom, gérant (UUID ou null), nom du gérant}. */
+    public static Object[] who(BlockEntity be) {
+        try {
+            String shop = (String) call(be, "getShopName"), biz = (String) call(be, "getBusinessName");
+            return new Object[]{!shop.isEmpty() ? shop : biz, call(be, "getOwner"), call(be, "getOwnerName")};
+        } catch (Exception e) {
+            return new Object[]{"", null, ""};
+        }
+    }
+
     @SuppressWarnings("unchecked")
     public static BarPrices read(BlockEntity be) {
         BarPrices r = new BarPrices(be.getBlockPos());
@@ -57,6 +103,7 @@ public final class EcoBar {
             }
             String shop = (String) call(be, "getShopName"), biz = (String) call(be, "getBusinessName");
             r.company = !shop.isEmpty() ? shop : !biz.isEmpty() ? biz : "Bar";
+            r.biz = biz(be);
             r.owner = (UUID) call(be, "getOwner");
             r.ownerName = (String) call(be, "getOwnerName");
         } catch (Exception ignored) {
@@ -84,11 +131,11 @@ public final class EcoBar {
         }
     }
 
-    /** Caisse « boîte de nuit » la plus proche (rayon {@code r}). */
+    /** Caisse « boîte de nuit » ou « cinéma » la plus proche (rayon {@code r}). */
     public static BlockPos nearestClub(Level level, BlockPos c, int r) {
         BlockPos best = null;
         for (BlockPos p : BlockPos.betweenClosed(c.offset(-r, -2, -r), c.offset(r, 2, r)))
-            if (isClub(level.getBlockEntity(p)) && (best == null || p.distSqr(c) < best.distSqr(c))) best = p.immutable();
+            if ((isClub(level.getBlockEntity(p)) || isCinema(level.getBlockEntity(p))) && (best == null || p.distSqr(c) < best.distSqr(c))) best = p.immutable();
         return best;
     }
 }

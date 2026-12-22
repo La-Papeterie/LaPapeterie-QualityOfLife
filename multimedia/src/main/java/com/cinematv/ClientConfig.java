@@ -11,7 +11,8 @@ public final class ClientConfig {
     public static final ForgeConfigSpec.IntValue RESOLUTION;
     public static final ForgeConfigSpec.IntValue HEARING_DISTANCE;
     public static final ForgeConfigSpec.IntValue UNLOAD_SECONDS;
-    public static final ForgeConfigSpec.BooleanValue ECONOMY;
+    public static final ForgeConfigSpec.BooleanValue ECONOMY, GPU;
+    public static final ForgeConfigSpec.IntValue QUALITY;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -28,6 +29,10 @@ public final class ClientConfig {
                 .defineInRange("unloadSeconds", 30, 2, 600);
         ECONOMY = b.comment("Mode économie (PC modestes) : images du navigateur à 15/s au lieu de 30, JPEG plus léger, un seul navigateur de fond (musique).")
                 .define("modeEconomie", false);
+        QUALITY = b.comment("Meilleure qualité des vidéos sur les écrans et télés : 2160 (4K), 1440, 1080 ou 720.")
+                .defineInRange("qualiteVideo", 2160, 720, 2160);
+        GPU = b.comment("Le navigateur caché utilise la carte graphique (à couper si les pages restent noires).")
+                .define("carteGraphique", true);
         b.pop();
         SPEC = b.build();
     }

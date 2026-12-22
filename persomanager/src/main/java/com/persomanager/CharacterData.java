@@ -35,6 +35,8 @@ public class CharacterData {
     public String mailPass = "";
     /** Corps sous les vêtements : 0 = skin d'origine, 1 = sous-vêtements, 2 = nu. */
     public int base = 1;
+    /** A retiré ses sous-vêtements à l'armoire : corps lisse, sans rien de peint. Décidé par le serveur seulement. */
+    public boolean bare;
     /** Tenue choisie à la création : id par emplacement (HEAD, TOP, LEGS, FEET), "" = rien. Le serveur la met dans les emplacements Curios. */
     public String[] worn = {"", "", "", ""};
     /** Sous-vêtements choisis à la création : {haut, bas}, "" = rien. Vidé par le serveur une fois portés, comme worn. */
@@ -51,7 +53,7 @@ public class CharacterData {
         d.skinColor = skinColor; d.hairColor = hairColor; d.headMode = headMode;
         d.hairStyle = hairStyle; d.eyeColor = eyeColor; d.eyeY = eyeY; d.eyeGap = eyeGap; d.brows = brows; d.mouth = mouth; d.beard = beard; d.marks = marks; d.mouthY = mouthY; d.eyeShape = eyeShape; d.eyeSize = eyeSize; d.nose = nose; d.noseY = noseY; d.mouthSize = mouthSize; d.firstName = firstName; d.lastName = lastName;
         d.birth = birth; d.place = place; d.sex = sex; d.mailPass = mailPass;
-        d.base = base; d.worn = worn.clone(); d.under = under.clone();
+        d.base = base; d.bare = bare; d.worn = worn.clone(); d.under = under.clone();
         return d;
     }
 
@@ -72,7 +74,7 @@ public class CharacterData {
         if (!birth.matches("\\d{2}/\\d{2}/\\d{4}")) birth = "";
         if (!sex.equals("M") && !sex.equals("F") && !sex.equals("X")) sex = "";
         if (mailPass.length() > 30) mailPass = mailPass.substring(0, 30);
-        base = 1; // toujours en sous-vêtements (ni skin d'origine, ni nu)
+        base = 1; // en sous-vêtements (jamais le skin d'origine) ; sans rien : voir bare
         for (com.persomanager.clothing.ClothingSlot sl : com.persomanager.clothing.ClothingSlot.values())
             if (!com.persomanager.clothing.Clothes.valid(worn[sl.ordinal()], sl)) worn[sl.ordinal()] = "";
         if (com.persomanager.clothing.Clothes.UNDER.contains(worn[1])) worn[1] = "";
@@ -121,6 +123,7 @@ public class CharacterData {
         t.putString("sex", sex);
         if (!mailPass.isEmpty()) t.putString("mailPass", mailPass);
         t.putInt("base", base);
+        if (bare) t.putBoolean("bare", true);
         for (int i = 0; i < 4; i++) t.putString("worn" + i, worn[i]);
         for (int i = 0; i < 2; i++) if (!under[i].isEmpty()) t.putString("under" + i, under[i]);
         if (!bodyTex.isEmpty()) t.putString("bodyTex", bodyTex);
@@ -156,6 +159,7 @@ public class CharacterData {
         d.sex = t.getString("sex");
         d.mailPass = t.getString("mailPass");
         d.base = t.contains("base") ? t.getInt("base") : 1;
+        d.bare = t.getBoolean("bare");
         for (int i = 0; i < 4; i++) d.worn[i] = t.getString("worn" + i);
         for (int i = 0; i < 2; i++) d.under[i] = t.getString("under" + i);
         d.bodyTex = t.getString("bodyTex");

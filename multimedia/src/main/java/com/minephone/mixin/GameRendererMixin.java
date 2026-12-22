@@ -14,7 +14,7 @@ public class GameRendererMixin {
     @Inject(method = "render", at = @At("TAIL"))
     private void minephone$end(float pt, long nanos, boolean render, CallbackInfo ci) {
         com.minephone.client.ClientSetup.frameEnd();
-        com.minephone.client.HeldPhoneScreen.refresh();
+        com.minephone.client.HeldPhoneScreen.refresh(pt);
         com.minephone.client.Faces.refresh();
     }
 

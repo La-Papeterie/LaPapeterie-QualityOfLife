@@ -106,7 +106,7 @@ public final class CallManager {
         }
     }
 
-    private static final int FRAME_BYTES = 16_000, FRAME_MIN_MS = 80;
+    private static final int FRAME_BYTES = 24_000, FRAME_MIN_MS = 30;
     /** Joueurs en train de filmer : heure de leur dernière image (bras tendu chez les autres joueurs). */
     private static final java.util.Map<UUID, Long> FILMING = new java.util.HashMap<>();
     private static boolean announced;

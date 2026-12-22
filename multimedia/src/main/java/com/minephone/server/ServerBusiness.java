@@ -53,6 +53,7 @@ public final class ServerBusiness {
         for (String id : new ArrayList<>(l.getAllKeys())) {
             CompoundTag b = l.getCompound(id);
             if (isOwner(b, player)) {
+                com.cinematv.cinema.CinemaBook.companyClosed(s, id); // places vendues remboursées tant que le compte existe
                 UUID acc = accountId(id);
                 if (EcoBridge.present()) EcoBridge.close(acc);
                 else ServerEco.bankRoot(d).remove(acc.toString());
@@ -87,6 +88,21 @@ public final class ServerBusiness {
         }
         for (String k : new String[]{"x", "y", "z"}) at.putInt(k, from.getInt(k));
         return at;
+    }
+
+    /** Types d'entreprise qui ouvrent un logiciel de gestion ; "" = autre activité. */
+    public static final String CINEMA = "cinema", CLUB = "club";
+
+    /** Type choisi, sinon déduit de l'activité (entreprises créées avant ce choix). */
+    public static String type(CompoundTag b) {
+        if (b.contains("type")) return b.getString("type");
+        String a = java.text.Normalizer.normalize(b.getString("act").toLowerCase(java.util.Locale.ROOT), java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "");
+        return a.contains("cinema") || a.matches(".*\\bcine\\b.*") ? CINEMA
+                : a.contains("boite de nuit") || a.contains("discotheque") || a.contains("nightclub") || a.contains("night club") || a.matches(".*\\bclub\\b.*") ? CLUB : "";
+    }
+
+    private static String cleanType(String t) {
+        return t.equals(CINEMA) || t.equals(CLUB) ? t : "";
     }
 
     /** Adresse affichée d'une entreprise ("" : créée avant l'adresse obligatoire, pas encore renseignée). */
@@ -265,6 +281,8 @@ public final class ServerBusiness {
         v.putString("name", b.getString("name"));
         v.putString("act", b.getString("act"));
         v.putString("addr", addressLabel(b));
+        v.putString("type", type(b));
+        v.putBoolean("typed", b.contains("type"));
         v.putString("status", b.getString("status"));
         v.putString("reason", b.getString("reason"));
         v.putLong("ts", b.getLong("ts"));
@@ -319,6 +337,7 @@ public final class ServerBusiness {
             CompoundTag b = new CompoundTag();
             b.putString("name", name);
             b.putString("act", act);
+            b.putString("type", cleanType(t.getString("type")));
             b.put("addr", addr);
             b.putString("owner", p.getUUID().toString());
             b.putString("status", PENDING);
@@ -363,6 +382,15 @@ public final class ServerBusiness {
                     sync(owner);
                 }
                 for (ServerPlayer o : s.getPlayerList().getPlayers()) if (canModerate(o)) sync(o);
+            }
+            case "biz_type" -> {
+                // Le patron le choisit une fois pour une entreprise d'avant ; ensuite, seule la mairie peut le changer
+                if (!canModerate(p) && (!isOwner(b, p.getUUID()) || b.contains("type"))) return;
+                b.putString("type", cleanType(t.getString("type")));
+                d.setDirty();
+                toast(p, "Type d'entreprise enregistré");
+                notifyMembers(s, b, null);
+                sync(p);
             }
             case "biz_addr" -> {
                 CompoundTag addr = address(p, d, t);

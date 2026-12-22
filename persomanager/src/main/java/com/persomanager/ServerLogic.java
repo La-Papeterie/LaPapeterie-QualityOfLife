@@ -34,6 +34,7 @@ public final class ServerLogic {
         CharacterData d = incoming.copy();
         d.clamp();
         boolean first = !cur.created;
+        d.bare = cur.bare; // se change à l'armoire, jamais par l'éditeur
         String pass = d.mailPass;
         d.mailPass = "";
         if (!first) {

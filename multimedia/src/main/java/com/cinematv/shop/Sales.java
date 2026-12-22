@@ -24,10 +24,11 @@ public final class Sales {
     }
 
     private static boolean pay(ServerPlayer p, ShopBlockEntity shop, long price, boolean card, String pin, String label) {
-        return pay(p, shop.getBlockPos(), shop.company(), shop.owner, shop.ownerName, price, card, pin, label);
+        return pay(p, shop.getBlockPos(), shop.company(), shop.bizId, "club:Billets", shop.owner, shop.ownerName, price, card, pin, label);
     }
 
-    private static boolean pay(ServerPlayer p, net.minecraft.core.BlockPos at, String company, java.util.UUID owner, String ownerName,
+    /** Paiement au comptoir : la vente va sur le compte de l'entreprise {@code biz}, sinon sur celui du gérant. */
+    static boolean pay(ServerPlayer p, net.minecraft.core.BlockPos at, String company, String biz, String source, java.util.UUID owner, String ownerName,
                                long price, boolean card, String pin, String label) {
         String err = Eco.pay(p, price, card, pin, company + " · " + label);
         if (err != null) {
@@ -35,12 +36,14 @@ public final class Sales {
             p.level().playSound(null, at, SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.BLOCKS, 1f, 0.5f);
             return false;
         }
-        if (!p.getAbilities().instabuild && owner != null) Eco.credit(owner, ownerName, price, label + " (" + p.getName().getString() + ")");
+        String line = label + " (" + p.getName().getString() + ")";
+        if (!p.getAbilities().instabuild && !com.minephone.api.BusinessApi.recordSale(p.server, biz, source, price, line) && owner != null)
+            Eco.credit(owner, ownerName, price, line);
         p.level().playSound(null, at, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.6f, 1.6f);
         return true;
     }
 
-    private static void give(ServerPlayer p, ItemStack s) {
+    static void give(ServerPlayer p, ItemStack s) {
         if (!p.addItem(s)) p.drop(s, false);
     }
 
@@ -76,7 +79,7 @@ public final class Sales {
         long price = bottle ? r.bottle[i % n] : r.glass[i % n];
         if (price <= 0) return;
         String label = (bottle ? "Bouteille de " : d == Drink.CHAMPAGNE ? "Coupe de " : "Verre de ") + d.name;
-        if (!pay(p, r.pos, r.company, r.owner, r.ownerName, price, card, pin, label)) return;
+        if (!pay(p, r.pos, r.company, r.biz, "club:Bar", r.owner, r.ownerName, price, card, pin, label)) return;
         ItemStack s;
         if (bottle) s = new ItemStack(CinemaTV.BOTTLES.get(d).get());
         else {

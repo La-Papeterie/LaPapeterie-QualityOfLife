@@ -724,5 +724,8 @@
   "item.persomanager.maillot_corps_noir": "Maillot de corps noir",
   "gui.persomanager.remove_0": "− Haut",
   "gui.persomanager.remove_3": "Retirer le haut",
+  "gui.persomanager.remove_4": "Retirer le bas",
+  "gui.persomanager.strip": "Tout enlever",
+  "msg.persomanager.not_adult": "Ton personnage doit avoir 18 ans, à la date du serveur, pour rester sans sous-vêtements.",
   "gui.persomanager.under": "Dessous"
 }

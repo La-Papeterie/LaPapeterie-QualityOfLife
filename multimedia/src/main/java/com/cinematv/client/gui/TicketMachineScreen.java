@@ -24,6 +24,10 @@ public class TicketMachineScreen extends Screen {
     private final EditBox[] price = new EditBox[3], days = new EditBox[3];
     private final boolean[] on = new boolean[3];
     private int rowsY;
+    /** Mode cinéma : le distributeur vend les places des séances ; prix d'une place (vide = prix de la séance). */
+    private Boolean cinema;
+    private String biz;
+    private EditBox seat;
 
     public TicketMachineScreen(BlockPos pos) {
         this(null, pos);
@@ -54,7 +58,23 @@ public class TicketMachineScreen extends Screen {
             onClose();
             return;
         }
+        if (cinema == null) {
+            cinema = m.cinema;
+            biz = m.bizId;
+        }
         int cx = width / 2, w = 300, x = cx - w / 2, y = 34;
+        addRenderableWidget(Button.builder(Component.literal(cinema ? "Type : cinéma (séances)" : "Type : boîte de nuit"), b -> {
+            cinema = !cinema;
+            rebuildWidgets();
+        }).bounds(x, height - 50, 145, 20).build());
+        addRenderableWidget(BizButton.create(x + 155, height - 50, 145, "Ventes : ", () -> biz, id -> biz = id));
+        if (cinema) {
+            for (int i = 0; i < 3; i++) on[i] = m.enabled[i];
+            seat = box(x, y + 20, w, "Prix de chaque séance", m.seatPrice >= 0 ? Eco.edit(m.seatPrice) : "", 8);
+            addRenderableWidget(Button.builder(Component.literal("Enregistrer les réglages"), b -> save()).bounds(x, y + 46, w, 20).build());
+            addRenderableWidget(Button.builder(Component.literal("Terminé"), b -> onClose()).bounds(cx - 50, height - 26, 100, 20).build());
+            return;
+        }
         company = box(x, y, 145, "Nom de l'entreprise", m.company, 32);
         event = box(x + 155, y, 145, "Soirée (facultatif)", m.event, 32);
         y += 34;
@@ -89,6 +109,16 @@ public class TicketMachineScreen extends Screen {
     private void save() {
         TicketMachineBlockEntity m = be();
         CompoundTag t = new CompoundTag();
+        t.putString("Biz", biz);
+        t.putBoolean("Cinema", cinema);
+        if (cinema) {
+            if (m != null) t = m.settings();
+            t.putString("Biz", biz);
+            t.putBoolean("Cinema", true);
+            t.putLong("SeatPrice", seat.getValue().isBlank() ? -1 : Eco.parse(seat.getValue()));
+            ModNetwork.CHANNEL.sendToServer(ShopPacket.settings(pos, t));
+            return;
+        }
         t.putString("Company", company.getValue());
         t.putString("Event", event.getValue());
         for (int i = 0; i < 3; i++) {
@@ -117,6 +147,12 @@ public class TicketMachineScreen extends Screen {
         Look.card(g, children(), 37);
         Look.header(g, font, width, "DISTRIBUTEUR DE TICKETS", "Paiement en espèces ou par carte (La Papeterie - Économie) · recette versée au gérant", Look.GOLD);
         int x = width / 2 - 150;
+        if (cinema != null && cinema) {
+            g.drawString(font, "Prix d'une place (€), vide = le prix de chaque séance", x, 42, Look.LABEL);
+            g.drawString(font, "Les séances se mettent en vente dans l'ordinateur de gestion.", x, 108, Look.MUTED);
+            super.render(g, mx, my, pt);
+            return;
+        }
         g.drawString(font, "Formule", x, rowsY - 10, Look.LABEL);
         g.drawString(font, "Prix (€)", x + 140, rowsY - 10, Look.LABEL);
         g.drawString(font, "Validité (jours)", x + 225, rowsY - 10, Look.LABEL);

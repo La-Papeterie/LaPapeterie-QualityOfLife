@@ -6,7 +6,6 @@ import com.google.gson.JsonParser;
 import com.minephone.MinePhone;
 import com.minephone.client.MobileUa;
 import com.mojang.blaze3d.platform.NativeImage;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import org.lwjgl.glfw.GLFW;
 
 import java.io.ByteArrayInputStream;
@@ -214,6 +213,7 @@ public class WebBrowser implements Page {
         this.h = h;
         this.url = start;
         this.profile = profile;
+        LIVE.add(this);
         if (profile == null) {
             openDefault(start);
             return;
@@ -355,7 +355,7 @@ public class WebBrowser implements Page {
         switch (method) {
             case "Page.screencastFrame" -> {
                 send("Page.screencastFrameAck", o("sessionId", p.get("sessionId").getAsInt()));
-                try {
+                if (!castOff) try {
                     renderer.frame(NativeImage.read(new ByteArrayInputStream(Base64.getDecoder().decode(p.get("data").getAsString()))));
                 } catch (Exception ignored) {}
             }
@@ -379,6 +379,11 @@ public class WebBrowser implements Page {
                 history();
             }
             case "Runtime.bindingCalled" -> {
+                var msg = messages;
+                if (msg != null && "__mmMsg".equals(p.get("name").getAsString())) {
+                    msg.accept(p.get("payload").getAsString());
+                    return;
+                }
                 var sink = audio;
                 if (sink != null && "__mmAudio".equals(p.get("name").getAsString())) {
                     String v = p.get("payload").getAsString();
@@ -433,8 +438,8 @@ public class WebBrowser implements Page {
                 send("Runtime.evaluate", o("expression", "document.documentElement&&(document.documentElement.style.outline='1px solid transparent',requestAnimationFrame(()=>document.documentElement.style.outline=''))")));
         send("Page.stopScreencast", null);
         boolean eco = com.cinematv.ClientConfig.ECONOMY.get();
-        // everyNthFrame=2 : 30 images/s au plus (la page en produit jusqu'à 60) ; mode économie : 15 images/s, JPEG plus léger
-        send("Page.startScreencast", o("format", "jpeg", "quality", eco ? 55 : 80, "maxWidth", w, "maxHeight", h, "everyNthFrame", eco ? 4 : 2));
+        // everyNthFrame=1 : avec 2, une vidéo à 30 images/s tombait à 15 (mesuré) ; mode économie : 15 images/s, JPEG plus léger
+        send("Page.startScreencast", o("format", "jpeg", "quality", eco ? 55 : 80, "maxWidth", w, "maxHeight", h, "everyNthFrame", eco ? 4 : 1));
     }
 
     // ------------------------------------------------------------ mêmes méthodes que MCEF
@@ -502,6 +507,14 @@ public class WebBrowser implements Page {
     }
 
     private volatile AudioSink audio;
+
+    private volatile Consumer<String> messages;
+
+    /** La page peut parler au jeu avec {@code __mmMsg(texte)}. À réserver aux pages du mod. L'appel arrive sur le fil réseau. */
+    public void onMessage(Consumer<String> c) {
+        messages = c;
+        send("Runtime.addBinding", o("name", "__mmMsg"));
+    }
 
     /** Récupère le son des vidéos de la page au lieu de le laisser sortir par le navigateur (l'appelant le joue où il veut). */
     private static final String AUDIO_JS = """
@@ -610,6 +623,8 @@ public class WebBrowser implements Page {
         // Télé : on sauve son identité avant d'effacer son espace (la fermeture du lien l'efface) ; 3 s au plus
         saveProfile(finish);
         TIMER.schedule(finish, 3, java.util.concurrent.TimeUnit.SECONDS);
+        LIVE.remove(this);
+        VideoFeed.forget(token);
         renderer.release();
     }
 
@@ -626,11 +641,13 @@ public class WebBrowser implements Page {
     }
 
     public void sendMouseMove(int x, int y) {
+        touch();
         send("Input.dispatchMouseEvent", o("type", "mouseMoved", "x", sc(x), "y", sc(y), "buttons", buttons,
                 "button", buttons == 0 ? "none" : buttons == 2 ? "right" : buttons == 4 ? "middle" : "left"));
     }
 
     public void sendMousePress(int x, int y, int b) {
+        touch();
         buttons |= mask(b);
         send("Input.dispatchMouseEvent", o("type", "mousePressed", "x", sc(x), "y", sc(y), "button", button(b), "buttons", buttons, "clickCount", 1));
     }
@@ -641,6 +658,7 @@ public class WebBrowser implements Page {
     }
 
     public void sendMouseWheel(int x, int y, double amount, int mods) {
+        touch();
         send("Input.dispatchMouseEvent", o("type", "mouseWheel", "x", sc(x), "y", sc(y), "deltaX", 0, "deltaY", -amount * 100));
     }
 
@@ -676,6 +694,7 @@ public class WebBrowser implements Page {
     }
 
     public void sendKeyPress(int key, long scan, int mods) {
+        touch();
         int v = vk(key);
         if (v == 0) return;
         JsonObject p = o("type", "rawKeyDown", "windowsVirtualKeyCode", v, "modifiers", cdpMods(mods));
@@ -698,21 +717,43 @@ public class WebBrowser implements Page {
 
     // ------------------------------------------------------------ image
 
-    /** Texture OpenGL de la page : la dernière image reçue est envoyée à la carte graphique au moment du rendu. */
+    /** Images de la page (JPEG) ou de sa vidéo (brutes), envoyées à la carte graphique une fois par image du jeu ({@link #renderTick}). */
     public static class Renderer {
         private record Frame(long at, NativeImage img) {}
 
+        /** Retard des images brutes sur l'heure prévue par la page (ms) : le temps du trajet, calé sur le tampon du son. */
+        private static final int VIDEO_DELAY = 90;
+
         private final java.util.concurrent.ConcurrentLinkedDeque<Frame> queue = new java.util.concurrent.ConcurrentLinkedDeque<>();
-        volatile long delayNanos;
-        private DynamicTexture tex;
+        private final java.util.concurrent.ConcurrentLinkedDeque<VideoFeed.Frame> video = new java.util.concurrent.ConcurrentLinkedDeque<>();
+        private final VideoSurface surface = new VideoSurface();
+        volatile long delayNanos, askedAt = System.currentTimeMillis();
+        private volatile boolean released;
 
         /** Image déjà décodée (fil réseau) : le rendu n'a plus qu'à l'envoyer à la carte graphique. */
         void frame(NativeImage img) {
             queue.add(new Frame(System.nanoTime(), img));
-            while (queue.size() > 12) { // le jeu ne suit pas : on jette les plus vieilles
+            while (queue.size() > 12 || released) { // le jeu ne suit pas : on jette les plus vieilles
                 Frame f = queue.pollFirst();
-                if (f != null) f.img.close();
+                if (f == null) break;
+                f.img.close();
             }
+        }
+
+        /** Image brute (fil de réception). Écran pas regardé : on ralentit la page au lieu de tout recevoir pour rien. */
+        void frame(VideoFeed.Frame f) {
+            if (released || !VideoFeed.valid(f)) {
+                VideoFeed.free(f);
+                return;
+            }
+            video.add(f);
+            while (video.size() > 5) {
+                VideoFeed.Frame old = video.pollFirst();
+                if (old != null) VideoFeed.free(old);
+            }
+            if (System.currentTimeMillis() - askedAt > 1000) try {
+                Thread.sleep(300);
+            } catch (InterruptedException ignored) {}
         }
 
         /** Dernière image dont l'heure est venue (en retard de delayNanos pour rester calée sur le son). */
@@ -727,32 +768,110 @@ public class WebBrowser implements Page {
             return pick;
         }
 
-        public int getTextureID() {
+        private VideoFeed.Frame dueVideo() {
+            double limit = System.currentTimeMillis() - VIDEO_DELAY;
+            VideoFeed.Frame pick = null;
+            for (VideoFeed.Frame f = video.peekFirst(); f != null && (f.time <= limit || f.time > limit + 1000); f = video.peekFirst()) {
+                video.pollFirst();
+                if (pick != null) VideoFeed.free(pick);
+                pick = f;
+            }
+            return pick;
+        }
+
+        void update() {
+            VideoFeed.Frame f = dueVideo();
+            if (f != null) {
+                surface.video(f);
+                VideoFeed.free(f);
+            }
             NativeImage img = due();
-            if (img != null) {
-                if (tex == null) tex = new DynamicTexture(img);
-                else {
-                    NativeImage cur = tex.getPixels();
-                    if (cur == null || cur.getWidth() != img.getWidth() || cur.getHeight() != img.getHeight()) {
-                        tex.setPixels(img); // nouvelle taille : réalloue la texture
-                        com.mojang.blaze3d.platform.TextureUtil.prepareImage(tex.getId(), img.getWidth(), img.getHeight());
-                    } else tex.setPixels(img); // setPixels ferme l'ancienne image
-                }
-                tex.upload();
-            }
-            if (tex == null) {
-                tex = new DynamicTexture(1, 1, false);
-                tex.getPixels().setPixelRGBA(0, 0, 0xFFFFFFFF);
-                tex.upload();
-            }
-            return tex.getId();
+            if (img != null) surface.image(img);
+        }
+
+        public int getTextureID() {
+            askedAt = System.currentTimeMillis();
+            return surface.id();
+        }
+
+        /** Taille réelle de la texture (celle de la vidéo, jusqu'à 3840 x 2160). */
+        public int width() {
+            return surface.width();
+        }
+
+        public int height() {
+            return surface.height();
         }
 
         void release() {
+            released = true;
             for (Frame f; (f = queue.pollFirst()) != null; ) f.img.close();
-            var t = tex;
-            tex = null;
-            if (t != null) com.mojang.blaze3d.systems.RenderSystem.recordRenderCall(t::close);
+            for (VideoFeed.Frame f; (f = video.pollFirst()) != null; ) VideoFeed.free(f);
+            com.mojang.blaze3d.systems.RenderSystem.recordRenderCall(surface::delete);
+        }
+    }
+
+    // ------------------------------------------------------------ images brutes de la vidéo
+
+    private static final java.util.Set<WebBrowser> LIVE = ConcurrentHashMap.newKeySet();
+    private final String token = java.util.UUID.randomUUID().toString().replace("-", "");
+    /** Dernière image brute reçue ; capture de la page coupée pendant ce temps ; page montrée jusque-là après un appui. */
+    private volatile long rawAt, holdUntil;
+    private volatile boolean castOff;
+
+    /**
+     * Télés, écrans et cinéma : quand une vidéo remplit la page, ses images arrivent sans compression, jusqu'en 4K, au lieu de la capture JPEG.
+     * {@code max} : meilleure qualité demandée à YouTube (2160, 1440, 1080 ou 720).
+     */
+    public void fastVideo(int max) {
+        int p = VideoSurface.usable() ? VideoFeed.start() : 0;
+        if (p == 0) return;
+        try (var in = WebBrowser.class.getResourceAsStream("/assets/multimedia/web/feed.js")) {
+            String js = new String(in.readAllBytes(), StandardCharsets.UTF_8).replace("__PORT__", String.valueOf(p)).replace("__TOKEN__", token).replace("__MAX__", "hd" + max);
+            VideoFeed.listen(token, f -> {
+                if (!VideoSurface.usable()) {
+                    VideoFeed.free(f);
+                    return;
+                }
+                rawAt = System.currentTimeMillis();
+                if (!castOff) {
+                    castOff = true;
+                    send("Page.stopScreencast", null);
+                }
+                renderer.frame(f);
+            });
+            send("Page.setBypassCSP", o("enabled", true));
+            send("Page.addScriptToEvaluateOnNewDocument", o("source", js));
+            executeJavaScript(js, "", 0);
+        } catch (Exception e) {
+            MinePhone.LOGGER.warn("MinePhone : images brutes indisponibles", e);
+        }
+    }
+
+    /** Une vidéo est déjà passée sur cette page. */
+    public boolean seenVideo() {
+        return rawAt != 0;
+    }
+
+    /** Quelqu'un agit sur la page : on la montre en entier (menus, barre de lecture) pendant 4 s, puis la vidéo seule revient. */
+    public void touch() {
+        if (castOff && holdUntil == 0) executeJavaScript("window.__mmV&&(__mmV.hold=true)", "", 0);
+        if (castOff || holdUntil != 0) holdUntil = System.currentTimeMillis() + 4000;
+    }
+
+    /** Une fois par image du jeu, sur le fil de rendu. */
+    public static void renderTick() {
+        long now = System.currentTimeMillis();
+        for (WebBrowser b : LIVE) {
+            b.renderer.update();
+            if (b.holdUntil != 0 && now > b.holdUntil) {
+                b.holdUntil = 0;
+                b.executeJavaScript("window.__mmV&&(__mmV.hold=false)", "", 0);
+            }
+            if (b.castOff && now - b.rawAt > 700 && now - b.renderer.askedAt < 1000) { // plus de vidéo plein écran : la capture reprend
+                b.castOff = false;
+                b.screencast();
+            }
         }
     }
 }

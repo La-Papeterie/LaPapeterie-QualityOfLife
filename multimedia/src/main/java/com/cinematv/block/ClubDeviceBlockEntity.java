@@ -28,6 +28,45 @@ public class ClubDeviceBlockEntity extends BlockEntity implements NamedDevice {
     public static final Set<BlockPos> CLIENT_DJ = ConcurrentHashMap.newKeySet();
     /** Machines à effets chargées côté client (réagissent aux déclenchements de la table DJ). */
     public static final Set<BlockPos> CLIENT_FX = ConcurrentHashMap.newKeySet();
+    /** Ordinateurs qui gèrent une salle de cinéma, chargés côté client. */
+    public static final Set<BlockPos> CLIENT_CINEMA = ConcurrentHashMap.newKeySet();
+
+    /** Salle de cinéma gérée par cet ordinateur (null pour les autres appareils). */
+    public final com.cinematv.cinema.CinemaRoom cinema;
+    public final CinemaHost cinemaHost = new CinemaHost();
+    /** Côté serveur : lumières, projecteurs et rideaux de la salle (recherchés toutes les 3 s). */
+    public java.util.List<BlockPos> cinemaDevices;
+    public long cinemaScanAt;
+
+    /** La salle vue comme une source de navigateur : chaque joueur présent lit la vidéo chez lui, calé sur l'heure du serveur. */
+    public final class CinemaHost implements BrowserHost {
+        public static final int SLOT = 5;
+
+        public ClubDeviceBlockEntity computer() { return ClubDeviceBlockEntity.this; }
+
+        @Override public boolean shared() { return true; }
+        @Override public BlockPos hostPos() { return worldPosition; }
+        @Override public int slot() { return SLOT; }
+        @Override public boolean browserActive() { return cinema != null && cinema.display(); }
+        @Override public String browserUrl() { return "cinema:player"; }
+        @Override public int aspectW() { return 16; }
+        @Override public int aspectH() { return 9; }
+        @Override public BlockPos audioCenter() { return worldPosition; }
+        @Override public int masterVolume() { return 100; }
+        @Override public float mixGain() {
+            int v = cinema.phase == com.cinematv.cinema.CinemaRoom.Phase.ADS ? cinema.adsVolume : cinema.volume;
+            return v / 100f;
+        }
+        @Override public SoundFx soundFx() { return cinema.fx; }
+        @Override public int fxSpeed() { return 100; }
+        @Override public boolean cleanVideo() { return false; }
+        @Override public java.util.UUID playController() { return null; }
+    }
+
+    public void cinemaChanged() {
+        setChanged();
+        if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+    }
 
     // ---- Table DJ : niveau de fumée et d'UV pilotés depuis la table (0 = les machines suivent leur propre mode)
     public int smokeLevel, uvLevel;
@@ -269,6 +308,7 @@ public class ClubDeviceBlockEntity extends BlockEntity implements NamedDevice {
 
     public ClubDeviceBlockEntity(BlockPos pos, BlockState state) {
         super(CinemaTV.CLUB_BE.get(), pos, state);
+        cinema = kind().cinema() ? new com.cinematv.cinema.CinemaRoom() : null;
         if (state.getBlock() instanceof ClubDeviceBlock nb && nb.kind == ClubDeviceBlock.Kind.NEON_LOGO) {
             neonText = "";
             neonIcon = 1;
@@ -377,6 +417,7 @@ public class ClubDeviceBlockEntity extends BlockEntity implements NamedDevice {
         }
         if (!deviceName.isEmpty()) tag.putString("DevName", deviceName);
         if (linkedSource != null) tag.putLong("LinkSrc", linkedSource.asLong());
+        if (cinema != null && cinema.enabled) tag.put("Cinema", cinema.save());
         if (kind().isSpeaker()) {
             tag.putInt("SpkVol", spkVolume);
             tag.putIntArray("Zone", zone());
@@ -431,6 +472,7 @@ public class ClubDeviceBlockEntity extends BlockEntity implements NamedDevice {
         }
         deviceName = NamedDevice.clean(tag.getString("DevName"));
         linkedSource = tag.contains("LinkSrc") ? BlockPos.of(tag.getLong("LinkSrc")) : null;
+        if (cinema != null && tag.contains("Cinema")) cinema.load(tag.getCompound("Cinema"));
         if (tag.contains("SpkVol")) {
             spkVolume = Mth.clamp(tag.getInt("SpkVol"), 0, 100);
             int[] z = tag.getIntArray("Zone");
@@ -496,6 +538,9 @@ public class ClubDeviceBlockEntity extends BlockEntity implements NamedDevice {
         if (level != null && level.isClientSide && kind() == ClubDeviceBlock.Kind.DJ_BOOTH) {
             CLIENT_DJ.add(worldPosition.immutable());
         }
+        if (level != null && level.isClientSide && cinema != null) {
+            CLIENT_CINEMA.add(worldPosition.immutable());
+        }
         if (level != null && level.isClientSide && kind().isFxMachine()) {
             CLIENT_FX.add(worldPosition.immutable());
         }
@@ -508,6 +553,7 @@ public class ClubDeviceBlockEntity extends BlockEntity implements NamedDevice {
             CLIENT_SPEAKERS.remove(worldPosition);
             CLIENT_DJ.remove(worldPosition);
             CLIENT_FX.remove(worldPosition);
+            CLIENT_CINEMA.remove(worldPosition);
         }
     }
 
@@ -516,6 +562,7 @@ public class ClubDeviceBlockEntity extends BlockEntity implements NamedDevice {
             CLIENT_SPEAKERS.remove(worldPosition);
             CLIENT_DJ.remove(worldPosition);
             CLIENT_FX.remove(worldPosition);
+            CLIENT_CINEMA.remove(worldPosition);
         }
     }
 

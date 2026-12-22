@@ -1,0 +1,475 @@
+package com.cinematv.cinema;
+
+import com.cinematv.block.SoundFx;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.LongArrayTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.util.Mth;
+
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.ToLongFunction;
+
+/**
+ * Une salle de cinéma, gérée par un ordinateur. Tout se calcule à partir de l'heure du serveur et de {@link #start} :
+ * chaque joueur en déduit la même image au même moment, même s'il arrive en cours de film ou si le serveur redémarre.
+ */
+public final class CinemaRoom {
+    /** WAIT : salle ouverte, pas de séance. ADS : vidéos avant le film. CREDITS : fin du film, lumières qui remontent. */
+    public enum Phase { WAIT, ADS, FILM, CREDITS, PAUSE }
+
+    public static final int HALL = 0, AISLE = 1;
+    /** Noir entre deux vidéos (ms). */
+    public static final long GAP = 1500;
+    public static final int MAX_SHOWS = 40, MAX_ADS = 12;
+
+    /** Séance programmée. {@code days} : bit 0 = lundi ... bit 6 = dimanche ; 0 = une seule fois. */
+    public static final class Show {
+        public int id, days;
+        public String film = "", zone = "Europe/Paris";
+        public boolean ads = true, on = true;
+        /** En vente sur Mineciné et aux distributeurs, et prix de la place (centimes). */
+        public boolean sell;
+        public long price;
+        /** Places vendues pour les séances à venir (affichage). */
+        public int sold;
+        /** Heure du prochain départ (ms). */
+        public long next;
+
+        /** Date suivante d'une séance répétée, à la même heure locale. */
+        long after(long at) {
+            ZonedDateTime t = ZonedDateTime.ofInstant(Instant.ofEpochMilli(at), CinemaRoom.zone(zone));
+            do t = t.plusDays(1);
+            while ((days >> (t.getDayOfWeek().getValue() - 1) & 1) == 0);
+            return t.toInstant().toEpochMilli();
+        }
+
+        /** Départs à venir, sur 8 jours au plus. */
+        public List<Long> dates(long now) {
+            List<Long> out = new ArrayList<>();
+            if (!on) return out;
+            boolean repeat = (days & 0x7F) != 0;
+            for (long at = next; at < now + 8 * 86_400_000L; at = after(at)) {
+                if (at > now) out.add(at);
+                if (!repeat) break;
+            }
+            return out;
+        }
+
+        CompoundTag save() {
+            CompoundTag c = new CompoundTag();
+            c.putInt("Id", id);
+            c.putString("Film", film);
+            c.putBoolean("Ads", ads);
+            c.putBoolean("On", on);
+            c.putBoolean("Sell", sell);
+            c.putLong("Price", price);
+            c.putInt("Sold", sold);
+            c.putLong("Next", next);
+            c.putInt("Days", days);
+            c.putString("Zone", zone);
+            return c;
+        }
+
+        static Show load(CompoundTag c) {
+            Show s = new Show();
+            s.id = c.getInt("Id");
+            s.film = c.getString("Film");
+            s.ads = c.getBoolean("Ads");
+            s.on = c.getBoolean("On");
+            s.sell = c.getBoolean("Sell");
+            s.price = c.getLong("Price");
+            s.sold = c.getInt("Sold");
+            s.next = c.getLong("Next");
+            s.days = c.getInt("Days");
+            s.zone = c.getString("Zone");
+            return s;
+        }
+    }
+
+    /** L'ordinateur sert de régie (toujours vrai pour la régie cinéma, à la première utilisation pour le PC de gestion). */
+    public boolean enabled;
+
+    /** Entreprise de type cinéma qui exploite la salle ("" : pas encore choisie). */
+    public String company = "";
+    /** Plan de salle : rangées et places par rangée. */
+    public int rows = 5, cols = 8;
+    /** Séance qui n'a pas pu avoir lieu (vidéo introuvable) : les places sont à rembourser. */
+    public int failedShow = -1;
+    public long failedAt;
+
+    // ---- Programme
+    public final List<String> ads = new ArrayList<>();
+    public final List<Show> shows = new ArrayList<>();
+    private int nextId = 1;
+
+    // ---- Séance en cours : vidéos à la suite, durées, et heure de départ de la première (0 = attente des joueurs)
+    public final List<String> queue = new ArrayList<>();
+    public long[] durs = {};
+    public boolean hasAds;
+    public long start, waitSince;
+    /** Position (ms) si la séance est en pause, sinon -1. */
+    public long pausedAt = -1;
+    private long lastBegin, lastEnd;
+    public Phase phase = Phase.WAIT;
+    /** Dernier problème, affiché dans le logiciel. */
+    public String note = "";
+    /** Joueurs prêts / présents pendant l'attente du départ. */
+    public int ready, present;
+
+    // ---- Lumières : niveaux en % (salle, allées) par étape, rideau par étape (bits)
+    public final int[][] scenes = {{100, 100}, {35, 60}, {0, 15}, {30, 80}, {45, 80}};
+    public int curtains = 0b11110;
+    public boolean auto = true, curtain;
+    public int fade = 6, credits = 120;
+    public final int[] from = {100, 100}, to = {100, 100};
+    public long fadeAt;
+    public int fadeMs = 1;
+
+    // ---- Son et écran
+    public int volume = 80, adsVolume = 60;
+    public final SoundFx fx = new SoundFx();
+    public boolean slate = true, cover, test;
+    public String message = "";
+
+    // ------------------------------------------------------------------ temps
+
+    public boolean running() {
+        return !queue.isEmpty();
+    }
+
+    /** Position dans la séance (ms) ; négative juste avant le départ. */
+    public long position(long now) {
+        return pausedAt >= 0 ? pausedAt : start == 0 ? 0 : now - start;
+    }
+
+    /** Début de la vidéo {@code i} dans la séance (ms) ; {@code i} = nombre de vidéos : fin de la séance. */
+    public long offset(int i) {
+        long t = 0;
+        for (int k = 0; k < i; k++) t += durs[k] + (k < durs.length - 1 ? GAP : 0);
+        return t;
+    }
+
+    public int index(long pos) {
+        int i = 0;
+        while (i < durs.length - 1 && pos >= offset(i + 1)) i++;
+        return i;
+    }
+
+    public Phase phaseAt(long now) {
+        if (!running() || start == 0 && pausedAt < 0) return Phase.WAIT;
+        long pos = position(now);
+        if (pausedAt < 0 && pos >= offset(durs.length)) return Phase.WAIT;
+        if (pausedAt >= 0) return Phase.PAUSE;
+        if (index(pos) < durs.length - 1) return Phase.ADS;
+        // une vidéo courte ne passe pas tout entière en générique
+        long lead = Math.min(credits * 1000L, durs[durs.length - 1] / 4);
+        return credits > 0 && pos >= offset(durs.length) - lead ? Phase.CREDITS : Phase.FILM;
+    }
+
+    /** L'écran montre quelque chose (séance, écran d'attente ou mire). */
+    public boolean display() {
+        return enabled && (running() || slate || test);
+    }
+
+    // ------------------------------------------------------------------ séance
+
+    /** Prépare une séance. {@code at} : heure de départ, ou 0 pour attendre que les joueurs présents aient la vidéo. */
+    public boolean begin(String film, boolean withAds, long at, long now, ToLongFunction<String> duration) {
+        List<String> q = new ArrayList<>();
+        List<Long> d = new ArrayList<>();
+        long f = duration.applyAsLong(film);
+        if (f <= 0) {
+            note = "« " + film + " » est introuvable ou n'a pas de durée lisible.";
+            return false;
+        }
+        if (withAds) for (String a : ads) {
+            long t = duration.applyAsLong(a);
+            if (t <= 0) continue; // publicité supprimée : on s'en passe
+            q.add(a);
+            d.add(t);
+        }
+        hasAds = !q.isEmpty();
+        q.add(film);
+        d.add(f);
+        queue.clear();
+        queue.addAll(q);
+        durs = d.stream().mapToLong(Long::longValue).toArray();
+        start = at;
+        waitSince = lastBegin = now;
+        pausedAt = -1;
+        test = false;
+        note = "";
+        return true;
+    }
+
+    public void stop() {
+        queue.clear();
+        durs = new long[0];
+        start = 0;
+        pausedAt = -1;
+        ready = present = 0;
+    }
+
+    /** Arrêt à la main : les séances dont l'heure est passée pendant celle-ci sont abandonnées avec elle. */
+    public void cancel(long now) {
+        stop();
+        for (Show s : new ArrayList<>(shows)) if (s.on && s.next <= now) advance(s, now);
+    }
+
+    public void pause(long now) {
+        if (running() && start != 0 && pausedAt < 0) pausedAt = Math.max(0, Math.min(now - start, offset(durs.length)));
+    }
+
+    public void resume(long now) {
+        if (pausedAt < 0) return;
+        start = now - pausedAt;
+        pausedAt = -1;
+    }
+
+    public void seek(long pos, long now) {
+        if (!running() || start == 0) return;
+        pos = Math.max(0, Math.min(pos, offset(durs.length) - 1000));
+        if (pausedAt >= 0) pausedAt = pos;
+        else start = now - pos;
+    }
+
+    /**
+     * Avance la salle à l'heure {@code now}. {@code players} : joueurs présents ; {@code readyNow} : ceux qui ont déjà
+     * la première vidéo. Renvoie vrai si quelque chose a changé.
+     */
+    public boolean update(long now, int players, int readyNow, ToLongFunction<String> duration) {
+        boolean changed = false;
+        if (running() && start != 0 && pausedAt < 0 && now - start >= offset(durs.length)) {
+            lastEnd = start + offset(durs.length);
+            stop();
+            changed = true;
+        }
+        if (!running()) changed |= startDue(now, players, duration);
+        if (running() && start == 0) {
+            changed |= ready != readyNow || present != players;
+            ready = readyNow;
+            present = players;
+            long waited = now - waitSince;
+            // Tout le monde l'a (ou personne n'est là) ; sinon on n'attend pas indéfiniment un joueur lent
+            if (readyNow >= players || readyNow > 0 && waited > 30_000 || waited > 180_000) {
+                start = now + (players > 0 ? 1500 : 0);
+                changed = true;
+            }
+        }
+        Phase p = phaseAt(now);
+        if (p != phase) {
+            phase = p;
+            if (auto) scene(p, now);
+            changed = true;
+        }
+        return changed;
+    }
+
+    /** Lance la séance programmée dont l'heure est passée, s'il y en a une. */
+    private boolean startDue(long now, int players, ToLongFunction<String> duration) {
+        boolean changed = false;
+        for (Show s : new ArrayList<>(shows)) {
+            if (running()) break; // les suivantes attendent la fin de celle-ci
+            if (!s.on || s.next > now) continue;
+            long due = s.next;
+            boolean delayed = due >= lastBegin && due < lastEnd; // son heure est tombée pendant la séance d'avant
+            advance(s, now);
+            changed = true;
+            boolean late = now - due > 5000 && !delayed;
+            // Salle vide ou pas chargée à l'heure dite : le film a commencé sans attendre, on le prend en cours
+            if (!begin(s.film, s.ads, late || players == 0 ? (delayed ? now : due) : 0, now, duration)) {
+                failedShow = s.id;
+                failedAt = due;
+                continue;
+            }
+            if (start != 0 && now - start >= offset(durs.length)) stop();
+        }
+        return changed;
+    }
+
+    /** Prochaine date d'une séance qui se répète (même heure locale, changement d'heure compris) ; sinon elle est retirée. */
+    private void advance(Show s, long now) {
+        if ((s.days & 0x7F) == 0) {
+            shows.remove(s);
+            return;
+        }
+        do s.next = s.after(s.next);
+        while (s.next <= now);
+    }
+
+    static ZoneId zone(String id) {
+        try {
+            return ZoneId.of(id);
+        } catch (Exception e) {
+            return ZoneId.of("Europe/Paris");
+        }
+    }
+
+    public String addShow(String film, boolean withAds, long next, int days, String zone, boolean sell, long price, long now) {
+        if (shows.size() >= MAX_SHOWS) return "Pas plus de " + MAX_SHOWS + " séances.";
+        if (next <= now || next > now + 366L * 86_400_000L) return "Choisis une heure à venir.";
+        Show s = new Show();
+        s.id = nextId++;
+        s.film = film;
+        s.ads = withAds;
+        s.next = next;
+        s.days = days & 0x7F;
+        s.zone = zone(zone).getId();
+        s.sell = sell;
+        s.price = Math.max(0, Math.min(price, 1_000_000));
+        shows.add(s);
+        shows.sort(java.util.Comparator.comparingLong(x -> x.next));
+        return "";
+    }
+
+    /** Vidéos dont un joueur présent aura besoin : la suite de la séance, puis celles des séances des 30 minutes à venir. */
+    public List<String> wanted(long now) {
+        var out = new java.util.LinkedHashSet<String>();
+        if (running()) for (int i = index(position(now)); i < queue.size(); i++) out.add(queue.get(i));
+        for (Show s : shows) {
+            if (!s.on || s.next > now + 1_800_000) continue;
+            if (s.ads) out.addAll(ads);
+            out.add(s.film);
+        }
+        return new ArrayList<>(out);
+    }
+
+    // ------------------------------------------------------------------ lumières
+
+    public void scene(Phase p, long now) {
+        dim(scenes[p.ordinal()][HALL], scenes[p.ordinal()][AISLE], fade * 1000, now);
+        curtain = (curtains >> p.ordinal() & 1) != 0;
+    }
+
+    /** Fondu vers de nouveaux niveaux, à partir de la lumière du moment. */
+    public void dim(int hall, int aisle, int ms, long now) {
+        int h = Math.round(light(HALL, now)), a = Math.round(light(AISLE, now));
+        from[HALL] = h;
+        from[AISLE] = a;
+        to[HALL] = Mth.clamp(hall, 0, 100);
+        to[AISLE] = Mth.clamp(aisle, 0, 100);
+        fadeAt = now;
+        fadeMs = Math.max(1, ms);
+    }
+
+    /** Niveau d'une zone (0..100) à l'heure {@code now}. */
+    public float light(int zone, long now) {
+        float t = Mth.clamp((now - fadeAt) / (float) fadeMs, 0, 1);
+        t = t * t * (3 - 2 * t);
+        return from[zone] + (to[zone] - from[zone]) * t;
+    }
+
+    // ------------------------------------------------------------------ sauvegarde
+
+    private static ListTag strings(List<String> l) {
+        ListTag t = new ListTag();
+        for (String s : l) t.add(StringTag.valueOf(s));
+        return t;
+    }
+
+    private static void read(CompoundTag t, String key, List<String> out) {
+        out.clear();
+        for (Tag x : t.getList(key, Tag.TAG_STRING)) out.add(x.getAsString());
+    }
+
+    public CompoundTag save() {
+        CompoundTag t = new CompoundTag();
+        t.putBoolean("On", enabled);
+        t.putString("Biz", company);
+        t.putInt("Rows", rows);
+        t.putInt("Cols", cols);
+        t.put("Ads", strings(ads));
+        ListTag l = new ListTag();
+        for (Show s : shows) {
+            l.add(s.save());
+        }
+        t.put("Shows", l);
+        t.putInt("NextId", nextId);
+        t.put("Queue", strings(queue));
+        t.put("Durs", new LongArrayTag(durs));
+        t.putBoolean("HasAds", hasAds);
+        t.putLong("Start", start);
+        t.putLong("Wait", waitSince);
+        t.putLong("Paused", pausedAt);
+        t.putLong("Begin", lastBegin);
+        t.putLong("End", lastEnd);
+        t.putInt("Phase", phase.ordinal());
+        t.putString("Note", note);
+        t.putInt("Ready", ready);
+        t.putInt("Present", present);
+        for (int i = 0; i < scenes.length; i++) t.putIntArray("Scene" + i, scenes[i]);
+        t.putInt("Curtains", curtains);
+        t.putBoolean("Auto", auto);
+        t.putBoolean("Curtain", curtain);
+        t.putInt("Fade", fade);
+        t.putInt("Credits", credits);
+        t.putIntArray("From", from);
+        t.putIntArray("To", to);
+        t.putLong("FadeAt", fadeAt);
+        t.putInt("FadeMs", fadeMs);
+        t.putInt("Vol", volume);
+        t.putInt("AdsVol", adsVolume);
+        t.put("Fx", fx.save());
+        t.putBoolean("Slate", slate);
+        t.putBoolean("Cover", cover);
+        t.putBoolean("Test", test);
+        t.putString("Msg", message);
+        return t;
+    }
+
+    private static void ints(CompoundTag t, String key, int[] out) {
+        int[] v = t.getIntArray(key);
+        if (v.length == out.length) for (int i = 0; i < v.length; i++) out[i] = Mth.clamp(v[i], 0, 100);
+    }
+
+    public void load(CompoundTag t) {
+        enabled = t.getBoolean("On");
+        company = t.getString("Biz");
+        rows = Mth.clamp(t.getInt("Rows"), 1, 12);
+        cols = Mth.clamp(t.getInt("Cols"), 1, 16);
+        read(t, "Ads", ads);
+        shows.clear();
+        for (Tag x : t.getList("Shows", Tag.TAG_COMPOUND)) {
+            shows.add(Show.load((CompoundTag) x));
+        }
+        nextId = Math.max(1, t.getInt("NextId"));
+        read(t, "Queue", queue);
+        durs = t.getLongArray("Durs");
+        if (durs.length != queue.size()) stop();
+        else {
+            hasAds = t.getBoolean("HasAds");
+            start = t.getLong("Start");
+            waitSince = t.getLong("Wait");
+            pausedAt = t.getLong("Paused");
+            ready = t.getInt("Ready");
+            present = t.getInt("Present");
+        }
+        lastBegin = t.getLong("Begin");
+        lastEnd = t.getLong("End");
+        phase = Phase.values()[Mth.clamp(t.getInt("Phase"), 0, Phase.values().length - 1)];
+        note = t.getString("Note");
+        for (int i = 0; i < scenes.length; i++) ints(t, "Scene" + i, scenes[i]);
+        curtains = t.getInt("Curtains");
+        auto = t.getBoolean("Auto");
+        curtain = t.getBoolean("Curtain");
+        fade = Mth.clamp(t.getInt("Fade"), 0, 30);
+        credits = Mth.clamp(t.getInt("Credits"), 0, 900);
+        ints(t, "From", from);
+        ints(t, "To", to);
+        fadeAt = t.getLong("FadeAt");
+        fadeMs = Math.max(1, t.getInt("FadeMs"));
+        volume = Mth.clamp(t.getInt("Vol"), 0, 100);
+        adsVolume = Mth.clamp(t.getInt("AdsVol"), 0, 100);
+        fx.load(t.getCompound("Fx"));
+        slate = t.getBoolean("Slate");
+        cover = t.getBoolean("Cover");
+        test = t.getBoolean("Test");
+        message = t.getString("Msg");
+    }
+}

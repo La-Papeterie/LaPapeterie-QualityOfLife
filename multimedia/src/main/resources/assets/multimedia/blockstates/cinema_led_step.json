@@ -1,0 +1,49 @@
+{
+ "variants": {
+  "facing=north,base=0": {
+   "model": "multimedia:block/cinema_led_step"
+  },
+  "facing=north,base=1": {
+   "model": "multimedia:block/cinema_led_step_slab"
+  },
+  "facing=north,base=2": {
+   "model": "multimedia:block/cinema_led_step_stair"
+  },
+  "facing=east,base=0": {
+   "model": "multimedia:block/cinema_led_step",
+   "y": 90
+  },
+  "facing=east,base=1": {
+   "model": "multimedia:block/cinema_led_step_slab",
+   "y": 90
+  },
+  "facing=east,base=2": {
+   "model": "multimedia:block/cinema_led_step_stair",
+   "y": 90
+  },
+  "facing=south,base=0": {
+   "model": "multimedia:block/cinema_led_step",
+   "y": 180
+  },
+  "facing=south,base=1": {
+   "model": "multimedia:block/cinema_led_step_slab",
+   "y": 180
+  },
+  "facing=south,base=2": {
+   "model": "multimedia:block/cinema_led_step_stair",
+   "y": 180
+  },
+  "facing=west,base=0": {
+   "model": "multimedia:block/cinema_led_step",
+   "y": 270
+  },
+  "facing=west,base=1": {
+   "model": "multimedia:block/cinema_led_step_slab",
+   "y": 270
+  },
+  "facing=west,base=2": {
+   "model": "multimedia:block/cinema_led_step_stair",
+   "y": 270
+  }
+ }
+}
