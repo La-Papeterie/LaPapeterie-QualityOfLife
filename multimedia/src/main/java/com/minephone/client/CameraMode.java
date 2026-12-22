@@ -1,5 +1,6 @@
 package com.minephone.client;
 
+import com.minephone.client.gui.Icons;
 import com.minephone.client.gui.PhoneScreen;
 import com.minephone.client.gui.Ui;
 import com.minephone.network.Net;
@@ -179,7 +180,6 @@ public final class CameraMode {
     /** Interface de l'appareil photo, façon iPhone. */
     public static void render(GuiGraphics g, int w, int h) {
         if (!active || captureStep != 0) return;
-        var font = Minecraft.getInstance().font;
         if (portrait) {
             int[] pb = portraitBand(w, h);
             g.fill(0, 0, pb[0], h, 0xB0000000);
@@ -193,36 +193,37 @@ public final class CameraMode {
             g.fill(w * i / 3, band, w * i / 3 + 1, h - band * 2, 0x40FFFFFF);
             g.fill(0, band + (h - band * 3) * i / 3, w, band + (h - band * 3) * i / 3 + 1, 0x40FFFFFF);
         }
-        g.drawCenteredString(font, "⚡ AUTO", 30, band / 2 - 4, 0xFFFFD60A);
+        Icons.draw(g, "bolt", 16, band / 2f, 11, 0xFFFFD60A);
+        Ui.fit(g, "Auto", 24, band / 2f - 3, 40, Ui.SMALL, 0xFFFFD60A, false);
         String kind = ctx.getString("kind");
         String title = kind.startsWith("gram") ? "MineGram" : kind.equals("snap") ? "MineChats" : kind.equals("msg") ? "iMessage" : "";
         // Sélecteur PHOTO / VIDÉO (touche V)
-        g.drawCenteredString(font, (videoMode ? "§7PHOTO   §eVIDÉO" : "§ePHOTO   §7VIDÉO") + (title.isEmpty() ? "" : "  §f· " + title),
-                w / 2, h - band * 2 + 6, 0xFFFFFFFF);
+        int my = h - band * 2 + 4;
+        Ui.pill(g, "PHOTO", w / 2 - 41, my, 40, 13, videoMode ? 0x00000000 : 0x50FFFFFF, videoMode ? 0xFFAEAEB2 : 0xFFFFD60A);
+        Ui.pill(g, "VIDÉO", w / 2 + 1, my, 40, 13, videoMode ? 0x50FFFFFF : 0x00000000, videoMode ? 0xFFFFD60A : 0xFFAEAEB2);
+        if (!title.isEmpty() && !recording) Ui.pill(g, "Pour " + title, w / 2 - 38, band / 2 - 7, 76, 14, 0x40FFFFFF, 0xFFFFFFFF);
         if (recording) {
             long s = VideoRecorder.elapsedMs() / 1000;
-            g.fill(w / 2 - 34, band / 2 - 6, w / 2 + 34, band / 2 + 6, 0xC0E0242A);
-            g.drawCenteredString(font, "● " + String.format("%02d:%02d", s / 60, s % 60), w / 2, band / 2 - 4, 0xFFFFFFFF);
+            Ui.pill(g, String.format("%02d:%02d", s / 60, s % 60), w / 2 - 26, band / 2 - 7, 52, 14, 0xFFE0242A, 0xFFFFFFFF);
+            if (System.currentTimeMillis() / 500 % 2 == 0) Ui.circle(g, w / 2 - 18, band / 2, 2, 0xFFFFFFFF);
         }
-        int cx = w / 2, cy = h - band + 2, r = Math.min(band - 6, 22);
+        int cx = w / 2, cy = h - band + 6, r = Math.min(band - 11, 22);
         Ui.circle(g, cx, cy, r, 0xFFFFFFFF);
         Ui.circle(g, cx, cy, r - 3, 0xFF000000);
         if (videoMode) {
-            if (recording) g.fill(cx - r / 3, cy - r / 3, cx + r / 3, cy + r / 3, 0xFFE0242A);
+            if (recording) Ui.roundRect(g, cx - r / 2, cy - r / 2, r / 2 * 2, r / 2 * 2, 3, 0xFFE0242A);
             else Ui.circle(g, cx, cy, r - 5, 0xFFE0242A);
         } else Ui.circle(g, cx, cy, r - 5, 0xFFFFFFFF);
         Ui.circle(g, w - 50, cy, 12, 0x60FFFFFF);
-        g.drawCenteredString(font, "⟲", w - 50, cy - 4, 0xFFFFFFFF);
-        g.drawString(font, videoMode ? (recording ? "Clic gauche : arrêter" : "Clic gauche : filmer") : "Clic gauche : photo  ·  V : vidéo",
-                10, h - band - 10, 0xFFCCCCCC);
-        g.drawString(font, "Clic droit : " + (selfie ? "caméra arrière" : "selfie"), 10, h - band + 2, 0xFFCCCCCC);
-        g.drawString(font, "Échap : retour  ·  Molette : zoom  ·  R : " + (portrait ? "paysage" : "portrait"), 10, h - band + 14, 0xFFCCCCCC);
-        g.drawCenteredString(font, portrait ? "▯ PORTRAIT" : "▭ PAYSAGE", w - 50, band / 2 - 4, 0xFFFFFFFF);
+        Icons.draw(g, "flip", w - 50, cy, 14, selfie ? 0xFFFFD60A : 0xFFFFFFFF);
+        hints(g, w, h);
+        Ui.roundRect(g, w - 62 - (portrait ? 3 : 5), band / 2 - (portrait ? 5 : 3), portrait ? 6 : 10, portrait ? 10 : 6, 1, 0xFFFFFFFF);
+        Ui.fit(g, portrait ? "Portrait" : "Paysage", w - 53, band / 2f - 3, 48, Ui.SMALL, 0xFFFFFFFF, false);
         // Indicateur de zoom au-dessus du déclencheur
         String z = (zoom < 9.95f && Math.abs(zoom - Math.round(zoom)) > 0.05f) ? String.format(java.util.Locale.FRENCH, "%.1fx", zoom) : Math.round(zoom) + "x";
         int zx = w / 2, zy = h - band * 2 - 16;
         Ui.circle(g, zx, zy, 11, 0x90000000);
-        g.drawCenteredString(font, z, zx, zy - 4, zoom > 1.01f ? 0xFFFFD60A : 0xFFFFFFFF);
+        Ui.fit(g, z, zx, zy - 3, 20, Ui.SMALL, zoom > 1.01f ? 0xFFFFD60A : 0xFFFFFFFF, true);
         // Graduation du zoom
         int gw = Math.min(160, w / 2), gx = (w - gw) / 2, gy = zy - 18;
         g.fill(gx, gy, gx + gw, gy + 1, 0x80FFFFFF);
@@ -234,5 +235,20 @@ public final class CameraMode {
         g.fill(kx - 1, gy - 4, kx + 2, gy + 3, 0xFFFFD60A);
         long since = System.currentTimeMillis() - flashAt;
         if (since < 250) g.fill(0, 0, w, h, ((int) (255 * (1 - since / 250f)) << 24) | 0xFFFFFF);
+    }
+
+    /** Rappel des touches en bas à gauche : la touche sur une pastille, puis son action. */
+    private static void hints(GuiGraphics g, int w, int h) {
+        String[][] k = {{"Clic gauche", videoMode ? (recording ? "arrêter" : "filmer") : "photo"}, {"Clic droit", selfie ? "arrière" : "selfie"},
+                {"V", videoMode ? "photo" : "vidéo"}, {"R", portrait ? "paysage" : "portrait"}, {"Molette", "zoom"}, {"Échap", "retour"}};
+        float s = Ui.snap(g, Ui.SMALL);
+        int cols = w >= 400 ? 2 : 1, rows = k.length / cols;
+        for (int i = 0; i < k.length; i++) {
+            if (recording && (i == 2 || i == 3)) continue; // sans effet pendant une vidéo
+            int kx = 8 + i / rows * 84, ky = h - 7 - (rows - i % rows) * 12;
+            int kw = (int) Math.ceil(Ui.font().width(k[i][0]) * s) + 6;
+            Ui.pill(g, k[i][0], kx, ky, kw, 10, 0x40FFFFFF, 0xFFFFFFFF);
+            Ui.fit(g, k[i][1], kx + kw + 3, ky + 2, 40, Ui.SMALL, 0xFFD1D1D6, false);
+        }
     }
 }
