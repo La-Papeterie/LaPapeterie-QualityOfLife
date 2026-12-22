@@ -118,7 +118,7 @@ final class TitleCharacter {
         boolean morph = false;
         try {
             g.flush();
-            ResourceLocation skin = SkinTinter.get(ID, DefaultPlayerSkin.getDefaultSkin(), d, d.female(), c.muscles);
+            ResourceLocation skin = SkinTinter.get(ID, DefaultPlayerSkin.getDefaultSkin(), d, d.female(), c.muscles, true);
             if (skin == null) return;
             // taille d'un bloc à l'écran : le plus grand personnage (avec chapeau) tient dans la moitié droite
             float size = Math.min(height * 0.72f / 2.6f, width * 0.5f / 2.2f);

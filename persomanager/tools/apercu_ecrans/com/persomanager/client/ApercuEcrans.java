@@ -169,7 +169,7 @@ public final class ApercuEcrans {
 
     static final float U = 1f / ApercuCheveux.SS;
 
-    static void head(float cx, float cy, float size, CharacterData d, float yaw, int focus) { scene(() -> ApercuCheveux.head(d, yaw, focus, cx * gs * U, cy * gs * U, size * gs * U)); }
+    static void head(float cx, float cy, float size, CharacterData d, float yaw, boolean close, float fy) { scene(() -> ApercuCheveux.head(d, yaw, close, fy, cx * gs * U, cy * gs * U, size * gs * U)); }
 
     public static void body(int x, int y, int scale, LivingEntity e) {
         CharacterData d = CharacterStore.preview;
@@ -196,6 +196,34 @@ public final class ApercuEcrans {
         };
         set(Font.class, f, "splitter", new StringSplitter((cp, st) -> advance(cp)));
         return f;
+    }
+
+    /** Enregistrer puis relire redonne le même visage ; un perso d'avant (sans « style ») garde les valeurs neutres. */
+    static void checkSave() throws Exception {
+        java.util.Random r = new java.util.Random(5);
+        int bad = 0;
+        for (int i = 0; i < 2000; i++) {
+            CharacterData d = new CharacterData();
+            d.created = true; d.headMode = 1;
+            for (String f : new String[]{"hairStyle", "brows", "mouth", "beard", "marks", "eyeShape", "eyeSize", "nose", "noseY", "eyeY", "eyeGap", "mouthY", "mouthSize", "makeup", "jewel", "age"}) CharacterData.class.getField(f).setInt(d, r.nextInt(16) - 1);
+            for (String f : new String[]{"lipColor", "eyeColor2", "beardColor"}) CharacterData.class.getField(f).setInt(d, r.nextInt(3) == 0 ? -1 : r.nextInt(0x1000000));
+            d.makeupColor = r.nextInt(0x1000000); d.jewelColor = r.nextInt(0x1000000);
+            d.clamp();
+            net.minecraft.nbt.CompoundTag t = d.save();
+            CharacterData e = CharacterData.load(t);
+            if (!e.looksKey().equals(d.looksKey()) || !d.copy().looksKey().equals(d.looksKey())) bad++;
+            t.remove("style");
+            CharacterData old = CharacterData.load(t);
+            if (old.makeup != 0 || old.lipColor != -1 || old.eyeColor2 != -1 || old.beardColor != -1 || old.jewel != 0 || old.age != 0 || old.beard != d.beard) bad++;
+        }
+        System.out.printf("Enregistrer puis relire : %s%n", bad == 0 ? "2000 visages identiques" : bad + " ERREURS"); // println passe par le journal du jeu
+    }
+
+    static CharacterScreen visage(int sub) throws Exception {
+        CharacterScreen s = new CharacterScreen(look(), false, true);
+        field(s, "page", page(2));
+        field(s, "sub", sub);
+        return s;
     }
 
     static void shot(Screen s, int w, int h, int scale, int mx, int my, File out) throws Exception {
@@ -332,6 +360,14 @@ public final class ApercuEcrans {
         field(s, "page", page(2));
         shot(s, 960, 540, 2, 0, 0, new File(dir, "perso_grand.png"));
         DressingScreen d = new DressingScreen(state(false));
+        checkSave();
+        // sous-pages du visage
+        String[] subs = {"cheveux", "yeux", "sourcils", "nez", "bouche", "barbe", "signes", "style"};
+        for (int i = 1; i < 8; i++) {
+            s = visage(i); shot(s, 480, 270, 3, 0, 0, new File(dir, "visage_" + subs[i] + ".png"));
+        }
+        s = visage(7); shot(s, 427, 240, 3, 0, 0, new File(dir, "visage_petit.png"));
+        s = visage(4); shot(s, 340, 220, 3, 0, 0, new File(dir, "visage_mini.png"));
         shot(d, 640, 360, 2, 60, 80, new File(dir, "armoire.png"));
         field(d, "tab", 4);
         shot(d, 427, 240, 3, 0, 0, new File(dir, "armoire_tenues.png"));

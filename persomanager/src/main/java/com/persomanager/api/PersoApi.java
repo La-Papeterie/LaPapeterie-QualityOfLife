@@ -71,10 +71,11 @@ public final class PersoApi {
         d.hairStyle = hs[r.nextInt(hs.length)];
         d.eyeY = 2 + r.nextInt(5);
         d.eyeGap = 1 + r.nextInt(4);
-        d.brows = r.nextInt(CharacterData.BROWS);
-        d.mouth = r.nextInt(CharacterData.MOUTHS);
-        d.beard = female ? 0 : r.nextInt(CharacterData.BEARDS);
-        d.marks = r.nextInt(5) == 0 ? 1 + r.nextInt(CharacterData.MARKS - 1) : 0;
+        // bornes fixes : une même graine donne toujours le même visage, même quand on ajoute des choix
+        d.brows = r.nextInt(5);
+        d.mouth = r.nextInt(11);
+        d.beard = female ? 0 : r.nextInt(6);
+        d.marks = r.nextInt(5) == 0 ? 1 + r.nextInt(4) : 0;
         d.bust = 0.3f + r.nextFloat() * 0.6f;
         d.clamp();
         return d.save();

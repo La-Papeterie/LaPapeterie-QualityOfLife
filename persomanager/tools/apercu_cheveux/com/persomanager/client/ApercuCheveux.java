@@ -116,6 +116,7 @@ public final class ApercuCheveux {
         return m;
     }
 
+    static int FINE = 2; // finesse du visage : 2 de près, 1 de loin
     static final Map<String, BufferedImage> SKINS = new HashMap<>();
 
     /** La peau du jeu : visage et cheveux peints, puis tête en haute définition. */
@@ -126,7 +127,7 @@ public final class ApercuCheveux {
             FaceBuilder.paint(img, d, d.skinColor);
             BodyBase.UNDERWEAR = BodyBase.BRA = BodyBase.DEFAULT_UW;
             BodyBase.apply(img, d.base == 1, d.female(), d.female(), d.skinColor);
-            NativeImage hd = FaceHD.upscale(img, d, d.skinColor);
+            NativeImage hd = FaceHD.upscale(img, d, d.skinColor, FINE);
             BufferedImage o = new BufferedImage(hd.getWidth(), hd.getHeight(), BufferedImage.TYPE_INT_ARGB);
             for (int y = 0; y < hd.getHeight(); y++) for (int x = 0; x < hd.getWidth(); x++) {
                 int c = hd.getPixelRGBA(x, y);
@@ -210,18 +211,17 @@ public final class ApercuCheveux {
     }
 
     /** Tête seule, comme {@link HeadPreview}. */
-    static void head(CharacterData d, float yaw, int focus, float ox, float oy, float sc) {
+    static void head(CharacterData d, float yaw, boolean close, float fy, float ox, float oy, float sc) {
         PlayerModel<?> m = model(0, false, 64);
         PoseStack ps = new PoseStack();
         ps.scale(1, -1, -1);
-        ps.mulPose(Axis.XP.rotationDegrees(focus == 0 ? -10 : 0));
+        ps.mulPose(Axis.XP.rotationDegrees(close ? 0 : -10));
         ps.mulPose(Axis.YP.rotationDegrees(yaw));
-        float fy = focus == 3 ? (3.5f + 0.25f * d.eyeY + Math.min(7.6f, 5.5f + 0.5f * d.mouthY)) / 2 : focus == 1 ? 3.5f + 0.25f * d.eyeY : focus == 2 ? Math.min(7.6f, 5.5f + 0.5f * d.mouthY) : 4f;
         ps.translate(0, (8 - fy) / 16f, 0);
         Pen p = new Pen(skin(d), ox, oy, sc);
         m.head.render(ps, p, 15728880, 0);
         m.hat.render(ps, p, 15728880, 0);
-        if (focus == 0) HairLayer.draw(ps, source(ox, oy, sc), 15728880, 0, m.head, d.hairStyle, d.hairColor, -99f);
+        if (!close) HairLayer.draw(ps, source(ox, oy, sc), 15728880, 0, m.head, d.hairStyle, d.hairColor, -99f);
     }
 
     static void pose(PlayerModel<?> m, Shot s) {

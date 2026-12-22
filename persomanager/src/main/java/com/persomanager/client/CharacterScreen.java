@@ -76,7 +76,20 @@ public class CharacterScreen extends Screen {
     /** Catégorie ouverte dans la Tenue (-1 = liste des catégories). */
     private int open = -1;
     /** Sous-catégorie du Visage, choisie dans la barre du haut. */
-    private static final String[] FACE_SUBS = {"Cheveux", "Yeux", "Sourcils", "Nez", "Bouche", "Barbe", "Signes"};
+    private static final String[] FACE_SUBS = {"Cheveux", "Yeux", "Sourcils", "Nez", "Bouche", "Barbe", "Signes", "Style"};
+    private static final int[] LIPS = {-1, 0xB3202E, 0xD8455A, 0xE08A98, 0xC0705A, 0x8A2A48, 0x6A2430, 0x7A3A90, 0x241A20};
+    private static final int[] MAKEUP = {0xA8587A, 0xC08070, 0x8A5A3A, 0xC9A050, 0x9A70C0, 0x4A78C0, 0x3E9A8A, 0xC83A5A, 0x2A2428};
+    private static final int[] METAL = {0xE3AE4F, 0xD8DCE4, 0xD99A88, 0x34343C, 0x4FC0E8, 0xD8455A};
+    private static final int[] EYE2 = none(EYES), BEARD_COLORS = none(HAIR);
+
+    /** « Aucune » (-1) puis les couleurs. */
+    private static int[] none(int[] colors) {
+        int[] r = new int[colors.length + 1];
+        r[0] = -1;
+        System.arraycopy(colors, 0, r, 1, colors.length);
+        return r;
+    }
+
     private int sub;
 
     // Mise en page
@@ -169,10 +182,17 @@ public class CharacterScreen extends Screen {
         String[] subs = page == Page.VISAGE ? FACE_SUBS : page == Page.TENUE && firstTime ? OUTFIT_SUBS : null;
         if (subs != null) {
             int n = subs.length, gap = 2, sy = viewTop;
-            float room = cw - gap * (n - 1), k0 = Ui.shrink(room - 6 * n, 1, 0.55f, subs), used = 0, x = cx; // largeur selon le texte, même taille partout
-            for (String t : subs) used += HudDraw.width(t, k0);
-            float pad = (room - used) / n;
+            boolean two = Ui.shrink(cw - gap * (n - 1) - 6 * n, 1, 0.55f, subs) < 0.75f; // deux lignes plutôt qu'un texte minuscule
+            int per = two ? (n + 1) / 2 : n;
+            float room = cw - gap * (per - 1), k0 = 1, x = cx, pad = 0;
+            for (int i = 0; i < n; i += per) k0 = Math.min(k0, Ui.shrink(room - 6 * per, 1, 0.55f, java.util.Arrays.copyOfRange(subs, i, Math.min(n, i + per))));
             for (int i = 0; i < n; i++) {
+                if (i % per == 0) { // largeur selon le texte, même taille partout
+                    if (i > 0) { x = cx; sy += 18; viewTop += 18; }
+                    float used = 0;
+                    for (int j = i; j < Math.min(n, i + per); j++) used += HudDraw.width(subs[j], k0);
+                    pad = (room - used) / per;
+                }
                 int k = i, bx = Math.round(x);
                 x += HudDraw.width(subs[i], k0) + pad + gap;
                 int bw = Math.round(x) - gap - bx;
@@ -383,28 +403,41 @@ public class CharacterScreen extends Screen {
         switch (sub) {
             case 0 -> { section("Coiffure"); hairTiles(); section("Couleur des cheveux"); swatches(HAIR, () -> data.hairColor, c -> data.hairColor = c); }
             case 1 -> visageEyes();
-            case 2 -> { section("Sourcils"); lookTiles(FaceBuilder.BROW_NAMES, 3, () -> data.brows, i -> data.brows = i, (d, i) -> d.brows = i, 0f, 2.6f, 1); }
-            case 3 -> { section("Nez"); lookTiles(FaceBuilder.NOSE_NAMES, 6, () -> data.nose, i -> data.nose = i, (d, i) -> d.nose = i, 0f, 2.6f, 3);
+            case 2 -> { section("Sourcils"); lookTiles(FaceBuilder.BROW_NAMES, 3, () -> data.brows, i -> data.brows = i, (d, i) -> d.brows = i, 0f, 3.4f, 1); }
+            case 3 -> { section("Nez"); lookTiles(FaceBuilder.NOSE_NAMES, 6, () -> data.nose, i -> data.nose = i, (d, i) -> d.nose = i, 0f, 3.4f, 3);
                 slider("Hauteur du nez", 0, 6, data.noseY, v -> data.noseY = (int) Math.round(v), v -> Math.round(v) + 1 + " / 7"); }
             case 4 -> visageMouth();
-            case 5 -> { section("Barbe"); lookTiles(FaceBuilder.BEARD_NAMES, 4, () -> data.beard, i -> data.beard = i, (d, i) -> d.beard = i, 20f, 1.4f, 0); }
-            default -> { section("Signes particuliers"); chips(FaceBuilder.MARK_NAMES, () -> data.marks, i -> data.marks = i); }
+            case 5 -> { section("Barbe"); lookTiles(FaceBuilder.BEARD_NAMES, 4, () -> data.beard, i -> data.beard = i, (d, i) -> d.beard = i, 20f, 1.7f, 0);
+                section("Couleur de la barbe (barré : comme les cheveux)"); swatches(BEARD_COLORS, () -> data.beardColor, c -> data.beardColor = c); }
+            case 6 -> {
+                slider("Âge du visage", 0, 3, data.age, v -> data.age = Math.round(v), v -> new String[]{"Jeune", "Adulte", "Mûr", "Âgé"}[Math.round(v)]);
+                section("Signes particuliers"); lookTiles(FaceBuilder.MARK_NAMES, 7, () -> data.marks, i -> data.marks = i, (d, i) -> d.marks = i, 0f, 3.2f, 3);
+            }
+            default -> {
+                section("Maquillage"); lookTiles(FaceBuilder.MAKEUP_NAMES, 8, () -> data.makeup, i -> data.makeup = i, (d, i) -> d.makeup = i, 0f, 3.4f, 1);
+                swatches(MAKEUP, () -> data.makeupColor, c -> data.makeupColor = c);
+                section("Bijoux"); lookTiles(FaceBuilder.JEWEL_NAMES, 9, () -> data.jewel, i -> data.jewel = i, (d, i) -> d.jewel = i, 42f, 2.25f, 3);
+                swatches(METAL, () -> data.jewelColor, c -> data.jewelColor = c);
+            }
         }
     }
 
     private void visageEyes() {
         section("Yeux");
-        lookTiles(FaceBuilder.EYE_NAMES, 1, () -> data.eyeShape, i -> data.eyeShape = i, (d, i) -> d.eyeShape = i, 0f, 2.6f, 1);
-        lookTiles(new String[]{"Très petits", "Petits", "Normaux", "Grands", "Très grands"}, 5, () -> data.eyeSize, i -> data.eyeSize = i, (d, i) -> d.eyeSize = i, 0f, 2.6f, 1);
-        swatches(EYES, () -> data.eyeColor, c -> data.eyeColor = c);
-        y += 2;
+        lookTiles(FaceBuilder.EYE_NAMES, 1, () -> data.eyeShape, i -> data.eyeShape = i, (d, i) -> d.eyeShape = i, 0f, 3.4f, 1);
+        lookTiles(new String[]{"Très petits", "Petits", "Normaux", "Grands", "Très grands"}, 5, () -> data.eyeSize, i -> data.eyeSize = i, (d, i) -> d.eyeSize = i, 0f, 3.4f, 1);
+        section("Couleur des yeux"); swatches(EYES, () -> data.eyeColor, c -> data.eyeColor = c);
+        section("Œil de droite (barré : comme l'autre)"); swatches(EYE2, () -> data.eyeColor2, c -> data.eyeColor2 = c);
+        y += 4;
         slider("Hauteur des yeux", 0, 8, data.eyeY, v -> data.eyeY = Math.round(v), v -> Math.round(v) + 1 + " / 9");
         slider("Écart des yeux", 0, 6, data.eyeGap, v -> data.eyeGap = Math.round(v), v -> Math.round(v) + 1 + " / 7");
     }
 
     private void visageMouth() {
         section("Bouche");
-        lookTiles(FaceBuilder.MOUTH_NAMES, 2, () -> data.mouth, i -> data.mouth = i, (d, i) -> d.mouth = i, 0f, 2.6f, 2);
+        lookTiles(FaceBuilder.MOUTH_NAMES, 2, () -> data.mouth, i -> data.mouth = i, (d, i) -> d.mouth = i, 0f, 3.7f, 2);
+        section("Rouge à lèvres"); swatches(LIPS, () -> data.lipColor, c -> data.lipColor = c);
+        y += 4;
         slider("Hauteur", 0, 5, data.mouthY, v -> data.mouthY = (int) Math.round(v), v -> new String[]{"Très haute", "Haute", "Assez haute", "Normale", "Basse", "Très basse"}[(int) Math.round(v)]);
         slider("Taille de la bouche", 0, 4, data.mouthSize, v -> data.mouthSize = (int) Math.round(v), v -> new String[]{"Très petite", "Petite", "Normale", "Grande", "Très grande"}[(int) Math.round(v)]);
     }
@@ -640,8 +673,9 @@ public class CharacterScreen extends Screen {
             p.yBodyRot = bodyRot; p.setYRot(yRot); p.setXRot(xRot); p.yHeadRotO = headO; p.yHeadRot = head;
         }
         if (!compact) {
-            Ui.line(g, "Glisser : tourner · Molette : zoom", midX, bottom - 29, pw - 10, 0.85f, Ui.MUTED, 0.5f);
-            if (firstTime) Ui.line(g, "Modifiable ensuite par un admin", midX, bottom - 16, pw - 10, 0.85f, Ui.MUTED, 0.5f);
+            String help = "Glisser : tourner · Molette : zoom", later = "Modifiable ensuite par un admin";
+            Ui.line(g, help, midX, bottom - 29, pw - 10, Ui.shrink(pw - 10, 0.85f, 0.55f, help), Ui.MUTED, 0.5f);
+            if (firstTime) Ui.line(g, later, midX, bottom - 16, pw - 10, Ui.shrink(pw - 10, 0.85f, 0.55f, later), Ui.MUTED, 0.5f);
         }
     }
 
@@ -728,6 +762,7 @@ public class CharacterScreen extends Screen {
     public void removed() { clearPreview(); }
 
     private static void clearPreview() {
+        SkinTinter.clearPreviews();
         CharacterStore.preview = null;
         CharacterStore.previewOwner = null;
         com.persomanager.api.PersoApi.editing = null;
@@ -817,7 +852,11 @@ public class CharacterScreen extends Screen {
             float in = sel ? 1.7f : 0; // fond clair : des cheveux noirs restent lisibles
             HudDraw.round(g, x + in, y + in, s - in * 2, s - in * 2, Ui.CELL_R - in * 0.7f, hov || sel ? 0xFF656978 : 0xFF4A4D58, hov || sel ? 0xFF2C313E : 0xFF1F232E);
             g.enableScissor(x + 2, y + 2, x + s - 2, y + s - 2);
-            HeadPreview.render(g, x + s / 2f, y + s / 2f, s * 0.62f * zoom, look.get(), slot, yaw, focus);
+            CharacterData d = look.get();
+            float eyes = 3.5f + 0.25f * d.eyeY, mouth = Math.min(7.6f, 5.5f + 0.5f * d.mouthY), half = 8 / (0.62f * zoom);
+            float fy = focus == 0 ? 4 : focus == 1 ? eyes : focus == 2 ? mouth : (eyes + mouth) / 2;
+            if (focus > 0) fy = half >= 4 ? 4 : Math.max(half, Math.min(8 - half, fy)); // le visage remplit la vignette
+            HeadPreview.render(g, x + s / 2f, y + s / 2f, s * 0.62f * zoom, d, slot, yaw, focus > 0, fy);
             g.disableScissor();
         }
 
@@ -842,7 +881,9 @@ public class CharacterScreen extends Screen {
             boolean sel = selected.getAsBoolean(), hov = isHoveredOrFocused();
             float cx = x + s / 2f, cy = y + s / 2f;
             if (color < 0) {
-                Ui.none(g, cx, cy, s * 0.36f);
+                if (hov && !sel) HudDraw.disc(g, cx, cy, s * 0.5f - 1.5f, 0x30FFFFFF);
+                Ui.none(g, cx, cy, s * (sel ? 0.27f : 0.36f));
+                if (sel) HudDraw.ring(g, cx, cy, s * 0.5f - 1.4f, 1.6f, 1, Ui.ACCENT);
                 return;
             }
             HudDraw.disc(g, cx, cy, s * 0.5f - 1.5f, hov && !sel ? 0x90FFFFFF : 0x30FFFFFF); // filet : une couleur sombre se voit aussi

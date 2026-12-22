@@ -28,7 +28,7 @@ public final class PersoClientApi {
         CharacterData d = com.persomanager.CharacterStore.getClient(owner);
         ResourceLocation tex = skin(owner);
         if (tex == null) return false;
-        return HeadPreview.draw(g, cx, cy, width * 2, d, tex, 0, 0); // la tête mesure un demi-bloc
+        return HeadPreview.draw(g, cx, cy, width * 2, d, tex, 0, false, 4); // la tête mesure un demi-bloc
     }
 
     /** Skin PersoManager d'un joueur, au format d'un skin Minecraft (coiffure 3D non comprise) ; null si son apparence n'est pas connue du client. */
@@ -41,12 +41,12 @@ public final class PersoClientApi {
             var info = connection.getPlayerInfo(owner);
             if (info != null) base = info.getSkinLocation();
         }
-        return SkinTinter.get(owner, base, d, d.female());
+        return SkinTinter.get(owner, base, d, d.female(), false);
     }
 
     public static ResourceLocation skin(LivingEntity e, boolean slim) {
         CharacterData d = PersoApi.lookOf(e);
         if (d == null) return null;
-        return SkinTinter.get(e.getUUID(), DefaultPlayerSkin.getDefaultSkin(), d, slim);
+        return SkinTinter.get(e.getUUID(), DefaultPlayerSkin.getDefaultSkin(), d, slim, SkinTinter.near(e));
     }
 }

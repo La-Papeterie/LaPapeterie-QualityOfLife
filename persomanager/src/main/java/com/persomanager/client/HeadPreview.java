@@ -21,14 +21,16 @@ import java.util.UUID;
 final class HeadPreview {
     private HeadPreview() {}
 
-    /** focus : 0 tête entière, 1 yeux, 2 bouche. */
-    static void render(GuiGraphics g, float cx, float cy, float size, CharacterData d, long slot, float yaw, int focus) {
+    static final long SLOTS = 0x5045_5253_4F00L;
+
+    /** @param fy hauteur regardée (0 haut de la tête, 8 menton) ; {@code close} : gros plan du visage, sans la coiffure 3D qui le cache. */
+    static void render(GuiGraphics g, float cx, float cy, float size, CharacterData d, long slot, float yaw, boolean close, float fy) {
         // une texture générée par vignette (UUID fixe), régénérée seulement si l'apparence change
-        ResourceLocation tex = SkinTinter.get(new UUID(0x5045_5253_4F00L, slot), DefaultPlayerSkin.getDefaultSkin(), d, d.female());
-        if (tex != null) draw(g, cx, cy, size, d, tex, yaw, focus);
+        ResourceLocation tex = SkinTinter.get(new UUID(SLOTS, slot), DefaultPlayerSkin.getDefaultSkin(), d, d.female(), true);
+        if (tex != null) draw(g, cx, cy, size, d, tex, yaw, close, fy);
     }
 
-    static boolean draw(GuiGraphics g, float cx, float cy, float size, CharacterData d, ResourceLocation tex, float yaw, int focus) {
+    static boolean draw(GuiGraphics g, float cx, float cy, float size, CharacterData d, ResourceLocation tex, float yaw, boolean close, float fy) {
         Minecraft mc = Minecraft.getInstance();
         if (!(mc.getEntityRenderDispatcher().playerRenderers.get("default") instanceof PlayerRenderer r)) return false;
         int style = d.hairStyle;
@@ -44,16 +46,15 @@ final class HeadPreview {
         ps.scale(size, size, -size);
         ps.mulPose(Axis.ZP.rotationDegrees(180));
         ps.scale(-1, -1, 1);                         // repère des modèles (y vers le bas)
-        ps.mulPose(Axis.XP.rotationDegrees(focus == 0 ? -10 : 0));
+        ps.mulPose(Axis.XP.rotationDegrees(close ? 0 : -10));
         ps.mulPose(Axis.YP.rotationDegrees(yaw));     // 0 = de face, 25 = trois quarts
-        float fy = focus == 3 ? (3.5f + 0.25f * d.eyeY + Math.min(7.6f, 5.5f + 0.5f * d.mouthY)) / 2 : focus == 1 ? 3.5f + 0.25f * d.eyeY : focus == 2 ? Math.min(7.6f, 5.5f + 0.5f * d.mouthY) : 4f;
         ps.translate(0, (8 - fy) / 16f, 0);           // point regardé au centre de la vignette
         Lighting.setupForEntityInInventory();
         MultiBufferSource.BufferSource buf = g.bufferSource();
         int light = LightTexture.FULL_BRIGHT, ov = OverlayTexture.NO_OVERLAY;
         head.render(ps, buf.getBuffer(RenderType.entityTranslucent(tex)), light, ov);
         hat.render(ps, buf.getBuffer(RenderType.entityTranslucent(tex)), light, ov);
-        if (focus == 0) HairLayer.draw(ps, buf, light, ov, head, style, d.hairColor, -99f); // gros plans : sans la coiffure 3D qui cache le visage
+        if (!close) HairLayer.draw(ps, buf, light, ov, head, style, d.hairColor, -99f);
         buf.endBatch();
         Lighting.setupFor3DItems();
         ps.popPose();

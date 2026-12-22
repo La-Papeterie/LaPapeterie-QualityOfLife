@@ -5,7 +5,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.persomanager.CharacterData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
 import org.lwjgl.opengl.GL11;
 
@@ -17,10 +16,31 @@ import java.util.UUID;
 
 /**
  * Génère le skin final du personnage : tête de son skin (recolorée) ou visage entièrement personnalisé,
- * puis corps de la couleur de peau avec sous-vêtements. Une texture par joueur, recréée quand l'apparence change.
+ * puis corps de la couleur de peau avec sous-vêtements. Une texture par joueur, recréée en arrière-plan quand l'apparence change.
  */
 public final class SkinTinter {
-    private record Entry(String key, ResourceLocation tinted) {}
+    private static final class Entry {
+        String key;
+        final ResourceLocation tinted;
+        boolean fine;
+        long used = System.currentTimeMillis();
+
+        Entry(String key, ResourceLocation tinted, boolean fine) { this.key = key; this.tinted = tinted; this.fine = fine; }
+    }
+
+    /** Distance (blocs) en dessous de laquelle le visage est dessiné en fin. */
+    private static final double NEAR = 16;
+    private static final java.util.Set<Id> PENDING = new java.util.HashSet<>();
+    /** Un seul fil, peu prioritaire : dessiner un visage ne prend jamais sur le temps d'une image. */
+    private static final java.util.concurrent.Executor PAINTER = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "PersoManager-visages");
+        t.setDaemon(true);
+        t.setPriority(Thread.MIN_PRIORITY + 1);
+        return t;
+    });
+    private static long nextSweep;
+    /** Change à chaque déconnexion : un dessin lancé avant est alors jeté. */
+    private static int session;
 
     static final int DEFAULT_TONE = 0xE0AC8A;
     /** Relief des muscles repeint par paliers : la texture n'est refaite que lorsqu'une zone en change. */
@@ -44,13 +64,18 @@ public final class SkinTinter {
         return c;
     }
 
-    /** @return la texture générée, ou null si le skin d'origine n'est pas encore lisible. */
-    public static ResourceLocation get(UUID player, ResourceLocation skin, CharacterData d, boolean slim) {
-        return get(player, skin, d, slim, Morph.muscles(player, d));
+    /** @return la texture générée, ou null si le skin d'origine n'est pas encore lisible. {@code near} : vu de près, visage deux fois plus fin. */
+    public static ResourceLocation get(UUID player, ResourceLocation skin, CharacterData d, boolean slim, boolean near) {
+        return get(player, skin, d, slim, Morph.muscles(player, d), near);
+    }
+
+    /** Assez près de la caméra pour voir le détail du visage. */
+    static boolean near(net.minecraft.world.entity.Entity e) {
+        return e.distanceToSqr(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition()) < NEAR * NEAR;
     }
 
     /** @param m muscles fournis par l'appelant (écran titre : ceux de l'instantané) */
-    static ResourceLocation get(UUID player, ResourceLocation skin, CharacterData d, boolean slim, BodyShape m) {
+    static ResourceLocation get(UUID player, ResourceLocation skin, CharacterData d, boolean slim, BodyShape m, boolean near) {
         BodyShape relief = new BodyShape(step(m.arms), step(m.shoulders), step(m.pecs), step(m.back), step(m.legs), 0, d.bust, d.female(), 0);
         StringBuilder k = new StringBuilder(d.headMode == 0 ? skin.toString() : "").append('|').append(d.looksKey()).append('|').append(slim);
         if (relief.arms + relief.shoulders + relief.pecs + relief.back + relief.legs > 0)
@@ -58,12 +83,53 @@ public final class SkinTinter {
         String key = k.toString();
         Id id = new Id(player, d.base);
         Entry e = CACHE.get(id);
-        if (e != null && e.key.equals(key)) return e.tinted;
+        long now = System.currentTimeMillis();
+        sweep(now);
+        if (e != null) e.used = now;
+        if (e != null && e.key.equals(key) && (e.fine || !near || d.headMode == 0)) return e.tinted;
 
+        if (e == null || d.headMode == 0) { // première fois : tout de suite, en version simple
+            NativeImage src = d.headMode == 0 ? download(skin) : null;
+            if (d.headMode == 0 && src == null) return null;
+            return install(id, key, false, SkinTexture.levels(paint(src, d, slim, relief, 1)));
+        }
+        if (PENDING.add(id)) { // ensuite : dessinée en arrière-plan, l'ancienne reste affichée en attendant
+            CharacterData c = d.copy(); // l'écran de création modifie l'original pendant ce temps
+            c.bodyTex = d.bodyTex; c.underwearColor = d.underwearColor;
+            int age = session;
+            PAINTER.execute(() -> {
+                NativeImage[] img = null;
+                try { img = SkinTexture.levels(paint(null, c, slim, relief, near ? 2 : 1)); } catch (Throwable t) { com.mojang.logging.LogUtils.getLogger().warn("Texture de personnage impossible", t); }
+                NativeImage[] done = img;
+                Minecraft.getInstance().tell(() -> { // entre deux images : aucune texture en cours d'utilisation n'est libérée
+                    PENDING.remove(id);
+                    Entry old = CACHE.get(id);
+                    if (done != null && age == session && old != null) install(id, key, near, done);
+                    else {
+                        if (done != null) for (NativeImage i : done) i.close();
+                        else if (old != null) { old.key = key; old.fine = true; } // ne pas réessayer sans fin
+                    }
+                });
+            });
+        }
+        return e.tinted;
+    }
+
+    private static ResourceLocation install(Id id, String key, boolean fine, NativeImage[] levels) {
+        Minecraft mc = Minecraft.getInstance();
+        Entry old = CACHE.get(id);
+        ResourceLocation rl = new ResourceLocation("persomanager", "tinted_skin/" + (counter++));
+        mc.getTextureManager().register(rl, new SkinTexture(levels));
+        for (NativeImage i : levels) i.close();
+        CACHE.put(id, new Entry(key, rl, fine));
+        if (old != null) mc.getTextureManager().release(old.tinted);
+        return rl;
+    }
+
+    /** Dessine la texture entière ; {@code q} : finesse du visage (1 = 256x256, 2 = 512x512). Une seule à la fois, sur n'importe quel fil. */
+    private static synchronized NativeImage paint(NativeImage src, CharacterData d, boolean slim, BodyShape relief, int q) {
         NativeImage img;
         if (d.headMode == 0) {
-            NativeImage src = download(skin);
-            if (src == null) return null;
             img = to64(src);
             if (d.hairColor != -1) recolorHair(img, d.hairColor);
             BodyBase.apply(img, d.base == 1, d.female(), slim, -1);
@@ -75,11 +141,11 @@ public final class SkinTinter {
             FaceBuilder.paint(img, d, tone);
             BodyBase.UNDERWEAR = BodyBase.BRA = d.underwearColor >= 0 ? d.underwearColor : BodyBase.DEFAULT_UW;
             BodyBase.apply(img, d.base == 1, d.female(), slim, tone);
+            BodyBase.UNDERWEAR = BodyBase.BRA = BodyBase.DEFAULT_UW;
             if (!d.bodyTex.isEmpty()) pasteBody(img, d.bodyTex, tone);
-            NativeImage hd = FaceHD.upscale(img, d, tone); // tête redessinée en 256x256
+            NativeImage hd = FaceHD.upscale(img, d, tone, q);
             img.close();
             img = hd;
-            BodyBase.UNDERWEAR = BodyBase.BRA = BodyBase.DEFAULT_UW;
         }
 
         NativeImage out = img;
@@ -87,13 +153,25 @@ public final class SkinTinter {
             int c = out.getPixelRGBA(x, y);
             out.setPixelRGBA(x, y, (c & 0xFF000000) | (clamp(((c >> 16) & 255) / 255f * light) << 16) | (clamp(((c >> 8) & 255) / 255f * light) << 8) | clamp((c & 255) / 255f * light));
         });
+        return img;
+    }
 
-        Minecraft mc = Minecraft.getInstance();
-        if (e != null) mc.getTextureManager().release(e.tinted);
-        ResourceLocation rl = new ResourceLocation("persomanager", "tinted_skin/" + (counter++));
-        mc.getTextureManager().register(rl, new DynamicTexture(img));
-        CACHE.put(id, new Entry(key, rl));
-        return rl;
+    /** Libère les textures des personnages qu'on n'a pas vus depuis une minute. */
+    private static void sweep(long now) {
+        if (now < nextSweep) return;
+        nextSweep = now + 10_000;
+        Minecraft.getInstance().tell(() -> drop(e -> now - e.getValue().used > 60_000));
+    }
+
+    /** Libère les vignettes de l'écran de création (elles ne servent qu'à lui). */
+    static void clearPreviews() { Minecraft.getInstance().tell(() -> drop(e -> e.getKey().player.getMostSignificantBits() == HeadPreview.SLOTS)); }
+
+    private static void drop(java.util.function.Predicate<Map.Entry<Id, Entry>> old) {
+        CACHE.entrySet().removeIf(e -> {
+            if (!old.test(e)) return false;
+            Minecraft.getInstance().getTextureManager().release(e.getValue().tinted);
+            return true;
+        });
     }
 
     private static float step(float v) { return Math.round(v * MUSCLE_STEPS) / (float) MUSCLE_STEPS; }
@@ -102,6 +180,7 @@ public final class SkinTinter {
         Minecraft mc = Minecraft.getInstance();
         for (Entry e : CACHE.values()) mc.getTextureManager().release(e.tinted);
         CACHE.clear();
+        session++;
     }
 
     /** Reprend tout le corps (tronc, bras, jambes et leurs couches) d'une texture 64x64, la peau visible passée au teint du visage. */
