@@ -9,7 +9,7 @@
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-DBD0B4)
 ![Java](https://img.shields.io/badge/Java-17-007396)
-![Version](https://img.shields.io/badge/version-1.3.2-6C5CE7)
+![Version](https://img.shields.io/badge/version-1.3.3-6C5CE7)
 ![Licence](https://img.shields.io/badge/licence-All%20Rights%20Reserved-lightgrey)
 
 </div>
@@ -143,14 +143,16 @@ Les enceintes de club (boomer et tweeter) ont leurs propres textures `speaker_co
 - API `Economy`, `Identity` et `BusinessApi` pour les autres mods.
 
 ### 🏢 MineBusiness (entreprises)
-- **Demande de création** (nom, activité) depuis l'appli MineBusiness (Store) ; plusieurs entreprises possibles.
+- **Demande de création** (nom, activité, adresse) depuis l'appli MineBusiness (Store) ; plusieurs entreprises possibles.
 - Demande **acceptée ou refusée** par un admin (permission 2) ou un joueur au rôle **mairie** (`/minebusiness mairie ajouter|retirer <joueur>`).
 - Chaque entreprise a **son propre compte bancaire** (La Papeterie - Économie si présent, sinon CréditCraft interne) : solde, opérations, virement vers le compte du patron, apports des membres.
+- **Adresse** : un lieu du GPS ou la position du joueur. Une fois acceptée, l'entreprise apparaît dans le GPS de tous. Le patron peut changer l'adresse.
 - Le patron gère les **membres** ; l'onglet **Ventes** liste les ventes des stations-service reliées (mod Véhicules).
 - API serveur `com.minephone.api.BusinessApi` : entreprises d'un joueur, compte, crédit/débit et `recordSale(...)` (voir la Javadoc).
 
 ### 💼 MineTravail (emplois)
 - Offres d'emploi, candidatures et suivi, depuis l'appli MineTravail (Store) ou le site de l'ordinateur ; les administrateurs publient les offres, embauchent et licencient depuis le même site.
+- **Entreprises des joueurs** : sur minetravail.fr (ordinateur), le patron retrouve ses entreprises MineBusiness, avec leur nom et leur adresse. Il publie ses postes, embauche et licencie. Les salaires sont payés par le compte de l'entreprise.
 - Le métier s'affiche devant le pseudo (« #Policier - pseudo ») et le salaire est versé sur le compte bancaire pour chaque jour travaillé.
 
 ### 💪 Compétences, sport et HUD

@@ -10,7 +10,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.nbt.CompoundTag;
 
 /**
- * minetravail.fr : offres d'emploi de la ville, candidature, mon poste. admin.minetravail.fr : espace des agents
+ * minetravail.fr : offres d'emploi de la ville et des entreprises, candidature, mon poste, et gestion des postes de mes
+ * entreprises MineBusiness (nom et adresse viennent de MineBusiness). admin.minetravail.fr : espace des agents
  * de la ville (op) pour publier les métiers, traiter les candidatures et gérer les employés.
  * Compte = MineConnect (le même que l'ANTS et Info.gouv).
  */
@@ -20,6 +21,7 @@ public class MineTravailSite implements BrowserWin.Site {
     private final ConnectBox connect = new ConnectBox();
     private long view; // offre ouverte (0 = liste)
     private String tab = "offres";
+    private String biz = ""; // entreprise dont je gère les postes ("" = aucune)
     private long edit = -1; // offre en cours de modification (0 = nouvelle)
     private final PcField motiv = new PcField("Pourquoi toi ? Tes qualités, tes disponibilités…").max(400),
             fName = new PcField("Nom du métier (ex. Policier)").max(32), fTag = new PcField("Préfixe affiché (ex. Police)").max(20),
@@ -60,7 +62,7 @@ public class MineTravailSite implements BrowserWin.Site {
         if (adminSite) Pc.scaled(g, "ESPACE AGENTS DE LA VILLE", x + 16, y + 34, 0.7f, 0xFFFFC300);
         else {
             Pc.scaled(g, "§lTrouve ton métier en ville.", x + 16, y + 38, 1.2f, 0xFFFFFFFF);
-            Pc.scaled(g, ClientJobs.offers.size() + " offre(s) publiée(s) par la mairie · salaire versé chaque jour sur CréditCraft", x + 16, y + 56, 0.7f, 0xFFB8C4D9);
+            Pc.scaled(g, ClientJobs.published().size() + " offre(s) de la mairie et des entreprises · salaire versé chaque jour sur CréditCraft", x + 16, y + 56, 0.7f, 0xFFB8C4D9);
         }
         if (ClientEco.logged()) {
             String who = "● " + ClientEco.email;
@@ -100,6 +102,7 @@ public class MineTravailSite implements BrowserWin.Site {
             if (adminSite) return cy - y + 20;
         }
         if (adminSite) cy = admin(os, g, mx, cy, mw);
+        else if (!biz.isEmpty()) cy = manage(os, g, mx, cy, mw);
         else cy = view != 0 ? offerPage(os, g, mx, cy, mw) : home(os, g, mx, cy, mw);
         cy = Sites.footer(g, x, cy + 10, w, "MineTravail · service de la mairie · " + (adminSite ? "admin.minetravail.fr" : "minetravail.fr"));
         return cy - y;
@@ -108,6 +111,23 @@ public class MineTravailSite implements BrowserWin.Site {
     // ------------------------------------------------ espace public
 
     private int home(ComputerScreen os, GuiGraphics g, int mx, int cy, int mw) {
+        for (CompoundTag c : ClientJobs.companies) {
+            String id = c.getString("id");
+            long posts = ClientJobs.offers.stream().filter(o -> o.getString("biz").equals(id)).count();
+            long waiting = ClientJobs.apps.stream().filter(a -> a.getString("status").equals("wait") && inCompany(a.getLong("job"), id)).count();
+            Sites.box(g, mx, cy, mw, 46, 0xFFFFFFFF, ORANGE);
+            g.fill(mx, cy, mx + 4, cy + 46, ORANGE);
+            Pc.scaled(g, "MON ENTREPRISE", mx + 12, cy + 7, 0.6f, ORANGE);
+            Pc.scaled(g, "§l" + Pc.clip(c.getString("name"), (int) ((mw - 130) / 1.1f)), mx + 12, cy + 16, 1.1f, INK);
+            String sub = (c.getString("addr").isEmpty() ? "Adresse à renseigner dans MineBusiness" : c.getString("addr")) + " · " + posts + " poste(s) · " + waiting + " candidature(s) à traiter";
+            Pc.scaled(g, Pc.clip(sub, (int) ((mw - 130) / 0.7f)), mx + 12, cy + 31, 0.7f, Sites.GRAY);
+            Sites.btn(os, g, "Gérer les postes", mx + mw - 110, cy + 15, 100, 16, ORANGE, 0xFFFFFFFF, () -> {
+                biz = id;
+                tab = "offres";
+                edit = -1;
+            });
+            cy += 54;
+        }
         if (ClientEco.logged() && ClientJobs.myJob.contains("job")) {
             CompoundTag o = ClientJobs.offer(ClientJobs.myJob.getLong("job"));
             Sites.box(g, mx, cy, mw, 46, 0xFFFFFFFF, TEAL);
@@ -121,13 +141,13 @@ public class MineTravailSite implements BrowserWin.Site {
         }
         Pc.scaled(g, "§lOffres d'emploi", mx, cy, 1.2f, INK);
         cy += 18;
-        if (ClientJobs.offers.isEmpty()) {
+        if (ClientJobs.published().isEmpty()) {
             Sites.box(g, mx, cy, mw, 40, 0xFFFFFFFF, Sites.LINE);
             Pc.centered(g, "Aucune offre pour le moment. Reviens bientôt !", mx + mw / 2, cy + 16, Sites.GRAY);
             cy += 50;
         }
         int cols = mw > 420 ? 2 : 1, cw = (mw - (cols - 1) * 10) / cols, col = 0, rowH = 92;
-        for (CompoundTag o : ClientJobs.offers) {
+        for (CompoundTag o : ClientJobs.published()) {
             int cx = mx + col * (cw + 10);
             card(os, g, o, cx, cy, cw, rowH);
             if (++col == cols) {
@@ -165,7 +185,7 @@ public class MineTravailSite implements BrowserWin.Site {
         Pc.round(g, x + 10, y + 10, 22, 22, 6, TEAL);
         Pc.centered(g, "§l" + o.getString("name").substring(0, 1).toUpperCase(), x + 21, y + 17, 0xFFFFFFFF);
         Pc.scaled(g, "§l" + Pc.clip(o.getString("name"), (int) ((w - 120) / 1.05f)), x + 40, y + 11, 1.05f, INK);
-        Pc.scaled(g, (o.getString("place").isEmpty() ? "En ville" : o.getString("place")) + " · #" + o.getString("tag"), x + 40, y + 24, 0.7f, Sites.GRAY);
+        Pc.scaled(g, Pc.clip(ClientJobs.where(o), (int) ((w - 50) / 0.7f)), x + 40, y + 24, 0.7f, Sites.GRAY);
         String sal = money(o.getLong("salary")) + "/jour";
         chip(g, sal, x + w - Pc.font().width(sal) - 18, y + 10, 0xFFFFEEDD, ORANGE);
         int ly = y + 40;
@@ -196,8 +216,9 @@ public class MineTravailSite implements BrowserWin.Site {
         cy += 18;
         chip(g, money(o.getLong("salary")) + " par jour", mx + 14, cy, 0xFFFFEEDD, ORANGE);
         chip(g, "#" + o.getString("tag"), mx + 110, cy, 0xFFE0F5F5, TEAL);
-        if (!o.getString("place").isEmpty()) chip(g, o.getString("place"), mx + 180, cy, 0xFFEEF0F5, INK);
-        cy += 18;
+        cy += 17;
+        Pc.text(g, Pc.clip(ClientJobs.where(o), mw - 28), mx + 14, cy, INK);
+        cy += 16;
         for (String l : Pc.wrap(o.getString("desc"), mw - 28)) {
             Pc.text(g, l, mx + 14, cy, 0xFF2D3748);
             cy += 10;
@@ -209,7 +230,7 @@ public class MineTravailSite implements BrowserWin.Site {
         boolean waiting = ClientJobs.myApps.stream().anyMatch(a -> a.getLong("job") == o.getLong("id") && a.getString("status").equals("wait"));
         if (!ClientEco.logged()) Pc.text(g, "Connecte-toi plus haut pour postuler.", mx + 14, cy, Sites.GRAY);
         else if (employed) Pc.text(g, "✔ Tu occupes déjà ce poste.", mx + 14, cy, OK);
-        else if (waiting) Pc.text(g, "⏳ Candidature envoyée : la mairie va te répondre par MineMail.", mx + 14, cy, 0xFFB36B00);
+        else if (waiting) Pc.text(g, "⏳ Candidature envoyée : la réponse arrivera par MineMail.", mx + 14, cy, 0xFFB36B00);
         else {
             Pc.scaled(g, "§lPostuler", mx + 14, cy, 1f, INK);
             cy += 14;
@@ -238,9 +259,51 @@ public class MineTravailSite implements BrowserWin.Site {
             Pc.text(g, "Cet espace est réservé aux agents de la ville.", mx + 12, cy + 25, Sites.GRAY);
             return cy + 54;
         }
-        long waiting = ClientJobs.apps.stream().filter(a -> a.getString("status").equals("wait")).count();
-        String[][] tabs = {{"offres", "Métiers (" + ClientJobs.offers.size() + ")"}, {"cand", "Candidatures (" + waiting + ")"},
-                {"staff", "Employés (" + ClientJobs.staff.size() + ")"}};
+        return panel(os, g, mx, cy, mw);
+    }
+
+    /** Espace patron : les postes d'une de mes entreprises. */
+    private int manage(ComputerScreen os, GuiGraphics g, int mx, int cy, int mw) {
+        CompoundTag c = ClientJobs.company(biz);
+        if (c == null) { // entreprise fermée entre-temps
+            biz = "";
+            return cy;
+        }
+        Pc.text(g, "‹ Toutes les offres", mx, cy, TEAL);
+        os.hit(mx, cy - 2, 100, 12, () -> {
+            biz = "";
+            edit = -1;
+        });
+        cy += 16;
+        boolean noAddr = c.getString("addr").isEmpty();
+        Sites.box(g, mx, cy, mw, 44, 0xFFFFFFFF, ORANGE);
+        g.fill(mx, cy, mx + 4, cy + 44, ORANGE);
+        Pc.scaled(g, "§l" + c.getString("name"), mx + 12, cy + 7, 1.1f, INK);
+        Pc.scaled(g, Pc.clip(c.getString("act") + (noAddr ? "" : " · " + c.getString("addr")), (int) ((mw - 24) / 0.7f)), mx + 12, cy + 20, 0.7f, Sites.GRAY);
+        Pc.scaled(g, "Salaires payés par le compte de l'entreprise : " + money(c.getLong("bal")) + " disponibles", mx + 12, cy + 31, 0.7f, Sites.GRAY);
+        cy += 52;
+        if (noAddr) {
+            Pc.text(g, "§lAdresse manquante", mx, cy, NO);
+            return Sites.para(g, "Ouvre l'appli MineBusiness sur ton téléphone, choisis ton entreprise, puis « Ajouter » à côté de l'adresse. "
+                    + "Tu pourras ensuite publier tes postes ici.", mx, cy + 14, mw, Sites.GRAY) + 10;
+        }
+        return panel(os, g, mx, cy, mw);
+    }
+
+    private static boolean inCompany(long job, String id) {
+        CompoundTag o = ClientJobs.offer(job);
+        return o != null && o.getString("biz").equals(id);
+    }
+
+    /** Lignes à gérer ici : tout pour les agents, seulement mon entreprise pour un patron. */
+    private java.util.List<CompoundTag> scope(java.util.List<CompoundTag> l, String key) {
+        return biz.isEmpty() ? l : l.stream().filter(x -> inCompany(x.getLong(key), biz)).toList();
+    }
+
+    private int panel(ComputerScreen os, GuiGraphics g, int mx, int cy, int mw) {
+        long waiting = scope(ClientJobs.apps, "job").stream().filter(a -> a.getString("status").equals("wait")).count();
+        String[][] tabs = {{"offres", "Métiers (" + scope(ClientJobs.offers, "id").size() + ")"}, {"cand", "Candidatures (" + waiting + ")"},
+                {"staff", "Employés (" + scope(ClientJobs.staff, "job").size() + ")"}};
         int bx = mx;
         for (String[] t : tabs) {
             int bw = Pc.font().width(t[1]) + 16;
@@ -262,10 +325,10 @@ public class MineTravailSite implements BrowserWin.Site {
     private int offers(ComputerScreen os, GuiGraphics g, int mx, int cy, int mw) {
         Sites.btn(os, g, "+ Nouveau métier", mx, cy, 110, 18, ORANGE, 0xFFFFFFFF, () -> open(null));
         cy += 26;
-        for (CompoundTag o : ClientJobs.offers) {
+        for (CompoundTag o : scope(ClientJobs.offers, "id")) {
             Sites.box(g, mx, cy, mw, 34, 0xFFFFFFFF, Sites.LINE);
             g.fill(mx, cy, mx + 4, cy + 34, o.getBoolean("open") ? OK : 0xFFAAAAAA);
-            Pc.text(g, "§l" + o.getString("name"), mx + 12, cy + 6, INK);
+            Pc.text(g, "§l" + o.getString("name") + (adminSite && o.contains("company") ? "§r (" + o.getString("company") + ")" : ""), mx + 12, cy + 6, INK);
             Pc.scaled(g, "#" + o.getString("tag") + " · " + money(o.getLong("salary")) + "/jour · " + o.getInt("taken") + "/"
                     + (o.getInt("places") == 0 ? "∞" : o.getInt("places")) + " employé(s) · " + (o.getBoolean("open") ? "offre publiée" : "offre masquée"),
                     mx + 12, cy + 20, 0.7f, Sites.GRAY);
@@ -299,8 +362,15 @@ public class MineTravailSite implements BrowserWin.Site {
         cy += 18;
         int lw = 110, fw = mw - lw - 24;
         Object[][] rows = {{"Métier", fName}, {"Préfixe du pseudo", fTag}, {"Lieu", fPlace}, {"Salaire / jour (€)", fSalary}, {"Nombre de postes", fPlaces}, {"Description", fDesc}};
+        CompoundTag mine = ClientJobs.company(biz), old = ClientJobs.offer(edit);
+        String fixed = mine != null ? mine.getString("name") + " · " + mine.getString("addr") : old != null && old.contains("company") ? ClientJobs.where(old) : null;
         for (Object[] r : rows) {
             Pc.text(g, (String) r[0], mx + 12, cy + 4, Sites.TEXT);
+            if (r[1] == fPlace && fixed != null) { // repris de MineBusiness
+                Pc.text(g, Pc.clip(fixed, fw), mx + 12 + lw, cy + 4, INK);
+                cy += 18;
+                continue;
+            }
             ((PcField) r[1]).render(os, g, mx + 12 + lw, cy, fw, 14);
             cy += 18;
         }
@@ -313,6 +383,7 @@ public class MineTravailSite implements BrowserWin.Site {
         Sites.btn(os, g, "Enregistrer", mx + 12 + lw, cy, 90, 18, TEAL, 0xFFFFFFFF, () -> {
             CompoundTag t = new CompoundTag();
             t.putLong("id", edit);
+            t.putString("biz", biz);
             t.putString("name", fName.value);
             t.putString("tag", fTag.value);
             t.putString("desc", fDesc.value);
@@ -332,9 +403,10 @@ public class MineTravailSite implements BrowserWin.Site {
     }
 
     private int candidates(ComputerScreen os, GuiGraphics g, int mx, int cy, int mw) {
-        if (ClientJobs.apps.isEmpty()) Pc.text(g, "Aucune candidature.", mx, cy, Sites.GRAY);
-        for (int i = ClientJobs.apps.size() - 1; i >= 0; i--) {
-            CompoundTag ap = ClientJobs.apps.get(i);
+        var apps = scope(ClientJobs.apps, "job");
+        if (apps.isEmpty()) Pc.text(g, "Aucune candidature.", mx, cy, Sites.GRAY);
+        for (int i = apps.size() - 1; i >= 0; i--) {
+            CompoundTag ap = apps.get(i);
             CompoundTag o = ClientJobs.offer(ap.getLong("job"));
             boolean wait = ap.getString("status").equals("wait");
             var lines = Pc.wrap(ap.getString("text").isEmpty() ? "(pas de message)" : "« " + ap.getString("text") + " »", (int) ((mw - 24) / 0.8f));
@@ -372,8 +444,9 @@ public class MineTravailSite implements BrowserWin.Site {
     }
 
     private int employees(ComputerScreen os, GuiGraphics g, int mx, int cy, int mw) {
-        if (ClientJobs.staff.isEmpty()) Pc.text(g, "Personne n'est encore embauché.", mx, cy, Sites.GRAY);
-        for (CompoundTag e : ClientJobs.staff) {
+        var staff = scope(ClientJobs.staff, "job");
+        if (staff.isEmpty()) Pc.text(g, "Personne n'est encore embauché.", mx, cy, Sites.GRAY);
+        for (CompoundTag e : staff) {
             CompoundTag o = ClientJobs.offer(e.getLong("job"));
             Sites.box(g, mx, cy, mw, 30, 0xFFFFFFFF, Sites.LINE);
             Pc.text(g, "§6#" + (o == null ? "?" : o.getString("tag")) + " §7- §0" + e.getString("name"), mx + 12, cy + 6, INK);

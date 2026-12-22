@@ -14,7 +14,8 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * MineTravail : offres d'emploi publiées par les agents de la ville (op), candidatures des joueurs connectés à
+ * MineTravail : offres d'emploi publiées par les agents de la ville (op) ou par les patrons d'entreprises MineBusiness
+ * (clé « biz » de l'offre ; nom et adresse viennent toujours de MineBusiness), candidatures des joueurs connectés à
  * MineConnect, embauche (« #Métier - pseudo ») et salaire versé chaque jour de jeu travaillé sur le compte CréditCraft.
  */
 public final class ServerJobs {
@@ -113,6 +114,18 @@ public final class ServerJobs {
             CompoundTag o = offer(r, st.getCompound(k).getLong("job"));
             if (o == null || o.getLong("salary") <= 0) continue;
             UUID id = UUID.fromString(k);
+            // Poste d'entreprise : c'est elle qui paie (sinon un patron créerait de l'argent en embauchant un ami)
+            if (o.contains("biz")) {
+                String biz = o.getString("biz");
+                CompoundTag b = company(d, biz);
+                if (b == null) continue;
+                if (ServerBusiness.balance(s, biz) < o.getLong("salary")) {
+                    toast(s.getPlayerList().getPlayer(id), "Salaire non versé : " + b.getString("name") + " n'a plus assez d'argent");
+                    toast(boss(s, b), "Salaire impayé (" + ServerEco.name(s, id) + ") : le compte de " + b.getString("name") + " est insuffisant");
+                    continue;
+                }
+                ServerBusiness.credit(s, biz, -o.getLong("salary"), "Salaire - " + ServerEco.name(s, id));
+            }
             ServerEco.credit(d, id, o.getLong("salary"), "Salaire MineTravail - " + o.getString("name"));
             toast(s.getPlayerList().getPlayer(id), "Salaire versé : " + ServerEco.money(o.getLong("salary")));
         }
@@ -120,12 +133,44 @@ public final class ServerJobs {
         d.setDirty();
     }
 
+    // ------------------------------------------------ entreprises MineBusiness
+
+    /** Entreprise acceptée, ou null. */
+    private static CompoundTag company(PhoneData d, String id) {
+        CompoundTag b = id.isEmpty() ? null : ServerBusiness.get(d, id);
+        return b == null || !b.getString("status").equals(ServerBusiness.ACCEPTED) ? null : b;
+    }
+
+    /** Patron de l'entreprise s'il est connecté, ou null. */
+    private static ServerPlayer boss(MinecraftServer s, CompoundTag b) {
+        return s.getPlayerList().getPlayer(UUID.fromString(b.getString("owner")));
+    }
+
+    /** Peut gérer cette offre : agent de la ville, ou patron de l'entreprise qui la publie. */
+    private static boolean manages(ServerPlayer p, PhoneData d, CompoundTag offer) {
+        if (p.hasPermissions(2)) return true;
+        CompoundTag b = offer == null ? null : company(d, offer.getString("biz"));
+        return b != null && ServerBusiness.isOwner(b, p.getUUID());
+    }
+
+    /** Retire des offres et leurs employés. */
+    private static void drop(MinecraftServer s, CompoundTag r, java.util.function.Predicate<CompoundTag> which) {
+        list(r, "offers").removeIf(x -> which.test((CompoundTag) x));
+        CompoundTag st = staff(r);
+        for (String k : List.copyOf(st.getAllKeys())) if (offer(r, st.getCompound(k).getLong("job")) == null) st.remove(k);
+        reloadTags(s);
+    }
+
+    /** Entreprise fermée : ses offres et ses postes disparaissent. */
+    static void removeCompany(MinecraftServer s, PhoneData d, String biz) {
+        drop(s, root(d), o -> o.getString("biz").equals(biz));
+    }
+
     // ------------------------------------------------ paquets « job_* »
 
     public static void handle(ServerPlayer p, CompoundTag t) {
         PhoneData d = PhoneData.get(p.server);
         CompoundTag r = root(d);
-        boolean admin = p.hasPermissions(2);
         String a = t.getString("a");
         boolean logged = ServerMail.session(d, p) != null;
         switch (a) {
@@ -158,6 +203,12 @@ public final class ServerJobs {
                 ap.putLong("ts", System.currentTimeMillis());
                 list(r, "apps").add(ap);
                 toast(p, "Candidature envoyée : " + o.getString("name"));
+                CompoundTag b = company(d, o.getString("biz"));
+                ServerPlayer boss = b == null ? null : boss(p.server, b);
+                if (boss != null && boss != p) {
+                    toast(boss, "Nouvelle candidature : " + o.getString("name") + " (" + b.getString("name") + ")");
+                    send(boss, d, r);
+                }
             }
             case "job_cancel" -> list(r, "apps").removeIf(x -> ((CompoundTag) x).getLong("id") == t.getLong("app")
                     && ((CompoundTag) x).getUUID("player").equals(p.getUUID()) && ((CompoundTag) x).getString("status").equals("wait"));
@@ -168,30 +219,52 @@ public final class ServerJobs {
                     toast(p, "Tu as démissionné");
                 }
             }
-            default -> {
-                if (!admin) return;
-                admin(p, d, r, a, t);
-            }
+            default -> manage(p, d, r, a, t);
         }
         d.setDirty();
-        send(p, d, r, admin, logged);
+        send(p, d, r);
     }
 
-    private static void admin(ServerPlayer p, PhoneData d, CompoundTag r, String a, CompoundTag t) {
+    /** Gestion des offres : chaque action vérifie que le joueur gère l'offre concernée. */
+    private static void manage(ServerPlayer p, PhoneData d, CompoundTag r, String a, CompoundTag t) {
         switch (a) {
             case "job_save" -> {
+                String name = clip(t.getString("name"), 32);
+                if (name.isBlank()) return;
                 CompoundTag o = t.getLong("id") == 0 ? null : offer(r, t.getLong("id"));
+                String biz = o == null ? t.getString("biz") : o.getString("biz"), tag = clip(t.getString("tag").replace("#", ""), 20);
+                if (tag.isBlank()) tag = clip(name, 20);
+                if (o != null ? !manages(p, d, o) : biz.isEmpty() && !p.hasPermissions(2)) return;
+                if (!biz.isEmpty()) {
+                    CompoundTag b = company(d, biz);
+                    if (b == null || !p.hasPermissions(2) && !ServerBusiness.isOwner(b, p.getUUID())) return;
+                    if (ServerBusiness.addressLabel(b).isEmpty()) {
+                        toast(p, "Renseigne d'abord l'adresse de " + b.getString("name") + " dans MineBusiness");
+                        return;
+                    }
+                    int count = 0;
+                    for (Tag x : list(r, "offers")) {
+                        CompoundTag other = (CompoundTag) x;
+                        if (other.getString("biz").equals(biz)) count++;
+                        else if (other.getString("tag").equalsIgnoreCase(tag)) { // pas de faux « #Police »
+                            toast(p, "Le préfixe #" + tag + " est déjà utilisé par un autre employeur");
+                            return;
+                        }
+                    }
+                    if (o == null && count >= 20) {
+                        toast(p, "20 postes au maximum par entreprise");
+                        return;
+                    }
+                }
                 if (o == null) {
                     o = new CompoundTag();
+                    if (!biz.isEmpty()) o.putString("biz", biz);
                     o.putLong("id", d.id());
                     o.putLong("created", System.currentTimeMillis());
                     list(r, "offers").add(o);
                 }
-                String name = clip(t.getString("name"), 32);
-                if (name.isBlank()) return;
                 o.putString("name", name);
-                String tag = clip(t.getString("tag").replace("#", ""), 20);
-                o.putString("tag", tag.isBlank() ? name : tag);
+                o.putString("tag", tag);
                 o.putString("desc", clip(t.getString("desc"), 600));
                 o.putString("place", clip(t.getString("place"), 40));
                 o.putLong("salary", Math.max(0, Math.min(100_000_00L, t.getLong("salary"))));
@@ -201,17 +274,14 @@ public final class ServerJobs {
             }
             case "job_delete" -> {
                 long id = t.getLong("id");
-                list(r, "offers").removeIf(x -> ((CompoundTag) x).getLong("id") == id);
-                CompoundTag st = staff(r);
-                for (String k : List.copyOf(st.getAllKeys())) if (st.getCompound(k).getLong("job") == id) st.remove(k);
-                reloadTags(p.server);
+                if (manages(p, d, offer(r, id))) drop(p.server, r, x -> x.getLong("id") == id);
             }
             case "job_decide" -> {
                 for (Tag x : list(r, "apps")) {
                     CompoundTag ap = (CompoundTag) x;
                     if (ap.getLong("id") != t.getLong("app") || !ap.getString("status").equals("wait")) continue;
                     CompoundTag o = offer(r, ap.getLong("job"));
-                    if (o == null) return;
+                    if (o == null || !manages(p, d, o)) return;
                     boolean yes = t.getBoolean("accept");
                     if (yes && o.getInt("places") > 0 && employees(r, o.getLong("id")) >= o.getInt("places")) {
                         toast(p, "Plus de poste libre pour " + o.getString("name"));
@@ -231,7 +301,10 @@ public final class ServerJobs {
                     }
                     String msg = yes ? "Félicitations ! Tu es embauché(e) : " + o.getString("name") + " (" + ServerEco.money(o.getLong("salary")) + " par jour)."
                             : "Ta candidature pour « " + o.getString("name") + " » n'a pas été retenue.";
-                    if (!ap.getString("note").isEmpty()) msg += "\n\nMessage de la mairie : " + ap.getString("note");
+                    if (!ap.getString("note").isEmpty()) {
+                        CompoundTag b = company(d, o.getString("biz"));
+                        msg += "\n\nMessage de " + (b == null ? "la mairie" : b.getString("name")) + " : " + ap.getString("note");
+                    }
                     mail(p.server, ap.getString("email"), "MineTravail : " + o.getString("name"), msg);
                     toast(target, yes ? "Embauché(e) : " + o.getString("name") : "Candidature refusée : " + o.getString("name"));
                     return;
@@ -239,7 +312,7 @@ public final class ServerJobs {
             }
             case "job_fire" -> {
                 String k = t.getUUID("player").toString();
-                if (staff(r).contains(k)) {
+                if (staff(r).contains(k) && manages(p, d, offer(r, staff(r).getCompound(k).getLong("job")))) {
                     staff(r).remove(k);
                     reloadTags(p.server);
                     toast(p.server.getPlayerList().getPlayer(t.getUUID("player")), "Tu as été retiré(e) de ton poste");
@@ -254,15 +327,33 @@ public final class ServerJobs {
         return s.length() > n ? s.substring(0, n) : s;
     }
 
-    static void send(ServerPlayer p, PhoneData d, CompoundTag r, boolean admin, boolean logged) {
+    static void send(ServerPlayer p, PhoneData d, CompoundTag r) {
         CompoundTag out = new CompoundTag();
         out.putString("a", "jobs");
-        out.putBoolean("admin", admin);
-        out.putBoolean("logged", logged);
+        out.putBoolean("admin", p.hasPermissions(2));
+        out.putBoolean("logged", ServerMail.session(d, p) != null);
+        ListTag companies = new ListTag();
+        for (String id : ServerBusiness.of(d, p.getUUID())) {
+            CompoundTag b = ServerBusiness.get(d, id);
+            if (!ServerBusiness.isOwner(b, p.getUUID())) continue;
+            CompoundTag c = new CompoundTag();
+            c.putString("id", id);
+            c.putString("name", b.getString("name"));
+            c.putString("act", b.getString("act"));
+            c.putString("addr", ServerBusiness.addressLabel(b));
+            c.putLong("bal", ServerBusiness.balance(p.server, id));
+            companies.add(c);
+        }
+        out.put("companies", companies);
         ListTag offers = new ListTag();
         for (Tag x : list(r, "offers")) {
             CompoundTag o = ((CompoundTag) x).copy();
-            if (!o.getBoolean("open") && !admin) continue;
+            if (!o.getBoolean("open") && !manages(p, d, o)) continue;
+            CompoundTag b = company(d, o.getString("biz"));
+            if (b != null) {
+                o.putString("company", b.getString("name"));
+                o.putString("place", ServerBusiness.addressLabel(b));
+            }
             o.putInt("taken", employees(r, o.getLong("id")));
             offers.add(o);
         }
@@ -271,23 +362,22 @@ public final class ServerJobs {
         for (Tag x : list(r, "apps")) {
             CompoundTag ap = (CompoundTag) x;
             if (ap.getUUID("player").equals(p.getUUID())) mine.add(ap.copy());
-            if (admin) all.add(ap.copy());
+            if (manages(p, d, offer(r, ap.getLong("job")))) all.add(ap.copy());
         }
         out.put("myApps", mine);
         CompoundTag me = staff(r).getCompound(p.getUUID().toString());
         if (me.contains("job")) out.put("myJob", me.copy());
-        if (admin) {
-            out.put("apps", all);
-            ListTag st = new ListTag();
-            CompoundTag s = staff(r);
-            for (String k : s.getAllKeys()) {
-                CompoundTag e = s.getCompound(k).copy();
-                e.putUUID("player", UUID.fromString(k));
-                e.putString("name", ServerEco.name(p.server, UUID.fromString(k)));
-                st.add(e);
-            }
-            out.put("staff", st);
+        out.put("apps", all);
+        ListTag st = new ListTag();
+        CompoundTag s = staff(r);
+        for (String k : s.getAllKeys()) {
+            if (!manages(p, d, offer(r, s.getCompound(k).getLong("job")))) continue;
+            CompoundTag e = s.getCompound(k).copy();
+            e.putUUID("player", UUID.fromString(k));
+            e.putString("name", ServerEco.name(p.server, UUID.fromString(k)));
+            st.add(e);
         }
+        out.put("staff", st);
         Net.toPlayer(p, out);
     }
 }

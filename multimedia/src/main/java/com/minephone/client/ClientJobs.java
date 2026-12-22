@@ -6,9 +6,10 @@ import net.minecraft.nbt.Tag;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Données MineTravail reçues du serveur (offres, mes candidatures, mon poste ; tout pour les agents de la ville). */
+/** Données MineTravail reçues du serveur (offres, mes candidatures, mon poste, mes entreprises ; tout pour les agents de la ville). */
 public final class ClientJobs {
-    public static final List<CompoundTag> offers = new ArrayList<>(), myApps = new ArrayList<>(), apps = new ArrayList<>(), staff = new ArrayList<>();
+    public static final List<CompoundTag> offers = new ArrayList<>(), myApps = new ArrayList<>(), apps = new ArrayList<>(), staff = new ArrayList<>(),
+            companies = new ArrayList<>();
     public static CompoundTag myJob = new CompoundTag();
     public static boolean loaded, admin, logged;
 
@@ -30,6 +31,7 @@ public final class ClientJobs {
         fill(myApps, t, "myApps");
         fill(apps, t, "apps");
         fill(staff, t, "staff");
+        fill(companies, t, "companies");
         myJob = t.getCompound("myJob");
         loaded = true;
     }
@@ -42,6 +44,23 @@ public final class ClientJobs {
     public static CompoundTag offer(long id) {
         for (CompoundTag o : offers) if (o.getLong("id") == id) return o;
         return null;
+    }
+
+    /** Offres visibles du public (les agents et les patrons reçoivent aussi leurs offres masquées). */
+    public static List<CompoundTag> published() {
+        return offers.stream().filter(o -> o.getBoolean("open")).toList();
+    }
+
+    /** Une de mes entreprises MineBusiness, ou null. */
+    public static CompoundTag company(String id) {
+        for (CompoundTag c : companies) if (c.getString("id").equals(id)) return c;
+        return null;
+    }
+
+    /** Employeur et lieu d'une offre : « Chez Marco · 12 Rue de la Paix », « Commissariat » ou « En ville ». */
+    public static String where(CompoundTag o) {
+        String c = o.getString("company"), p = o.getString("place");
+        return c.isEmpty() ? (p.isEmpty() ? "En ville" : p) : p.isEmpty() ? c : c + " · " + p;
     }
 
     public static String status(String s) {

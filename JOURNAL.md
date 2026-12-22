@@ -2,6 +2,19 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 22/12/2026 - Version 2.2.5 (Bready, avec Claude) : entreprises dans MineTravail et le GPS, Papeflix réparé
+
+- Multimédia 1.3.3. Contient la 2.2.4 (zoom).
+- **MineBusiness** : adresse obligatoire à la création (lieu du GPS ou position du joueur), clé `addr` de l'entreprise. Celles déjà créées n'en ont pas : le patron l'ajoute dans l'appli (`biz_addr`).
+- **GPS** : les entreprises acceptées sont ajoutées à l'envoi (`ServerBusiness.gpsPlaces`), jamais copiées dans `gpsPlaces`. GPS Studio les montre mais ne peut pas les modifier.
+- **MineTravail** (minetravail.fr) : le patron voit ses entreprises et gère leurs postes, candidatures et employés. Clé `biz` de l'offre ; nom et adresse viennent toujours de MineBusiness. Droits vérifiés par le serveur à chaque action (`ServerJobs.manages`).
+- **Salaires d'entreprise** payés par le compte de l'entreprise, sans découvert : s'il est vide, le salaire n'est pas versé. Ceux de la ville ne changent pas.
+- Un patron ne peut pas prendre le préfixe d'un autre employeur (`#Police`). 20 postes au plus par entreprise. Entreprise fermée : ses offres et ses postes sont retirés.
+- **Papeflix** : une vidéo locale restait bloquée à 0 s, car Chrome interdit la capture du son d'un fichier local. Option `--allow-file-access-from-files` ajoutée dans `Web.launch`.
+- Papeflix : un fichier déposé à la main avec une apostrophe ou des crochets dans son nom s'ouvre ; un téléchargement coupé par une déconnexion repart.
+- Serveur et joueurs doivent passer à la 2.2.5 en même temps.
+- Papeflix vérifié hors jeu avec Chrome. Le reste est compilé seulement, **non testé**.
+
 ## 22/12/2026 - Version 2.2.4 (Yahiito, avec Claude) : zoom réparé
 
 - Multimédia (`com/cinematv/mixin/GameRendererMixin`) : le zoom de WI Zoom (touche V) ne marchait pas, car notre code réécrivait le champ de vision à chaque image, même sans rien changer. Sur `getFov`, n'appeler `setReturnValue` que si la valeur change.

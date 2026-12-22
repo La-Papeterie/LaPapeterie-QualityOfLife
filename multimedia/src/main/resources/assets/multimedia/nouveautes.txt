@@ -1,1 +1,3 @@
-- Télé : bouton « Ouvrir sur le PC » en haut de la page web, pour te connecter dans ton navigateur. La télé reprend quand tu fermes la fenêtre.
+- MineBusiness : ton entreprise a maintenant une adresse, visible dans le GPS de tout le monde. Pour une entreprise déjà créée, ajoute-la dans l'appli.
+- MineTravail sur ordinateur : ton entreprise apparaît directement, publie tes postes et embauche. Les salaires sont payés par son compte.
+- Papeflix : les vidéos du serveur se lancent de nouveau sur la télé.

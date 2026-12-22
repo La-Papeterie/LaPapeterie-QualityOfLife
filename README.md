@@ -18,7 +18,7 @@ Un seul mod, un seul jar. Il réunit cinq mods La Papeterie, qui n'existent plus
 
 | Module | En bref | Version | Guide complet |
 |---|---|---|---|
-| 📱 **Multimédia and More** | Téléphones, ordinateurs, télévisions, cinéma, boîte de nuit, métiers, compétences et sport | 1.3.2 | [multimedia](multimedia/README.md) |
+| 📱 **Multimédia and More** | Téléphones, ordinateurs, télévisions, cinéma, boîte de nuit, métiers, compétences et sport | 1.3.3 | [multimedia](multimedia/README.md) |
 | 🧍 **PersoManager** | Création du personnage, coiffures, vêtements, armoire et boutiques | 1.12.0 | [persomanager](persomanager/README.md) |
 | 💶 **Économie** | Euros, comptes, cartes bancaires, distributeurs et magasins | 1.6.5 | [economie](economie/README.md) |
 | 🚗 **Véhicules** | Stations-service, radars, amendes et cartes grises pour Immersive Vehicles | 1.9.1 | [vehicules](vehicules/README.md) |
@@ -53,8 +53,8 @@ Un seul mod, un seul jar. Il réunit cinq mods La Papeterie, qui n'existent plus
 **Ordinateur et internet**
 - Ordinateur portable à fenêtres, box Wi-Fi, imprimante avec photocopie.
 - Sites de jeu de rôle : banque **CréditCraft**, ANTS et Info.gouv (carte d'identité, permis à points, amendes), messagerie et réseau social.
-- **MineBusiness** : créer une entreprise validée par la mairie, avec son compte bancaire, ses membres et ses ventes.
-- **MineTravail** : offres d'emploi, candidatures, embauches et salaire versé pour chaque jour travaillé.
+- **MineBusiness** : créer une entreprise validée par la mairie, avec son adresse (ajoutée au GPS), son compte bancaire, ses membres et ses ventes.
+- **MineTravail** : offres d'emploi de la mairie et des entreprises des joueurs, candidatures, embauches et salaire versé pour chaque jour travaillé.
 
 **Compétences et sport**
 - Cinq compétences de 0 à 100 : Force, Endurance, Intelligence, Sociabilité et Agilité.

@@ -23,7 +23,9 @@ public final class ServerGps {
     public static void send(ServerPlayer p) {
         CompoundTag t = new CompoundTag();
         t.putString("a", "gps_places");
-        t.put("places", places(PhoneData.get(p.server)).copy());
+        ListTag all = places(PhoneData.get(p.server)).copy();
+        all.addAll(ServerBusiness.gpsPlaces(PhoneData.get(p.server)));
+        t.put("places", all);
         t.putBoolean("admin", p.hasPermissions(2));
         Net.toPlayer(p, t);
         ServerRoads.send(p);
@@ -49,6 +51,10 @@ public final class ServerGps {
         }
         PhoneData d = PhoneData.get(p.server);
         ListTag l = places(d);
+        if (ServerBusiness.get(d, String.valueOf(t.getLong("id"))) != null) {
+            p.displayClientMessage(Component.literal("§cAdresse d'une entreprise : son patron la change dans MineBusiness"), true);
+            return;
+        }
         switch (a) {
             case "gps_save" -> {
                 String name = t.getString("name").trim();

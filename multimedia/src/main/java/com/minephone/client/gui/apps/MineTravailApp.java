@@ -110,17 +110,17 @@ public class MineTravailApp extends App {
         }
         Ui.text(g, "§lOffres d'emploi", x + 10, cy, Ui.fg());
         cy += 13;
-        if (ClientJobs.offers.isEmpty()) {
+        if (ClientJobs.published().isEmpty()) {
             empty(g, "briefcase", "Aucune offre", "Les entreprises de la ville publient leurs offres ici", cy + 50);
             cy += 90;
         }
-        for (CompoundTag o : ClientJobs.offers) {
+        for (CompoundTag o : ClientJobs.published()) {
             card(cy, 34);
             Ui.pill(g, "§l" + o.getString("name").substring(0, 1).toUpperCase(), x + 14, cy + 6, 22, 22, TEAL, 0xFFFFFFFF);
             String sal = ClientEco.money(o.getLong("salary"));
             sal = "§l" + sal + "/j";
             Ui.label(g, "§l" + o.getString("name"), x + 42, cy + 9, w - 56, Ui.fg());
-            Ui.small(g, o.getString("place").isEmpty() ? "En ville" : o.getString("place"), x + 42, cy + 20, (int) (w - 62 - font.width(sal) * Ui.snap(g, Ui.SMALL)), Ui.sub());
+            Ui.small(g, ClientJobs.where(o), x + 42, cy + 20, (int) (w - 62 - font.width(sal) * Ui.snap(g, Ui.SMALL)), Ui.sub());
             Ui.smallRight(g, sal, x + w - 14, cy + 20, ORANGE);
             long id = o.getLong("id");
             os.hit(x + 8, cy, w - 16, 34, () -> {
@@ -143,7 +143,7 @@ public class MineTravailApp extends App {
         cy += 16;
         Ui.small(g, "§6" + ClientEco.money(o.getLong("salary")) + " par jour", x + 10, cy, w - 20, Ui.sub());
         cy += 10;
-        Ui.label(g, "#" + o.getString("tag") + (o.getString("place").isEmpty() ? "" : " · " + o.getString("place")), x + 10, cy, w - 20, Ui.sub());
+        Ui.label(g, ClientJobs.where(o), x + 10, cy, w - 20, Ui.sub());
         cy += 12;
         for (String l : Ui.wrap(font, o.getString("desc"), (int) ((w - 20) / Ui.snap(g, Ui.SMALL)))) {
             Ui.fit(g, l, x + 10, cy, w - 18, Ui.SMALL, Ui.fg(), false);

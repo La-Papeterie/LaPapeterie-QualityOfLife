@@ -29,6 +29,9 @@ public class MineBusinessApp extends App {
     private final TextField amount = new TextField("Montant (€)");
     private final TextField member = new TextField("Pseudo du joueur à ajouter");
     private final TextField reason = new TextField("Motif (facultatif)");
+    private final TextField addr = new TextField("Adresse (rechercher dans le GPS)");
+    /** Adresse choisie : label, x, y, z et, pour un lieu du GPS, son identifiant (place). */
+    private CompoundTag addrSel;
 
     @Override
     public void open(String arg) {
@@ -39,17 +42,24 @@ public class MineBusinessApp extends App {
         amount.maxLen = 12;
         member.maxLen = 16;
         reason.maxLen = 80;
+        addr.maxLen = 48;
     }
 
     private void go(String p) {
         page = p;
         scroll = 0;
         error = "";
+        addr.value = "";
+        addrSel = null;
         os.focused = null;
     }
 
     @Override
     public boolean back() {
+        if (page.equals("addr")) {
+            go("biz");
+            return true;
+        }
         if (!page.equals("home")) {
             go("home");
             return true;
@@ -93,6 +103,7 @@ public class MineBusinessApp extends App {
             case "request" -> request(g, cy);
             case "mod" -> moderation(g, cy);
             case "biz" -> business(g, cy);
+            case "addr" -> changeAddress(g, cy);
             default -> home(g, cy);
         };
         int content = cy + scroll - top;
@@ -175,9 +186,10 @@ public class MineBusinessApp extends App {
         name.render(os, g, x + 8, cy, w - 16, 18, fieldBg());
         cy += 24;
         act.render(os, g, x + 8, cy, w - 16, 18, fieldBg());
-        cy += 26;
+        cy += 24;
+        cy = addressPicker(g, cy) + 6;
         name.onEnter = v -> os.focused = act;
-        act.onEnter = v -> submit();
+        act.onEnter = v -> os.focused = addr;
         if (!error.isEmpty()) {
             Ui.text(g, error, x + 8, cy, Ui.RED);
             cy += 12;
@@ -189,8 +201,9 @@ public class MineBusinessApp extends App {
     private void submit() {
         if (name.value.trim().length() < 2) error = "Nom trop court";
         else if (act.value.trim().length() < 2) error = "Activité obligatoire";
+        else if (addrSel == null) error = "Choisis l'adresse";
         else {
-            CompoundTag t = new CompoundTag();
+            CompoundTag t = addrSel.copy();
             t.putString("name", name.value.trim());
             t.putString("act", act.value.trim());
             ClientBiz.send("biz_request", t);
@@ -198,6 +211,81 @@ public class MineBusinessApp extends App {
             act.value = "";
             go("home");
         }
+    }
+
+    /** Champ d'adresse : lieux du GPS qui correspondent, ou position actuelle du joueur. */
+    private int addressPicker(GuiGraphics g, int cy) {
+        addr.render(os, g, x + 8, cy, w - 16, 18, fieldBg());
+        cy += 22;
+        if (addrSel != null && !addr.value.equals(addrSel.getString("label"))) addrSel = null;
+        if (addrSel != null) {
+            Icons.draw(g, "check", x + 14, cy + 4, 10, Ui.GREEN);
+            Ui.small(g, addrSel.getInt("x") + ", " + addrSel.getInt("y") + ", " + addrSel.getInt("z"), x + 22, cy + 1, w - 32, Ui.GREEN);
+            return cy + 12;
+        }
+        String q = addr.value.trim().toLowerCase();
+        int shown = 0;
+        if (!q.isEmpty()) for (CompoundTag pl : com.minephone.client.Gps.PLACES) {
+            if (shown >= 4) break;
+            if (pl.getBoolean("biz")) continue;
+            String where = com.minephone.client.Roads.addressPlace(pl);
+            String label = pl.getString("name") + (where.isEmpty() ? "" : ", " + where);
+            if (!(label + " " + pl.getString("cat")).toLowerCase().contains(q)) continue;
+            Ui.roundRect(g, x + 8, cy, w - 16, 18, 4, Ui.card());
+            Ui.small(g, label, x + 13, cy + 6, w - 26, Ui.fg());
+            os.hit(x + 8, cy, w - 16, 18, () -> {
+                pick(label, pl.getInt("x"), pl.getInt("y"), pl.getInt("z"));
+                addrSel.putLong("place", pl.getLong("id"));
+            });
+            cy += 20;
+            shown++;
+        }
+        button(g, "Ma position actuelle", x + 8, cy, w - 16, 16, Ui.GRAY, () -> {
+            var me = net.minecraft.client.Minecraft.getInstance().player;
+            if (me == null) return;
+            // Sans texte saisi : la rue la plus proche
+            var way = com.minephone.client.Roads.nearest(me.level().dimension().location().toString(), me.getX(), me.getY(), me.getZ(), 24);
+            String label = !addr.value.isBlank() ? addr.value.trim() : way == null ? "" : way.label();
+            if (label.length() < 2) error = "Écris d'abord l'adresse";
+            else {
+                error = "";
+                pick(label, me.getBlockX(), me.getBlockY(), me.getBlockZ());
+            }
+        });
+        return cy + 18;
+    }
+
+    private void pick(String label, int px, int py, int pz) {
+        addrSel = new CompoundTag();
+        addrSel.putString("label", label);
+        addrSel.putInt("x", px);
+        addrSel.putInt("y", py);
+        addrSel.putInt("z", pz);
+        addr.value = label;
+        os.focused = null;
+    }
+
+    private int changeAddress(GuiGraphics g, int cy) {
+        cy = backLink(g, cy);
+        Ui.scaled(g, "§lAdresse de l'entreprise", x + 8, cy, 1.1f, Ui.fg(), false);
+        cy += 16;
+        cy = small(g, "Elle apparaît dans le GPS de tous les joueurs et sur tes offres MineTravail.", cy) + 4;
+        cy = addressPicker(g, cy) + 6;
+        if (!error.isEmpty()) {
+            Ui.text(g, error, x + 8, cy, Ui.RED);
+            cy += 12;
+        }
+        button(g, "Enregistrer", x + 8, cy, w - 16, 20, LIGHT, () -> {
+            if (addrSel == null) {
+                error = "Choisis l'adresse";
+                return;
+            }
+            CompoundTag t = addrSel.copy();
+            t.putString("id", bizId);
+            ClientBiz.send("biz_addr", t);
+            go("biz");
+        });
+        return cy + 28;
     }
 
     // ---------- Mairie ----------
@@ -210,15 +298,17 @@ public class MineBusinessApp extends App {
         cy += 24;
         if (ClientBiz.pending.isEmpty()) empty(g, "building", "Rien à traiter", "Les demandes de création arrivent ici", cy + 50);
         for (CompoundTag r : ClientBiz.pending) {
-            Ui.roundRect(g, x + 6, cy, w - 12, 52, 7, Ui.card());
+            Ui.roundRect(g, x + 6, cy, w - 12, 61, 7, Ui.card());
             Ui.label(g, "§l" + r.getString("name"), x + 12, cy + 5, w - 24, Ui.fg());
             Ui.fit(g, Ui.clip(font, r.getString("act"), (int) ((w - 24) / 0.7f)), x + 12, cy + 15, w - 20, Ui.SMALL, Ui.sub(), false);
             Ui.fit(g, Ui.clip(font, "Par " + r.getString("owner"), (int) ((w - 24) / 0.7f)), x + 12, cy + 24, w - 20, Ui.SMALL, Ui.sub(), false);
+            String place = r.getString("addr");
+            Ui.fit(g, Ui.clip(font, place.isEmpty() ? "Adresse non renseignée" : place, (int) ((w - 24) / 0.7f)), x + 12, cy + 33, w - 20, Ui.SMALL, Ui.sub(), false);
             int bw = (w - 30) / 2;
             String id = r.getString("id");
-            button(g, "Accepter", x + 12, cy + 33, bw, 15, Ui.GREEN, () -> decide(id, true));
-            button(g, "Refuser", x + 18 + bw, cy + 33, bw, 15, Ui.RED, () -> decide(id, false));
-            cy += 56;
+            button(g, "Accepter", x + 12, cy + 42, bw, 15, Ui.GREEN, () -> decide(id, true));
+            button(g, "Refuser", x + 18 + bw, cy + 42, bw, 15, Ui.RED, () -> decide(id, false));
+            cy += 65;
         }
         return cy;
     }
@@ -246,6 +336,17 @@ public class MineBusinessApp extends App {
         Ui.fit(g, "§l" + ClientEco.money(b.getLong("bal")), x + 16, cy + 20, w - 40, 1.5f, 0xFFFFFFFF, false);
         Ui.fit(g, b.getString("iban").isEmpty() ? b.getString("act") : b.getString("iban"), x + 16, cy + 40, w - 32, Ui.SMALL, 0xFFD6DEFF, false);
         cy += 60;
+        String place = b.getString("addr");
+        boolean boss = b.getBoolean("boss");
+        if (boss || !place.isEmpty()) {
+            Ui.roundRect(g, x + 8, cy, w - 16, 18, 6, Ui.card());
+            Ui.small(g, place.isEmpty() ? "Adresse à renseigner" : place, x + 14, cy + 6, w - (boss ? 74 : 28), place.isEmpty() ? Ui.ORANGE : Ui.fg());
+            if (boss) {
+                Ui.smallRight(g, place.isEmpty() ? "Ajouter" : "Modifier", x + w - 14, cy + 6, Ui.BLUE);
+                os.hit(x + 8, cy, w - 16, 18, () -> go("addr"));
+            }
+            cy += 23;
+        }
         String[][] tabs = {{"compte", "Compte"}, {"membres", "Membres"}, {"ventes", "Ventes"}};
         int tw = (w - 16) / 3;
         for (int i = 0; i < 3; i++) {

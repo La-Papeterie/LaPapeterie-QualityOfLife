@@ -39,12 +39,14 @@ public final class MediaStore {
     private static final class Download {
         final UUID player;
         final String name;
+        final Path file;
         final long size;
         long offset;
 
-        Download(UUID player, String name, long size) {
+        Download(UUID player, String name, Path file, long size) {
             this.player = player;
             this.name = name;
+            this.file = file;
             this.size = size;
         }
     }
@@ -63,6 +65,15 @@ public final class MediaStore {
         Path d = server.getWorldPath(LevelResource.ROOT).resolve("cinematv_media");
         Files.createDirectories(d);
         return d;
+    }
+
+    /** Fichier de ce nom sûr. Un fichier déposé à la main peut avoir un nom que {@link #clean} modifie (apostrophe, crochets…). */
+    private static Path find(String name) throws IOException {
+        Path exact = dir().resolve(name);
+        if (Files.isRegularFile(exact)) return exact;
+        try (Stream<Path> files = Files.list(dir())) {
+            return files.filter(Files::isRegularFile).filter(f -> name.equals(clean(f.getFileName().toString()))).findFirst().orElse(exact);
+        }
     }
 
     /** Nom de fichier sûr (pas de chemin, caractères simples, extension autorisée) ou null. */
@@ -109,8 +120,10 @@ public final class MediaStore {
         StringBuilder sb = new StringBuilder();
         try (Stream<Path> files = Files.list(dir())) {
             files.filter(Files::isRegularFile).filter(f -> !f.getFileName().toString().endsWith(".part")).sorted().forEach(f -> {
+                String name = clean(f.getFileName().toString());
+                if (name == null) return;
                 try {
-                    sb.append(f.getFileName()).append('\t').append(Files.size(f)).append('\n');
+                    sb.append(name).append('\t').append(Files.size(f)).append('\n');
                 } catch (IOException ignored) {
                 }
             });
@@ -148,19 +161,19 @@ public final class MediaStore {
     private static void download(ServerPlayer player, String raw) throws IOException {
         String name = clean(raw);
         if (name == null) return;
-        Path f = dir().resolve(name);
+        Path f = find(name);
         if (!Files.isRegularFile(f)) {
             info(player, "Média introuvable : " + name);
             return;
         }
         DOWNLOADS.removeIf(d -> d.player.equals(player.getUUID()) && d.name.equals(name));
-        DOWNLOADS.add(new Download(player.getUUID(), name, Files.size(f)));
+        DOWNLOADS.add(new Download(player.getUUID(), name, f, Files.size(f)));
     }
 
     private static void delete(ServerPlayer player, String raw) throws IOException {
         String name = clean(raw);
         if (name == null) return;
-        Files.deleteIfExists(dir().resolve(name));
+        Files.deleteIfExists(find(name));
         info(player, "Média supprimé : " + name);
         for (ServerPlayer sp : server.getPlayerList().getPlayers()) sendList(sp);
     }
@@ -179,8 +192,7 @@ public final class MediaStore {
             }
             int n = sent.getOrDefault(d.player, 0);
             try {
-                Path f = dir().resolve(d.name);
-                try (RandomAccessFile raf = new RandomAccessFile(f.toFile(), "r")) {
+                try (RandomAccessFile raf = new RandomAccessFile(d.file.toFile(), "r")) {
                     while (n < CHUNKS_PER_TICK && d.offset < d.size) {
                         int len = (int) Math.min(MediaPacket.MAX_CHUNK, d.size - d.offset);
                         byte[] b = new byte[len];

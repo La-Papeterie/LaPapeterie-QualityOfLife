@@ -179,8 +179,9 @@ public final class Roads {
         return (num + street).trim();
     }
 
-    /** Ville de l'adresse (celle de sa rue). */
+    /** Ville de l'adresse (celle de sa rue) ; pour une entreprise, son adresse. */
     public static String addressPlace(CompoundTag pl) {
+        if (pl.getBoolean("biz")) return pl.getString("label");
         Way w = pl.contains("way") ? byId(pl.getLong("way")) : null;
         return w == null ? "" : place(w);
     }

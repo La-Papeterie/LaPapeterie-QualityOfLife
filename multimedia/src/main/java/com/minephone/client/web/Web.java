@@ -149,8 +149,9 @@ public final class Web {
             Files.createDirectories(dir);
             Path portFile = dir.resolve("DevToolsActivePort");
             Files.deleteIfExists(portFile);
+            // allow-file-access-from-files : sans elle, une vidéo locale (Papeflix) reste bloquée à 0 s, car la capture du son y est interdite
             Process pr = new ProcessBuilder(exe, "--headless=new", "--remote-debugging-port=0", "--remote-allow-origins=*",
-                    "--user-data-dir=" + dir, "--autoplay-policy=no-user-gesture-required", "--no-first-run",
+                    "--user-data-dir=" + dir, "--autoplay-policy=no-user-gesture-required", "--allow-file-access-from-files", "--no-first-run",
                     "--no-default-browser-check", "--disable-features=Translate,MediaRouter", "--hide-scrollbars", "--disable-gpu", "--disable-gpu-compositing", "--disable-features=UseSkiaRenderer", "about:blank")
                     .redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
             process = pr;

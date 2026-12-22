@@ -18,7 +18,7 @@ import java.util.UUID;
 /**
  * MineBusiness : entreprises des joueurs. Un joueur dépose une demande (nom, activité) ; un admin
  * (permission 2) ou un agent de la mairie l'accepte ou la refuse. Chaque entreprise acceptée a son
- * propre compte bancaire (UUID dédié, banque du mod Économie si présent, sinon CréditCraft).
+ * adresse (reprise par MineTravail et ajoutée au GPS) et son propre compte bancaire (UUID dédié, banque du mod Économie si présent, sinon CréditCraft).
  * Données dans PhoneData.eco.biz : { list: {id → entreprise}, mairie: [uuid…], next: long }.
  */
 public final class ServerBusiness {
@@ -57,6 +57,7 @@ public final class ServerBusiness {
                 if (EcoBridge.present()) EcoBridge.close(acc);
                 else ServerEco.bankRoot(d).remove(acc.toString());
                 l.remove(id);
+                ServerJobs.removeCompany(s, d, id);
             } else {
                 Tag m = b.get("members");
                 if (m instanceof ListTag ml) ml.removeIf(x -> x.getAsString().equals(player.toString())
@@ -64,6 +65,50 @@ public final class ServerBusiness {
             }
         }
         d.setDirty();
+        ServerGps.broadcast(s);
+    }
+
+    /**
+     * Adresse choisie par le joueur : un lieu du GPS ({@code place}, position relue ici) ou sa position ({@code x, y, z}).
+     * Null si elle manque.
+     */
+    private static CompoundTag address(ServerPlayer p, PhoneData d, CompoundTag t) {
+        String label = t.getString("label").replaceAll("\\p{Cntrl}", "").trim();
+        if (label.length() < 2) return null;
+        CompoundTag at = new CompoundTag();
+        at.putString("label", label.length() > 64 ? label.substring(0, 64) : label);
+        at.putString("dim", p.level().dimension().location().toString());
+        CompoundTag from = t;
+        for (Tag x : ServerGps.places(d)) {
+            CompoundTag pl = (CompoundTag) x;
+            if (t.getLong("place") == 0 || pl.getLong("id") != t.getLong("place")) continue;
+            from = pl;
+            if (!pl.getString("dim").isEmpty()) at.putString("dim", pl.getString("dim"));
+        }
+        for (String k : new String[]{"x", "y", "z"}) at.putInt(k, from.getInt(k));
+        return at;
+    }
+
+    /** Adresse affichée d'une entreprise ("" : créée avant l'adresse obligatoire, pas encore renseignée). */
+    public static String addressLabel(CompoundTag b) {
+        return b.getCompound("addr").getString("label");
+    }
+
+    /** Lieux du GPS des entreprises acceptées, tirés de leur fiche : toujours à jour, rien de copié. */
+    static ListTag gpsPlaces(PhoneData d) {
+        ListTag out = new ListTag();
+        CompoundTag l = list(d);
+        for (String k : l.getAllKeys()) {
+            CompoundTag b = l.getCompound(k);
+            if (!b.getString("status").equals(ACCEPTED) || !b.contains("addr")) continue;
+            CompoundTag pl = b.getCompound("addr").copy(); // label, dim, x, y, z
+            pl.putLong("id", Long.parseLong(k));
+            pl.putBoolean("biz", true);
+            pl.putString("name", b.getString("name"));
+            pl.putString("cat", b.getString("act"));
+            out.add(pl);
+        }
+        return out;
     }
 
     // ---------- Rôle « mairie » ----------
@@ -219,6 +264,7 @@ public final class ServerBusiness {
         v.putString("id", id);
         v.putString("name", b.getString("name"));
         v.putString("act", b.getString("act"));
+        v.putString("addr", addressLabel(b));
         v.putString("status", b.getString("status"));
         v.putString("reason", b.getString("reason"));
         v.putLong("ts", b.getLong("ts"));
@@ -248,6 +294,11 @@ public final class ServerBusiness {
                 toast(p, "Nom (2-32) et activité (2-48) obligatoires");
                 return;
             }
+            CompoundTag addr = address(p, d, t);
+            if (addr == null) {
+                toast(p, "Adresse de l'entreprise obligatoire");
+                return;
+            }
             for (String k : list(d).getAllKeys()) {
                 CompoundTag o = list(d).getCompound(k);
                 if (!o.getString("status").equals(REFUSED) && o.getString("name").equalsIgnoreCase(name)) {
@@ -268,6 +319,7 @@ public final class ServerBusiness {
             CompoundTag b = new CompoundTag();
             b.putString("name", name);
             b.putString("act", act);
+            b.put("addr", addr);
             b.putString("owner", p.getUUID().toString());
             b.putString("status", PENDING);
             b.putLong("ts", System.currentTimeMillis());
@@ -299,7 +351,10 @@ public final class ServerBusiness {
                 b.putString("by", Names.of(p));
                 b.putLong("decided", System.currentTimeMillis());
                 d.setDirty();
-                if (ok) ensureAccount(s, id);
+                if (ok) {
+                    ensureAccount(s, id);
+                    ServerGps.broadcast(s);
+                }
                 toast(p, (ok ? "Entreprise acceptée : " : "Demande refusée : ") + b.getString("name"));
                 ServerPlayer owner = s.getPlayerList().getPlayer(UUID.fromString(b.getString("owner")));
                 if (owner != null) {
@@ -308,6 +363,15 @@ public final class ServerBusiness {
                     sync(owner);
                 }
                 for (ServerPlayer o : s.getPlayerList().getPlayers()) if (canModerate(o)) sync(o);
+            }
+            case "biz_addr" -> {
+                CompoundTag addr = address(p, d, t);
+                if (!isOwner(b, p.getUUID()) || addr == null) return;
+                b.put("addr", addr);
+                d.setDirty();
+                toast(p, "Adresse enregistrée : " + addressLabel(b));
+                notifyMembers(s, b, null);
+                if (b.getString("status").equals(ACCEPTED)) ServerGps.broadcast(s);
             }
             case "biz_withdraw" -> {
                 // Virement entreprise → compte perso (patron uniquement).

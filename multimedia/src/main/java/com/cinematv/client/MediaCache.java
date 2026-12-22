@@ -186,6 +186,7 @@ public final class MediaCache {
         if (Minecraft.getInstance().getConnection() == null) {
             uploadFile = null;
             uploadQueue.clear();
+            downloading.clear(); // un téléchargement coupé par une déconnexion doit pouvoir repartir
             return;
         }
         if (uploadFile == null) {
