@@ -5,6 +5,7 @@ import com.persomanager.Network;
 import com.persomanager.clothing.Clothes;
 import com.persomanager.clothing.ClothingItem;
 import com.persomanager.clothing.ClothingSlot;
+import com.persomanager.clothing.Equivalents;
 import com.persomanager.clothing.Layers;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -78,6 +79,24 @@ public final class Wardrobe {
         if (!change) return;
         for (String id : tops) if (!id.isEmpty()) give(p, id);
         Layers.equip(p, tops);
+    }
+
+    /** Changement de sexe : ce qui est porté et réservé à l'autre sexe est remplacé ; l'original reste dans la collection. */
+    public static void changeSex(ServerPlayer p, String sex) {
+        giveWorn(p);
+        Set<String> own = owned(p);
+        String[] tops = Layers.of(Clothes.worn(p, ClothingSlot.TOP));
+        boolean dress = tops[0].startsWith("robe") && Equivalents.unfit(tops[0], sex);
+        for (int i = 0; i < tops.length; i++) if (Equivalents.unfit(tops[i], sex)) tops[i] = Equivalents.of(tops[i], sex, own);
+        Layers.equip(p, tops);
+        for (ClothingSlot s : ClothingSlot.values()) {
+            if (s == ClothingSlot.TOP) continue;
+            String id = Clothes.worn(p, s).getItem() instanceof ClothingItem ci ? ci.id : "";
+            if (Equivalents.unfit(id, sex)) Clothes.equip(p, s, Clothes.stack(Equivalents.of(id, sex, own)));
+            else if (s == ClothingSlot.LEGS && id.isEmpty() && dress) Clothes.equip(p, s, Clothes.stack(Equivalents.trousers(own)));
+        }
+        dress(p);
+        giveWorn(p);
     }
 
     /** Une seule fois : les vêtements portés, en inventaire et dans le coffre de l'Ender rejoignent la collection. */

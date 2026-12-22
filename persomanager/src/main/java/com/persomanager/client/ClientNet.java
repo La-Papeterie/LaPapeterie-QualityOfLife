@@ -12,7 +12,7 @@ public final class ClientNet {
     public static void register() {
         ClientPlayNetworking.registerGlobalReceiver(Network.OPEN, (mc, h, buf, rs) -> {
             var m = Network.OpenEditor.decode(buf);
-            mc.execute(() -> ClientHandlers.openEditor(m.data(), m.firstTime()));
+            mc.execute(() -> ClientHandlers.openEditor(m.data(), m.firstTime(), m.sexAllowed()));
         });
         ClientPlayNetworking.registerGlobalReceiver(Network.MENU, (mc, h, buf, rs) -> {
             var state = buf.readNbt();

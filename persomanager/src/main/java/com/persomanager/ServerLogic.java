@@ -9,6 +9,20 @@ public final class ServerLogic {
 
     public static boolean canEdit(CharacterData d) { return !d.created || d.editAllowed; }
 
+    /** Joueurs dont l'éditeur a été ouvert par un admin (/perso ouvrir) : eux seuls peuvent changer de sexe, une fois. */
+    private static final java.util.Set<java.util.UUID> SEX_ALLOWED = new java.util.HashSet<>();
+
+    /** Fin du droit de changer de sexe : enregistrement, réouverture par le joueur, retrait, réinitialisation, reconnexion. */
+    public static void endAdminEdit(ServerPlayer p) { SEX_ALLOWED.remove(p.getUUID()); }
+
+    /** Éditeur ouvert par un admin chez le joueur. */
+    public static void openByAdmin(ServerPlayer p) {
+        CharacterData d = CharacterStore.get(p);
+        if (!d.created) { openEditor(p); return; } // création : le sexe s'y choisit déjà
+        SEX_ALLOWED.add(p.getUUID());
+        Network.sendTo(p, new Network.OpenEditor(d, false, true));
+    }
+
     public static void applyFromClient(ServerPlayer p, CharacterData incoming) {
         CharacterData cur = CharacterStore.get(p);
         if (!canEdit(cur)) {
@@ -16,6 +30,7 @@ public final class ServerLogic {
             Network.syncAround(p);
             return;
         }
+        boolean sexAllowed = SEX_ALLOWED.remove(p.getUUID());
         CharacterData d = incoming.copy();
         d.clamp();
         boolean first = !cur.created;
@@ -25,7 +40,7 @@ public final class ServerLogic {
             // l'état civil ne change pas après la création
             d.birth = cur.birth;
             d.place = cur.place;
-            d.sex = cur.sex;
+            if (!sexAllowed || !d.sex.equals("M") && !d.sex.equals("F")) d.sex = cur.sex;
         }
         String[] outfit = d.worn.clone(); // déjà validé par clamp()
         d.worn = new String[]{"", "", "", ""};
@@ -49,8 +64,15 @@ public final class ServerLogic {
             com.persomanager.wardrobe.Wardrobe.giveWorn(p);
             createPapers(p, d, pass);
         }
-        else if (!d.firstName.equals(cur.firstName) || !d.lastName.equals(cur.lastName))
-            renamePapers(p, cur.firstName, cur.lastName, d.firstName, d.lastName);
+        else {
+            if (!d.sex.equals(cur.sex)) {
+                com.persomanager.wardrobe.Wardrobe.changeSex(p, d.sex);
+                sexOnPapers(p, d.sex);
+                Network.syncAll(p);
+            }
+            if (!d.firstName.equals(cur.firstName) || !d.lastName.equals(cur.lastName))
+                renamePapers(p, cur.firstName, cur.lastName, d.firstName, d.lastName);
+        }
     }
 
     /**
@@ -69,6 +91,29 @@ public final class ServerLogic {
         }
     }
 
+    /** Avec MinePhone : le sexe écrit sur la carte d'identité (dossier Info.gouv / ANTS et cartes du joueur). Le permis ne le mentionne pas. */
+    private static void sexOnPapers(ServerPlayer p, String sex) {
+        if (!com.persomanager.Plat.loaded("minephone")) return;
+        try {
+            Class<?> phone = Class.forName("com.minephone.server.PhoneData"), eco = Class.forName("com.minephone.server.ServerEco");
+            Object data = phone.getMethod("get", net.minecraft.server.MinecraftServer.class).invoke(null, p.server);
+            var id = (net.minecraft.nbt.CompoundTag) eco.getMethod("identity", phone, java.util.UUID.class).invoke(null, data, p.getUUID());
+            if (id.isEmpty()) return;
+            id.putString("sexe", sex);
+            ((net.minecraft.world.level.saveddata.SavedData) data).setDirty();
+            for (net.minecraft.world.Container c : new net.minecraft.world.Container[]{p.getInventory(), p.getEnderChestInventory()})
+                for (int i = 0; i < c.getContainerSize(); i++) {
+                    var tag = c.getItem(i).getTag();
+                    if (tag == null || !tag.contains("cni")) continue;
+                    var card = tag.getCompound("cni");
+                    if (card.hasUUID("owner") && card.getUUID("owner").equals(p.getUUID())) { card.putString("sexe", sex); c.setChanged(); }
+                }
+            eco.getMethod("sync", ServerPlayer.class).invoke(null, p);
+        } catch (Exception e) {
+            com.mojang.logging.LogUtils.getLogger().warn("Sexe non mis à jour sur la carte d'identité : {}", e.toString());
+        }
+    }
+
     /** Identité révoquée (MinePhone) : le personnage est effacé, le joueur doit en créer un nouveau. */
     public static void resetCharacter(ServerPlayer p) {
         CharacterStore.save(p, new CharacterData());
@@ -79,6 +124,7 @@ public final class ServerLogic {
 
     /** À la connexion : révocation faite pendant l'absence du joueur. */
     public static void checkRevoked(ServerPlayer p) {
+        endAdminEdit(p);
         if (!com.persomanager.Plat.loaded("minephone")) return;
         try {
             Object r = Class.forName("com.minephone.server.People").getMethod("consumePendingReset", ServerPlayer.class).invoke(null, p);
@@ -114,7 +160,8 @@ public final class ServerLogic {
     }
 
     public static void openEditor(ServerPlayer p) {
+        endAdminEdit(p);
         CharacterData d = CharacterStore.get(p);
-        Network.sendTo(p, new Network.OpenEditor(d, !d.created));
+        Network.sendTo(p, new Network.OpenEditor(d, !d.created, false));
     }
 }

@@ -58,6 +58,8 @@ public class CharacterScreen extends Screen {
 
     private final CharacterData data;
     private final boolean firstTime;
+    /** Éditeur ouvert par un admin (/perso ouvrir) : le sexe peut être changé. */
+    private final boolean sexAllowed;
     /** Mode PNJ : entité éditée et retour de l'apparence au mod qui l'a demandée (null = joueur). */
     private final net.minecraft.world.entity.LivingEntity npc;
     private final Consumer<net.minecraft.nbt.CompoundTag> onSave;
@@ -84,11 +86,12 @@ public class CharacterScreen extends Screen {
     private final List<AbstractWidget> content = new ArrayList<>();
     private final List<Consumer<GuiGraphics>> deco = new ArrayList<>();
 
-    public CharacterScreen(CharacterData current, boolean firstTime) {
+    public CharacterScreen(CharacterData current, boolean firstTime, boolean sexAllowed) {
         super(Component.literal(firstTime ? "Création du personnage" : "Modifier le personnage"));
         this.data = current.copy();
         if (this.data.base == 0) this.data.base = 1;
         this.firstTime = firstTime;
+        this.sexAllowed = sexAllowed;
         this.npc = null;
         this.onSave = null;
         if (firstTime) this.data.under = Layers.fixUnder(this.data.under, this.data.sex);
@@ -102,6 +105,7 @@ public class CharacterScreen extends Screen {
         if (this.data.base == 0) this.data.base = 1;
         if (this.data.sex.isEmpty()) this.data.sex = "F";
         this.firstTime = false;
+        this.sexAllowed = false;
         this.npc = npc;
         this.onSave = onSave;
     }
@@ -331,13 +335,20 @@ public class CharacterScreen extends Screen {
                 text("Ta carte d'identité te sera remise.", Ui.MUTED);
             }
         } else {
+            if (sexAllowed) {
+                section("Sexe (ouvert par un admin)");
+                String[] codes = {"M", "F"};
+                chips(new String[]{"Homme", "Femme"}, () -> java.util.Arrays.asList(codes).indexOf(data.sex), i -> data.sex = codes[i]);
+                y += 2;
+                text("À l'enregistrement, les vêtements qui ne conviennent plus sont remplacés. Les tiens restent à l'armoire.", Ui.MUTED);
+            }
             y += 4;
-            int yy = y, h = 58;
+            int yy = y, h = sexAllowed ? 40 : 58;
             deco.add(g -> {
                 Ui.frame(g, cx, yy, cw, h, 0xFF101319, Ui.BORDER);
                 Ui.label(g, Ui.fit(font, "ÉTAT CIVIL (VERROUILLÉ)", cw - 16), cx + 8, yy + 7);
                 g.drawString(font, Ui.fit(font, "Né(e) le " + orDash(data.birth) + " à " + orDash(data.place), cw - 16), cx + 8, yy + 22, Ui.TEXT, false);
-                g.drawString(font, "Sexe : " + switch (data.sex) { case "M" -> "Homme"; case "F" -> "Femme"; case "X" -> "Autre"; default -> "—"; },
+                if (!sexAllowed) g.drawString(font, "Sexe : " + switch (data.sex) { case "M" -> "Homme"; case "F" -> "Femme"; case "X" -> "Autre"; default -> "—"; },
                         cx + 8, yy + 36, Ui.TEXT, false);
             });
             y += h + 4;
@@ -359,7 +370,7 @@ public class CharacterScreen extends Screen {
         });
         y += 2;
         text("Petit gabarit : passe sous 1 bloc accroupi.", Ui.MUTED);
-        text(data.female() ? "Silhouette féminine : bras fins et poitrine." : "Silhouette masculine (choisis « Femme » dans tes informations pour la silhouette féminine).", Ui.MUTED);
+        text(data.female() ? "Silhouette féminine : bras fins et poitrine." : "Silhouette masculine" + (firstTime || sexAllowed || npc != null ? " (choisis « Femme » dans les informations pour la silhouette féminine)." : "."), Ui.MUTED);
     }
 
     private void pageVisage() {

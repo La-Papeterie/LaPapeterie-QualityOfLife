@@ -17,7 +17,7 @@ import java.util.function.BiConsumer;
  * /perso                        -> ouvre l'éditeur si un admin l'a autorisé
  * /perso autoriser <joueur>     -> autorise UNE modification (le joueur tape /perso)
  * /perso retirer <joueur>       -> retire l'autorisation
- * /perso ouvrir <joueur>        -> ouvre directement l'éditeur chez le joueur
+ * /perso ouvrir <joueur>        -> ouvre directement l'éditeur chez le joueur, avec le choix du sexe
  * /perso reset <joueur>         -> remet à zéro, l'éditeur de création se rouvre
  * /perso voir <joueur>          -> affiche l'apparence
  */
@@ -37,6 +37,7 @@ public final class PersoCommand {
                 .then(admin("retirer", (src, p) -> {
                     CharacterData c = CharacterStore.get(p);
                     c.editAllowed = false;
+                    ServerLogic.endAdminEdit(p);
                     CharacterStore.save(p, c);
                     ok(src, "Autorisation retirée à " + p.getGameProfile().getName());
                 }))
@@ -44,7 +45,7 @@ public final class PersoCommand {
                     CharacterData c = CharacterStore.get(p);
                     c.editAllowed = true;
                     CharacterStore.save(p, c);
-                    ServerLogic.openEditor(p);
+                    ServerLogic.openByAdmin(p);
                     ok(src, "Éditeur ouvert pour " + p.getGameProfile().getName());
                 }))
                 .then(admin("reset", (src, p) -> {

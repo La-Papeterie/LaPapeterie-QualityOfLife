@@ -2,6 +2,14 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 22/12/2026 - PersoManager (Yahiito, avec Claude) : changer le sexe d'un joueur
+
+- `/perso ouvrir <joueur>` ajoute Homme / Femme dans l'onglet Informations. Création, `/perso` et `autoriser` : inchangés.
+- Le serveur n'accepte le changement que pour une édition ouverte par un admin, à usage unique (perdue à la reconnexion).
+- Vêtements et sous-vêtements réservés à l'autre sexe remplacés par un équivalent (`Equivalents`) ; les originaux restent à l'armoire. Carte d'identité (dossier et cartes sur le joueur, dans son inventaire ou son coffre de l'Ender) mise à jour ; le permis ne mentionne pas le sexe.
+- Une carte d'identité rangée ailleurs ou donnée à un autre joueur garde l'ancien sexe. La barbe n'est pas retirée d'office : elle se règle dans l'onglet Visage.
+- Compilé seulement, **non testé en jeu**.
+
 ## 22/12/2026 - Version 2.2.0 (Yahiito, avec Claude) : téléphone redessiné et commande /stats
 
 - Réunit les deux entrées Multimédia ci-dessous (Multimédia 1.3.0).

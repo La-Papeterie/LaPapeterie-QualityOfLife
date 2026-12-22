@@ -31,6 +31,7 @@
 - Prénom et nom RP, date de naissance (les « / » se placent tout seuls), lieu de naissance, sexe (M, F ou X).
 - Nom RP affiché en jeu et dans la liste des joueurs, accompagné du pseudo Minecraft.
 - Modifications après la création contrôlées par les administrateurs (`/perso autoriser`, `ouvrir`, `retirer`, `reset`, `voir`).
+- Changement de sexe par `/perso ouvrir` seulement : les vêtements qui ne conviennent plus sont remplacés par un équivalent (les originaux restent à l’armoire) et la carte d’identité est mise à jour.
 
 ### 📐 Morphologie
 - Taille, carrure, taille de la tête et taille de la poitrine ; préréglage « Petit gabarit ».
@@ -89,7 +90,7 @@ Les champs d’état civil sont définis à la création; ils ne font pas partie
 | `/perso` | Joueur autorisé | Ouvre l’éditeur du personnage. |
 | `/perso autoriser <joueur>` | 2 | Autorise un joueur à modifier son personnage. |
 | `/perso retirer <joueur>` | 2 | Retire cette autorisation. |
-| `/perso ouvrir <joueur>` | 2 | Autorise le joueur et lui ouvre directement l’éditeur. |
+| `/perso ouvrir <joueur>` | 2 | Autorise le joueur et lui ouvre directement l’éditeur, avec le choix Homme / Femme (onglet Informations). |
 | `/perso reset <joueur>` | 2 | Réinitialise le personnage et démarre le processus de création. |
 | `/perso voir <joueur>` | 2 | Affiche un résumé des données et de l’état du personnage. |
 

@@ -10,8 +10,8 @@ import java.util.UUID;
 public final class ClientHandlers {
     private ClientHandlers() {}
 
-    public static void openEditor(CharacterData data, boolean firstTime) {
-        Minecraft.getInstance().setScreen(new CharacterScreen(data, firstTime));
+    public static void openEditor(CharacterData data, boolean firstTime, boolean sexAllowed) {
+        Minecraft.getInstance().setScreen(new CharacterScreen(data, firstTime, sexAllowed));
     }
 
     public static void menu(net.minecraft.nbt.CompoundTag state) {

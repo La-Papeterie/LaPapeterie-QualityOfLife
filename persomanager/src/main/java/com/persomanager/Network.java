@@ -48,6 +48,12 @@ public final class Network {
         for (ServerPlayer o : PlayerLookup.tracking(p)) if (o != p) sendTo(o, m);
     }
 
+    /** Comme {@link #syncAround}, mais pour tous les joueurs connectés : téléphones et HUD montrent aussi le visage des absents. */
+    public static void syncAll(ServerPlayer p) {
+        SyncCharacter m = new SyncCharacter(p.getUUID(), CharacterStore.get(p));
+        for (ServerPlayer o : p.server.getPlayerList().getPlayers()) sendTo(o, m);
+    }
+
     public static void sendMenu(ServerPlayer p, net.minecraft.nbt.CompoundTag state) {
         FriendlyByteBuf b = PacketByteBufs.create();
         b.writeNbt(state);
@@ -56,9 +62,10 @@ public final class Network {
 
     // ---- Paquets ----
 
-    public record OpenEditor(CharacterData data, boolean firstTime) {
-        public void encode(FriendlyByteBuf b) { data.write(b); b.writeBoolean(firstTime); }
-        public static OpenEditor decode(FriendlyByteBuf b) { return new OpenEditor(CharacterData.read(b), b.readBoolean()); }
+    /** @param sexAllowed éditeur ouvert par un admin : le sexe peut être changé (le serveur revérifie à l'enregistrement) */
+    public record OpenEditor(CharacterData data, boolean firstTime, boolean sexAllowed) {
+        public void encode(FriendlyByteBuf b) { data.write(b); b.writeBoolean(firstTime); b.writeBoolean(sexAllowed); }
+        public static OpenEditor decode(FriendlyByteBuf b) { return new OpenEditor(CharacterData.read(b), b.readBoolean(), b.isReadable() && b.readBoolean()); }
     }
 
     public record SyncCharacter(UUID player, CharacterData data) {
