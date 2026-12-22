@@ -352,6 +352,7 @@ public class CinemaTV implements net.fabricmc.api.ModInitializer {
         TABS.register();
         EFFECTS.register();
         ENTITIES.register();
+        com.cinematv.entity.Sit.register();
         net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(CLUB_NPC.get(), com.cinematv.entity.ClubNpc.attributes());
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTING.register(com.cinematv.media.MediaStore::setServer);
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {

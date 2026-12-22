@@ -2,6 +2,18 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 22/12/2026 - Version 2.7.0 (Bready, avec Claude) : s'asseoir, toilettes, inventaires, JEI
+
+- Multimédia 1.7.0, PersoManager 1.15.0. **Serveur et joueurs en même temps** : nouveau son (`multimedia:toilet.fart`), nouveau paquet (`multimedia:sit`), et deux données de plus sur le siège (`SeatEntity`).
+- **Retirer Sitting Plus** du serveur et de tous les joueurs : `Sit` et `SeatEntity` le remplacent (touche X). Le jar est retiré du modpack.
+- **S'asseoir** : poses dans `persomanager/client/Sitting`. Au sol, le siège reste tant qu'un bloc touche l'emprise du joueur. `Morph.hip` et `sole` suivent maintenant une jambe tournée sur le côté.
+- **Toilettes** (`DecorBlock` et `ToiletBlock`) : `Sit.toilet`, on s'assoit toujours, X fait péter.
+- **Marche et tapis** : `PlayerAnim` fait les deux ; `GymAnim.tread` ne donne plus que la phase et l'allure. `PlayerAnim.apply` remet à zéro les valeurs du modèle que Minecraft n'efface pas (il sert à tous les joueurs).
+- **HUD** : jauges rondes en survie, rien à gauche en créatif (`SkillHud.height()` y vaut 0).
+- **Inventaires** : les cases sont déplacées à l'écran seulement (`InventorySkin.layout`, `CreativeSkin.layout`), à chaque image. Places à ne pas bouger : liste créative à (9, 18) au pas de 18 (bandeaux MTR France), gauche du créatif libre (filtres Immersive Vehicles et meubles), case « dos » à (77, 44) (Traveler's Backpack). Trinkets : cases toujours visibles, fenêtres au survol coupées. Livre de recettes retiré.
+- **JEI** : dessiné par `JeiSkin` (greffes `Jei*Mixin`, noms du jeu en clair car JEI n'est pas une dépendance ; sans effet si JEI change). Les images du pack `multimedia:hud` ne servent plus que pour les icônes et les flèches.
+- Vérifié hors jeu : images, greffes appliquées avec les mods du pack, démarrage et arrêt d'un serveur. **Non testé en jeu.**
+
 ## 22/12/2026 - Version 2.6.1 (Bready, avec Claude) : deux crashs
 
 - Multimédia 1.6.1, PersoManager 1.14.4. Côté joueur seulement, aucun paquet modifié.

@@ -28,6 +28,11 @@ public final class PlayerAnim {
     /** Ce que fait le joueur à cet instant. Séparé de l'entité pour pouvoir être vérifié hors du jeu. */
     static final class Input {
         float limb, amount, age, bodyYaw, y, vy, attack, swim;
+        /** Course en cours, 0 à 1 : tapis de course. -1 : selon le sprint. */
+        float pace = -1;
+        /** Assise ({@link com.cinematv.entity.SeatEntity}) : 0 = aucune ou simple chaise. {@code push} : avancement du pet, 0 à 1. */
+        int seat;
+        float push;
         boolean sprint, crouch, air, climb, ride, boat, fly, attackLeft, back, eat, drink, useLeft, off;
         int id;
     }
@@ -39,6 +44,8 @@ public final class PlayerAnim {
         float yaw = Float.NaN;
         boolean wasAir;
         float fastest;
+        float seat;
+        final float[] sit = new float[Sitting.N];
     }
 
     private static final Map<Integer, State> STATES = new HashMap<>();
@@ -53,6 +60,10 @@ public final class PlayerAnim {
     public static void apply(PlayerModel<?> m, LivingEntity e, float limb, float amount, float age) {
         ModelPart[] parts = limbs(m);
         for (ModelPart p : parts) Joints.bend(p, 0);
+        // le modèle sert à tous les joueurs et Minecraft ne remet pas ces valeurs à zéro
+        m.head.zRot = m.head.z = m.body.zRot = m.body.z = 0;
+        m.rightLeg.x = -1.9f;
+        m.leftLeg.x = 1.9f;
         live = age != 0; // 0 = bras de la vue à la 1re personne
         if (!live) return;
         Input in = read(m, e, limb, amount, age);
@@ -62,6 +73,7 @@ public final class PlayerAnim {
         s.at = now;
         if (STATES.size() > 300) STATES.values().removeIf(x -> now - x.at > 5_000_000_000L);
         if (!in.off) pose(m, in, s, dt);
+        m.hat.copyFrom(m.head); // Minecraft l'a déjà copié, avant nos mouvements de tête
         for (int i = 0; i < 4; i++) SET[i] = parts[i].xRot;
     }
 
@@ -112,6 +124,17 @@ public final class PlayerAnim {
             in.drink = use == UseAnim.DRINK;
             in.useLeft = (e.getMainArm() == HumanoidArm.LEFT) == (e.getUsedItemHand() != InteractionHand.OFF_HAND);
         }
+        float[] tread = com.minephone.skills.client.GymAnim.tread(e);
+        if (tread != null) { // sur le tapis : la vraie marche et la vraie course, sans avancer
+            in.limb = tread[0] / 0.6662f;
+            in.amount = tread[1];
+            in.pace = tread[2];
+            in.air = in.crouch = in.back = false;
+        }
+        if (e.getVehicle() instanceof com.cinematv.entity.SeatEntity seat) {
+            in.seat = seat.style();
+            in.push = seat.push(Minecraft.getInstance().getFrameTime());
+        }
         in.off = e.isSleeping() || e.isFallFlying() || e.isAutoSpinAttack() || e.getPose() == Pose.DYING || Emotes.playing(e);
         return in;
     }
@@ -132,7 +155,7 @@ public final class PlayerAnim {
 
     static void pose(PlayerModel<?> m, Input in, State s, float dt) {
         s.own = follow(s.own, 1 - Mth.clamp(in.swim, 0, 1), dt, 14);
-        s.run = follow(s.run, in.sprint && !in.crouch ? 1 : 0, dt, 7);
+        s.run = follow(s.run, in.pace >= 0 ? in.pace : in.sprint && !in.crouch ? 1 : 0, dt, 7);
         s.crouch = follow(s.crouch, in.crouch ? 1 : 0, dt, 13);
         s.climb = follow(s.climb, in.climb ? 1 : 0, dt, 10);
         s.ride = follow(s.ride, in.ride ? 1 : 0, dt, 12);
@@ -161,27 +184,29 @@ public final class PlayerAnim {
         float t = in.age + in.id * 37 % 200, breath = Mth.sin(t * 0.085f), idle = 1 - a;
 
         // ---- buste
-        float lean = 0.04f * a + 0.15f * run + 0.012f * breath * idle + 0.16f * s.land * ground - 0.06f * s.fall * s.air;
+        float stroll = a * (1 - run); // marche : le poids passe d'une jambe à l'autre
+        float lean = 0.055f * a + 0.14f * run + 0.012f * breath * idle + 0.16f * s.land * ground - 0.06f * s.fall * s.air;
         float bx = 0.5f * s.crouch + (in.back ? -0.6f : 1) * lean * (1 - s.ride) + 0.05f * s.climb;
-        float by = -c * (0.07f + 0.10f * run) * a * (1 - s.ride) + 0.02f * Mth.sin(t * 0.031f) * idle;
-        float bz = sn * 0.025f * a * (1 - s.ride) + 0.014f * Mth.sin(t * 0.043f) * idle * ground;
+        float by = -Mth.cos(ph - 0.15f) * (0.12f + 0.06f * run) * a * (1 - s.ride) + 0.02f * Mth.sin(t * 0.031f) * idle;
+        float bz = (sn * 0.02f * run - sn * 0.05f * stroll) * (1 - s.ride) * ground + 0.014f * Mth.sin(t * 0.043f) * idle * ground;
         float hx = 0;
 
         // ---- hauteur du bassin : descend un peu en marchant, s'enfonce à la réception
         float shift = in.crouch ? 2 : 0;                                              // décalage déjà fait par le rendu de Minecraft
-        float oy = 5.2f * s.crouch - shift + 0.9f * a * ground + 3.4f * ease(s.land) * ground + 0.12f * breath * idle
+        float oy = 5.2f * s.crouch - shift + (0.25f * a + 0.85f * stroll * c * c + 0.45f * run) * ground + 3.4f * ease(s.land) * ground + 0.12f * breath * idle
                 - run * ground * 1.3f * c * c;                                        // course : les deux pieds quittent le sol
         float oz = -1.6f * s.crouch - 6 * (Mth.sin(bx) - Mth.sin(0.5f * s.crouch)) * (1 - s.ride);
         float hipY = oy + 12 * Mth.cos(bx), hipZ = oz + 12 * Mth.sin(bx);
 
         // ---- jambes
-        float stride = (5.6f + 2.6f * run) * a * (1 - 0.25f * s.crouch), lift = (1.9f + 4.6f * run) * a;
-        float[] leg = new float[2], pt = new float[2], hip = new float[2], knee = new float[2];
+        float stride = (6.1f + 2.3f * run) * a * (1 - 0.25f * s.crouch), lift = (2.3f + 4.2f * run) * a;
+        float[] leg = new float[2], pt = new float[2], hip = new float[2], knee = new float[2], pel = new float[2];
         float soft = 0.35f * Mth.sin(t * 0.043f) * idle; // au repos, le poids passe d'une jambe à l'autre
         for (int i = 0; i < 2; i++) {
             int side = i == 0 ? -1 : 1; // droite puis gauche
             Joints.foot(ph + (i == 0 ? 0 : Mth.PI), stride, lift, pt);
-            float fy = 24 - shift - pt[1] - hipY, fz = pt[0] - 1.2f * run + 1.2f * s.crouch - hipZ + (i == 0 ? -0.5f : 0.5f) * idle * (1 - s.crouch);
+            float pelvis = pel[i] = (i == 0 ? c : -c) * 0.7f * stroll; // le bassin tourne avec la jambe qui avance
+            float fy = 24 - shift - pt[1] - hipY, fz = pt[0] - pelvis - 1.2f * run + 1.2f * s.crouch - hipZ + (i == 0 ? -0.5f : 0.5f) * idle * (1 - s.crouch);
             fy -= 0.06f * idle + Math.max(0, side * soft) * 0.25f;
             // en l'air : une jambe ramassée devant, l'autre derrière ; en chute elles se rejoignent pour amortir
             float f = Math.max(0, s.fall);
@@ -203,11 +228,11 @@ public final class PlayerAnim {
         float[] ax = new float[2], ay = new float[2], az = new float[2], el = new float[2];
         for (int i = 0; i < 2; i++) {
             int side = i == 0 ? 1 : -1;                                               // signe d'un écart vers l'extérieur
-            float k = i == 0 ? c : -c, front = Math.max(0, k);                        // bras opposé à la jambe
-            ax[i] = -k * swing - 0.12f * run + 0.03f * breath * idle - 0.04f * idle;
+            float late = Mth.cos(ph - 0.3f * (1 - run)), k = i == 0 ? late : -late, front = Math.max(0, k); // bras opposé à la jambe, un peu en retard en marchant
+            ax[i] = -k * swing * (k > 0 ? 1.1f : 0.8f) - 0.12f * run + 0.03f * breath * idle - 0.04f * idle;
             az[i] = side * (0.055f + 0.02f * breath * idle + 0.05f * run + 0.1f * s.land);
             ay[i] = side * -0.12f * run;
-            el[i] = -(0.16f + 0.16f * a + 0.12f * front * a + 0.95f * run + 0.35f * s.land);
+            el[i] = -(0.16f + 0.12f * a + (0.12f + 0.26f * (1 - run)) * front * a + 0.95f * run + 0.35f * s.land);
             // accroupi : bras un peu devant, prêts
             ax[i] -= 0.28f * s.crouch;
             el[i] -= 0.4f * s.crouch;
@@ -276,11 +301,14 @@ public final class PlayerAnim {
             arm.x = Mth.lerp(w, arm.x, side * 5 * cos);
             arm.z = Mth.lerp(w, arm.z, oz + 2 * Mth.sin(bx) - side * 5 * sin);
             arm.y = Mth.lerp(w, arm.y, armY + side * 5 * Mth.sin(bz));
-            put(l, hip[i], side * -0.24f * s.ride, side * -0.02f, w);
+            float sway = -12 * Mth.sin(bz) * stroll; // hanches vers la jambe d'appui, le pied reste en place
+            put(l, hip[i], side * -0.24f * s.ride, side * -0.02f + sway / 12, w);
+            l.x = side * 1.9f + sway * w;
             Joints.bend(l, knee[i] * w + (1 - w) * (0.3f + 0.25f * Mth.sin(in.limb * 0.33f + i * Mth.PI)));
             l.y = Mth.lerp(w, l.y, Mth.lerp(s.ride, hipY, 12));
-            l.z = Mth.lerp(w, l.z, Mth.lerp(s.ride, hipZ, 0.1f));
+            l.z = Mth.lerp(w, l.z, Mth.lerp(s.ride, hipZ + pel[i], 0.1f));
         }
+        Sitting.pose(m, in, s, t, dt);
     }
 
     /** Pli du coude des poses de Minecraft qu'on garde (arc, bouclier, longue-vue…), NaN si le bras est libre. */

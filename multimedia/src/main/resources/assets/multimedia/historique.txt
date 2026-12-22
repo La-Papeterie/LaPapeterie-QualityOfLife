@@ -1,3 +1,10 @@
+# 1.7.0
+- Assieds-toi où tu veux avec X : trois positions au sol, et les jambes dans le vide au bord d'un toit. Gauche et droite pour changer.
+- Toilettes : on s'assoit dessus, et X fait le reste.
+- Inventaires entièrement redessinés : personnage, tenue et sac côte à côte, vêtements et accessoires toujours visibles.
+- JEI a une nouvelle interface, de la liste d'objets aux recettes.
+- Faim, soif et vessie reviennent en jauges rondes. En créatif, plus rien en bas à gauche.
+- Tapis de course : la vraie marche et la vraie course.
 # 1.6.1
 - Ouvrir une page web depuis le logiciel du cinéma ou la table DJ ne ferme plus le jeu.
 # 1.6.0

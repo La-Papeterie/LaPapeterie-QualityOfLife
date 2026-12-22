@@ -128,13 +128,24 @@ public final class Morph {
 
     /** Redresse le pied d'une jambe inclinée ; un peu moins que le sol, comme un vrai pas. */
     private static float sole(ModelPart part, float bend) {
-        return ((MorphPart) (Object) part).persomanager$trunk() == null ? 0 : net.minecraft.util.Mth.clamp(-0.8f * (part.xRot + bend), -0.8f, 0.8f);
+        return ((MorphPart) (Object) part).persomanager$trunk() == null ? 0 : net.minecraft.util.Mth.clamp(0.8f * (fold(part, new org.joml.Vector3f(0, 1, 0)) - bend * flat), -0.8f, 0.8f);
     }
 
     /** Angle entre la cuisse et le bassin (0 = debout). */
     private static float hip(ModelPart part) {
         ModelPart body = ((MorphPart) (Object) part).persomanager$trunk();
-        return body == null ? 0 : net.minecraft.util.Mth.clamp(body.xRot - part.xRot, -1.7f, 1.7f);
+        return body == null ? 0 : net.minecraft.util.Mth.clamp(fold(part, new org.joml.Vector3f(0, 1, 0).rotate(turn(body))), -1.7f, 1.7f);
+    }
+
+    private static float flat;
+
+    private static org.joml.Quaternionf turn(ModelPart p) { return new org.joml.Quaternionf().rotationZYX(p.zRot, p.yRot, p.xRot); }
+
+    /** Angle avant-arrière de {@code down} vu par la jambe ; s'efface ({@code flat} vers 0) quand la cuisse part sur le côté (tailleur). */
+    private static float fold(ModelPart leg, org.joml.Vector3f down) {
+        down.rotate(turn(leg).conjugate());
+        flat = (float) Math.min(1, Math.hypot(down.y, down.z) * 1.1);
+        return (float) Math.atan2(down.z, down.y) * flat;
     }
 
     public static void tag(PlayerModel<?> m) {

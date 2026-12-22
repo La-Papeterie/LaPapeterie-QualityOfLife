@@ -24,6 +24,11 @@ public final class ClientSetup implements ClientModInitializer {
     public static final KeyMapping MINIMAP_ZOOM = new KeyMapping("key.multimedia.minimap_zoom", InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_N, "key.categories.minephone");
 
+    /** S'asseoir par terre, se lever, péter sur les toilettes. */
+    public static final KeyMapping SIT = new KeyMapping("key.multimedia.sit", InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_X, "key.categories.minephone");
+    private static boolean sideHeld;
+
     public static String keyName() {
         return OPEN.getTranslatedKeyMessage().getString().toUpperCase();
     }
@@ -39,6 +44,7 @@ public final class ClientSetup implements ClientModInitializer {
     public void onInitializeClient() {
         KeyBindingHelper.registerKeyBinding(OPEN);
         KeyBindingHelper.registerKeyBinding(MINIMAP_ZOOM);
+        KeyBindingHelper.registerKeyBinding(SIT);
         // cases Trinkets sombres : au-dessus des ressources des mods, d'où le pack intégré
         net.fabricmc.fabric.api.resource.ResourceManagerHelper.registerBuiltinResourcePack(new net.minecraft.resources.ResourceLocation("multimedia", "hud"),
                 net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("multimedia").orElseThrow(), net.fabricmc.fabric.api.resource.ResourcePackActivationType.ALWAYS_ENABLED);
@@ -83,6 +89,10 @@ public final class ClientSetup implements ClientModInitializer {
         ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> logout());
     }
 
+    private static void sit(int action) {
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(com.cinematv.entity.Sit.PACKET, com.cinematv.entity.Sit.packet(action));
+    }
+
     private static void tick() {
         Scheduler.tick();
         if (++volTick % 40 == 0) BackgroundMedia.applyVolumeAll();
@@ -111,6 +121,11 @@ public final class ClientSetup implements ClientModInitializer {
         }
         var mc = Minecraft.getInstance();
         if (mc.player == null) return;
+        while (SIT.consumeClick()) sit(com.cinematv.entity.Sit.KEY);
+        boolean left = mc.player.input.left, right = mc.player.input.right;
+        if ((left || right) && !sideHeld && mc.player.getVehicle() instanceof com.cinematv.entity.SeatEntity s && s.onGroundSeat())
+            sit(right ? com.cinematv.entity.Sit.NEXT : com.cinematv.entity.Sit.PREVIOUS);
+        sideHeld = left || right;
         while (MINIMAP_ZOOM.consumeClick()) {
             com.minephone.client.gui.apps.GpsApp.miniZoom = com.minephone.client.gui.apps.GpsApp.miniZoom % 4 + 1;
             mc.player.displayClientMessage(net.minecraft.network.chat.Component.literal("Mini-carte : zoom "

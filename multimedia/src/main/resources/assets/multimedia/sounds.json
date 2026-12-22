@@ -25,5 +25,22 @@
    }
   ],
   "subtitle": "Imprimante"
+ },
+ "toilet.fart": {
+  "sounds": [
+   {
+    "name": "multimedia:toilet/fart1",
+    "attenuation_distance": 12
+   },
+   {
+    "name": "multimedia:toilet/fart2",
+    "attenuation_distance": 12
+   },
+   {
+    "name": "multimedia:toilet/fart3",
+    "attenuation_distance": 12
+   }
+  ],
+  "subtitle": "Pet"
  }
 }

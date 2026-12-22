@@ -77,11 +77,11 @@ public final class GymAnim {
                 w = !type.equals("bench") ? 1 - ease((now - end.at()) / 400f) : now - end.at() > 500 ? 1 - ease((now - end.at() - 500) / 500f) : 1;
             } else return false;
         }
+        if (type.equals("treadmill")) return false; // voir tread
         float t = time(e);
         Pose p = new Pose();
         float breathe = Mth.sin(t * 0.09f);
         switch (type) {
-            case "treadmill" -> run(p, t, phase(src), src);
             case "bag" -> box(p, t, src, now);
             case "pullup" -> pullup(p, t, src);
             case "bench" -> bench(p, t, src, now, ending);
@@ -135,44 +135,19 @@ public final class GymAnim {
     }
 
     /**
-     * Tapis : de la marche rapide au sprint. Bras pliés à 90° qui balancent à contre-temps, genou qui monte devant
-     * (jambe raccourcie), pied qui pousse loin derrière, bassin qui roule, rebond à chaque appui, tête stable.
+     * Tapis de course : {phase de la foulée, ampleur, course 0 à 1}, ou null. La pose est celle de PersoManager, la même que
+     * dans la rue.
      */
-    private static void run(Pose p, float t, float speed, ClientSkills.Gym g) {
-        float cadence = speed < 0.02f ? 0 : 0.24f + 0.46f * speed;
+    public static float[] tread(LivingEntity e) {
+        ClientSkills.Gym g = ClientSkills.GYM.get(e.getUUID());
+        if (g == null || !g.type.equals("treadmill")) return null;
+        float speed = phase(g), t = time(e), cadence = speed < 0.02f ? 0 : 0.34f + 0.42f * speed;
         // la foulée avance de la cadence à chaque instant (et non cadence × heure du monde, qui faisait tourner les
         // jambes à toute vitesse pendant que la vitesse changeait)
         float dt = t - g.strideT;
-        if (dt < 0 || dt > 5) dt = 0;
         g.strideT = t;
-        g.stride += dt * cadence;
-        float ph = g.stride, s = Mth.sin(ph), c = Mth.cos(ph);
-        float move = Mth.clamp(cadence * 8, 0, 1), lift = (1.6f + 5f * speed) * move, stride = (4.4f + 3.8f * speed) * move;
-        float bounce = -Math.abs(c) * 1.2f * speed + 0.6f * move;
-        float[] foot = new float[2], leg = new float[2];
-        for (int i = 0; i < 2; i++) {
-            Joints.foot(ph + i * Mth.PI, stride, lift, foot);
-            Joints.reach(12 - foot[1] - bounce, foot[0] - 1.2f * speed - 12 * Mth.sin(0.08f + 0.14f * speed), leg);
-            if (i == 0) { p.rlx = leg[0]; p.rk = leg[1]; } else { p.llx = leg[0]; p.lk = leg[1]; }
-        }
-        // bras à angle droit, à contre-temps des jambes
-        float arm = 0.35f + 0.4f * speed;
-        p.rax = -c * arm - 0.1f * speed;
-        p.lax = c * arm - 0.1f * speed;
-        p.re = -(0.35f + 1.05f * speed + 0.2f * Math.max(0, c));
-        p.le = -(0.35f + 1.05f * speed + 0.2f * Math.max(0, -c));
-        p.raz = 0.08f + 0.06f * speed;
-        p.laz = -p.raz;
-        p.ray = -0.14f * speed;
-        p.lay = 0.14f * speed;
-        // buste : penché, rotation avec les épaules, roulis du bassin
-        p.bx = 0.08f + 0.14f * speed;
-        p.by = -c * 0.16f * speed;
-        p.bz = s * 0.03f * speed;
-        p.hx = -0.08f - 0.06f * speed;
-        p.hy = -p.by * 0.8f;
-        p.hz = -p.bz;
-        p.off = bounce;
+        if (dt > 0 && dt < 5) g.stride += dt * cadence;
+        return new float[]{g.stride, Mth.clamp(cadence * 2.4f, 0, 1), Mth.clamp((speed - 0.35f) / 0.35f, 0, 1)};
     }
 
     /**

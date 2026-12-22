@@ -154,7 +154,7 @@ T(36, 36).ligne([(5, 11), (12, 11), (23, 26), (30, 26)], 2.6, GRIS).ligne([(5, 2
 textes = {'anvilExperienceCostText': '0xFFE3AE4F', 'grindstoneExperienceRewardText': '0xFFE3AE4F', 'bookmarkedRecipeOverlay': '0x18E3AE4F',
           'ghostIngredientDragHoverHighlight': '0x80E3AE4F', 'ghostIngredientDragTargetHighlight': '0x40E3AE4F',
           'bookmarkDragPageFlipHighlight': '0x80E3AE4F', 'bookmarkDragPageFlipHint': '0x40E3AE4F', 'lookupHistoryLine': '0xFF4A5264',
-          'pageNavigationBackground': '0x50090C12', 'pageNavigationText': '0xFFF5F3EE', 'recipeCategoryIconText': '0xFFF5F3EE', 'recipeCategoryTitleText': '0xFFF5F3EE',
+          'pageNavigationBackground': '0x00090C12', 'pageNavigationText': '0xFFF5F3EE', 'recipeCategoryIconText': '0xFFF5F3EE', 'recipeCategoryTitleText': '0xFFF5F3EE',
           'recipeScrollBoxText': '0xFFF5F3EE', 'recipeTextWidgetText': '0xFFF5F3EE', 'searchFieldText': '0xFFF5F3EE', 'searchFieldErrorText': '0xFFE5735F',
           'tagInformationText': '0xFFC9CCD3', 'tagInformationIdentifierText': '0xFFA9AEBB', 'tagContentTooltipCountText': '0xFFA9AEBB'}
 for n in ('BrewingSteps', 'CompostingChance', 'CookingExperience', 'CookingTime', 'FuelSmeltCount'):

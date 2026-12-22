@@ -6,6 +6,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.minephone.skills.client.InventorySkin;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
@@ -18,9 +19,10 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Inventaire du joueur au style du HUD, avec le personnage en grand à gauche. */
+/** Inventaire du joueur redessiné et redisposé (voir {@link InventorySkin}). JEI remplace le livre de recettes. */
 @Mixin(InventoryScreen.class)
 public abstract class InventoryScreenMixin extends EffectRenderingInventoryScreen<InventoryMenu> {
     @Shadow @Final private RecipeBookComponent recipeBookComponent;
@@ -29,37 +31,52 @@ public abstract class InventoryScreenMixin extends EffectRenderingInventoryScree
         super(m, i, t);
     }
 
-    /** Livre de recettes ouvert ou fenêtre étroite : pas la place, l'aperçu reste dans l'inventaire. */
-    private boolean multimedia$card() {
-        return !recipeBookComponent.isVisible() && InventorySkin.cardWidth(leftPos) > 0;
+    @Inject(method = "init", at = @At("HEAD"))
+    private void multimedia$size(CallbackInfo ci) {
+        imageWidth = InventorySkin.WIDTH;
+        imageHeight = InventorySkin.HEIGHT;
+        InventorySkin.layout(menu);
+    }
+
+    @Inject(method = "init", at = @At("TAIL"))
+    private void multimedia$place(CallbackInfo ci) {
+        if (minecraft.gameMode.hasInfiniteItems()) return; // Minecraft a ouvert l'inventaire créatif à la place
+        if (recipeBookComponent.isVisible()) recipeBookComponent.toggleVisibility();
+        leftPos = InventorySkin.left(width, imageWidth);
+    }
+
+    /** Bouton du livre de recettes : il n'est pas ajouté. */
+    @WrapOperation(method = "init", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/InventoryScreen;addRenderableWidget(Lnet/minecraft/client/gui/components/events/GuiEventListener;)Lnet/minecraft/client/gui/components/events/GuiEventListener;"), require = 0)
+    private GuiEventListener multimedia$book(InventoryScreen self, GuiEventListener button, Operation<GuiEventListener> op) {
+        return button;
+    }
+
+    /** À chaque image : Trinkets recrée ses cases quand l'équipement change. */
+    @Inject(method = "render", at = @At("HEAD"))
+    private void multimedia$slots(CallbackInfo ci) {
+        InventorySkin.layout(menu);
     }
 
     @WrapOperation(method = "renderBg", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;blit(Lnet/minecraft/resources/ResourceLocation;IIIIII)V"), require = 0)
     private void multimedia$back(GuiGraphics g, ResourceLocation tex, int x, int y, int u, int v, int w, int h, Operation<Void> op) {
-        if (tex.equals(INVENTORY_LOCATION)) InventorySkin.background(g, x, y, menu, multimedia$card());
+        if (tex.equals(INVENTORY_LOCATION)) InventorySkin.background(g, x, y, menu);
         else op.call(g, tex, x, y, u, v, w, h);
     }
 
     @WrapOperation(method = "renderBg", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/InventoryScreen;renderEntityInInventoryFollowsMouse(Lnet/minecraft/client/gui/GuiGraphics;IIIFFLnet/minecraft/world/entity/LivingEntity;)V"), require = 0)
     private void multimedia$player(GuiGraphics g, int x, int y, int s, float dx, float dy, LivingEntity e, Operation<Void> op) {
-        if (multimedia$card()) InventorySkin.card(g, leftPos, topPos, x - dx, y - 50 - dy);
-        else op.call(g, x, y, s, dx, dy, e);
+        InventorySkin.card(g, leftPos, topPos, imageHeight, x - dx, y - 50 - dy);
     }
 
-    /** Titre « Fabrication » : redessiné par InventorySkin, en clair. */
+    /** Titre « Fabrication » : redessiné par InventorySkin. */
     @WrapOperation(method = "renderLabels", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIIZ)I"), require = 0)
     private int multimedia$label(GuiGraphics g, Font f, Component t, int x, int y, int c, boolean shadow, Operation<Integer> op) {
         return 0;
     }
 
-    @ModifyArg(method = "init", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ImageButton;<init>(IIIIIIILnet/minecraft/resources/ResourceLocation;Lnet/minecraft/client/gui/components/Button$OnPress;)V"), index = 7, require = 0)
-    private ResourceLocation multimedia$book(ResourceLocation tex) {
-        return new ResourceLocation("multimedia", "textures/gui/recipe_button.png");
-    }
-
-    /** Un clic sur la fiche n'est pas « hors de l'inventaire » : il jetterait l'objet tenu. */
+    /** Un clic sur la carte du personnage n'est pas « hors de l'inventaire » : il jetterait l'objet tenu. */
     @ModifyReturnValue(method = "hasClickedOutside", at = @At("RETURN"), require = 0)
     private boolean multimedia$outside(boolean out, double mx, double my, int left, int top, int button) {
-        return out && !(multimedia$card() && InventorySkin.onCard(mx, my, left, top));
+        return out && !InventorySkin.onCard(mx, my, left, top, imageHeight);
     }
 }
