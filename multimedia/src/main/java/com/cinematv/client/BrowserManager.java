@@ -360,7 +360,7 @@ public final class BrowserManager {
             Map.Entry<Key, Entry> me = it.next();
             Entry e = me.getValue();
             BrowserHost h = resolve(me.getKey());
-            boolean keep = h != null && h.browserActive() && isLocalController(h)
+            boolean keep = e.browser.alive() && h != null && h.browserActive() && isLocalController(h)
                     && tick - e.lastUsed <= grace && distanceTo(h) <= unloadDist;
             if (!keep) {
                 close(e);

@@ -35,6 +35,11 @@ public final class Web {
         return false;
     }
 
+    /** Le navigateur caché lancé sur ce port tourne-t-il encore ? (non après l'ouverture d'une fenêtre de connexion) */
+    static boolean current(int p) {
+        return p == port;
+    }
+
     /** Message de console (console.log) de n'importe quelle page : les scripts du téléphone s'en servent pour répondre. */
     public static void onConsole(Consumer<String> c) {
         CONSOLE.add(c);

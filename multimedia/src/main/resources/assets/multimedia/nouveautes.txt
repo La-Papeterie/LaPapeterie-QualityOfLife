@@ -1,2 +1,1 @@
-- Enceinte Bluetooth : la connexion remarche (elle répondait toujours « hors de portée »).
-- Voiture en Bluetooth et téléphone sans AirPods : les joueurs autour entendent de nouveau la musique.
+- Télé : bouton « Ouvrir sur le PC » en haut de la page web, pour te connecter dans ton navigateur. La télé reprend quand tu fermes la fenêtre.

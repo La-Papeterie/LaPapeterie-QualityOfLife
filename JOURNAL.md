@@ -2,6 +2,15 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 22/12/2026 - Version 2.2.3 (Bready, avec Claude) : ouvrir la page de la télé sur le PC
+
+- Multimédia 1.3.2 : bouton « Ouvrir sur le PC » dans `BrowserControlScreen` (page web ouverte avec la télécommande). Il ouvre la même fenêtre que la connexion du téléphone (`Web.login`).
+- Une télé a son propre espace (cookies à part). À la fermeture de la fenêtre, elle reprend donc les cookies du site qui y était ouvert, et seulement de ce site (`WebBrowser.importSession`).
+- Télés et platines : un onglet dont le navigateur caché a été fermé est recréé (`WebBrowser.alive`). Avant, l'image pouvait rester figée si la fenêtre était refermée vite.
+- YouTube TV s'ouvre en version normale dans la fenêtre. À vérifier : YouTube TV peut demander sa propre connexion.
+- Changement côté joueur seulement ; garder quand même la même version partout.
+- Copie de session vérifiée hors jeu avec Chrome, compilé et comparé à la 2.2.2. Non testé en jeu.
+
 ## 22/12/2026 - Version 2.2.2 (Bready, avec Claude) : Bluetooth réparé
 
 - Multimédia 1.3.1.

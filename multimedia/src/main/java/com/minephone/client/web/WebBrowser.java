@@ -131,6 +131,76 @@ public class WebBrowser implements Page {
         else cookies.run();
     }
 
+    /** Télés dont la page a été ouverte dans une fenêtre : profil → site dont elles reprennent la session à leur retour. */
+    private static final Map<String, String> IMPORT = new ConcurrentHashMap<>();
+
+    /** Domaine principal d'une adresse (www.twitch.tv → twitch.tv), ou "" si ce n'est pas une page web. */
+    private static String site(String u) {
+        if (u == null || !u.startsWith("http")) return "";
+        String host = URI.create(u.split("[?#]")[0]).getHost();
+        if (host == null) return "";
+        String[] p = host.split("[.]");
+        return p.length < 2 ? host : p[p.length - 2] + "." + p[p.length - 1];
+    }
+
+    /** Cookie de ce site ? Un compte YouTube est un compte Google : les deux vont ensemble. */
+    private static boolean cookieOf(String site, String domain) {
+        String d = "." + domain;
+        if (site.equals("youtube.com") || site.equals("google.com")) return d.endsWith(".youtube.com") || d.endsWith(".google.com");
+        return d.endsWith("." + site);
+    }
+
+    /** Une page web est affichée (pas l'OS de la télé ni une vidéo locale) : on peut l'ouvrir dans une fenêtre. */
+    public boolean canOpenWindow() {
+        return !site(url).isEmpty();
+    }
+
+    /**
+     * Ouvre la page dans une vraie fenêtre du navigateur du PC (voir {@link Web#login}). Une fois la fenêtre fermée,
+     * la télé reprend la session de ce site : elle a son propre espace et ne verrait pas la connexion sans ça.
+     */
+    public void openWindow() {
+        if (!canOpenWindow()) return;
+        if (profile != null) IMPORT.put(profile, site(url));
+        String u = url;
+        if (tv(u)) { // l'interface télé est refusée à un navigateur normal
+            var v = java.util.regex.Pattern.compile("[?&]v=([A-Za-z0-9_-]{6,})").matcher(u);
+            u = v.find() ? "https://www.youtube.com/watch?v=" + v.group(1) : "https://www.youtube.com/";
+        }
+        String page = u;
+        var done = new java.util.concurrent.atomic.AtomicBoolean();
+        Runnable open = () -> {
+            if (!done.getAndSet(true)) Web.login(page);
+        };
+        // L'identité de la télé est sauvée avant que le navigateur caché ne se ferme ; 3 s au plus
+        saveProfile(() -> TIMER.execute(open));
+        TIMER.schedule(open, 3, java.util.concurrent.TimeUnit.SECONDS);
+    }
+
+    /** Faux si le navigateur caché de cet onglet a été fermé ou relancé : l'onglet n'existe plus. */
+    public boolean alive() {
+        return Web.current(port);
+    }
+
+    /** Au retour d'une fenêtre : copie dans l'espace de la télé les cookies du site qui y était ouvert. */
+    private void importSession(Cdp b, Runnable then) {
+        String site = IMPORT.remove(profile);
+        if (site == null) {
+            then.run();
+            return;
+        }
+        b.send("Storage.getCookies", null, r -> {
+            JsonArray keep = new JsonArray();
+            if (r.has("cookies"))
+                for (var c : r.getAsJsonArray("cookies"))
+                    if (cookieOf(site, c.getAsJsonObject().get("domain").getAsString())) keep.add(c);
+            JsonObject p = new JsonObject();
+            p.add("cookies", keep);
+            p.addProperty("browserContextId", contextId);
+            b.send("Storage.setCookies", p, x -> then.run());
+        });
+    }
+
     /** Remet le stockage local de YouTube avant que ses scripts ne démarrent. */
     private static String restoreJs(JsonObject ls) {
         return "(()=>{if(location.hostname!=='www.youtube.com'||sessionStorage.__mmR)return;sessionStorage.__mmR=1;const d=" + ls
@@ -168,13 +238,13 @@ public class WebBrowser implements Page {
                             b.send("Storage.setCookies", p, null);
                         }
                         if (saved.has("ls")) send("Page.addScriptToEvaluateOnNewDocument", o("source", restoreJs(saved.getAsJsonObject("ls"))));
-                        b.send("Target.createTarget", o("url", "about:blank", "browserContextId", contextId), t -> {
+                        importSession(b, () -> b.send("Target.createTarget", o("url", "about:blank", "browserContextId", contextId), t -> {
                             targetId = t.get("targetId").getAsString();
                             Web.HTTP.newWebSocketBuilder().buildAsync(URI.create("ws://127.0.0.1:" + port + "/devtools/page/" + targetId), new Listener())
                                     .thenAccept(this::connected);
                             // l'adresse s'ouvre dans connected(), après l'UA
                             saver = TIMER.scheduleAtFixedRate(() -> saveProfile(null), 30, 30, java.util.concurrent.TimeUnit.SECONDS);
-                        });
+                        }));
                     });
                 }).exceptionally(t -> {
                     MinePhone.LOGGER.warn("MinePhone : espace de télé impossible à ouvrir", t);

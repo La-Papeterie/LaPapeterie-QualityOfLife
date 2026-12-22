@@ -22,6 +22,7 @@ public class BrowserControlScreen extends Screen {
     private final Screen parent;
     private final ScreenBlockEntity be;
     private EditBox urlBox;
+    private Button windowButton;
     private int bx, by, bw, bh; // zone d'affichage du navigateur (coordonnées GUI)
     private int ticks;
 
@@ -62,10 +63,18 @@ public class BrowserControlScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("Accueil"), b -> minecraft.setScreen(parent))
                 .bounds(x += 22, 2, 50, 20).build());
         x += 54;
-        urlBox = new EditBox(font, x, 4, width - x - 44, 16, Component.literal("URL"));
+        urlBox = new EditBox(font, x, 4, width - x - 138, 16, Component.literal("URL"));
         urlBox.setMaxLength(ScreenBlockEntity.MAX_URL);
         urlBox.setValue(be.getUrl());
         addRenderableWidget(urlBox);
+        // Même fenêtre que la connexion du téléphone et de la table DJ
+        windowButton = addRenderableWidget(Button.builder(Component.literal("Ouvrir sur le PC"), b -> {
+                    var br = browser();
+                    if (br != null) br.openWindow();
+                }).bounds(width - 134, 2, 92, 20)
+                .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+                        "Ouvre cette page dans ton navigateur, par exemple pour te connecter. La télé reprend quand tu fermes la fenêtre.")))
+                .build());
         addRenderableWidget(Button.builder(Component.literal("OK"), b -> go())
                 .bounds(width - 40, 2, 36, 20).build());
         layoutBrowser();
@@ -246,10 +255,13 @@ public class BrowserControlScreen extends Screen {
             g.fill(0, 0, width, BAR, 0xFF1A2233);
         }
         BrowserManager.Entry e = BrowserManager.get().request(be);
+        boolean window = com.minephone.client.web.Web.loggingIn();
+        windowButton.active = e != null && !window && e.browser.canOpenWindow();
         if (e != null) {
             g.blit(e.texture, bx, by, bw, bh, 0f, 0f, e.resW, e.resH, e.resW, e.resH);
         } else {
-            g.drawCenteredString(font, "Chargement du navigateur…", width / 2, height / 2, 0xFFAAAAAA);
+            g.drawCenteredString(font, window ? "Page ouverte sur ton PC : ferme la fenêtre pour revenir" : "Chargement du navigateur…",
+                    bx + bw / 2, by + bh / 2, 0xFFAAAAAA);
         }
         super.render(g, mouseX, mouseY, pt);
     }
