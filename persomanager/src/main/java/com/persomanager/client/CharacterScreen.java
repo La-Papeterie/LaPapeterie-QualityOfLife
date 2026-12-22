@@ -779,7 +779,7 @@ public class CharacterScreen extends Screen {
      */
     private void lookTiles(String[] names, int kind, IntSupplier sel, IntConsumer set,
                            java.util.function.ObjIntConsumer<CharacterData> apply, float yaw, float zoom, int focus) {
-        int s = 46, per = Math.max(1, (cw + 4) / (s + 4));
+        int per = Math.max(1, Math.round((cw + 4) / 50f)), s = Math.min(54, (cw + 4) / per - 4); // toute la largeur
         for (int i = 0; i < names.length; i++) {
             int v = i;
             add(new LookTile(cx + (i % per) * (s + 4), y + (i / per) * (s + 4), s, names[i], () -> {
