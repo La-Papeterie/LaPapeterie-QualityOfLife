@@ -15,6 +15,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.GenericDirtMessageScreen;
@@ -26,11 +27,14 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Optional;
 
 /**
  * Menus de La Papeterie. L'écran titre et les écrans de connexion gardent leur classe d'origine et sont recouverts ;
@@ -93,9 +97,15 @@ public final class Menus implements ClientModInitializer {
             return new Surface(new PageColonne(quitte ? "À bientôt" : "En route", () -> quitte ? "Retour à l’accueil…" : "Arrivée en ville…", null).attente(), Surface.Fond.VILLE);
         if (screen.getClass() == DisconnectedScreen.class) {
             DisconnectedScreen d = (DisconnectedScreen) screen;
-            return new Surface(new PageColonne("Déconnecté", () -> ChatFormatting.stripFormatting(d.reason.getString()), null)
-                    .principal("jouer", "Réessayer", () -> Liens.rejoindre(new TitleScreen()))
-                    .entree("retour", "Menu principal", null, () -> mc.setScreen(new TitleScreen())), Surface.Fond.VILLE);
+            PageColonne p = new PageColonne("Déconnecté", () -> ChatFormatting.stripFormatting(d.reason.getString()), null)
+                    .principal("jouer", "Réessayer", () -> Liens.rejoindre(new TitleScreen()));
+            // lien envoyé par le serveur (téléchargement du launcher) : confirmé avant d'ouvrir, comme dans le chat
+            String lien = d.reason.visit((style, texte) -> style.getClickEvent() != null && style.getClickEvent().getAction() == ClickEvent.Action.OPEN_URL
+                    ? Optional.of(style.getClickEvent().getValue()) : Optional.<String>empty(), Style.EMPTY).orElse(null);
+            if (lien != null && lien.startsWith("https://"))
+                p.entree("site", lien.substring(8), null, () -> ConfirmLinkScreen.confirmLinkNow(lien, screen, true));
+            p.entree("retour", "Menu principal", null, () -> mc.setScreen(new TitleScreen()));
+            return new Surface(p, Surface.Fond.VILLE);
         }
         return null;
     }

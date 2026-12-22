@@ -2,6 +2,12 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 22/12/2026 - Version 2.4.1 (Yahiito, avec Claude) : adresse la-papeterie.fr
+
+- Le bouton « Site web » ouvre `la-papeterie.fr`.
+- Écran « Déconnecté » : un lien envoyé par le serveur (mod Accès 1.0.1) devient une entrée cliquable, avec confirmation.
+- Côté joueur seulement. **Non testé** en jeu.
+
 ## 22/12/2026 - Version 2.4.0 (Yahiito, avec Claude) : menus redessinés et onglet Nouveautés
 
 - Paquet `fr.lapapeterie.qualityoflife.client.menu`. Contient la 2.3.1 ; modules inchangés.

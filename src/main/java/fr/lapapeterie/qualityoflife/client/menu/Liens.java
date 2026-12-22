@@ -15,7 +15,7 @@ final class Liens {
 
     static final String SERVEUR = "minecolonies.boxtoplay.com";
 
-    static void site() { Util.getPlatform().openUri("https://lapepterie.com"); }
+    static void site() { Util.getPlatform().openUri("https://la-papeterie.fr"); }
 
     static void discord() { Util.getPlatform().openUri("https://discord.com/invite/Vgnmur6t8X"); }
 
