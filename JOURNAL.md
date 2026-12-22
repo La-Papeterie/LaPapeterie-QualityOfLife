@@ -2,6 +2,12 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 22/12/2026 - Version 2.2.1 (Yahiito, avec Claude) : changer de sexe
+
+- PersoManager 1.12.0 : `/perso ouvrir <joueur>` permet de choisir le sexe (détails ci-dessous). Multimédia inchangé : pas de mise à jour de MineOS.
+- Serveur et joueurs doivent passer à la 2.2.1 en même temps.
+- Compilé et comparé à la 2.2.0. Non testé en jeu.
+
 ## 22/12/2026 - PersoManager (Yahiito, avec Claude) : changer le sexe d'un joueur
 
 - `/perso ouvrir <joueur>` ajoute Homme / Femme dans l'onglet Informations. Création, `/perso` et `autoriser` : inchangés.
