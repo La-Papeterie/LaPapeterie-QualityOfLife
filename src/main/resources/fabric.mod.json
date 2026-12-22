@@ -28,7 +28,8 @@
       "com.minephone.client.ClientSetup",
       "com.cinematv.client.ClientSetup",
       "fr.lapapeterie.vehicules.client.ClientEvents",
-      "fr.lapapeterie.qualityoflife.client.TouchesParDefaut"
+      "fr.lapapeterie.qualityoflife.client.TouchesParDefaut",
+      "fr.lapapeterie.qualityoflife.client.menu.Menus"
     ],
     "voicechat": [
       "com.persomanager.voice.VoiceMouth",
@@ -41,7 +42,8 @@
     "lapapeterie_temps.fabric.mixins.json",
     "persomanager.mixins.json",
     "multimedia_phone.mixins.json",
-    "multimedia_tv.mixins.json"
+    "multimedia_tv.mixins.json",
+    "lapapeterie_menu.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=0.15.0",

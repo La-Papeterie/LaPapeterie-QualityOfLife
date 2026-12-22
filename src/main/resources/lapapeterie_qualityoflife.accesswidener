@@ -8,3 +8,11 @@ accessible field net/minecraft/client/renderer/entity/EntityRenderDispatcher pla
 accessible class net/minecraft/client/model/geom/ModelPart$Polygon
 accessible class net/minecraft/client/model/geom/ModelPart$Vertex
 accessible field net/minecraft/client/model/geom/ModelPart$Cube polygons [Lnet/minecraft/client/model/geom/ModelPart$Polygon;
+# Menus (écran titre, Échap, options)
+accessible field net/minecraft/client/gui/screens/PauseScreen showPauseMenu Z
+accessible field net/minecraft/client/gui/screens/PauseScreen disconnectButton Lnet/minecraft/client/gui/components/Button;
+accessible field net/minecraft/client/gui/screens/OptionsScreen lastScreen Lnet/minecraft/client/gui/screens/Screen;
+accessible field net/minecraft/client/gui/screens/ConnectScreen status Lnet/minecraft/network/chat/Component;
+accessible field net/minecraft/client/gui/screens/DisconnectedScreen reason Lnet/minecraft/network/chat/Component;
+accessible field net/minecraft/client/gui/components/AbstractSliderButton value D
+accessible method net/minecraft/client/gui/components/AbstractSliderButton setValue (D)V
