@@ -11,6 +11,7 @@ public final class ClientSetup implements net.fabricmc.api.ClientModInitializer 
         {
             net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(CinemaTV.SCREEN_BE.get(), ScreenRenderer::new);
             net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(CinemaTV.VIDEO_SCREEN_BE.get(), VideoScreenRenderer::new);
+            net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(CinemaTV.CINE_SIGN_BE.get(), CineSignRenderer::new);
             net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(CinemaTV.STAGE_LIGHT_BE.get(), StageLightRenderer::new);
             net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(CinemaTV.CLUB_BE.get(), ClubDeviceRenderer::new);
             net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(CinemaTV.GLASS_BE.get(), com.cinematv.client.drink.GlassRenderer::new);
@@ -45,6 +46,7 @@ public final class ClientSetup implements net.fabricmc.api.ClientModInitializer 
             com.cinematv.client.audio.AudioPlanner.tick();
             MediaCache.get().tick();
             MicClient.tick();
+            com.cinematv.client.cinema.WebImages.tick();
         });
         // Capture de diffusion, FOV, main, HUD, déplacement et clic gauche du micro : voir les mixins (GameRendererMixin, GuiMixin, LocalPlayerMixin, MinecraftMixin)
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> {
@@ -52,6 +54,7 @@ public final class ClientSetup implements net.fabricmc.api.ClientModInitializer 
             mc.execute(BrowserManager.get()::closeAll); // GL : doit tourner sur le fil de rendu
             BroadcastManager.get().clear();
             com.cinematv.client.cinema.CinemaClient.clear();
+            mc.execute(com.cinematv.client.cinema.WebImages::clear);
         });
     }
 

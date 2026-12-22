@@ -50,6 +50,11 @@ dependencies {
     include "org.jcodec:jcodec:0.2.5"
     implementation('com.alphacephei:vosk:0.3.45') { transitive = false }
     include('com.alphacephei:vosk:0.3.45') { transitive = false }
+    // Images WebP des affiches de cinéma (BSD)
+    ['imageio:imageio-webp', 'imageio:imageio-core', 'imageio:imageio-metadata', 'common:common-lang', 'common:common-io', 'common:common-image'].each {
+        implementation("com.twelvemonkeys.${it}:3.12.0") { transitive = false }
+        include("com.twelvemonkeys.${it}:3.12.0") { transitive = false }
+    }
 }
 
 // Lumi (Multimédia) : modèles de voix, trop lourds pour Git.

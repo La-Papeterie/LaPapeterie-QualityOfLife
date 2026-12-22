@@ -133,6 +133,14 @@ def textures():
     im = flat((34, 34, 38), 5); d = ImageDraw.Draw(im)
     for i in range(0, N, 32): d.line([(i, 0), (i, N)], fill=(20, 20, 23, 255), width=2); d.line([(i + 2, 0), (i + 2, N)], fill=(50, 50, 55, 255)); d.line([(0, i), (N, i)], fill=(20, 20, 23, 255), width=2); d.line([(0, i + 2), (N, i + 2)], fill=(50, 50, 55, 255))
     save(im, "seat_4d_leather")
+    # affiche et panneau de salle, pour les objets (dans le monde : CineSignRenderer)
+    im = Image.new("RGBA", (N, N)); d = ImageDraw.Draw(im)
+    for y in range(N): d.line([(0, y), (N, y)], fill=(int(18 + y * .9), int(22 + y * .35), int(58 + y * .5), 255))
+    d.ellipse([34, 18, 94, 78], fill=(255, 214, 150, 255)); d.polygon([(0, 98), (30, 66), (52, 88), (84, 54), (128, 96), (128, 128), (0, 128)], fill=(14, 16, 34, 255))
+    d.rectangle([24, 100, 104, 108], fill=(245, 243, 238, 255)); d.rectangle([40, 113, 88, 117], fill=(227, 174, 79, 255)); save(im, "cinema_poster_art")
+    F = lambda s: __import__("PIL.ImageFont", fromlist=["x"]).truetype(os.path.join(A, "font", "outfit.ttf"), s)
+    im = Image.new("RGBA", (N, N), (14, 17, 25, 255)); d = ImageDraw.Draw(im); d.rectangle([0, 0, 50, N], fill=(227, 174, 79, 255)); d.text((25, 64), "1", font=F(84), fill=(20, 17, 10, 255), anchor="mm")
+    d.rounded_rectangle([60, 24, 100, 38], 7, fill=(95, 208, 138, 255)); d.rectangle([60, 50, 118, 58], fill=(245, 243, 238, 255)); d.rectangle([60, 64, 104, 72], fill=(245, 243, 238, 255)); d.text((60, 98), "20h30", font=F(24), fill=(227, 174, 79, 255), anchor="lm"); save(im, "cinema_board_art")
 
 # ---------------------------------------------------------------- modèles
 FACES = ("north", "south", "east", "west", "up", "down")
@@ -207,6 +215,12 @@ def models():
     m.box((1.5, 11, 2.8), (14.5, 11.7, 7.4), "cinema_grey", up=("cinema_console", FULL)); m.box((7.4, 11, 11.4), (8.6, 14, 12.4), "cinema_grey"); m.box((5, 11, 10.4), (11, 11.3, 13.4), "cinema_grey")
     m.box((.2, 13, 10.8), (7.8, 19, 11.4), "cinema_black", north=("cinema_ui1", FULL)); m.box((8.2, 13, 10.8), (15.8, 19, 11.4), "cinema_black", north=("cinema_ui2", FULL)); m.box((6.5, 14.6, 11.4), (9.5, 16, 12), "cinema_grey"); B["cinema_computer"] = (m, "cinema_black")
 
+    # affiches et panneaux : modèles des objets, le bloc posé est dessiné par CineSignRenderer
+    m = Model(); m.box((2, 0, 15), (14, 16, 16), "cinema_black", north=None); m.box((2, 0, 14.6), (14, 16, 15), "cinema_brass"); m.box((2.6, .6, 14.5), (13.4, 15.4, 14.6), "cinema_black", only=("north",), north=("cinema_poster_art", FULL)); B["cinema_poster"] = (m, "cinema_brass")
+    m = Model(); m.box((0, 5, 6.6), (16, 16, 9.4), "cinema_grey"); m.box((.5, 5.5, 6.5), (7.8, 15.5, 6.6), "cinema_black", only=("north",), north=("cinema_poster_art", FULL)); m.box((8.2, 5.5, 6.5), (15.5, 15.5, 6.6), "cinema_black", only=("north",), north=("cinema_poster_art", FULL))
+    for x in (2.4, 12.4): m.box((x, 0, 7.4), (x + 1.2, 5, 8.6), "cinema_grey"); m.box((x - .8, 0, 6.6), (x + 2, .5, 9.4), "cinema_black")
+    B["cinema_billboard"] = (m, "cinema_grey")
+    m = Model(); m.box((0, 4, 14.8), (16, 12, 16), "cinema_black"); m.box((.4, 4.4, 14.7), (15.6, 11.6, 14.8), "cinema_black", only=("north",), north=("cinema_board_art", FULL)); B["cinema_board"] = (m, "cinema_black")
     # ---- salle IMAX
     m = Model(); m.box((0, 0, 14), (16, 1.5, 16), "cinema_grey"); m.box((0, 1.5, 14.2), (16, 16, 16), "cinema_black"); m.box((6.5, .5, 13.9), (9.5, .9, 14), "atmos_led", only=("north",)); B["imax_screen"] = (m, "cinema_black")
     def cone(m, x, y, z, r, face="north"): m.box((x - r, y - r, z), (x + r, y + r, z + .4), "cinema_black", only=("north",), north=("atmos_cone", FULL))
@@ -259,7 +273,8 @@ def var(model, y):
 NAMES = {"cinema_computer": ("Régie de cinéma", "Cinema Control Desk"), "cinema_led_step": ("Bande LED de marche", "LED Step Strip"), "cinema_led_cornice": ("Corniche LED", "LED Cornice"), "cinema_sconce": ("Applique de cinéma", "Cinema Sconce"),
     "cinema_downlight": ("Spot de salle", "Cinema Downlight"), "cinema_projector": ("Projecteur de cinéma", "Cinema Projector"), "cinema_curtain": ("Rideau motorisé", "Motorized Curtain"), "cinema_carpet": ("Moquette de cinéma", "Cinema Carpet"),
     "acoustic_panel": ("Panneau acoustique", "Acoustic Panel"), "exit_sign": ("Panneau de sortie", "Exit Sign"), "rope_post": ("Poteau à cordon", "Rope Post"), "popcorn_machine": ("Machine à pop-corn", "Popcorn Machine"), "snack_machine": ("Distributeur de snacks", "Snack Machine"),
-    "imax_screen": ("Écran IMAX courbé", "Curved IMAX Screen"), "atmos_speaker": ("Enceinte Atmos", "Atmos Speaker"), "atmos_sub": ("Caisson de basses Atmos", "Atmos Subwoofer"), "cinema_seat_4d": ("Fauteuil 4D", "4D Seat")}
+    "imax_screen": ("Écran IMAX courbé", "Curved IMAX Screen"), "atmos_speaker": ("Enceinte Atmos", "Atmos Speaker"), "atmos_sub": ("Caisson de basses Atmos", "Atmos Subwoofer"), "cinema_seat_4d": ("Fauteuil 4D", "4D Seat"),
+    "cinema_poster": ("Affiche de cinéma", "Movie Poster"), "cinema_billboard": ("Panneau d'affiches extérieur", "Outdoor Movie Billboard"), "cinema_board": ("Panneau de salle", "Cinema Room Display")}
 FOOD = {"popcorn_small": ("Pop-corn moyen", "Medium Popcorn"), "popcorn_large": ("Grand pop-corn", "Large Popcorn"), "nachos": ("Nachos au fromage", "Cheese Nachos"), "hotdog": ("Hot-dog", "Hot Dog"), "candy_bag": ("Sachet de bonbons", "Candy Bag"), "cinema_soda": ("Grand soda", "Large Soda"), "ice_cream_cup": ("Pot de glace", "Ice Cream Cup")}
 RECIPES = {"cinema_computer": ("CGC", "IRI", "III", {"C": "multimedia:computer", "G": "minecraft:glowstone_dust", "I": "minecraft:iron_ingot", "R": "minecraft:redstone"}, 1), "cinema_led_step": ("GGG", "III", None, {"G": "minecraft:glowstone_dust", "I": "minecraft:iron_nugget"}, 8),
     "cinema_led_cornice": ("GGG", "WWW", None, {"G": "minecraft:glowstone_dust", "W": "#minecraft:planks"}, 6), "cinema_sconce": ("N", "G", "N", {"G": "minecraft:glowstone", "N": "minecraft:gold_nugget"}, 2), "cinema_downlight": ("III", " G ", None, {"G": "minecraft:glowstone", "I": "minecraft:iron_nugget"}, 4),
@@ -267,7 +282,8 @@ RECIPES = {"cinema_computer": ("CGC", "IRI", "III", {"C": "multimedia:computer",
     "acoustic_panel": ("WW", "WW", "PP", {"W": "minecraft:red_wool", "P": "#minecraft:planks"}, 6), "exit_sign": ("GGG", "GLG", None, {"G": "minecraft:green_stained_glass_pane", "L": "minecraft:glowstone_dust"}, 2), "rope_post": ("RNR", " N ", " I ", {"R": "minecraft:red_wool", "N": "minecraft:gold_nugget", "I": "minecraft:gold_ingot"}, 2),
     "popcorn_machine": ("RRR", "GFG", "RIR", {"R": "minecraft:red_concrete", "G": "minecraft:glass", "F": "minecraft:furnace", "I": "minecraft:iron_ingot"}, 1), "snack_machine": ("RGR", "RCR", "RIR", {"R": "minecraft:red_concrete", "G": "minecraft:glass", "C": "minecraft:chest", "I": "minecraft:redstone"}, 1),
     "imax_screen": ("BBB", "BSB", "GGG", {"B": "minecraft:black_concrete", "S": "multimedia:video_screen", "G": "minecraft:glowstone_dust"}, 1), "atmos_speaker": ("IBI", "INI", "IBI", {"I": "minecraft:iron_ingot", "B": "minecraft:black_wool", "N": "minecraft:note_block"}, 2),
-    "atmos_sub": ("III", "NBN", "III", {"I": "minecraft:iron_ingot", "B": "minecraft:black_wool", "N": "minecraft:note_block"}, 1), "cinema_seat_4d": (" L ", "LSL", "PRP", {"L": "minecraft:leather", "S": "multimedia:cinema_seat", "P": "minecraft:piston", "R": "minecraft:redstone"}, 1)}
+    "atmos_sub": ("III", "NBN", "III", {"I": "minecraft:iron_ingot", "B": "minecraft:black_wool", "N": "minecraft:note_block"}, 1), "cinema_seat_4d": (" L ", "LSL", "PRP", {"L": "minecraft:leather", "S": "multimedia:cinema_seat", "P": "minecraft:piston", "R": "minecraft:redstone"}, 1),
+    "cinema_poster": ("NNN", "NPN", "NNN", {"N": "minecraft:gold_nugget", "P": "minecraft:paper"}, 2), "cinema_billboard": ("IPI", "GLG", "I I", {"I": "minecraft:iron_ingot", "P": "minecraft:paper", "G": "minecraft:glass", "L": "minecraft:glowstone"}, 1), "cinema_board": ("III", "GRG", "III", {"I": "minecraft:iron_nugget", "G": "minecraft:glowstone_dust", "R": "minecraft:redstone"}, 1)}
 
 def data():
     for n, (m, p) in BLOCKS.items(): out(f"{A}/models/block/{n}.json", m.json(p))
@@ -277,7 +293,7 @@ def data():
         disp = {"popcorn_machine": .5, "snack_machine": .42, "cinema_computer": .52, "cinema_projector": .58, "atmos_speaker": .6, "atmos_sub": .55, "cinema_seat_4d": .5}.get(n)
         j = {"parent": f"multimedia:block/{n}"}
         if disp: j["display"] = {"gui": {"rotation": [30, 225, 0], "translation": [0, -2.5 if n != "cinema_projector" else 0, 0], "scale": [disp] * 3}}
-        if n in ("cinema_led_step", "cinema_led_cornice", "cinema_downlight", "cinema_sconce", "exit_sign", "acoustic_panel"): j["display"] = {"gui": {"rotation": [-25 if n == "cinema_downlight" else 25, 215, 0], "translation": [0, {"cinema_led_step": 3, "cinema_downlight": -5}.get(n, 0), 0], "scale": [.75] * 3}}
+        if n in ("cinema_led_step", "cinema_led_cornice", "cinema_downlight", "cinema_sconce", "exit_sign", "acoustic_panel", "cinema_poster", "cinema_board"): j["display"] = {"gui": {"rotation": [-25 if n == "cinema_downlight" else 25, 215, 0], "translation": [0, {"cinema_led_step": 3, "cinema_downlight": -5}.get(n, 0), 0], "scale": [.75] * 3}}
         out(f"{A}/models/item/{n}.json", j)
         if n == "cinema_led_step": v = {f"facing={f},base={b}": var(n + ("", "_slab", "_stair")[b], y) for f, y in ROT.items() for b in range(3)}
         elif n == "atmos_speaker": v = {f"facing={f},hanging={h},wall={w}": var(n + ("_wall" if w == "true" else "_top" if h == "true" else ""), y) for f, y in ROT.items() for h in ("false", "true") for w in ("false", "true")}

@@ -120,6 +120,11 @@ public final class ModNetwork {
                 .decoder(BroadcastChunkPacket::decode)
                 .consumerMainThread(BroadcastChunkPacket::handle)
                 .add();
+        CHANNEL.messageBuilder(CineSignPacket.class, id++)
+                .encoder(CineSignPacket::encode)
+                .decoder(CineSignPacket::decode)
+                .consumerMainThread(CineSignPacket::handle)
+                .add();
         CHANNEL.messageBuilder(CinemaPacket.class, id++)
                 .encoder(CinemaPacket::encode)
                 .decoder(CinemaPacket::decode)

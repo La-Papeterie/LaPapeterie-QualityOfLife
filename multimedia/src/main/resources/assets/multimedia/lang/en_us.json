@@ -163,5 +163,8 @@
   "block.multimedia.imax_screen": "Curved IMAX Screen",
   "block.multimedia.atmos_speaker": "Atmos Speaker",
   "block.multimedia.atmos_sub": "Atmos Subwoofer",
-  "block.multimedia.cinema_seat_4d": "4D Seat"
+  "block.multimedia.cinema_seat_4d": "4D Seat",
+  "block.multimedia.cinema_poster": "Movie Poster",
+  "block.multimedia.cinema_billboard": "Outdoor Movie Billboard",
+  "block.multimedia.cinema_board": "Cinema Room Display"
 }

@@ -1,0 +1,162 @@
+{
+ "parent": "minecraft:block/block",
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "cinema_black": "multimedia:block/cinema_black",
+  "cinema_brass": "multimedia:block/cinema_brass",
+  "cinema_poster_art": "multimedia:block/cinema_poster_art",
+  "particle": "multimedia:block/cinema_brass"
+ },
+ "elements": [
+  {
+   "from": [
+    2,
+    0,
+    15
+   ],
+   "to": [
+    14,
+    16,
+    16
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      0,
+      0,
+      12,
+      16
+     ],
+     "texture": "#cinema_black"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      1,
+      16
+     ],
+     "texture": "#cinema_black"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      1,
+      16
+     ],
+     "texture": "#cinema_black"
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      12,
+      1
+     ],
+     "texture": "#cinema_black"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      12,
+      1
+     ],
+     "texture": "#cinema_black"
+    }
+   }
+  },
+  {
+   "from": [
+    2,
+    0,
+    14.6
+   ],
+   "to": [
+    14,
+    16,
+    15
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      12,
+      16
+     ],
+     "texture": "#cinema_brass"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      12,
+      16
+     ],
+     "texture": "#cinema_brass"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      0.4,
+      16
+     ],
+     "texture": "#cinema_brass"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      0.4,
+      16
+     ],
+     "texture": "#cinema_brass"
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      12,
+      0.4
+     ],
+     "texture": "#cinema_brass"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      12,
+      0.4
+     ],
+     "texture": "#cinema_brass"
+    }
+   }
+  },
+  {
+   "from": [
+    2.6,
+    0.6,
+    14.5
+   ],
+   "to": [
+    13.4,
+    15.4,
+    14.6
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#cinema_poster_art"
+    }
+   }
+  }
+ ]
+}

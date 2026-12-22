@@ -163,5 +163,8 @@
   "block.multimedia.imax_screen": "Écran IMAX courbé",
   "block.multimedia.atmos_speaker": "Enceinte Atmos",
   "block.multimedia.atmos_sub": "Caisson de basses Atmos",
-  "block.multimedia.cinema_seat_4d": "Fauteuil 4D"
+  "block.multimedia.cinema_seat_4d": "Fauteuil 4D",
+  "block.multimedia.cinema_poster": "Affiche de cinéma",
+  "block.multimedia.cinema_billboard": "Panneau d'affiches extérieur",
+  "block.multimedia.cinema_board": "Panneau de salle"
 }

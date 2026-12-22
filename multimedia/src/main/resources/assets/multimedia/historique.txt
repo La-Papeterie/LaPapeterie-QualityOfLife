@@ -1,3 +1,7 @@
+# 1.11.0
+- Affiches de cinéma, dedans et dehors : colle le lien d'une image ou d'une fiche AlloCiné ou TMDB, et choisis la taille, le cadre et le bandeau.
+- Panneau d'affiches extérieur : grand caisson lumineux, au mur ou sur pieds, avec plusieurs affiches.
+- Panneau de salle : numéro, film, heure et places restantes, ou le programme de tout le cinéma, toujours à jour.
 # 1.10.0
 - Cinéma : la gestion d'une salle ne montre plus que ses lumières, enceintes, écrans et rideaux, jamais ceux d'une autre salle.
 - Crée des groupes de lumières et règle leur niveau et leur couleur d'un seul coup, même pour chaque étape de la séance.

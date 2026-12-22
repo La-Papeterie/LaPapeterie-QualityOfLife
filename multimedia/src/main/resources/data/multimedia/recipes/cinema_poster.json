@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "NNN",
+  "NPN",
+  "NNN"
+ ],
+ "key": {
+  "N": {
+   "item": "minecraft:gold_nugget"
+  },
+  "P": {
+   "item": "minecraft:paper"
+  }
+ },
+ "result": {
+  "item": "multimedia:cinema_poster",
+  "count": 2
+ }
+}

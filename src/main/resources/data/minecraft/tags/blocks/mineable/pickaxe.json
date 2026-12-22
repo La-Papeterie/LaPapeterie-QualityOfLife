@@ -35,6 +35,9 @@
     "multimedia:imax_screen",
     "multimedia:atmos_speaker",
     "multimedia:atmos_sub",
-    "multimedia:cinema_seat_4d"
+    "multimedia:cinema_seat_4d",
+    "multimedia:cinema_poster",
+    "multimedia:cinema_billboard",
+    "multimedia:cinema_board"
   ]
 }

@@ -194,6 +194,23 @@ public class CinemaTV implements net.fabricmc.api.ModInitializer {
         CINEMA_ITEMS.add(ITEMS.register("cinema_carpet", () -> new BlockItem(carpet.get(), new Item.Properties())));
     }
 
+    /** Affiches et panneaux de salle, à la taille choisie. */
+    public static final Map<com.cinematv.block.CineSignBlock.Kind, RegistryObject<Block>> CINE_SIGNS = new EnumMap<>(com.cinematv.block.CineSignBlock.Kind.class);
+
+    static {
+        for (com.cinematv.block.CineSignBlock.Kind kind : com.cinematv.block.CineSignBlock.Kind.values()) {
+            RegistryObject<Block> block = BLOCKS.register(kind.id, () -> new com.cinematv.block.CineSignBlock(kind, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL).strength(1f).sound(SoundType.METAL).noOcclusion()
+                    .lightLevel(st -> st.getValue(com.cinematv.block.CineSignBlock.LIT) ? 9 : 0)));
+            CINE_SIGNS.put(kind, block);
+            CINEMA_ITEMS.add(ITEMS.register(kind.id, () -> new BlockItem(block.get(), new Item.Properties())));
+        }
+    }
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final RegistryObject<BlockEntityType<com.cinematv.block.CineSignBlockEntity>> CINE_SIGN_BE = BLOCK_ENTITIES.register("cinema_sign",
+            () -> BlockEntityType.Builder.of(com.cinematv.block.CineSignBlockEntity::new, CINE_SIGNS.values().stream().map(RegistryObject::get).toArray(Block[]::new)).build(null));
+
     /** Machine à pop-corn et distributeur de snacks. */
     public static final RegistryObject<Block> POPCORN_MACHINE = snackMachine("popcorn_machine", true), SNACK_MACHINE = snackMachine("snack_machine", false);
     @SuppressWarnings("DataFlowIssue")

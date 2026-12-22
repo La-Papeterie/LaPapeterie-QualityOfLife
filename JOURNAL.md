@@ -2,6 +2,16 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 22/12/2026 - Version 2.12.0 (Bready, avec Claude) : affiches et panneaux de cinéma
+
+- Multimédia 1.11.0. **Serveur et joueurs en même temps** : trois nouveaux blocs et un nouveau paquet (`CineSignPacket`). Electricity 1.2.0 convient.
+- **Blocs** (`CineSignBlock`) : `cinema_poster`, `cinema_billboard`, `cinema_board`. Une seule entité de bloc, `cinema_sign`. Tailles, décalages et pieds en demi-blocs. Dessinés en entier par `CineSignRenderer` ; les modèles de `gen_cinema.py` ne servent qu'aux objets.
+- **Images du web** (`ImageFetch`, `WebImages`) : téléchargées par chaque joueur. Une page donne son image d'aperçu (`og:image`). Adresses locales et réseaux privés refusés, 12 Mo au plus : garder ces contrôles, le lien vient d'un autre joueur.
+- **WebP** : bibliothèque TwelveMonkeys 3.12.0 (BSD), incluse dans le jar. Le lecteur de jcodec est incomplet.
+- **Panneau de salle** : contenu calculé par le serveur toutes les 2 s (`CinemaBook.board`), envoyé seulement s'il change ; heures mises en forme chez le joueur (`SignView`), dessin en Java2D (`SignArt`, sans classe de Minecraft : aperçus hors du jeu). « En cours » demande que la salle soit chargée.
+- Réglage réservé au poseur, à ses associés d'une entreprise de cinéma et aux admins ; vérifié par le serveur.
+- Vérifié hors jeu : pose, bornes, sauvegarde et séances sur un serveur d'essai, images des panneaux et des réglages. **Non testé en jeu.**
+
 ## 22/12/2026 - Version 2.11.0 (Bready, avec Claude) : chaque salle de cinéma chez elle, groupes de lumières
 
 - Multimédia 1.10.0. **Serveur et joueurs en même temps, avec Electricity 1.2.0** (`breaks` dans les deux mods : l'un sans l'autre, le jeu ne démarre pas). Electricity reste facultatif.

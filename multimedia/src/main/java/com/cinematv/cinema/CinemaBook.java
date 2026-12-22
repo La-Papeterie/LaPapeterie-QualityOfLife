@@ -366,6 +366,94 @@ public final class CinemaBook extends SavedData {
         Net.toPlayer(p, out);
     }
 
+    // ------------------------------------------------------------------ panneaux
+
+    /** Salles de la même dimension, de la plus proche à la plus lointaine (256 blocs). */
+    private static List<Map.Entry<String, Room>> near(Level level, BlockPos pos) {
+        String dim = level.dimension().location() + "|";
+        return get(level.getServer()).rooms.entrySet().stream()
+                .filter(e -> e.getKey().startsWith(dim) && at(e.getKey()).distSqr(pos) < 256 * 256)
+                .sorted(java.util.Comparator.comparingDouble(e -> at(e.getKey()).distSqr(pos))).toList();
+    }
+
+    private static BlockPos at(String key) {
+        return BlockPos.of(Long.parseLong(key.substring(key.lastIndexOf('|') + 1)));
+    }
+
+    /** Salle d'un panneau qu'on vient de poser : celle où il est, sinon la plus proche. "" s'il n'y en a pas. */
+    public static String nearest(net.minecraft.server.level.ServerLevel level, BlockPos pos) {
+        BlockPos in = CinemaServer.roomAt(level, pos, false);
+        if (in != null && get(level.getServer()).rooms.containsKey(key(level, in))) return key(level, in);
+        var l = near(level, pos);
+        return l.isEmpty() ? "" : l.get(0).getKey();
+    }
+
+    /**
+     * Contenu d'un panneau : la salle {@code room}, ou toutes celles du même cinéma ({@code all}). Lisible même si la salle n'est
+     * pas chargée ; la séance en cours n'est alors pas connue. Heures du calendrier, sauf {@code t0} (horloge du serveur).
+     */
+    public static CompoundTag board(net.minecraft.server.level.ServerLevel level, BlockPos pos, String room, boolean all) {
+        CinemaBook b = get(level.getServer());
+        long now = now(level.getServer());
+        CompoundTag out = new CompoundTag();
+        ListTag choices = new ListTag(), shows = new ListTag();
+        var near = near(level, pos);
+        Room chosen = b.rooms.get(room);
+        String company = chosen != null ? chosen.company : near.isEmpty() ? "" : near.get(0).getValue().company;
+        for (var e : near) {
+            if (choices.size() < 24) {
+                CompoundTag c = new CompoundTag();
+                c.putString("k", e.getKey());
+                c.putString("n", e.getValue().name);
+                choices.add(c);
+            }
+            Room r = e.getValue();
+            if (all ? !r.company.equals(company) : r != chosen) continue;
+            CompoundTag live = live(level, at(e.getKey()));
+            if (live != null) {
+                live.putString("h", r.name);
+                shows.add(live);
+            }
+            for (CinemaRoom.Show s : r.shows) {
+                int n = 0;
+                for (long t : s.dates(now)) {
+                    if (++n > 3 || t > now + CineTime.DAY * (all ? 1 : 8)) break;
+                    CompoundTag x = new CompoundTag();
+                    x.putString("h", r.name);
+                    x.putString("f", title(s.film));
+                    x.putLong("at", t);
+                    x.putInt("left", !s.sell ? -1 : r.rows * r.cols - (int) b.seats.stream().filter(q -> q.room.equals(e.getKey()) && q.show == s.id && q.at == t).count());
+                    shows.add(x);
+                }
+            }
+        }
+        shows.sort(java.util.Comparator.comparingLong(x -> ((CompoundTag) x).getLong("at")));
+        while (shows.size() > (all ? 30 : 4)) shows.remove(shows.size() - 1);
+        out.put("rooms", choices);
+        out.put("shows", shows);
+        out.putString("name", chosen == null ? "" : chosen.name);
+        out.putString("cinema", company.isEmpty() || BusinessApi.get(level.getServer(), company) == null ? "" : BusinessApi.name(level.getServer(), company));
+        return out;
+    }
+
+    /** Ce qui passe en ce moment dans une salle chargée, ou null. */
+    private static CompoundTag live(net.minecraft.server.level.ServerLevel level, BlockPos pc) {
+        if (!CinemaServer.isRoom(level, pc)) return null;
+        CinemaRoom r = ((com.cinematv.block.ClubDeviceBlockEntity) level.getBlockEntity(pc)).cinema;
+        CompoundTag x = new CompoundTag();
+        x.putBoolean("run", true);
+        if (r.webLive()) {
+            x.putString("f", "Projection en direct");
+            return x;
+        }
+        if (!r.running() || r.start == 0 && r.pausedAt < 0) return null;
+        x.putString("f", title(r.queue.get(r.queue.size() - 1)));
+        x.putLong("t0", r.start);
+        x.putLong("dur", r.offset(r.durs.length));
+        if (r.pausedAt >= 0) x.putLong("paused", r.pausedAt);
+        return x;
+    }
+
     /** Places vendues d'une salle pour les séances à venir ; {@code show} = -1 : toutes les séances. */
     static int sold(Level level, BlockPos pos, int show) {
         String k = key(level, pos);

@@ -18,7 +18,7 @@ Un seul mod, un seul jar. Il réunit cinq mods La Papeterie, qui n'existent plus
 
 | Module | En bref | Version | Guide complet |
 |---|---|---|---|
-| 📱 **Multimédia and More** | Téléphones, ordinateurs, télévisions, cinéma, boîte de nuit, métiers, compétences et sport | 1.10.0 | [multimedia](multimedia/README.md) |
+| 📱 **Multimédia and More** | Téléphones, ordinateurs, télévisions, cinéma, boîte de nuit, métiers, compétences et sport | 1.11.0 | [multimedia](multimedia/README.md) |
 | 🧍 **PersoManager** | Création du personnage, coiffures, vêtements, armoire et boutiques | 1.16.0 | [persomanager](persomanager/README.md) |
 | 💶 **Économie** | Euros, comptes, cartes bancaires, distributeurs et magasins | 1.6.6 | [economie](economie/README.md) |
 | 🚗 **Véhicules** | Stations-service, radars, amendes et cartes grises pour Immersive Vehicles | 1.9.1 | [vehicules](vehicules/README.md) |
@@ -249,4 +249,4 @@ Tous les mods de la suite sont présentés sur la [page de La Papeterie](https:/
 
 Mods de **Bready** (Multimédia and More, PersoManager) et de **Yahiito** (Économie, Véhicules, Temps). Tous droits réservés.
 
-Immersive Vehicles est la propriété de don_bruce et n'est pas inclus dans ce mod. Lumi utilise [Vosk](https://alphacephei.com/vosk/) et [Piper](https://github.com/rhasspy/piper).
+Immersive Vehicles est la propriété de don_bruce et n'est pas inclus dans ce mod. Lumi utilise [Vosk](https://alphacephei.com/vosk/) et [Piper](https://github.com/rhasspy/piper). Les images WebP sont lues par [TwelveMonkeys ImageIO](https://github.com/haraldk/TwelveMonkeys) (© Harald Kuhr, licence BSD 3 clauses).

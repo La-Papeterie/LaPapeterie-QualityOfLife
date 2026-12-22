@@ -63,6 +63,15 @@ public final class ClientHooks {
         return best;
     }
 
+    /** Affiche ou panneau de cinéma : réglages envoyés par le serveur. */
+    public static void openCineSign(BlockPos pos, net.minecraft.nbt.CompoundTag config) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null && mc.level.getBlockEntity(pos) instanceof com.cinematv.block.CineSignBlockEntity e) {
+            e.configure(config);
+            mc.setScreen(new com.cinematv.client.gui.CineSignScreen(e));
+        }
+    }
+
     public static void openMonitor(BlockPos pos) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != null) mc.setScreen(new com.cinematv.client.gui.MonitorScreen(pos));
