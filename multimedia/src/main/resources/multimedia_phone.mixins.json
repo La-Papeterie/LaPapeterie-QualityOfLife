@@ -20,6 +20,8 @@
     "InventoryScreenMixin",
     "EffectScreenMixin",
     "ContainerScreenMixin",
+    "CreativeScreenMixin",
+    "TooltipMixin",
     "TrueTypeGlyphMixin"
   ],
   "injectors": {

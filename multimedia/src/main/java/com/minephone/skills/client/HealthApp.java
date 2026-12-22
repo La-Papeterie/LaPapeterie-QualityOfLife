@@ -30,6 +30,7 @@ public class HealthApp extends App {
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         float old = HudDraw.zoom;
+        HudDraw.menu = false;
         HudDraw.zoom = Math.max(0.1f, g.pose().last().pose().m00()); // le téléphone est agrandi : bords et texte nets
         g.fill(x, y, x + w, y + h, Ui.bg());
         int y0 = y + TOP;
@@ -44,6 +45,7 @@ public class HealthApp extends App {
         g.flush();
         os.popClip(g);
         HudDraw.zoom = old;
+        HudDraw.menu = true;
     }
 
     // ------------------------------------------------ sections

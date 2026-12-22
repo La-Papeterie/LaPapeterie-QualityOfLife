@@ -49,7 +49,7 @@ public final class FaceTime {
     /** Images envoyées et pas encore vues par le correspondant : au-delà, on ralentit au lieu de prendre du retard. */
     private static final int WINDOW = 4;
     private static final long LOST_MS = 2500;
-    private static final double FRONT_DIST = 1.0, BACK_DIST = 0.75;
+    private static final double FRONT_DIST = 1.15, BACK_DIST = 0.75;
 
     public static boolean front = true;
     private static boolean on, held, pending, broken;
@@ -89,13 +89,12 @@ public final class FaceTime {
         boolean want = calling() && !CameraMode.active && mc.screen instanceof PhoneScreen ps && ps.callShown();
         if (want && !on) {
             before = mc.options.getCameraType();
-            front = true;
             pending = selfReady = broken = false;
         }
-        boolean hand = !want && calling() && !CameraMode.active && phoneInHand(mc.player);
+        // un menu ouvert ne coupe pas la caméra, même si le téléphone est resté dans l'inventaire
+        boolean hand = !want && calling() && !CameraMode.active && (phoneInHand(mc.player) || mc.screen != null);
         if (hand && !held && !on) Selfie.reset();
         if (hand && !held) {
-            front = true;
             pending = selfReady = broken = false;
         }
         held = hand;
@@ -104,6 +103,7 @@ public final class FaceTime {
         else if (on) mc.options.setCameraType(before);
         on = want;
         if (!ClientPhone.callFt) {
+            front = true; // l'objectif choisi reste le même jusqu'à la fin de l'appel
             peerAt = 0;
             sent = got = seen = 0;
         }
@@ -136,7 +136,7 @@ public final class FaceTime {
     }
 
     static double fov(double fov) {
-        return on ? front ? 90 : 72 : fov;
+        return on ? front ? 106 : 95 : fov;
     }
 
     public static void flip() {
@@ -153,7 +153,15 @@ public final class FaceTime {
 
     /** Juste avant l'interface. L'image réduite est relue à l'image suivante : la carte graphique n'est pas bloquée. */
     static void capture() {
-        if (!on) return;
+        if (on) film();
+    }
+
+    /** Objectif arrière, téléphone tenu en main : ce que voit le joueur, pris avant que sa main soit dessinée. */
+    public static void captureView() {
+        if (held && !front) film();
+    }
+
+    private static void film() {
         long now = System.currentTimeMillis();
         if (broken) { // image impossible : le correspondant garde la vue de secours, mais le bras reste tendu
             if (now - lastBeat > 1000) send(new byte[0], front);
@@ -186,7 +194,7 @@ public final class FaceTime {
 
     /** À chaque fin d'image, téléphone tenu en main : même rythme que {@link #capture}, avec l'image de {@link Selfie}. */
     static void selfie(float pt) {
-        if (!held) return;
+        if (!held || !front) return;
         long now = System.currentTimeMillis();
         if (broken) {
             if (now - lastBeat > 1000) send(new byte[0], true);
@@ -378,15 +386,18 @@ public final class FaceTime {
         Long since = FILMING.get(e.getUUID());
         // pas la vue de secours de l'appel : elle montre un double du joueur, de face
         if (since == null || e.isSleeping() || e.level().getEntity(e.getId()) != e) return false;
+        // dans l'image filmée le téléphone n'est pas dessiné : un bras tendu y montrerait une main vide levée
+        if ((on || Selfie.filming) && e == Minecraft.getInstance().player) return false;
         boolean off = !phone(e.getMainHandItem()) && phone(e.getOffhandItem());
         boolean right = (e.getMainArm() == HumanoidArm.RIGHT) != off;
-        ModelPart arm = right ? m.rightArm : m.leftArm;
+        ModelPart arm = right ? m.rightArm : m.leftArm, free = right ? m.leftArm : m.rightArm;
         float w = GymAnim.ease((System.currentTimeMillis() - since) / 350f);
         float pitch = Mth.clamp(m.head.xRot, -0.6f, 0.6f) * 0.5f;
         arm.xRot = Mth.lerp(w, arm.xRot, -Mth.HALF_PI + 0.35f + pitch);
         com.persomanager.client.Joints.bend(arm, Mth.lerp(w, com.persomanager.client.Joints.bend(arm), -0.7f)); // coude souple
         arm.yRot = Mth.lerp(w, arm.yRot, m.head.yRot + (right ? -0.45f : 0.45f));
         arm.zRot = Mth.lerp(w, arm.zRot, 0);
+        free.xRot *= 1 - 0.7f * w; // l'autre bras reste le long du corps
         return true;
     }
 

@@ -38,7 +38,7 @@ final class Selfie {
 
     private static final int GW = 20, GH = 40, RAYS = 48;
     private static final double FAR = 28, NEAR_PEOPLE = 7;
-    static final float FOV = 62;
+    static final float FOV = 88;
     private static final ResourceLocation BACK = new ResourceLocation(MinePhone.MODID, "dynamic/facetime_back");
     private static final float[] SMOOTH = new float[GW * GH * 3];
     private static DynamicTexture back;

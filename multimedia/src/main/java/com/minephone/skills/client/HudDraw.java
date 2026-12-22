@@ -166,6 +166,22 @@ final class HudDraw {
         end();
     }
 
+    // Couleurs des menus (fr.lapapeterie.qualityoflife.client.menu.ui.Ui)
+    static final int BLANC = 0xFFF5F3EE, GRIS = 0xFFA9AEBB, OR = 0xFFE3AE4F, OR_HAUT = 0xFFEDBB60, OR_BAS = 0xFFDDA443, ENCRE = 0xFF1A1408, ROUGE = 0xFFE5735F, VERT = 0xFF5FD08A;
+
+    /** Panneau des menus : nuit presque opaque, filet clair. {@code a} : opacité du fond. */
+    static void plate(GuiGraphics g, float x, float y, float w, float h, float r, float a) {
+        round(g, x - 0.5f, y - 0.5f, w + 1, h + 1, r + 0.5f, alpha(0x38FFFFFF, a), alpha(0x12FFFFFF, a));
+        round(g, x, y, w, h, r, alpha(0xFF141924, a), alpha(0xFF0A0D14, a));
+    }
+
+    /** Cadre doré d'un choix, comme les boutons principaux des menus. */
+    static void chosen(GuiGraphics g, float x, float y, float w, float h, float r) {
+        round(g, x - 1.6f, y - 1.6f, w + 3.2f, h + 3.2f, r + 1.6f, 0x40E3AE4F);
+        round(g, x, y, w, h, r, OR_HAUT, OR_BAS);
+        round(g, x + 1.2f, y + 1.2f, w - 2.4f, h - 2.4f, r - 1.2f, 0xFF2A2519, 0xFF17140E);
+    }
+
     /** Halo : couleur au centre, transparent au bord. */
     static void glow(GuiGraphics g, float cx, float cy, float rx, float ry, int color) {
         begin(g);
@@ -211,14 +227,21 @@ final class HudDraw {
         return Math.round(v / px()) * px();
     }
 
+    /** Faux dans le téléphone (application Santé), qui garde sa propre police. */
+    static boolean menu = true;
+
+    private static Font font() {
+        return menu ? Hd.menu() : Hd.smooth();
+    }
+
     static float width(String s, float scale) {
-        return Hd.smooth().width(s) * crisp(scale);
+        return font().width(s) * crisp(scale);
     }
 
     /** Texte lisse ; {@code align} : 0 gauche, 0.5 centré, 1 droite. {@code y} = haut des majuscules. */
     static void text(GuiGraphics g, String s, float x, float y, float scale, int color, float align) {
         if (color >>> 24 < 8) return; // Minecraft dessine opaque un texte presque transparent
-        Font f = Hd.smooth();
+        Font f = font();
         scale = crisp(scale);
         g.pose().pushPose();
         g.pose().translate(snap(x - f.width(s) * scale * align), snap(y), 0);

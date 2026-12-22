@@ -1,3 +1,7 @@
+# 1.6.0
+- FaceTime : la caméra voit plus large, l'objectif choisi reste le même jusqu'à la fin de l'appel, et ouvrir un menu ne met plus la vidéo en pause.
+- Téléphone en main, la caméra arrière filme ce que tu regardes.
+- Nouveau HUD et nouveaux inventaires, au style des menus.
 # 1.5.1
 - Logiciel du cinéma : ouvre YouTube ou n'importe quel site, prépare ta vidéo, puis projette-la dans la salle.
 # 1.5.0

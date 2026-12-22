@@ -2,6 +2,18 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 22/12/2026 - Version 2.6.0 (Bready, avec Claude) : HUD, inventaires et JEI au style des menus, FaceTime
+
+- Multimédia 1.6.0. Contient la 2.5.2. Changements côté joueur seulement : aucun paquet modifié depuis la 2.5.1.
+- **Style commun** (`HudDraw`) : couleurs de `menu/ui/Ui`, `plate` (panneau) et `chosen` (cadre doré). Police Outfit par `Hd.menu()` et `font/menu*.json` ; le téléphone et le chat gardent Noto Sans.
+- **HUD** (`SkillHud.card`) : une seule carte en bas à gauche ; en créatif, nom et niveau seulement. `height()` compte aussi en créatif : le chat et la mini-carte se placent au-dessus.
+- **Inventaire créatif** : `CreativeSkin` et `CreativeScreenMixin`. Les cases sont lues dans le menu, rien ne change de place. Survie : textes agrandis (`InventorySkin`).
+- **Infobulles** : `TooltipMixin`, dans tout le jeu.
+- **JEI** : images et `colors.json` dans le pack intégré `multimedia:hud`, avec les flèches de page de Fabric. Elles se refont avec `python tools/pack_jei.py` ; ne pas les retoucher à la main.
+- **FaceTime** : champ de 106° devant, 95° derrière et 88° téléphone en main. L'objectif n'est remis à l'avant qu'en fin d'appel. Un menu ouvert garde la caméra allumée. Objectif arrière, téléphone en main : vue du joueur (`captureView`). Dans l'image filmée, le bras n'est plus tendu.
+- Coffres, fours et autres fenêtres : encore l'ancien style. Une recette JEI d'un mod qui écrit en gris foncé peut être difficile à lire.
+- Dessins vérifiés hors jeu. **Non testé en jeu.**
+
 ## 22/12/2026 - Version 2.5.2 (Yahiito, avec Claude) : joueurs en sous-vêtements à la connexion
 
 - PersoManager 1.14.3. Contient la 2.5.1.

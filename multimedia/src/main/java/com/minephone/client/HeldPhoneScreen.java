@@ -247,7 +247,7 @@ public final class HeldPhoneScreen {
         if (self != null) {
             int pw = W / 3, ph = pw * 4 / 3, px = W - pw - 7, py = 20;
             Ui.roundRect(g, px - 1, py - 1, pw + 2, ph + 2, 5, 0xFFFFFFFF);
-            FaceTime.draw(g, self, px, py, pw, ph, true);
+            FaceTime.draw(g, self, px, py, pw, ph, FaceTime.front);
         }
         Ui.circle(g, W / 2, H - 34, 14, 0xFFFF3B30);
         Icons.draw(g, "hangup", W / 2f, H - 34, 15, 0xFFFFFFFF);

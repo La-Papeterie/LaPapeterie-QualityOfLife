@@ -18,6 +18,9 @@ public class GameRendererMixin {
         com.minephone.client.Faces.refresh();
     }
 
+    @Inject(method = "renderItemInHand", at = @At("HEAD"))
+    private void minephone$view(CallbackInfo ci) { com.minephone.client.FaceTime.captureView(); }
+
     // sur la matrice de projection plutôt que getFov : d'autres mods du pack réécrivent getFov après nous
     @org.spongepowered.asm.mixin.injection.ModifyVariable(method = "getProjectionMatrix", at = @At("HEAD"), argsOnly = true)
     private double minephone$fov(double fov) {

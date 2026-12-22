@@ -88,9 +88,38 @@ public final class Hd {
                 failed = true;
                 return mc.font;
             }
-            final Map<ResourceLocation, FontSet> s = sets;
-            setMap = s;
-            font = new Font(id -> s.getOrDefault(drawing != null ? drawing : current(), s.get(ID)), false) {
+            setMap = sets;
+            font = make(false);
+        } catch (Throwable t) {
+            failed = true;
+            return mc.font;
+        }
+        return font;
+    }
+
+    private static Font menu;
+
+    /** Même netteté, avec la police des menus (Outfit) : HUD et inventaires. */
+    public static Font menu() {
+        if (menu == null) {
+            Font f = smooth();
+            if (failed) return f;
+            menu = make(true);
+        }
+        return menu;
+    }
+
+    private static final Map<ResourceLocation, ResourceLocation> MENU = new java.util.HashMap<>();
+
+    /** Planche en cours, dans la police demandée. */
+    private static FontSet sheet(boolean menu) {
+        ResourceLocation id = drawing != null ? drawing : current();
+        FontSet f = menu ? setMap.get(MENU.computeIfAbsent(id, k -> new ResourceLocation(k.getNamespace(), "menu" + k.getPath().substring(2)))) : null;
+        return f != null ? f : setMap.getOrDefault(id, setMap.get(ID));
+    }
+
+    private static Font make(boolean menu) {
+            return new Font(id -> sheet(menu), false) {
                 // police fine : l'ombre portée décalée d'un pixel la faisait paraître dédoublée
                 @Override
                 public int drawInBatch(String t, float x, float y, int c, boolean sh, org.joml.Matrix4f m, net.minecraft.client.renderer.MultiBufferSource b, Font.DisplayMode d, int bg, int l) {
@@ -121,11 +150,6 @@ public final class Hd {
                     return super.drawInBatch(t, x, y, c, false, m, b, d, bg, l);
                 }
             };
-        } catch (Throwable t) {
-            failed = true;
-            return mc.font;
-        }
-        return font;
     }
 
     private static int calls;
@@ -148,7 +172,7 @@ public final class Hd {
 
     /** Après un rechargement des ressources (F3+T) : le FontSet est recréé. */
     public static void reset() {
-        font = null;
+        font = menu = null;
         failed = false;
     }
 

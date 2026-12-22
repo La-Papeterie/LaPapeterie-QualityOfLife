@@ -21,11 +21,12 @@ import static com.minephone.skills.client.HudDraw.*;
 public final class SkillHud {
     private SkillHud() {}
 
-    private static final int HEIGHT = 42;
+    /** Carte du joueur : survie avec ses vitales, créatif avec son nom seulement. */
+    private static final int HEIGHT = 50, SMALL = 36, WIDTH = 158;
 
     /** Hauteur occupée en bas à gauche (0 si le HUD est caché) : le chat et la mini-carte GPS se placent au-dessus. */
     public static int height() {
-        return visible() ? Mth.ceil(HEIGHT * zoom() + lift) : 0;
+        return !shown() ? 0 : Mth.ceil((visible() ? HEIGHT : SMALL) * zoom() + lift);
     }
 
     /** De combien le bas de l'écran monte pour laisser la place à la saisie du chat. */
@@ -44,7 +45,7 @@ public final class SkillHud {
      */
     private static float zoom(float max) {
         var win = Minecraft.getInstance().getWindow();
-        float k = Math.min(win.getHeight() / 336f / (float) win.getGuiScale(), (win.getGuiScaledWidth() / 2f - 122) / 122);
+        float k = Math.min(win.getHeight() / 336f / (float) win.getGuiScale(), (win.getGuiScaledWidth() / 2f - 122) / (WIDTH + 8));
         return k < 1.12f ? 1 : Math.min(max, k);
     }
 
@@ -57,7 +58,7 @@ public final class SkillHud {
         HudDraw.zoom = 1;
     }
 
-    static final int PANEL = 0xB80B0E14, TRACK = 0x30FFFFFF, WHITE = 0xFFF4F6FA, SOFT = 0xFFC3CAD6, ALERT = 0xFFFF4D4F, GOLD = 0xFFFFC94D;
+    static final int PANEL = 0xD00C1018, TRACK = 0x26FFFFFF, WHITE = BLANC, SOFT = 0xFFC9CCD3, ALERT = 0xFFFF5A4D, GOLD = OR;
     static final int[] SKILL_ICONS = {DUMBBELL, RUNNER, CAP, CHAT, BOLT}; // même ordre que Skill
 
     private static long last;
@@ -71,6 +72,11 @@ public final class SkillHud {
         return mc.player != null && !mc.options.hideGui && mc.gameMode != null && mc.gameMode.canHurtPlayer();
     }
 
+    private static boolean shown() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.player != null && !mc.options.hideGui && !mc.player.isSpectator();
+    }
+
     public static void render(GuiGraphics g, float pt) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = mc.player;
@@ -82,9 +88,7 @@ public final class SkillHud {
         float w = g.guiWidth(), h = g.guiHeight();
         update(p, now, dt);
         lift = Mth.lerp(1 - (float) Math.exp(-dt * 16), lift, mc.screen instanceof net.minecraft.client.gui.screens.ChatScreen ? 15 : 0);
-        if (visible()) scaled(g, k, () -> {
-            vitals(g, p, (h - lift) / k, now);
-        });
+        scaled(g, k, () -> card(g, p, (h - lift) / k, now));
         float c = zoom(1.25f); // au centre, moins haut : la ligne de message de Minecraft passe juste au-dessus
         base = (h - 24) / c;
         scaled(g, c, () -> activity(g, mc, p, w / c, h / c, now));
@@ -109,61 +113,79 @@ public final class SkillHud {
 
     // ------------------------------------------------------------------ bas gauche
 
-    private static void vitals(GuiGraphics g, LocalPlayer p, float h, long now) {
-        float pulse = 0.5f + 0.5f * Mth.sin(now / 160f);
-        float hit = Mth.clamp(1 - (now - hurtAt) / 350f, 0, 1);
+    private static void card(GuiGraphics g, LocalPlayer p, float h, long now) {
+        boolean full = visible();
+        float pulse = 0.5f + 0.5f * Mth.sin(now / 160f), hit = full ? Mth.clamp(1 - (now - hurtAt) / 350f, 0, 1) : 0;
+        float bh = full ? HEIGHT - 6 : SMALL - 6, x = 5, y = h - bh - 5, cx = x + 20, cy = y + bh / 2 - 2;
+        boolean low = full && p.getHealth() <= p.getMaxHealth() * 0.3f;
+        plate(g, x, y, WIDTH, bh, 9, 0.8f);
+        if (hit > 0 || low) round(g, x, y, WIDTH, bh, 9, alpha(0x70C0392B, Math.max(hit, low ? pulse * 0.6f : 0)), 0);
 
-        // portrait, cerclé par l'expérience, niveau en médaillon
-        float cx = 23, cy = h - 23;
-        disc(g, cx, cy, 17, mix(PANEL, 0xD0601014, hit));
-        ring(g, cx, cy, 15.4f, 1.8f, 1, TRACK);
-        ring(g, cx, cy, 15.4f, 1.8f, level, 0xFF9BE84F);
-        com.minephone.client.Faces.draw(g, p.getUUID(), cx, cy, 18);
+        // portrait cerclé d'or par l'expérience, niveau en pastille
+        float r = full ? 15 : 11.5f;
+        disc(g, cx, cy, r + 0.6f, 0xFF090C12);
+        ring(g, cx, cy, r, 1.7f, 1, TRACK);
+        ring(g, cx, cy, r, 1.7f, level, OR);
+        com.minephone.client.Faces.draw(g, p.getUUID(), cx, cy, r * 1.24f);
         String lv = String.valueOf(p.experienceLevel);
-        float lw = Math.max(11, width(lv, 0.75f) + 6);
-        round(g, cx - lw / 2, h - 11.5f, lw, 8, 4, 0xFF9BE84F, 0xFF6FC22E);
-        text(g, lv, cx, h - 10.7f, 0.75f, 0xFF10200A, 0.5f);
+        float lw = Math.max(12, width(lv, 0.75f) + 7);
+        round(g, cx - lw / 2, cy + r - 4, lw, 8.5f, 4.25f, OR_HAUT, OR_BAS);
+        text(g, lv, cx, cy + r - 2.6f, 0.75f, ENCRE, 0.5f);
 
-        // vie : capsule, perte récente en clair, absorption en or
-        float x = 44, y = h - 40, bw = 76, bh = 11, max = p.getMaxHealth(), abs = p.getAbsorptionAmount(), full = Math.max(max, hp + abs);
-        boolean low = p.getHealth() <= max * 0.3f;
-        round(g, x, y, bw, bh, bh / 2, low ? mix(PANEL, 0xD0701418, pulse) : PANEL);
-        float ix = x + 1.5f, iy = y + 1.5f, iw = bw - 3, ih = bh - 3;
-        round(g, ix, iy, iw, ih, ih / 2, 0x24FFFFFF);
-        fill(g, ix, iy, iw, ih, trail / full, mix(0xFFB4575E, 0xFFFFC9C2, hit * hit), mix(0xFF96434B, 0xFFFFB0A8, hit * hit));
-        if (abs > 0) fill(g, ix, iy, iw, ih, (hp + abs) / full, 0xFFFFD75E, 0xFFE09A1E);
-        fill(g, ix, iy, iw, ih, hp / full, 0xFFFF6B6B, 0xFFD9303E);
-        icon(g, HEART, x + 7.5f, y + bh / 2, 6.4f, 0xFFFFFFFF);
-        text(g, String.valueOf(Mth.ceil(p.getHealth() + abs)), x + bw - 5, y + 1.8f, 0.9f, 0xFFFFFFFF, 1);
-
-        // armure : filet d'acier sous la vie
-        if (armor > 0.01f) {
-            round(g, x + 4, y + bh + 1.6f, bw - 8, 2, 1, PANEL);
-            round(g, x + 4, y + bh + 1.6f, (bw - 8) * armor, 2, 1, 0xFFDCE6F0, 0xFF9FB4C8);
+        String name = p.getGameProfile().getName();
+        float tx = x + 42, right = x + WIDTH - 9, tw = right - tx;
+        if (!full) {
+            text(g, name, tx, y + 7, Math.min(1, tw / Math.max(1, width(name, 1))), BLANC, 0);
+            text(g, "Mode créatif", tx, y + 18, 0.75f, OR, 0);
+            return;
         }
 
-        // besoins
-        float ry = h - 14.5f, rx = x + 9.5f;
-        gauge(g, rx, ry, FOOD, food, 0xFFFFA23E, food <= 0.3f, pulse);
-        gauge(g, rx += 19, ry, DROP, thirst, 0xFF45B4FF, thirst <= 0.2f, pulse);
-        gauge(g, rx += 19, ry, WC, bladder, 0xFFF3D34A, bladder >= 0.85f, pulse);
-        if (p.getAirSupply() < p.getMaxAirSupply()) gauge(g, rx + 19, ry, AIR, air, 0xFF7FF0EA, air <= 0.3f, pulse);
+        // nom, vie et armure
+        float max = p.getMaxHealth(), abs = p.getAbsorptionAmount(), all = Math.max(max, hp + abs);
+        String life = String.valueOf(Mth.ceil(p.getHealth() + abs));
+        float lx = right - width(life, 0.9f);
+        text(g, life, lx, y + 7, 0.9f, BLANC, 0);
+        icon(g, HEART, lx - 6, y + 10.4f, 7 + hit * 2, abs > 0 ? OR : ROUGE);
+        lx -= 13;
+        if (armor > 0.01f) {
+            String ar = String.valueOf(p.getArmorValue());
+            lx -= width(ar, 0.8f);
+            text(g, ar, lx, y + 7.4f, 0.8f, 0xFFC9CCD3, 0);
+            icon(g, SHIELD, lx - 5.5f, y + 10.4f, 6.5f, 0xFFAEBBCB);
+            lx -= 12;
+        }
+        float ns = Math.min(0.9f, Math.max(0.6f, (lx - tx) / Math.max(1, width(name, 1))));
+        text(g, name, tx, y + 7 + (0.9f - ns) * 4, ns, BLANC, 0);
+
+        // barre de vie : perte récente en clair, absorption en or
+        float by = y + 18, bar = 5.5f;
+        round(g, tx, by, tw, bar, bar / 2, TRACK);
+        fill(g, tx, by, tw, bar, trail / all, mix(0xFF8E4A42, 0xFFFFD2C9, hit * hit), mix(0xFF7A3D36, 0xFFFFBDB2, hit * hit));
+        if (abs > 0) fill(g, tx, by, tw, bar, (hp + abs) / all, OR_HAUT, OR_BAS);
+        fill(g, tx, by, tw, bar, hp / all, 0xFFF08A77, 0xFFD9594A);
+
+        // besoins : une petite barre chacun, l'air s'ajoute sous l'eau
+        boolean dive = p.getAirSupply() < p.getMaxAirSupply();
+        float step = tw / (dive ? 4 : 3), ny = y + 33.5f;
+        need(g, tx, ny, step, FOOD, food, 0xFFEFA04B, food <= 0.3f, pulse);
+        need(g, tx + step, ny, step, DROP, thirst, 0xFF62B4F0, thirst <= 0.2f, pulse);
+        need(g, tx + step * 2, ny, step, WC, bladder, 0xFFE9D06A, bladder >= 0.85f, pulse);
+        if (dive) need(g, tx + step * 3, ny, step, AIR, air, 0xFF86E3DC, air <= 0.3f, pulse);
+    }
+
+    /** Icône et sa barre ; en alerte elle passe au rouge et bat. */
+    private static void need(GuiGraphics g, float x, float cy, float w, int icon, float v, int color, boolean alert, float pulse) {
+        int c = alert ? mix(ALERT, 0xFFFFC2BA, pulse * 0.6f) : color;
+        icon(g, icon, x + 4, cy, alert ? 8 + pulse : 8, alert ? 0xFFFFFFFF : mix(c, BLANC, 0.45f));
+        float bx = x + 11, bw = w - 16;
+        round(g, bx, cy - 1.5f, bw, 3, 1.5f, TRACK);
+        fill(g, bx, cy - 1.5f, bw, 3, v, mix(c, 0xFFFFFFFF, 0.15f), c);
     }
 
     static void fill(GuiGraphics g, float x, float y, float w, float h, float v, int top, int bottom) {
         v = Mth.clamp(v, 0, 1);
         if (v > 0.005f) round(g, x, y, Math.max(h, w * v), h, h / 2, top, bottom);
     }
-
-    /** Jauge ronde : icône au centre, anneau = niveau ; en alerte elle passe au rouge et bat. */
-    private static void gauge(GuiGraphics g, float cx, float cy, int icon, float v, int color, boolean alert, float pulse) {
-        int c = alert ? mix(ALERT, 0xFFFFB3B3, pulse * 0.6f) : color;
-        disc(g, cx, cy, 9, alert ? mix(PANEL, 0xD0701418, pulse) : PANEL);
-        ring(g, cx, cy, 7.8f, 1.5f, 1, TRACK);
-        ring(g, cx, cy, 7.8f, 1.5f, v, c);
-        icon(g, icon, cx, cy, alert ? 8 + pulse : 8, alert ? 0xFFFFFFFF : mix(c, WHITE, 0.65f));
-    }
-
 
     // ------------------------------------------------------------------ centre : invite, lecture, sport
 
@@ -183,7 +205,7 @@ public final class SkillHud {
                 && mc.level.getBlockState(hit.getBlockPos()).getBlock() instanceof GymBlock b) {
             String name = b.getName().getString();
             float tw = width(name, 0.85f), bw = tw + 26, x = (w - bw) / 2, y = h / 2 + 14;
-            round(g, x, y, bw, 15, 7.5f, PANEL);
+            plate(g, x, y, bw, 15, 7.5f, 0.85f);
             key(g, mc.options.keyUse, x + 10, y + 7.5f, 1);
             text(g, name, x + 19, y + 4, 0.85f, WHITE, 0);
         }
@@ -219,7 +241,7 @@ public final class SkillHud {
     /** Panneau d'activité : grand compteur à gauche, titre, état et jauge à droite. */
     private static void panel(GuiGraphics g, float w, String big, String unit, String title, String state, float v, int color) {
         float x = w / 2f - PW / 2f, y = base - PH;
-        round(g, x, y, PW, PH, 7, PANEL);
+        plate(g, x, y, PW, PH, 9, 0.85f);
         float bs = Math.min(1.7f, 34 / Math.max(1, width(big, 1)));
         text(g, big, x + 22, y + 11 - 4.5f * bs, bs, 0xFFFFFFFF, 0.5f);
         text(g, unit, x + 22, y + 21, 0.75f, SOFT, 0.5f);
