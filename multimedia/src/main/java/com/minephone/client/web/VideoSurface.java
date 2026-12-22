@@ -41,10 +41,16 @@ final class VideoSurface {
         if (tex == 0) {
             allocate(1, 1);
             java.nio.ByteBuffer black = MemoryUtil.memAlloc(4).putInt(0, 0xFF000000);
-            int prev = GL33C.glGetInteger(GL33C.GL_TEXTURE_BINDING_2D);
+            int prev = GL33C.glGetInteger(GL33C.GL_TEXTURE_BINDING_2D), pbo = GL33C.glGetInteger(GL33C.GL_PIXEL_UNPACK_BUFFER_BINDING);
             GL33C.glBindTexture(GL33C.GL_TEXTURE_2D, tex);
+            // L'envoi d'avant (planche des menus) laisse ses décalages : la carte graphique lirait hors de ce pixel et Java s'arrêterait
+            GL33C.glBindBuffer(GL33C.GL_PIXEL_UNPACK_BUFFER, 0);
+            GL33C.glPixelStorei(GL33C.GL_UNPACK_ROW_LENGTH, 0);
+            GL33C.glPixelStorei(GL33C.GL_UNPACK_SKIP_ROWS, 0);
+            GL33C.glPixelStorei(GL33C.GL_UNPACK_SKIP_PIXELS, 0);
             GL33C.glTexSubImage2D(GL33C.GL_TEXTURE_2D, 0, 0, 0, 1, 1, GL33C.GL_RGBA, GL33C.GL_UNSIGNED_BYTE, black);
             GL33C.glBindTexture(GL33C.GL_TEXTURE_2D, prev);
+            GL33C.glBindBuffer(GL33C.GL_PIXEL_UNPACK_BUFFER, pbo);
             MemoryUtil.memFree(black);
         }
         return tex;

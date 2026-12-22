@@ -1,3 +1,1 @@
-- FaceTime : la caméra voit plus large, l'objectif choisi reste le même jusqu'à la fin de l'appel, et ouvrir un menu ne met plus la vidéo en pause.
-- Téléphone en main, la caméra arrière filme ce que tu regardes.
-- Nouveau HUD et nouveaux inventaires, au style des menus.
+- Ouvrir une page web depuis le logiciel du cinéma ou la table DJ ne ferme plus le jeu.

@@ -2,6 +2,12 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 22/12/2026 - Version 2.6.1 (Bready, avec Claude) : deux crashs
+
+- Multimédia 1.6.1, PersoManager 1.14.4. Côté joueur seulement, aucun paquet modifié.
+- **Page web du cinéma et table DJ** : Java s'arrêtait dans le pilote de la carte graphique (`nvoglv64.dll`, `glTexSubImage2D`). La planche des menus (`Rendu.charge`) laisse `GL_UNPACK_SKIP_ROWS` actif, et `VideoSurface.id()` envoyait son premier pixel avec. Il remet maintenant ces réglages à zéro. À faire avant tout envoi direct à OpenGL. Reproduit puis corrigé hors du jeu, sur une vraie carte graphique.
+- **« Pose stack not empty »** : `PlayerRendererMixin` arrêtait le rendu du joueur au début pour le relancer à sa taille. Cinematic Interaction ouvre un dessin au début (joueur assis au feu de camp) et le ferme à la fin : il restait ouvert. Le rendu est maintenant enveloppé (`@WrapMethod`). Cause déduite du code des deux mods ; **non testé en jeu**.
+
 ## 22/12/2026 - Version 2.6.0 (Bready, avec Claude) : HUD, inventaires et JEI au style des menus, FaceTime
 
 - Multimédia 1.6.0. Contient la 2.5.2. Changements côté joueur seulement : aucun paquet modifié depuis la 2.5.1.

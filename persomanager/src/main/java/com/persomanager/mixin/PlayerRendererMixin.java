@@ -1,5 +1,7 @@
 package com.persomanager.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.persomanager.client.ClientEvents;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
@@ -19,10 +21,15 @@ public class PlayerRendererMixin {
         ClientEvents.hideScaledHead(((PlayerRenderer) (Object) this).getModel());
     }
 
-    @Inject(method = "render(Lnet/minecraft/client/player/AbstractClientPlayer;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at = @At("HEAD"), cancellable = true)
+    /**
+     * Enveloppe tout le rendu au lieu de l'arrêter au début : un mod qui ouvre un dessin en entrée et le ferme en sortie
+     * (Cinematic Interaction, joueur assis au feu de camp) laissait sinon le sien ouvert, et le jeu plantait
+     * (« Pose stack not empty »).
+     */
+    @WrapMethod(method = "render(Lnet/minecraft/client/player/AbstractClientPlayer;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V")
     private void persomanager$render(AbstractClientPlayer p, float yaw, float pt, com.mojang.blaze3d.vertex.PoseStack ps,
-            net.minecraft.client.renderer.MultiBufferSource buf, int light, CallbackInfo ci) {
-        if (ClientEvents.onRenderPlayer((PlayerRenderer) (Object) this, p, pt, ps, buf, light)) ci.cancel();
+            net.minecraft.client.renderer.MultiBufferSource buf, int light, Operation<Void> original) {
+        if (!ClientEvents.onRenderPlayer((PlayerRenderer) (Object) this, p, pt, ps, buf, light)) original.call(p, yaw, pt, ps, buf, light);
     }
 
     @Inject(method = "renderRightHand", at = @At("HEAD"), cancellable = true)
