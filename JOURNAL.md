@@ -2,6 +2,15 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 22/12/2026 - Version 2.5.2 (Yahiito, avec Claude) : joueurs en sous-vêtements à la connexion
+
+- PersoManager 1.14.3. Contient la 2.5.1.
+- **Bug** : en rejoignant le serveur, les joueurs déjà présents apparaissaient en sous-vêtements. Leurs vêtements (Cardinal Components) partaient avant la liste des emplacements (Trinkets) : le jeu les ignorait.
+- **Correction** (`PersoManager`, côté serveur) : à la fin du tick de connexion, les vêtements des joueurs suivis sont renvoyés au nouveau venu.
+- La 2.5.1 devant être chez les joueurs et sur le serveur en même temps, la 2.5.2 aussi. La correction est côté serveur seulement : un joueur resté en 2.5.1 peut rejoindre un serveur 2.5.2 (aucun paquet ni contrôle de version ajouté ; non testé en jeu).
+- **Non testé en jeu.** À vérifier avec un jeu **fraîchement lancé** (un reconnect sans redémarrer peut masquer le bug), en rejoignant près d'un joueur habillé.
+- Même cause probable, **non corrigée** : les PNJ habillés (`club_npc`, zombies) visibles dès la connexion. Le renvoi serveur ne suffit pas pour eux, le jeu ne recrée les emplacements que des joueurs.
+
 ## 22/12/2026 - Version 2.5.1 (Bready, avec Claude) : crash des flex, YouTube et navigateur au cinéma
 
 - Multimédia 1.5.1, PersoManager 1.14.2.
