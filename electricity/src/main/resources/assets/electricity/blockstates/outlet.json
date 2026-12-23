@@ -1,0 +1,78 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "facing": "north"
+   },
+   "apply": {
+    "model": "electricity:mesh/outlet"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "plugged": "true"
+   },
+   "apply": {
+    "model": "electricity:mesh/plug"
+   }
+  },
+  {
+   "when": {
+    "facing": "east"
+   },
+   "apply": {
+    "model": "electricity:mesh/outlet",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "plugged": "true"
+   },
+   "apply": {
+    "model": "electricity:mesh/plug",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south"
+   },
+   "apply": {
+    "model": "electricity:mesh/outlet",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "plugged": "true"
+   },
+   "apply": {
+    "model": "electricity:mesh/plug",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west"
+   },
+   "apply": {
+    "model": "electricity:mesh/outlet",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "plugged": "true"
+   },
+   "apply": {
+    "model": "electricity:mesh/plug",
+    "y": 270
+   }
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "fabric:load_conditions": [
+  {
+   "condition": "fabric:all_mods_loaded",
+   "values": [
+    "multimedia"
+   ]
+  }
+ ],
+ "type": "minecraft:crafting_shapeless",
+ "ingredients": [
+  {
+   "item": "multimedia:cinema_sconce"
+  }
+ ],
+ "result": {
+  "item": "electricity:wall_cylinder",
+  "count": 1
+ }
+}

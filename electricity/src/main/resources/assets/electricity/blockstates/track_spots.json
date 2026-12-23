@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "electricity:lamp/track_spots"
+  },
+  "facing=east": {
+   "model": "electricity:lamp/track_spots",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "electricity:lamp/track_spots",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "electricity:lamp/track_spots",
+   "y": 270
+  }
+ }
+}

@@ -2,6 +2,18 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 23/12/2026 - Version 2.14.0 (Bready, avec Claude) : Electricity dans le mod, plomberie, onglet unique, optimisation
+
+- **Nouveau module Electricity 1.3.0** (`electricity/`, espace de noms `electricity`), repris du dépôt `LaPapeterie-Electricity`, qui ne sert plus. **Retirer l'ancien jar Electricity du dossier mods. Create devient obligatoire.** `provides` : `electricity` et `lapapeterie_mobilier` ajoutés, rien de retiré.
+- Multimédia 1.13.0, PersoManager 1.17.1, Économie 1.7.1, Véhicules 1.10.1, Temps 1.0.4, Mobilier 1.1.0. **Serveur et joueurs en même temps.**
+- **Onglet unique** (`Onglet`, `OngletVue`) : un module y met ses objets avec `Onglet.ajoute`, `Onglet.page` choisit la catégorie. Les onglets de Flowcraft sont retirés par `OngletsFlowcraftMixin`.
+- **Aide à la visée** (`client/Visee`, `client/Actions`) : ce que fait le clic, sur les meubles, robinets, prises, lampes, interrupteurs, télés et pylônes.
+- **Eau et courant** : éviers, douches et baignoires suivent Flowcraft (arrivée et évacuation), lampes et télés suivent Electricity (câbles, ampoule, prise). Pas les écrans de cinéma ni de DJ. L'étiquette « Missing power » de MrCrayfish est retirée.
+- **Pylônes** : trois formes, câble tendu en cliquant l'un puis l'autre. Dessinés dans le tronçon (`PylonModel`), seuls les fils restent dans un rendu à part.
+- **Mémoire** : `ClubDeviceBlock` passe de 254 000 à 45 000 états. Une propriété n'existe que sur les appareils qui s'en servent ; les anciennes valeurs en trop sont ignorées à la lecture.
+- **Images** : jamais de nom finissant par `_n` ou `_s`, Iris les retire (`logo_tel_n` devenu `logo_tel_fonce`).
+- Vérifié : serveur d'essai (anciens blocs relus, courant, eau), et en jeu en solo avec le pack complet et Complementary Unbound. **Non testé** : boîte de nuit avec musique et faisceaux, plusieurs joueurs.
+
 ## 23/12/2026 - Version 2.13.0 (Bready, avec Claude) : meubles, peinture, état psychologique, modèles refaits
 
 - **Nouveau module Mobilier 1.0.0** (`mobilier/`, espace de noms `lapapeterie_mobilier`), Multimédia 1.12.0, PersoManager 1.17.0, Économie 1.7.0, Véhicules 1.10.0. **Serveur et joueurs en même temps.** Electricity 1.2.0 convient.

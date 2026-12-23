@@ -1,0 +1,289 @@
+"""Tout ce qui entoure les maillages Blender : blockstates, modèles d'objets, recettes, butin, textes, sons, textures des câbles et du verre.
+Usage : python tools/gen_assets.py (depuis electricity/). Les maillages, textures cuites et icônes viennent de tools/blender/go.sh."""
+import json, os, re
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+A = 'src/main/resources/assets/electricity/'
+D = 'src/main/resources/data/'
+ID = 'electricity:'
+
+
+def save(path, obj):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(obj, f, indent=1, ensure_ascii=False)
+
+
+# ================================================================ textures des câbles (u = tour, v = longueur)
+N = 256
+
+
+def lisse(n, seed, sx, sy):
+    f = np.fft.fft2(np.random.default_rng(seed).random((n, n)))
+    kx, ky = np.meshgrid(np.fft.fftfreq(n), np.fft.fftfreq(n))
+    r = np.real(np.fft.ifft2(f * np.exp(-((kx * sx) ** 2 + (ky * sy) ** 2) * 20)))
+    r -= r.min()
+    return r / r.max()
+
+
+JAUNE, ROUGE, MARRON = (236, 190, 28), (204, 36, 28), (112, 66, 34)
+
+
+def gaine(nom, couleurs, seed, texte):
+    """Gaine de PVC lisse, avec son marquage. Plusieurs couleurs : une bande par conducteur de la torsade."""
+    n, bandes = 128, []
+    t = 1 + (lisse(N, seed, 40, 40)[:n, :n] - 0.5) * 0.10 + (np.random.default_rng(seed).random((n, n)) - 0.5) * 0.03
+    rgb = np.zeros((n, n, 3))
+    for k, c in enumerate(couleurs):
+        rgb[:, n * k // len(couleurs):n * (k + 1) // len(couleurs)] = c
+    rgb *= t[..., None]
+    if texte:
+        im = Image.new('L', (n, 20), 0)
+        ImageDraw.Draw(im).text((6, 3), texte, fill=255, font=ImageFont.truetype('arialbd.ttf', 12))
+        m = Image.new('L', (n, n), 0)
+        m.paste(im.rotate(90, expand=True), (n // 4 - 10, 0))
+        m = np.asarray(m, float)[..., None] / 255 * 0.55
+        rgb = rgb * (1 - m) + np.array((30, 26, 24)) * m
+    Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), 'RGB').save(A + 'textures/block/' + nom + '.png')
+
+
+gaine('cable_1_5', [JAUNE], 3, 'H07V-U 1,5 mm²')
+gaine('cable_2_5', [ROUGE], 4, 'H07V-U 2,5 mm²')
+gaine('cable_6', [MARRON], 5, '')
+gaine('cable_25', [JAUNE, ROUGE, MARRON, ROUGE], 6, '')
+
+# Boîte de dérivation : couvercle à quatre vis (haut de l'image), chants (bas).
+n = 128
+g = 206 + (np.random.default_rng(8).random((n, n)) - 0.5) * 6
+im = Image.fromarray(np.dstack([g, g + 1, g - 3]).astype(np.uint8), 'RGB')
+d = ImageDraw.Draw(im)
+h = int(n * 0.88)
+d.rectangle([0, 0, n - 1, h - 1], outline=(150, 151, 148), width=3)
+d.rectangle([9, 9, n - 10, h - 10], outline=(182, 183, 180), width=2)
+for x in (17, n - 18):
+    for y in (17, h - 18):
+        d.ellipse([x - 6, y - 6, x + 6, y + 6], fill=(140, 142, 144), outline=(96, 98, 100))
+        d.line([x - 4, y, x + 4, y], fill=(70, 72, 74), width=2)
+c = [(n / 2 + a, h / 2 + b) for a, b in ((4, -20), (-13, 4), (-1, 4), (-5, 20), (13, -5), (1, -5))]
+d.polygon(c, fill=(196, 150, 20))
+im.save(A + 'textures/block/junction.png')
+# Cordon souple H05VV-F : gaine noire satinée, marquage gris répété (la texture se répète le long du cordon)
+g = 34 + (lisse(N, 9, 6, 60)[:64, :64] - 0.5) * 12 + (np.random.default_rng(9).random((64, 64)) - 0.5) * 5
+g[:, 10:16] += 9
+im = Image.fromarray(np.clip(np.dstack([g, g + 1, g + 3]), 0, 255).astype(np.uint8), 'RGB')
+t = Image.new('L', (64, 10), 0)
+ImageDraw.Draw(t).text((1, 0), 'H05VV-F 3G1', fill=120, font=ImageFont.truetype('arial.ttf', 9))
+im.paste((128, 130, 134), (30, 0), t.rotate(90, expand=True))
+im.save(A + 'textures/block/cord.png')
+
+# Verre propre : presque invisible, quelques reflets en biais et un bord plus dense.
+V = 128
+yy, xx = np.mgrid[0:V, 0:V]
+al = np.full((V, V), 14.0)
+for c, w, a in ((40, 9, 46), (56, 3, 34), (104, 14, 30)):
+    al += a * np.clip(1 - np.abs((xx + yy * 0.55) % 160 - c) / w, 0, 1)
+b = np.minimum.reduce([xx, yy, V - 1 - xx, V - 1 - yy])
+al += 60 * np.clip(1 - b / 3, 0, 1)
+Image.fromarray(np.dstack([np.full((V, V), 226), np.full((V, V), 240), np.full((V, V), 246), np.clip(al, 0, 255)]).astype(np.uint8), 'RGBA').save(A + 'textures/block/glass.png')
+
+# ================================================================ sons : déclics synthétiques, courts et mats
+import soundfile
+SR = 44100
+
+
+def clic(nom, coups, seed):
+    rng, out = np.random.default_rng(seed), np.zeros(int(SR * 0.28))
+    for debut, force, corps, dur in coups:
+        n = int(SR * dur)
+        t = np.arange(n) / SR
+        s = rng.normal(size=n) * np.exp(-t * 900) * 0.8
+        for f, a, k in corps:
+            s += a * np.sin(2 * np.pi * f * t + rng.random() * 6) * np.exp(-t * k)
+        i = int(SR * debut)
+        out[i:i + n] += force * s[:len(out) - i]
+    soundfile.write(A + 'sounds/' + nom + '.ogg', out / np.abs(out).max() * 0.7, SR, format='OGG', subtype='VORBIS')
+
+
+os.makedirs(A + 'sounds', exist_ok=True)
+clic('click1', [(0.002, 0.35, [(2900, .5, 420), (1250, .4, 300)], .05), (0.020, 1, [(2100, .7, 260), (820, .6, 170), (4300, .3, 600)], .09)], 1)
+clic('click2', [(0.002, 0.30, [(3100, .5, 420), (1320, .4, 300)], .05), (0.017, 1, [(2250, .7, 260), (860, .6, 180), (4500, .3, 600)], .09)], 2)
+clic('breaker1', [(0.002, 0.5, [(1700, .5, 240), (620, .5, 150)], .08), (0.026, 1, [(950, .8, 90), (380, .8, 60), (2700, .4, 300), (160, .5, 45)], .22)], 3)
+save(A + 'sounds.json', {'click': {'subtitle': 'subtitles.electricity.click', 'sounds': [ID + 'click1', ID + 'click2']}, 'breaker': {'subtitle': 'subtitles.electricity.breaker', 'sounds': [ID + 'breaker1']}})
+
+# ================================================================ blockstates
+Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
+LAMPES = ['ceiling_light', 'ceiling_spot', 'track_spots', 'pendant_dome', 'pendant_globe', 'chandelier', 'led_bar', 'wall_cylinder', 'wall_globe', 'wall_lantern', 'floor_lamp', 'desk_lamp']
+RUBANS = ['led_cornice', 'led_step']
+CABLES = ['cable_1_5', 'cable_2_5', 'cable_6', 'cable_25']
+
+
+def ap(model, y=0, x=0):
+    return {'model': ID + model, **({'x': x} if x else {}), **({'y': y} if y else {})}
+
+
+def etat(nom, obj):
+    save(A + 'blockstates/' + nom + '.json', obj)
+
+
+def morceaux(nom, parts):
+    """parts : (condition, modèle), répétés dans les quatre directions."""
+    etat(nom, {'multipart': [{'when': {'facing': f, **c}, 'apply': ap(m, y)} for f, y in Y.items() for c, m in parts]})
+
+
+for n in LAMPES:
+    etat(n, {'variants': {f'facing={f}': ap('lamp/' + n, y) for f, y in Y.items()}})
+# Ruban : sur une dalle ou un escalier (base 1 et 2), la bande de marche devient un nez posé plus bas.
+for n in RUBANS:
+    etat(n, {'variants': {f'base={b},facing={f}': ap('lamp/' + (n if n == 'led_cornice' or not b else f'led_step_nez--{b}'), y) for b in range(3) for f, y in Y.items()}})
+for n in CABLES:
+    etat(n, {'variants': {'': ap('cable/' + n)}})
+etat('solar_panel', {'variants': {f'facing={f}': ap('mesh/solar_panel', y) for f, y in Y.items()}})
+morceaux('outlet', [({}, 'mesh/outlet'), ({'plugged': 'true'}, 'mesh/plug')])
+morceaux('electric_panel', [({}, 'mesh/electric_panel'), ({}, 'glass/electric_panel_verre')])
+morceaux('switch_single', [({}, 'mesh/switch_single'), ({'a': 'true'}, 'mesh/switch_single_a_on--switch_single'), ({'a': 'false'}, 'mesh/switch_single_a_off--switch_single')])
+morceaux('switch_double', [({}, 'mesh/switch_double')] + [({t: v}, f'mesh/switch_double_{t}_{p}--switch_double') for t in 'ab' for v, p in (('true', 'on'), ('false', 'off'))])
+morceaux('battery', [({}, 'mesh/battery'), ({}, 'mesh/battery_seg--battery')] + [({'charge': '|'.join(map(str, range(k, 6)))}, f'glow/battery_seg{k}--led_vert') for k in range(1, 6)])
+morceaux('electric_furnace', [({}, 'mesh/electric_furnace'), ({'lit': 'false'}, 'mesh/electric_furnace_vitre--electric_furnace'), ({'lit': 'true'}, 'glow/electric_furnace_chaud--four_chaud')])
+etat('dynamo', {'variants': {'facing=north': ap('mesh/dynamo'), 'facing=south': ap('mesh/dynamo', 180), 'facing=east': ap('mesh/dynamo', 90), 'facing=west': ap('mesh/dynamo', 270), 'facing=up': ap('mesh/dynamo', 0, 270), 'facing=down': ap('mesh/dynamo', 0, 90)}})
+
+# Supports de ligne (tools/pylones.py) : le modèle « pylon » prend la bonne tranche tout seul (PylonModel)
+PYLONES = ['pylon_giant', 'pylon_lattice', 'pylon_tube', 'pole_concrete', 'pole_wood', 'line_anchor']
+for n in PYLONES + ['pylon_part']: save(A + f'blockstates/{n}.json', {'variants': {'': {'model': ID + 'pylon'}}})
+
+# ================================================================ objets
+BLOCS = ['dynamo', 'solar_panel', 'battery'] + CABLES + ['electric_panel', 'outlet', 'switch_single', 'switch_double'] + LAMPES + RUBANS + ['electric_furnace'] + PYLONES
+MAIN = ['led_bulb', 'halogen_bulb_warm', 'halogen_bulb_cool', 'multimeter', 'tool_case', 'overhead_line']
+for n in BLOCS:
+    save(A + f'models/item/{n}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': ID + 'item/' + n}})
+for n in MAIN:
+    save(A + f'models/item/{n}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': ID + 'item/' + n}})
+
+# ================================================================ butin, étiquettes, recettes
+for n in BLOCS:
+    save(D + f'electricity/loot_tables/blocks/{n}.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': ID + n}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
+# mineable/pickaxe : un seul fichier pour tout le mod, dans src/main/resources à la racine. Y ajouter à la main un nouveau bloc.
+save(D + 'create/tags/blocks/wrench_pickup.json', {'replace': False, 'values': [ID + n for n in CABLES]})
+
+
+def it(i):
+    return {'tag': i[1:]} if i.startswith('#') else {'item': i if ':' in i else 'minecraft:' + i}
+
+
+def forme(n, motif, cles, nb=1):
+    save(D + f'electricity/recipes/{n}.json', {'type': 'minecraft:crafting_shaped', 'pattern': motif, 'key': {k: it(v) for k, v in cles.items()}, 'result': {'item': ID + n, 'count': nb}})
+
+
+def melange(n, quoi, nb=1):
+    save(D + f'electricity/recipes/{n}.json', {'type': 'minecraft:crafting_shapeless', 'ingredients': [it(q) for q in quoi], 'result': {'item': ID + n, 'count': nb}})
+
+
+CU, FER, OR, Q, RS, V_, PEP, CH, L = 'copper_ingot', 'iron_ingot', 'gold_ingot', 'quartz', 'redstone', 'glass', 'iron_nugget', 'chain', 'dried_kelp'
+forme('cable_1_5', ['LCL'], {'L': L, 'C': CU}, 8)
+forme('cable_2_5', ['LLL', 'CCC', 'LLL'], {'L': L, 'C': CU}, 16)
+melange('cable_6', [ID + 'cable_2_5', ID + 'cable_2_5', L], 1)
+melange('cable_25', [ID + 'cable_6', ID + 'cable_6', ID + 'cable_6', ID + 'cable_6', L], 1)
+forme('dynamo', ['FCF', 'CAC', 'FIF'], {'F': FER, 'C': CU, 'A': 'create:shaft', 'I': 'iron_block'})
+forme('solar_panel', ['VVV', 'LRL', 'FFF'], {'V': V_, 'L': 'lapis_lazuli', 'R': RS, 'F': FER}, 2)
+forme('battery', ['FCF', 'RBR', 'FCF'], {'F': FER, 'C': CU, 'R': RS, 'B': 'redstone_block'})
+forme('electric_panel', ['QFQ', 'RCR', 'QFQ'], {'Q': Q, 'F': FER, 'R': RS, 'C': CU})
+forme('outlet', [' Q ', 'QCQ', ' Q '], {'Q': Q, 'C': CU}, 4)
+forme('switch_single', ['Q', 'C', 'Q'], {'Q': Q, 'C': CU}, 2)
+melange('switch_double', [ID + 'switch_single', ID + 'switch_single'])
+forme('electric_furnace', ['FFF', 'CRC', 'FVF'], {'F': FER, 'C': CU, 'R': RS, 'V': V_})
+forme('ceiling_light', ['FCF', 'VVV'], {'F': FER, 'C': CU, 'V': V_}, 2)
+forme('ceiling_spot', ['C', 'F', 'V'], {'C': CU, 'F': FER, 'V': V_}, 3)
+forme('track_spots', ['FFF', 'CCC', 'VVV'], {'F': FER, 'C': CU, 'V': V_}, 2)
+forme('pendant_dome', [' H ', ' C ', 'FFF'], {'H': CH, 'C': CU, 'F': FER})
+forme('pendant_globe', [' O ', ' C ', 'VVV'], {'O': OR, 'C': CU, 'V': V_})
+forme('chandelier', ['VHV', 'OCO', 'VOV'], {'H': CH, 'C': CU, 'O': OR, 'V': V_})
+forme('led_bar', ['FCF', 'QQQ'], {'F': FER, 'C': CU, 'Q': Q}, 2)
+forme('wall_cylinder', ['V ', 'FC', 'V '], {'V': V_, 'F': FER, 'C': CU})
+forme('wall_globe', ['V ', 'OC'], {'V': V_, 'O': OR, 'C': CU})
+forme('wall_lantern', ['FF', 'VC', 'F '], {'V': V_, 'F': FER, 'C': CU})
+forme('floor_lamp', ['WWW', ' C ', 'BBB'], {'W': '#minecraft:wool', 'C': CU, 'B': 'stick'})
+forme('desk_lamp', ['FF ', 'O  ', 'FC '], {'F': FER, 'O': OR, 'C': CU})
+forme('led_cornice', ['QQQ', 'GCG'], {'Q': Q, 'G': 'glowstone_dust', 'C': CU}, 6)
+forme('led_step', ['FFF', 'GCG'], {'F': FER, 'G': 'glowstone_dust', 'C': CU}, 6)
+for vieux, neuf in (('cinema_led_step', 'led_step'), ('cinema_led_cornice', 'led_cornice'), ('cinema_sconce', 'wall_cylinder'), ('cinema_downlight', 'ceiling_spot')):
+    # Anciennes lampes de cinéma restées dans un coffre
+    save(D + f'electricity/recipes/depuis_{vieux}.json', {'fabric:load_conditions': [{'condition': 'fabric:all_mods_loaded', 'values': ['multimedia']}], 'type': 'minecraft:crafting_shapeless', 'ingredients': [{'item': 'multimedia:' + vieux}], 'result': {'item': ID + neuf, 'count': 1}})
+forme('led_bulb', [' V ', 'GRB', ' C '], {'V': V_, 'R': 'glowstone_dust', 'G': 'green_dye', 'B': 'blue_dye', 'C': CU}, 4)
+forme('halogen_bulb_warm', [' V ', 'PRP', ' C '], {'V': V_, 'P': PEP, 'R': 'orange_dye', 'C': CU}, 4)
+forme('halogen_bulb_cool', [' V ', 'PRP', ' C '], {'V': V_, 'P': PEP, 'R': 'light_blue_dye', 'C': CU}, 4)
+forme('multimeter', ['JVJ', 'JRJ', 'C C'], {'J': 'yellow_dye', 'V': V_, 'R': RS, 'C': CU})
+forme('pylon_giant', ['BCB', 'BBB', 'PIP'], {'B': 'iron_block', 'C': ID + 'cable_25', 'P': 'smooth_stone', 'I': FER})
+forme('pylon_lattice', ['ICI', 'IBI', 'PIP'], {'B': 'iron_block', 'C': ID + 'cable_25', 'P': 'smooth_stone', 'I': FER}, 2)
+forme('pylon_tube', [' CI', ' B ', ' P '], {'B': 'iron_block', 'C': ID + 'cable_25', 'P': 'smooth_stone', 'I': FER}, 2)
+forme('pole_concrete', ['ICI', ' P ', ' P '], {'C': ID + 'cable_25', 'P': 'smooth_stone', 'I': FER}, 2)
+forme('pole_wood', ['BCB', ' B ', ' B '], {'C': ID + 'cable_25', 'B': '#minecraft:logs'}, 4)
+forme('line_anchor', ['VVV', 'III', ' I '], {'V': V_, 'I': FER}, 2)
+forme('overhead_line', ['PCP', 'CBC', 'PCP'], {'P': '#minecraft:planks', 'C': CU, 'B': FER}, 4)
+forme('tool_case', [' F ', 'JCJ', 'FCF'], {'F': FER, 'J': 'yellow_dye', 'C': CU})
+
+# ================================================================ textes
+T = {
+    'itemGroup.electricity': ('Electricity', 'Électricité'),
+    'block.electricity.dynamo': ('Dynamo', 'Dynamo'), 'block.electricity.solar_panel': ('Solar Panel (220 W)', 'Panneau solaire (220 W)'), 'block.electricity.battery': ('Wall Battery (10 kWh)', 'Batterie murale (10 kWh)'),
+    'block.electricity.cable_1_5': ('Cable 1.5 mm² (16 A)', 'Câble 1,5 mm² (16 A)'), 'block.electricity.cable_2_5': ('Cable 2.5 mm² (24 A)', 'Câble 2,5 mm² (24 A)'),
+    'block.electricity.cable_6': ('Cable 6 mm² (40 A)', 'Câble 6 mm² (40 A)'), 'block.electricity.cable_25': ('Supply Cable 25 mm² (100 A)', "Câble d'arrivée 25 mm² (100 A)"),
+    'block.electricity.electric_panel': ('Electrical Panel', 'Tableau électrique'), 'block.electricity.outlet': ('Wall Outlet', 'Prise murale'), 'block.electricity.switch_single': ('Light Switch', 'Interrupteur'), 'block.electricity.switch_double': ('Double Light Switch', 'Interrupteur double'),
+    'block.electricity.electric_furnace': ('Electric Oven', 'Four électrique'),
+    'block.electricity.ceiling_light': ('Opal Ceiling Light', 'Plafonnier opale'), 'block.electricity.ceiling_spot': ('Ceiling Spot', 'Spot de plafond'), 'block.electricity.track_spots': ('Track Spots', 'Rail de trois spots'),
+    'block.electricity.pendant_dome': ('Workshop Pendant', "Suspension d'atelier"), 'block.electricity.pendant_globe': ('Globe Pendant', 'Suspension globe'), 'block.electricity.chandelier': ('Brass Chandelier', 'Lustre en laiton'), 'block.electricity.led_bar': ('Ceiling Batten', 'Réglette de plafond'),
+    'block.electricity.wall_cylinder': ('Up-Down Wall Light', 'Applique cylindre'), 'block.electricity.wall_globe': ('Globe Wall Light', 'Applique globe'), 'block.electricity.wall_lantern': ('Wall Lantern', 'Lanterne murale'),
+    'block.electricity.led_cornice': ('LED Cove Moulding', 'Corniche LED'), 'block.electricity.led_step': ('LED Step Strip', 'Bande LED de marche'),
+    'block.electricity.floor_lamp': ('Tripod Floor Lamp', 'Lampadaire trépied'), 'block.electricity.desk_lamp': ('Architect Lamp', "Lampe d'architecte"),
+    'item.electricity.led_bulb': ('Connected LED Bulb', 'Ampoule LED connectée'), 'item.electricity.halogen_bulb_warm': ('Halogen Bulb, Warm White', 'Ampoule halogène blanc chaud'), 'item.electricity.halogen_bulb_cool': ('Halogen Bulb, Cool White', 'Ampoule halogène blanc froid'),
+    'item.electricity.multimeter': ('Multimeter', 'Multimètre'), 'item.electricity.tool_case': ("Electrician's Case", "Mallette d'électricien"),
+    'tooltip.electricity.led_bulb': ('9 W, any colour, 2,000 to 6,500 K, dimmable', '9 W, toutes les couleurs, 2 000 à 6 500 K, variable'), 'tooltip.electricity.halogen_bulb_warm': ('42 W, 2,800 K', '42 W, 2 800 K'), 'tooltip.electricity.halogen_bulb_cool': ('42 W, 4,300 K', '42 W, 4 300 K'),
+    'tooltip.electricity.bulb': ('Right-click a light to fit it', 'Clic droit sur un luminaire pour la visser'),
+    'tooltip.electricity.multimeter': ('Held: shows the grid. Click: measures.', 'En main : montre le réseau. Clic : mesure.'),
+    'tooltip.electricity.tool_case.1': ('Held: shows the grid through walls', 'En main : montre le réseau à travers les murs'), 'tooltip.electricity.tool_case.2': ('Switch, then lights: links them', 'Interrupteur, puis lampes : les relie'), 'tooltip.electricity.tool_case.3': ('Outlet, then a standing lamp: plugs it in', 'Prise, puis lampe à poser, télé ou appareil : le branche'),
+    'tooltip.electricity.tool_case.4': ('Sneak-click a cinema computer, then lights: links them to the room', "Maj + clic sur l'ordinateur d'un cinéma, puis lampes : les relie à la salle"),
+    'msg.electricity.link.cinema': ('Cinema room chosen. Click lights to link them.', 'Salle de cinéma choisie. Clique sur des lampes pour les relier.'), 'msg.electricity.link.cinema.on': ('Light linked to the cinema room', 'Lampe reliée à la salle'), 'msg.electricity.link.cinema.off': ('Light taken off the cinema room', 'Lampe retirée de la salle'),
+    'msg.electricity.link.cinema.far': ('Too far from the cinema computer', "Trop loin de l'ordinateur du cinéma"), 'msg.electricity.converted': ('Old light replaced: now wire it', 'Ancienne lampe remplacée : il reste à la câbler'),
+    'msg.electricity.need_bulbs': ('This light needs %s bulbs', 'Il faut %s ampoules pour ce luminaire'), 'msg.electricity.tripped': ('Breaker tripped: %s', 'Disjoncteur déclenché : %s'),
+    'msg.electricity.battery': ('Battery: %s %% (%s kWh), %s %s W', 'Batterie : %s %% (%s kWh), %s %s W'), 'msg.electricity.charging': ('charging', 'en charge'), 'msg.electricity.discharging': ('supplying', 'fournit'), 'msg.electricity.idle': ('idle', 'au repos'),
+    'msg.electricity.isolated': ('Not connected to a grid', 'Hors réseau'), 'msg.electricity.no_panel': ('No electrical panel on this grid', 'Aucun tableau sur ce réseau'),
+    'msg.electricity.meter.cable': ('%s V   %s A / %s A   %s °C', '%s V   %s A / %s A   %s °C'), 'msg.electricity.meter.source': ('%s V   supplies %s W of %s W', '%s V   fournit %s W sur %s W'), 'msg.electricity.meter.panel': ('%s V   meter: %s kWh', '%s V   compteur : %s kWh'),
+    'msg.electricity.meter.load': ('%s V   %s A   %s W   circuit %s', '%s V   %s A   %s W   circuit %s'), 'msg.electricity.meter.switch': ('Switch: use the case to link lights', 'Interrupteur : la mallette le relie aux lampes'),
+    'msg.electricity.link.switch': ('Switch chosen (key %s), %s linked light(s). Click lights to link them.', 'Interrupteur choisi (touche %s), %s lampe(s) reliée(s). Clique sur des lampes.'), 'msg.electricity.link.outlet': ('Outlet chosen. Click a standing lamp to plug it in.', 'Prise choisie. Clique sur une lampe à poser, une télé ou un appareil pour le brancher.'),
+    'msg.electricity.link.first': ('Click a switch or an outlet first', "Clique d'abord sur un interrupteur, une prise ou (Maj) un ordinateur de cinéma"), 'msg.electricity.link.added': ('Light linked (%s)', 'Lampe reliée (%s)'), 'msg.electricity.link.removed': ('Light unlinked (%s left)', 'Lampe retirée (reste %s)'),
+    'msg.electricity.link.not_wired': ('This light is not on the same grid as the switch', "Cette lampe n'est pas sur le même réseau que l'interrupteur"), 'msg.electricity.link.fixed': ('This light is wired in the wall, not plugged in', 'Ce luminaire se câble dans le mur, il ne se branche pas'),
+    'msg.electricity.link.unplugged': ('Lamp unplugged', 'Lampe débranchée'), 'msg.electricity.link.plugged': ('Lamp plugged in', 'Lampe branchée'), 'msg.electricity.link.far': ('Cord too short (%s blocks)', 'Cordon trop court (%s blocs)'), 'msg.electricity.link.cleared': ('Selection cleared', 'Choix annulé'),
+    'block.electricity.pylon_giant': ('Six-Wire Pylon', 'Grand pylône à six fils'), 'block.electricity.pylon_lattice': ('Lattice Pylon', 'Pylône treillis'), 'block.electricity.pylon_tube': ('Tubular Pylon', 'Pylône tubulaire'),
+    'block.electricity.pole_concrete': ('Concrete Pole', 'Poteau en béton'), 'block.electricity.pole_wood': ('Wooden Pole', 'Poteau en bois'), 'block.electricity.line_anchor': ('Wall Line Bracket', 'Ferrure murale de ligne'),
+    'block.electricity.pylon_part': ('Pylon', 'Pylône'), 'item.electricity.overhead_line': ('Overhead Line Reel', 'Bobine de ligne aérienne'),
+    'tooltip.electricity.overhead_line.1': ('Click a pylon, then another: the wires are strung', 'Clique sur un pylône, puis sur un autre : les fils se tendent'),
+    'tooltip.electricity.overhead_line.2': ('Same clicks again: removes the line. Sneak-click: cancel', 'Mêmes clics de nouveau : retire la ligne. Maj + clic : annule'),
+    'tooltip.electricity.overhead_line.3': ('One reel per %s blocks, %s blocks at most', 'Une bobine tous les %s blocs, %s blocs au plus'),
+    'msg.electricity.line.first': ('Pylon chosen. Click the next one.', 'Pylône choisi. Clique sur le suivant.'), 'msg.electricity.line.cleared': ('Line cancelled', 'Ligne annulée'),
+    'msg.electricity.line.done': ('Line strung: %s m', 'Ligne tendue : %s m'), 'msg.electricity.line.removed': ('Line removed', 'Ligne retirée'), 'msg.electricity.line.far': ('Too far: %s blocks at most', 'Trop loin : %s blocs au plus'),
+    'msg.electricity.line.full': ('This pylon already holds %s lines', 'Ce pylône porte déjà %s lignes'), 'msg.electricity.line.short': ('%s reels needed for this distance', 'Il faut %s bobines pour cette distance'),
+    'msg.electricity.pylon.room': ('Not enough room: %s blocks high', 'Pas assez de place : %s blocs de haut'), 'msg.electricity.meter.pylon': ('Line: %s V   %s link(s)', 'Ligne : %s V   %s liaison(s)'),
+    'msg.electricity.link.outlet_first': ('Click an outlet first, then this device', "Clique d'abord sur une prise, puis sur cet appareil"), 'msg.electricity.link.appliance': ('Device plugged in', 'Appareil branché'),
+    'msg.electricity.link.appliance.off': ('Device unplugged', 'Appareil débranché'),
+    'goggles.electricity.dynamo': ('Dynamo:', 'Dynamo :'), 'goggles.electricity.output': ('%s W supplied, %s W available', '%s W fournis, %s W disponibles'),
+    'subtitles.electricity.click': ('Switch clicks', 'Interrupteur'), 'subtitles.electricity.breaker': ('Breaker snaps', 'Disjoncteur'),
+    'gui.electricity.oven': ('%s V   %s W', '%s V   %s W'),
+}
+T.update({k: v for k, v in json.load(open('tools/textes_ecrans.json', encoding='utf-8')).items()} if os.path.exists('tools/textes_ecrans.json') else {})
+for f, i in (('en_us', 0), ('fr_fr', 1)):
+    save(A + f'lang/{f}.json', {k: v[i] for k, v in T.items()})
+
+# ================================================================ contrôle : chaque modèle cité a son maillage et sa texture, chaque nom utilisé a son texte
+manque = []
+for f in os.listdir(A + 'blockstates'):
+    for m in set(re.findall(r'"electricity:((?:mesh|cable|lamp|glow|glass)/[^"]+)"', open(A + 'blockstates/' + f, encoding='utf-8').read())):
+        genre, reste = m.split('/')
+        maille, _, tex = reste.partition('--')
+        mailles = [] if genre == 'cable' else [maille]
+        textures = [maille, maille + '_on'] if genre == 'lamp' else [maille, 'junction'] if genre == 'cable' else ['glass'] if genre == 'glass' else [tex or maille]
+        manque += [x for x in [A + f'meshes/{y}.mesh' for y in mailles] + [A + f'textures/block/{t}.png' for t in textures] if not os.path.exists(x)]
+manque += [A + f'textures/item/{n}.png' for n in BLOCS + MAIN if not os.path.exists(A + f'textures/item/{n}.png')]
+for racine, _, fichiers in os.walk('src/main/java'):
+    for f in fichiers:
+        manque += [k for k in re.findall(r'"((?:msg|gui|goggles|tooltip)\.electricity\.[a-z_.0-9]*[a-z0-9])"', open(os.path.join(racine, f), encoding='utf-8').read()) if k not in T]
+assert not manque, manque
+print('ok')

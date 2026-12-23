@@ -30,6 +30,7 @@ for n, dos, tr in (('noir', 'tel_noir', 'graphite'), ('argent', 'tel_argent', 'i
     P = [plaque_z(4.8, 1.5, 11.2, 14.5, 7.64, 8.36, tr, 1.35, .16), plaque_z(4.92, 1.62, 11.08, 14.38, 7.58, 7.7, dos, 1.25, .05), plaque_z(4.95, 1.65, 11.05, 14.35, 8.3, 8.39, 'verre_noir', 1.2, .03), plaque_z(7.6, 10.6, 10.9, 14.1, 7.3, 7.66, dos, .95, .12)]
     P += [q for x, y in ((10, 13.2), (10, 11.55), (8.55, 12.4)) for q in (lathe((x, y, 7.34), FRONT, [(.68, 0), (.68, .24), (.6, .32), (.52, .32), (.5, .16)], tr, 24), lathe((x, y, 7.2), FRONT, [(.52, 0), (.3, .07), (0, .09)], 'lentille', 20))] + [lathe((8.3, 13.55, 7.3), FRONT, [(.22, 0), (.18, .05), (0, .06)], 'led_j', 12), lathe((8.3, 11.2, 7.3), FRONT, [(.14, 0), (.12, .03), (0, .03)], 'trou', 10)]
     P += [box(4.7, 10.2, 7.82, 4.85, 11.6, 8.18, tr, .05), box(4.7, 8.4, 7.82, 4.85, 9.8, 8.18, tr, .05), box(11.15, 9.3, 7.82, 11.3, 11.2, 8.18, tr, .05), box(7.3, 1.44, 7.86, 8.7, 1.6, 8.14, 'trou', .05)] + [cyl((8 + s * (1.15 + i * .28), 1.56, 8), .09, .08, 'trou', DOWN, 8, .02) for s in (-1, 1) for i in range(4)]
+    P += devant('logo_tel' + ('_fonce' if n == 'argent' else ''), 7.05, 6.1, 8.95, 8.0, 7.565)
     asset('item_iphone_' + n, P, 256, (), neutre((8, 8, 8), 16, yaw=25, pitch=12), neutre=True)
 
 # écouteurs : un étui ouvert n'est pas utile en main, juste la paire
@@ -41,6 +42,8 @@ asset('item_airpods', oreille(3.6, 1) + oreille(12.4, -1), 256, (), neutre((8, 7
 tl = [slab(5.4, 1, 10.6, 15, 0, 1, 'coque', 1.3, .3)]
 tl = [Part([(x, z, 8.5 - y) for x, y, z in p.v], p.f, p.mat, p.smooth) for p in tl]
 tl += [cyl((9.7, 14, 7.55), .42, .14, 'led_r', FRONT, 16, .04), lathe((8, 10.9, 7.52), FRONT, [(1.9, 0), (1.9, .1), (1.7, .18), (1.1, .14), (1.05, .05)], 'graphite', 30), lathe((8, 10.9, 7.52), FRONT, [(.95, 0), (.9, .12), (0, .16)], 'peint_g', 22)] + [box(x - .55, y - .3, 7.36, x + .55, y + .3, 7.6, 'peint_g', .14) for x in (6.6, 8, 9.4) for y in (8, 7)] + [box(6, 4.2, 7.36, 6.9, 6, 7.6, 'graphite', .2), box(9.1, 4.2, 7.36, 10, 6, 7.6, 'graphite', .2), box(7.4, 4.7, 7.36, 8.6, 5.5, 7.6, 'rouge_v', .15)] + devant('logo_enceinte', 6.7, 2, 9.3, 2.65, 7.47)
+for p in tl:
+    p.v = [(16 - x, y, 16 - z) for x, y, z in p.v]  # touches vers +z : c'est le côté que voit la main
 asset('item_remote', tl, 128, (), neutre((8, 8, 8), 17, yaw=20, pitch=10), neutre=True)
 cas = [tube(arc((8, 9.6, 8), 8.3, 0, 180, ((1, 0, 0), (0, .85, 0)), 22), .55, 'coque', 12), tube(arc((8, 9.5, 8), 7.7, 30, 150, ((1, 0, 0), (0, .85, 0)), 16), .75, 'simili', 14)]
 for s in (-1, 1):

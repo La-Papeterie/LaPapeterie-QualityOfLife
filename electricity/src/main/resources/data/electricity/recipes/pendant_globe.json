@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  " O ",
+  " C ",
+  "VVV"
+ ],
+ "key": {
+  "O": {
+   "item": "minecraft:gold_ingot"
+  },
+  "C": {
+   "item": "minecraft:copper_ingot"
+  },
+  "V": {
+   "item": "minecraft:glass"
+  }
+ },
+ "result": {
+  "item": "electricity:pendant_globe",
+  "count": 1
+ }
+}

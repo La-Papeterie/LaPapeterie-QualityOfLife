@@ -1,0 +1,29 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  " V ",
+  "GRB",
+  " C "
+ ],
+ "key": {
+  "V": {
+   "item": "minecraft:glass"
+  },
+  "R": {
+   "item": "minecraft:glowstone_dust"
+  },
+  "G": {
+   "item": "minecraft:green_dye"
+  },
+  "B": {
+   "item": "minecraft:blue_dye"
+  },
+  "C": {
+   "item": "minecraft:copper_ingot"
+  }
+ },
+ "result": {
+  "item": "electricity:led_bulb",
+  "count": 4
+ }
+}

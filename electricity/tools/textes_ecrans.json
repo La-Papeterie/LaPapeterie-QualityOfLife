@@ -1,0 +1,142 @@
+{
+ "gui.electricity.lamp": [
+  "Light",
+  "Luminaire"
+ ],
+ "gui.electricity.supply": [
+  "Grid supply",
+  "Alimentation du réseau"
+ ],
+ "gui.electricity.sources": [
+  "Solar %s   Dynamo %s",
+  "Solaire %s   Dynamo %s"
+ ],
+ "gui.electricity.sources_battery": [
+  "Solar %s   Dynamo %s   Battery %s %% (%s%s)",
+  "Solaire %s   Dynamo %s   Batterie %s %% (%s%s)"
+ ],
+ "gui.electricity.no_source": [
+  "No source on this grid",
+  "Aucune source sur ce réseau"
+ ],
+ "gui.electricity.tripped": [
+  "Tripped: overload. Remove a device, then switch on.",
+  "Déclenché : surcharge. Retire un appareil puis réenclenche."
+ ],
+ "gui.electricity.off": [
+  "Off",
+  "Coupé"
+ ],
+ "gui.electricity.load": [
+  "%s A used of %s A",
+  "%s A utilisés sur %s A"
+ ],
+ "gui.electricity.choose": [
+  "Now click the new circuit",
+  "Clique sur le nouveau circuit"
+ ],
+ "gui.electricity.empty": [
+  "No device on this circuit",
+  "Aucun appareil sur ce circuit"
+ ],
+ "gui.electricity.device": [
+  "%s m away, %s V",
+  "à %s m, %s V"
+ ],
+ "gui.electricity.dead": [
+  "off",
+  "coupé"
+ ],
+ "gui.electricity.no_bulb": [
+  "No bulb",
+  "Sans ampoule"
+ ],
+ "gui.electricity.screw": [
+  "Right-click with a bulb",
+  "Clic droit avec une ampoule"
+ ],
+ "gui.electricity.unscrew": [
+  "Remove bulb",
+  "Retirer l'ampoule"
+ ],
+ "gui.electricity.no_power": [
+  "No power: check cable and breaker",
+  "Pas de courant : vérifie câble et disjoncteur"
+ ],
+ "gui.electricity.lit": [
+  "On",
+  "Allumé"
+ ],
+ "gui.electricity.unlit": [
+  "Off",
+  "Éteint"
+ ],
+ "gui.electricity.hint_bulb": [
+  "Fit a LED or halogen bulb",
+  "Visse une ampoule LED ou halogène"
+ ],
+ "gui.electricity.hint_halogen": [
+  "Halogen, fixed white at %s K",
+  "Halogène, blanc fixe à %s K"
+ ],
+ "gui.electricity.hint_led": [
+  "Colour and dimming need a LED bulb",
+  "Couleur et intensité : il faut une ampoule LED"
+ ],
+ "gui.electricity.brightness": [
+  "Brightness",
+  "Intensité"
+ ],
+ "gui.electricity.white": [
+  "White",
+  "Blanc"
+ ],
+ "gui.electricity.color": [
+  "Colour",
+  "Couleur"
+ ],
+ "gui.electricity.white.0": [
+  "Candle",
+  "Bougie"
+ ],
+ "gui.electricity.white.1": [
+  "Warm",
+  "Chaud"
+ ],
+ "gui.electricity.white.2": [
+  "Neutral",
+  "Neutre"
+ ],
+ "gui.electricity.white.3": [
+  "Cool",
+  "Froid"
+ ],
+ "gui.electricity.wifi_on": [
+  "Connected to the box",
+  "Connectée à la box"
+ ],
+ "gui.electricity.wifi_off": [
+  "Not on Wi-Fi (phone app)",
+  "Hors Wi-Fi (appli du téléphone)"
+ ],
+ "gui.electricity.fade_in": [
+  "Fade in",
+  "Allumage"
+ ],
+ "gui.electricity.fade_out": [
+  "Fade out",
+  "Extinction"
+ ],
+ "gui.electricity.instant": [
+  "Instant",
+  "Immédiat"
+ ],
+ "gui.electricity.seconds": [
+  "%s s",
+  "%s s"
+ ],
+ "gui.electricity.cinema": [
+  "Cinema room: %s %%",
+  "Salle de cinéma : %s %%"
+ ]
+}

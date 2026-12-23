@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "C",
+  "F",
+  "V"
+ ],
+ "key": {
+  "C": {
+   "item": "minecraft:copper_ingot"
+  },
+  "F": {
+   "item": "minecraft:iron_ingot"
+  },
+  "V": {
+   "item": "minecraft:glass"
+  }
+ },
+ "result": {
+  "item": "electricity:ceiling_spot",
+  "count": 3
+ }
+}

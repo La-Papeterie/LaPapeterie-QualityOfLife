@@ -1,0 +1,26 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "FFF",
+  "CRC",
+  "FVF"
+ ],
+ "key": {
+  "F": {
+   "item": "minecraft:iron_ingot"
+  },
+  "C": {
+   "item": "minecraft:copper_ingot"
+  },
+  "R": {
+   "item": "minecraft:redstone"
+  },
+  "V": {
+   "item": "minecraft:glass"
+  }
+ },
+ "result": {
+  "item": "electricity:electric_furnace",
+  "count": 1
+ }
+}

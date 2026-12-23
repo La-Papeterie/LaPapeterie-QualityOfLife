@@ -1,0 +1,26 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "VHV",
+  "OCO",
+  "VOV"
+ ],
+ "key": {
+  "H": {
+   "item": "minecraft:chain"
+  },
+  "C": {
+   "item": "minecraft:copper_ingot"
+  },
+  "O": {
+   "item": "minecraft:gold_ingot"
+  },
+  "V": {
+   "item": "minecraft:glass"
+  }
+ },
+ "result": {
+  "item": "electricity:chandelier",
+  "count": 1
+ }
+}

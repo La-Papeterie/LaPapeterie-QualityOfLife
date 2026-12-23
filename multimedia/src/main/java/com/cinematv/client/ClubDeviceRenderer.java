@@ -52,6 +52,7 @@ public class ClubDeviceRenderer implements BlockEntityRenderer<ClubDeviceBlockEn
     @Override
     public void render(ClubDeviceBlockEntity be, float partialTick, PoseStack pose, MultiBufferSource buffers,
                        int light, int overlay) {
+        if (cache(be)) return;
         shelfItems(be, pose, buffers, light);
         Fx.beginClip(be.getLevel(), be.getBlockPos(), pose.last().pose());
         try {
@@ -59,6 +60,22 @@ public class ClubDeviceRenderer implements BlockEntityRenderer<ClubDeviceBlockEn
         } finally {
             Fx.endClip();
         }
+    }
+
+    /** Rien à dessiner : lumière pure dans la passe d'ombre, ou appareil sans faisceau hors du champ de la caméra. */
+    private static boolean cache(ClubDeviceBlockEntity be) {
+        boolean ombre = fr.lapapeterie.qualityoflife.client.Champ.ombre();
+        double large = switch (be.kind()) {
+            case NEON_SIGN, NEON_LOGO -> 1 + be.neonSize / 100.0 * (1 + be.neonText.length() * .3);
+            case NEON_TUBE -> 8; // sa lumière sur les murs
+            case BAR_COUNTER, BAR_SHELF, GLASS_SHELF, LED_FLOOR, SPEAKER, STAGE_MONITOR, MONITOR, CAMERA, ATMOS_SPEAKER, ATMOS_SUB, COMPUTER, CINEMA_COMPUTER -> 2;
+            default -> -1; // faisceaux, flammes : ils vont loin
+        };
+        if (ombre) return switch (be.kind()) {
+            case NEON_SIGN, NEON_LOGO, NEON_TUBE, BAR_COUNTER, LED_FLOOR, LASER, CEILING_LASER, STROBE, UV_CANNON, DERBY_LIGHT, FLAME_MACHINE -> true;
+            default -> false;
+        };
+        return large > 0 && !SoundZones.visible(be.getBlockPos()) && !fr.lapapeterie.qualityoflife.client.Champ.voit(new net.minecraft.world.phys.AABB(be.getBlockPos()).inflate(large));
     }
 
     /** Bouteilles et verres rangés sur les étagères du bar (5 en haut, 5 en bas). */
@@ -99,7 +116,7 @@ public class ClubDeviceRenderer implements BlockEntityRenderer<ClubDeviceBlockEn
         if (!on && !block.kind.isSpeaker() && block.kind != ClubDeviceBlock.Kind.DJ_BOOTH
                 && block.kind != ClubDeviceBlock.Kind.MOVING_HEAD && block.kind != ClubDeviceBlock.Kind.CAMERA) return;
         int colorId = st.getValue(ClubDeviceBlock.COLOR);
-        boolean hanging = st.getValue(ClubDeviceBlock.HANGING);
+        boolean hanging = ClubDeviceBlock.pendu(st);
 
         // Zone de diffusion d'une enceinte : pendant son réglage, ou quand on tient l'outil son
         if (block.kind.isSpeaker() && SoundZones.visible(be.getBlockPos())) {
@@ -566,8 +583,8 @@ public class ClubDeviceRenderer implements BlockEntityRenderer<ClubDeviceBlockEn
         } else {
             int n = cameraNumber(be.getBlockPos(), cam);
             big = "CAM " + (n > 0 ? n : "?");
-            String support = camState.getValue(ClubDeviceBlock.WALL) ? "MUR"
-                    : camState.getValue(ClubDeviceBlock.HANGING) ? "PLAFOND" : "SOL";
+            String support = ClubDeviceBlock.auMur(camState) ? "MUR"
+                    : ClubDeviceBlock.pendu(camState) ? "PLAFOND" : "SOL";
             String custom = mc.level.getBlockEntity(cam) instanceof com.cinematv.block.NamedDevice d ? d.getDeviceName() : "";
             line2 = custom.isEmpty() ? support + "  " + cam.getX() + " " + cam.getY() + " " + cam.getZ() : custom.toUpperCase();
             rec = true;
@@ -660,14 +677,14 @@ public class ClubDeviceRenderer implements BlockEntityRenderer<ClubDeviceBlockEn
     // ---------------------------------------------------------------- Bar : comptoir, étagère, néon
 
     /** Lettres du néon "BAR" : segments dans une grille de 2 x 4 unités par lettre. */
-    private static final float[][] NEON_SEGMENTS = {
+    private static final float[] NEON_SEGMENTS = {
             // B
-            {0, 0, 0, 4}, {0, 4, 1.5f, 4}, {1.5f, 4, 2, 3.5f}, {2, 3.5f, 2, 2.5f}, {2, 2.5f, 1.5f, 2}, {0, 2, 1.5f, 2},
-            {1.5f, 2, 2, 1.5f}, {2, 1.5f, 2, 0.5f}, {2, 0.5f, 1.5f, 0}, {1.5f, 0, 0, 0},
+            0, 0, 0, 4, 0, 4, 1.5f, 4, 1.5f, 4, 2, 3.5f, 2, 3.5f, 2, 2.5f, 2, 2.5f, 1.5f, 2, 0, 2, 1.5f, 2,
+            1.5f, 2, 2, 1.5f, 2, 1.5f, 2, 0.5f, 2, 0.5f, 1.5f, 0, 1.5f, 0, 0, 0,
             // A
-            {3, 0, 3, 3}, {3, 3, 4, 4}, {4, 4, 5, 3}, {5, 3, 5, 0}, {3, 2, 5, 2},
+            3, 0, 3, 3, 3, 3, 4, 4, 4, 4, 5, 3, 5, 3, 5, 0, 3, 2, 5, 2,
             // R
-            {6, 0, 6, 4}, {6, 4, 7.5f, 4}, {7.5f, 4, 8, 3.5f}, {8, 3.5f, 8, 2.5f}, {8, 2.5f, 7.5f, 2}, {7.5f, 2, 6, 2}, {7, 2, 8, 0},
+            6, 0, 6, 4, 6, 4, 7.5f, 4, 7.5f, 4, 8, 3.5f, 8, 3.5f, 8, 2.5f, 8, 2.5f, 7.5f, 2, 7.5f, 2, 6, 2, 7, 2, 8, 0,
     };
 
     private void barLights(ClubDeviceBlockEntity be, ClubDeviceBlock.Kind kind, BrowserManager.Entry e,
@@ -699,7 +716,7 @@ public class ClubDeviceRenderer implements BlockEntityRenderer<ClubDeviceBlockEn
             case BAR_COUNTER -> {
                 // Façades exposées selon l'angle (repère du modèle orienté nord, en px) : x0, z0, x1, z1, normale x, normale z
                 var st = be.getBlockState();
-                var shape = st.getBlock() instanceof com.cinematv.block.BarCounterBlock && !st.getValue(ClubDeviceBlock.HANGING)
+                var shape = st.getBlock() instanceof com.cinematv.block.BarCounterBlock && !ClubDeviceBlock.pendu(st)
                         ? st.getValue(com.cinematv.block.BarCounterBlock.SHAPE) : net.minecraft.world.level.block.state.properties.StairsShape.STRAIGHT;
                 float[][] fronts = switch (shape) {
                     case INNER_LEFT, INNER_RIGHT -> new float[][]{{0, 2, 14, 2, 0, -1}, {14, 2, 14, 16, 1, 0}};  // angle saillant
@@ -734,24 +751,25 @@ public class ClubDeviceRenderer implements BlockEntityRenderer<ClubDeviceBlockEn
             }
             case NEON_TUBE -> {
                 // Tube lumineux le long du bloc : cœur vif + halo (la vraie lumière vient du bloc)
-                boolean hanging = be.getBlockState().getValue(ClubDeviceBlock.HANGING);
+                boolean hanging = ClubDeviceBlock.pendu(be.getBlockState());
                 float y = hanging ? 14.5f * px : 1.5f * px, c = Math.min(1f, level * 1.4f);
                 Fx.quad(vc, m, -0.5f, y - 0.03f, 0, 0.5f, y - 0.03f, 0, 0.5f, y + 0.03f, 0, -0.5f, y + 0.03f, 0, r, g, b, c, c);
                 Fx.quad(vc, m, -0.5f, y, -0.03f, 0.5f, y, -0.03f, 0.5f, y, 0.03f, -0.5f, y, 0.03f, r, g, b, c, c);
-                Fx.quad(vc, m, -0.5f, y - 0.14f, 0, 0.5f, y - 0.14f, 0, 0.5f, y + 0.14f, 0, -0.5f, y + 0.14f, 0, r, g, b, 0.22f * level, 0.22f * level);
-                Fx.quad(vc, m, -0.5f, y, -0.14f, 0.5f, y, -0.14f, 0.5f, y, 0.14f, -0.5f, y, 0.14f, r, g, b, 0.22f * level, 0.22f * level);
+                for (int k = -1; k <= 1; k += 2) { // lueur qui s'éteint en douceur vers le bord
+                    Fx.quad(vc, m, -0.5f, y, 0, 0.5f, y, 0, 0.5f, y + k * 0.14f, 0, -0.5f, y + k * 0.14f, 0, r, g, b, 0.22f * level, 0);
+                    Fx.quad(vc, m, -0.5f, y, 0, 0.5f, y, 0, 0.5f, y, k * 0.14f, -0.5f, y, k * 0.14f, r, g, b, 0.22f * level, 0);
+                }
             }
             default -> { // NEON_SIGN
                 if (be.neonCustom()) {
                     ClubFxRenderer.neonSign(be, colorId, level, now, pose, buffers);
                     break;
                 }
-                float u = 0.09f, x0 = -0.36f, y0 = 0.34f, z = 0.5f - 14.5f * px + 0.008f;
-                for (float[] sg : NEON_SEGMENTS) {
-                    float ax = x0 + sg[0] * u, ay = y0 + sg[1] * u, bx = x0 + sg[2] * u, by = y0 + sg[3] * u;
-                    segment(vc, m, ax, ay, bx, by, z + 0.004f, 0.018f, r, g, b, Math.min(1f, level * 1.3f)); // tube
-                    segment(vc, m, ax, ay, bx, by, z, 0.05f, r, g, b, 0.22f * level);                       // halo
-                }
+                pose.pushPose();
+                pose.translate(-0.36f, 0.34f, 0.5f - 14.5f * px + 0.008f);
+                pose.scale(0.09f, 0.09f, 1);
+                NeonTube.dessine(NEON_SEGMENTS, 0.17f, 0.09f, rgb, level, pose, buffers);
+                pose.popPose();
             }
         }
         pose.popPose();
@@ -826,19 +844,6 @@ public class ClubDeviceRenderer implements BlockEntityRenderer<ClubDeviceBlockEn
                 }
             }
         }
-    }
-
-    /** Trait épais (dans le plan z) entre deux points. */
-    private static void segment(VertexConsumer vc, Matrix4f m, float ax, float ay, float bx, float by, float z,
-                                float half, float r, float g, float b, float a) {
-        float dx = bx - ax, dy = by - ay;
-        float len = (float) Math.sqrt(dx * dx + dy * dy);
-        if (len < 1e-5f) return;
-        float nx = -dy / len * half, ny = dx / len * half;
-        // prolonge un peu les extrémités pour que les angles se rejoignent
-        float ex = dx / len * half, ey = dy / len * half;
-        ax -= ex; ay -= ey; bx += ex; by += ey;
-        Fx.quad(vc, m, ax + nx, ay + ny, z, ax - nx, ay - ny, z, bx - nx, by - ny, z, bx + nx, by + ny, z, r, g, b, a, a);
     }
 
     @Override

@@ -96,7 +96,8 @@ public class ScreenBlock extends BaseEntityBlock {
                 stack.getOrCreateTag().putLong(com.cinematv.item.RemoteItem.TAG, pos.asLong());
                 player.displayClientMessage(net.minecraft.network.chat.Component.literal("📺 Télécommande liée à cet écran"), true);
             } else {
-                player.displayClientMessage(net.minecraft.network.chat.Component.literal("Clic droit sur l'écran avec une télécommande pour la lier"), true);
+                player.displayClientMessage(net.minecraft.network.chat.Component.literal(level.getBlockEntity(pos) instanceof ScreenBlockEntity s && s.sansCourant()
+                        ? fr.lapapeterie.qualityoflife.courant.Appareil.SANS_COURANT : "Clic droit sur l'écran avec une télécommande pour la lier"), true);
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);

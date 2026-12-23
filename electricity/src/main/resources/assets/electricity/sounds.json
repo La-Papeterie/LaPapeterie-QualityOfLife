@@ -1,0 +1,15 @@
+{
+ "click": {
+  "subtitle": "subtitles.electricity.click",
+  "sounds": [
+   "electricity:click1",
+   "electricity:click2"
+  ]
+ },
+ "breaker": {
+  "subtitle": "subtitles.electricity.breaker",
+  "sounds": [
+   "electricity:breaker1"
+  ]
+ }
+}

@@ -1,17 +1,17 @@
 package fr.lapapeterie.mobilier;
 
+import fr.lapapeterie.qualityoflife.courant.Appareil;
+import fr.lapapeterie.qualityoflife.courant.Branchement;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleVariantStorage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -31,7 +31,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 
 /** Contenu, couleur, portes ouvertes, courant et eau d'un meuble. */
-public class MeubleEntity extends BaseContainerBlockEntity {
+public class MeubleEntity extends BaseContainerBlockEntity implements Appareil {
+    private final Branchement branchement = new Branchement();
     private final NonNullList<ItemStack> items = NonNullList.withSize(def().cases, ItemStack.EMPTY);
     private final int[] cuisson = new int[def().cases];
     private int couleur = def().teinte, ouvert, regards;
@@ -56,13 +57,33 @@ public class MeubleEntity extends BaseContainerBlockEntity {
     private final float[] depart = new float[pose.length], temps = new float[pose.length];
     private int sens;
     private long vu;
+    /** Client : une porte est ouverte ou bouge, elle est dessinée à part. Sinon elle fait partie du maillage du tronçon et ne coûte rien. */
+    private boolean bouge;
+    private long repos;
+
+    /** Vrai s'il faut dessiner les portes à cette image. */
+    public boolean bouge() {
+        boolean b = ouvert != 0;
+        for (int i = 0; i < pose.length && !b; i++) b = pose[i] != 0;
+        if (b != bouge) {
+            bouge = b;
+            repos = System.nanoTime() + 500_000_000L; // le temps que le tronçon soit refait
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 8);
+        }
+        return b || System.nanoTime() < repos;
+    }
+
+    /** Lu à la construction du tronçon : non nul, les portes n'y sont pas. */
+    public Object getRenderData() {
+        return bouge ? Boolean.TRUE : null;
+    }
 
     protected MeubleEntity(BlockPos p, BlockState s) {
         super(Mobilier.MEUBLE_ENTITE, p, s);
     }
 
     public static MeubleEntity cree(BlockPos p, BlockState s) {
-        return Mobilier.CABLES && s.getBlock() instanceof MeubleBlock b && b.def.courant ? fr.lapapeterie.mobilier.compat.Cable.cree(p, s) : new MeubleEntity(p, s);
+        return new MeubleEntity(p, s);
     }
 
     public Def def() {
@@ -70,10 +91,30 @@ public class MeubleEntity extends BaseContainerBlockEntity {
     }
 
     public boolean alimente() {
-        return true;
+        return branchement.sous_tension();
     }
 
-    protected void retire() {}
+    @Override public Branchement branchement() { return branchement; }
+    @Override public boolean electrique() { return def().courant; }
+
+    /** Un appareil arrêté reste en veille. */
+    @Override
+    public double watts() {
+        boolean on = getBlockState().getValue(MeubleBlock.LIT);
+        return switch (def().id) {
+            case "fridge" -> 120;
+            case "oven", "stove_hob" -> on ? 2200 : 2;
+            case "washing_machine", "lave_vaisselle" -> on ? 1900 : 1;
+            case "micro_ondes" -> on ? 900 : 2;
+            case "compresseur" -> 60;
+            case "range_hood" -> on ? 70 : 0;
+            case "seche_serviettes" -> 300;
+            case "mur_tv" -> on ? 20 : 0;
+            default -> 3;
+        };
+    }
+
+    @Override public void courantChange() { montre(); }
 
     // ------------------------------------------------------------------ état montré à tous
 
@@ -95,15 +136,17 @@ public class MeubleEntity extends BaseContainerBlockEntity {
         return ouvert;
     }
 
-    /** Ouvre ou ferme des pièces (un bit par pièce), avec le son de Refurbished s'il est là. */
+    /** Ouvre ou ferme des pièces (un bit par pièce). */
     public void ouvrir(int masque) {
         if (masque == ouvert) return;
         boolean ouvre = (masque & ~ouvert) != 0;
         ouvert = masque;
         montre();
-        String s = def().son;
-        SoundEvent e = s == null ? null : BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("refurbished_furniture", "block." + s + (ouvre ? ".open" : ".close")));
-        level.playSound(null, worldPosition, e != null ? e : ouvre ? SoundEvents.BARREL_OPEN : SoundEvents.BARREL_CLOSE, SoundSource.BLOCKS, .8f, .92f + .1f * level.random.nextFloat());
+        String s = def().son == null ? "" : def().son;
+        boolean froid = s.contains("fridge") || s.contains("freezer"), metal = s.contains("oven") || s.contains("microwave"), glisse = s.contains("drawer");
+        SoundEvent e = froid ? ouvre ? SoundEvents.BAMBOO_WOOD_DOOR_OPEN : SoundEvents.BAMBOO_WOOD_DOOR_CLOSE : metal ? ouvre ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE
+                : glisse ? ouvre ? SoundEvents.BARREL_OPEN : SoundEvents.BARREL_CLOSE : ouvre ? SoundEvents.CHERRY_WOOD_DOOR_OPEN : SoundEvents.CHERRY_WOOD_DOOR_CLOSE;
+        level.playSound(null, worldPosition, e, SoundSource.BLOCKS, metal ? .35f : .55f, (froid ? .7f : metal ? 1.4f : 1) * (.92f + .1f * level.random.nextFloat()));
     }
 
     /** Client : on n'attend pas la réponse du serveur pour voir la porte bouger. */
@@ -176,13 +219,14 @@ public class MeubleEntity extends BaseContainerBlockEntity {
         if (!s.getValue(MeubleBlock.LIT)) return;
         Def d = def();
         long t = l.getGameTime();
-        if (d.courant && !d.libre && !alimente() && t - depuis > 5 || d.laver && t - depuis > 600) {
+        if (d.courant && !alimente() && t - depuis > 5 || d.laver && t - depuis > 600) {
             l.setBlock(p, s.setValue(MeubleBlock.LIT, false), 3);
             if (d.laver) l.playSound(null, p, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.BLOCKS, .6f, 1.4f);
             return;
         }
         if (d.laver && t % 30 == 0) l.playSound(null, p, SoundEvents.PLAYER_SWIM, SoundSource.BLOCKS, .25f, .5f);
         if (d.douche && t % 20 == 0) {
+            if (((MeubleBlock) s.getBlock()).manque(l, p, s) != null) return;
             if (!tire(100)) l.setBlock(p, s.setValue(MeubleBlock.LIT, false), 3);
             l.playSound(null, p, SoundEvents.WEATHER_RAIN, SoundSource.BLOCKS, .2f, 1.3f);
             for (var pl : l.getEntitiesOfClass(net.minecraft.server.level.ServerPlayer.class, new net.minecraft.world.phys.AABB(p).expandTowards(0, 1, 0))) {
@@ -291,6 +335,7 @@ public class MeubleEntity extends BaseContainerBlockEntity {
         t.putLong("Eau", eau.amount);
         t.putBoolean("Raccorde", raccorde);
         t.putLong("Depuis", depuis);
+        branchement.save(t);
         if (!note.isEmpty()) t.putString("Note", note);
     }
 
@@ -306,6 +351,7 @@ public class MeubleEntity extends BaseContainerBlockEntity {
         if (eau.amount > 0) eau.variant = FluidVariant.of(Fluids.WATER);
         raccorde = t.getBoolean("Raccorde");
         depuis = t.getLong("Depuis");
+        branchement.load(t);
         note = t.getString("Note");
         if (t.contains("Ouvert")) ouvert = t.getInt("Ouvert"); // seulement dans les paquets : au chargement, tout est fermé
         if (level != null && level.isClientSide && avant != couleur) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 8);

@@ -1,0 +1,26 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "FCF",
+  "CAC",
+  "FIF"
+ ],
+ "key": {
+  "F": {
+   "item": "minecraft:iron_ingot"
+  },
+  "C": {
+   "item": "minecraft:copper_ingot"
+  },
+  "A": {
+   "item": "create:shaft"
+  },
+  "I": {
+   "item": "minecraft:iron_block"
+  }
+ },
+ "result": {
+  "item": "electricity:dynamo",
+  "count": 1
+ }
+}

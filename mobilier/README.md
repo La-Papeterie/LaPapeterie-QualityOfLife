@@ -8,7 +8,7 @@
 - **Catalogue** : des pages qui se tournent et 16 pièces décorées. Ouvert depuis l'établi d'aménagement, il fabrique les meubles.
 - **Peinture** : mélange à l'établi de peinture, pot, bac, rouleau. Accroupi, le rouleau enlève la peinture. Un bloc posé devant le mur ne gêne pas.
 - **Lits et canapés** : nuit, sieste, et position allongée avec la touche « S'asseoir / s'allonger ».
-- **Liens** : courant (MrCrayfish's Furniture Refurbished, Electricity), eau par tuyaux, Farmer's Delight, Croptopia, Immersive Vehicles.
+- **Liens** : courant (module Electricity), eau (Flowcraft), Farmer's Delight, Croptopia, Immersive Vehicles.
 
 ## Pour les développeurs
 

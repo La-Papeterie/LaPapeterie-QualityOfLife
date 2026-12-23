@@ -30,7 +30,7 @@ public class StageLightRenderer implements BlockEntityRenderer<StageLightBlockEn
     public void render(StageLightBlockEntity be, float partialTick, PoseStack pose, MultiBufferSource buffers,
                        int light, int overlay) {
         BlockState state = be.getBlockState();
-        if (!state.getValue(StageLightBlock.POWERED)) return;
+        if (!state.getValue(StageLightBlock.POWERED) || fr.lapapeterie.qualityoflife.client.Champ.ombre()) return;
         long now = System.currentTimeMillis();
         float target = audioLevel(be, state, now);
         boolean fixed = state.getValue(StageLightBlock.MODE) == StageLightBlock.Mode.STATIC;

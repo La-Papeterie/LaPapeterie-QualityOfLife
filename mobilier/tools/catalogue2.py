@@ -47,7 +47,7 @@ def n(id, nom, cat, cout, **k):
 
 U = 'Luminaires'
 for i, nom, c, lum in (('lampadaire_arc', 'Lampadaire arc', 'f3p1g2', 14), ('lampadaire_trepied', 'Lampadaire trépied', 's3l1g2', 14), ('lampadaire_droit', 'Lampadaire droit', 'f2l1g2', 14), ('lampadaire_papier', 'Lampadaire en papier', 'x5g2', 13), ('lampe_table', 'Lampe de table', 't1l1g1', 12), ('lampe_champignon', 'Lampe champignon', 'v1g2', 12), ('lampe_boule', 'Lampe boule', 'v1o3g1', 12), ('lampe_architecte', "Lampe d'architecte", 'f2g1', 13), ('suspension_osier', 'Suspension en osier', 's5g1', 14), ('suspension_globe', 'Suspension globe', 'v2o2g1', 14), ('suspension_atelier', 'Suspension atelier', 'f3g1', 14), ('suspension_triple', 'Suspension triple', 'f2v2g3', 15), ('suspension_papier', 'Boule en papier', 'x4g1', 14), ('lustre', 'Lustre à six branches', 'o9g4', 15), ('plafonnier', 'Plafonnier', 'v1o2g1', 14), ('applique', 'Applique murale', 'o3l1g1', 12), ('guirlande', 'Guirlande guinguette', 's1v1g2', 10), ('lanterne', 'Lanterne', 'f3v1', 11), ('borne_jardin', 'Borne de jardin', 'f2g1', 11), ('neon', "Tube d'atelier", 'f1v1g1', 15)):
-    n(i, nom, U, c, lumiere=lum, courant=i not in ('lanterne', 'guirlande', 'borne_jardin'), bouton='tout', libre=True, seul=i in ('guirlande',))
+    n(i, nom, U, c, lumiere=lum, courant=i not in ('lanterne', 'guirlande', 'borne_jardin'), bouton='tout', seul=i in ('guirlande',))
 O = 'Salon'
 sofa = lambda **k: dict(assise=8.6, canape=True, couche=8.8, **k)
 n('canape_angle', "Canapé, angle", O, 'b2l4', teinte=0x8A8F98, seul=True, boites=[[0, 0, 0, 16, 8.6, 16], [0, 8.6, 10.5, 16, 16, 16], [0, 8.6, 0, 5, 16, 16]], **sofa())
@@ -185,7 +185,7 @@ for i, q in dict(cadre_soleil=[(2, 1, 14, 15)], cadre_formes=[(1, 3, 15, 13)], c
     d['cases'], d['pieces'] = 9, [dict(g=g, m='y', a=-105, p=[x1, 0, 15.9], c=[x0, y0, 14.6, x1, y1, 15.9]) for g, (x0, y0, x1, y1) in zip(('porte', 'porte2', 'tiroir'), q)]
     d['etageres'], d['son'] = [et(y0 + .8, 14.4, 15.9, x0 + .8, x1 - .8, y1 - y0 - 1.6) for x0, y0, x1, y1 in q], 'storage_cabinet'
 cherche('micro_ondes')['cases'] = 9
-cherche('mur_tv').update(lumiere=9, bouton='tout', courant=True, libre=True)
+cherche('mur_tv').update(lumiere=9, bouton='tout', courant=True)
 for i in ('lampe_table', 'lampe_champignon', 'lampe_boule', 'lampe_architecte', 'bougies', 'lanterne', 'vase_fleurs', 'vase_pampa', 'cactus', 'plante', 'globe', 'savon', 'organiseur', 'imprimante', 'vaisselle', 'corbeille_fruits', 'bloc_couteaux', 'grille_pain', 'bouilloire', 'cafetiere',
           'vide_poche', 'ours', 'cubes_jeu', 'fusee', 'bac_peinture', 'caisse_outils', 'bidon_huile', 'corbeille', 'arrosoir'): cherche(i)['petit'] = True
 # Gestes : ce que fait un clic
@@ -194,11 +194,25 @@ for i, a in dict(plante='plante', cactus='plante', grande_plante='plante', plant
         extincteur='eteint', arrosoir='arrose', ours='calin', cubes_jeu='jeu', fusee='fusee', tapis_route='jeu', seche_serviettes='seche', bidon_huile='', cone='cone', rideau='rideau', parasol='', tapis='tapis', tapis_rond='tapis', tapis_raye='tapis', tapis_bain='tapis', tipi='tipi').items():
     if a: cherche(i)['geste'] = a
 cherche('bidon_huile').update(repare=True, bouton='tout')
-cherche('seche_serviettes').update(courant=True, libre=True)
+cherche('seche_serviettes').update(courant=True)
 cherche('rideau').update(bouton='')
 cherche('caisse_outils').update(repare=True, bouton='haut')
 # Un parasol se plie, un rideau s'ouvre : la forme change avec l'état allumé
 cherche('parasol')['geste'] = 'parasol'
+# Cuves creuses : on vise le robinet ou la bonde, et l'eau tient dedans
+cherche('kitchen_sink')['boites'] = [[0, 0, 1, 16, 10.9, 16], [0, 10.9, 1, 2.6, 16, 16], [13.4, 10.9, 1, 16, 16, 16], [2.6, 10.9, 1, 13.4, 16, 2.8], [2.6, 10.9, 12, 13.4, 16, 16]]
+cherche('lavabo')['boites'] = [[0, 2, 2.6, 16, 11.6, 16], [0, 11.6, 2.6, 2, 14.4, 16], [14, 11.6, 2.6, 16, 14.4, 16], [2, 11.6, 2.6, 14, 14.4, 4], [2, 11.6, 13, 14, 14.4, 16]]
+cherche('baignoire').update(boites=[[0, 0, -16, 16, 2.4, 16], [0, 2.4, -16, 2, 11, 16], [14, 2.4, -16, 16, 11, 16], [2, 2.4, -16, 14, 11, -14], [2, 2.4, 14, 14, 11, 16]], couche=2.6)
+cherche('double_vasque')['boites'] = [[-16, 2, 2.6, 32, 11, 16]] + [b for x in (-4, 20) for b in ([x - 4.4, 11, 4.2, x + 4.4, 11.5, 13], [x - 5.2, 11, 5, x - 4.2, 14, 12.2], [x + 4.2, 11, 5, x + 5.2, 14, 12.2], [x - 4.2, 11, 3.4, x + 4.2, 14, 4.4], [x - 4.2, 11, 12.8, x + 4.2, 14, 13.8])]
+cherche('lave_vaisselle').update(laver=True, bouton='haut')
+for i in ('cafetiere', 'grille_pain', 'bouilloire', 'imprimante'): cherche(i)['courant'] = True
+# Luminaires : des supports. L'ampoule, le câble et l'interrupteur viennent d'Electricity. (style voisin, pose, ampoules, foyer)
+for i, (st, po, na, fo) in dict(lampadaire_arc=('FLOOR_LAMP', 'sol', 1, (4, 22, 5)), lampadaire_trepied=('FLOOR_LAMP', 'sol', 1, (8, 23, 8)), lampadaire_droit=('FLOOR_LAMP', 'sol', 1, (8, 24, 8)), lampadaire_papier=('FLOOR_LAMP', 'sol', 1, (8, 13, 8)),
+        lampe_table=('DESK_LAMP', 'sol', 1, (8, 10, 8)), lampe_champignon=('DESK_LAMP', 'sol', 1, (8, 7, 8)), lampe_boule=('DESK_LAMP', 'sol', 1, (8, 4.6, 8)), lampe_architecte=('DESK_LAMP', 'sol', 1, (5.7, 10.4, 6.5)),
+        suspension_osier=('PENDANT_DOME', 'plafond', 1, (8, 5.5, 8)), suspension_globe=('PENDANT_GLOBE', 'plafond', 1, (8, 6.5, 8)), suspension_atelier=('PENDANT_DOME', 'plafond', 1, (8, 5, 8)), suspension_triple=('TRACK_SPOTS', 'plafond', 3, (8, 3, 8)),
+        suspension_papier=('PENDANT_GLOBE', 'plafond', 1, (8, 7.8, 8)), lustre=('CHANDELIER', 'plafond', 6, (8, 9, 8)), plafonnier=('CEILING_LIGHT', 'plafond', 1, (8, 12.8, 8)), applique=('WALL_GLOBE', 'mur', 1, (8, 10.8, 12.6)),
+        guirlande=('LED_CORNICE', 'tout', 1, (8, 9, 8)), borne_jardin=('WALL_LANTERN', 'sol', 1, (8, 11.3, 8)), neon=('LED_BAR', 'mur', 2, (8, 8, 13.6))).items():
+    cherche(i).update(lampe=st, pose=po, ampoules=na, foyer=list(fo), courant=True)
 RESTE = [d['id'] for d in L if not any(d.get(k) for k in ('cases', 'assise', 'couche', 'eau', 'bouton', 'atelier', 'bac', 'geste', 'cafe', 'toilettes', 'chaleur', 'lumiere'))]
 print('sans fonction :', RESTE)
 print('coffre simple :', [d['id'] for d in L if d.get('cases') and not d.get('pieces') and not d.get('etal')], '· pas des rangées :', [d['id'] for d in L if d.get('cases', 0) % 9])

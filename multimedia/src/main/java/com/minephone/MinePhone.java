@@ -21,7 +21,6 @@ public class MinePhone implements net.fabricmc.api.ModInitializer {
     public static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
 
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(net.minecraft.core.registries.BuiltInRegistries.ITEM, MODID);
-    public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
 
     /** Coloris de l'iPhone : identifiant, nom affiché, couleur (pour l'OS). */
     public static final String[][] COLORS = {
@@ -122,23 +121,22 @@ public class MinePhone implements net.fabricmc.api.ModInitializer {
     public static final RegistryObject<Item> AIRPODS = ITEMS.register("airpods", () -> new Item(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> SIM = ITEMS.register("sim_card", () -> new SimCardItem(new Item.Properties().stacksTo(1)));
 
-    public static final RegistryObject<CreativeModeTab> TAB = TABS.register("main", () -> net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup.builder()
-            .title(Component.literal("MinePhone"))
-            .icon(() -> new ItemStack(PHONES.get(0).get()))
-            .displayItems((p, out) -> {
-                for (var ph : PHONES) out.accept(ph.get());
-                out.accept(SIM.get());
-                for (var b : PC.values()) out.accept(b.get());
-                out.accept(BOX_ITEM.get());
-                out.accept(PRINTER_ITEM.get());
-                out.accept(FRAME_ITEM.get());
-                out.accept(ALBUM.get());
-                out.accept(ZONE_TOOL.get());
-                out.accept(ROAD_TOOL.get());
-                out.accept(ADDRESS_TOOL.get());
-                out.accept(SPEAKER_ITEM.get());
-                out.accept(AIRPODS.get());
-            }).build());
+    static {
+        fr.lapapeterie.qualityoflife.Onglet.ajoute(out -> {
+            for (var ph : PHONES) out.accept(ph.get());
+            out.accept(SIM.get());
+            for (var b : PC.values()) out.accept(b.get());
+            out.accept(BOX_ITEM.get());
+            out.accept(PRINTER_ITEM.get());
+            out.accept(FRAME_ITEM.get());
+            out.accept(ALBUM.get());
+            out.accept(ZONE_TOOL.get());
+            out.accept(ROAD_TOOL.get());
+            out.accept(ADDRESS_TOOL.get());
+            out.accept(SPEAKER_ITEM.get());
+            out.accept(AIRPODS.get());
+        });
+    }
 
     @Override
     public void onInitialize() {
@@ -146,7 +144,6 @@ public class MinePhone implements net.fabricmc.api.ModInitializer {
         BLOCKS.register();
         BLOCK_ENTITIES.register();
         ITEMS.register();
-        TABS.register();
         Net.register();
         com.minephone.skills.ServerSkills.register();
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> {

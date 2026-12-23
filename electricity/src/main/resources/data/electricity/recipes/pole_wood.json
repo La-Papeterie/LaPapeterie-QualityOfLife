@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "BCB",
+  " B ",
+  " B "
+ ],
+ "key": {
+  "C": {
+   "item": "electricity:cable_25"
+  },
+  "B": {
+   "tag": "minecraft:logs"
+  }
+ },
+ "result": {
+  "item": "electricity:pole_wood",
+  "count": 4
+ }
+}

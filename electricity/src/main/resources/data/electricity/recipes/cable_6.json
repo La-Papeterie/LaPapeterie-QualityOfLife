@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "ingredients": [
+  {
+   "item": "electricity:cable_2_5"
+  },
+  {
+   "item": "electricity:cable_2_5"
+  },
+  {
+   "item": "minecraft:dried_kelp"
+  }
+ ],
+ "result": {
+  "item": "electricity:cable_6",
+  "count": 1
+ }
+}

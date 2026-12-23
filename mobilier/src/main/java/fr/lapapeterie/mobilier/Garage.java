@@ -34,7 +34,7 @@ final class Garage {
     }
 
     private static String gonfle(MeubleEntity e, EntityVehicleF_Physics v) {
-        if (!e.alimente()) return "Pas de courant : relie le compresseur à une prise ou à un câble";
+        if (!e.alimente()) return fr.lapapeterie.qualityoflife.courant.Appareil.SANS_COURANT;
         int n = 0;
         for (APart a : v.allParts)
             if (a instanceof PartGroundDevice g && g.flatVar.isActive) {

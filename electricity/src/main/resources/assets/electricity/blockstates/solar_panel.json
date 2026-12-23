@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "electricity:mesh/solar_panel"
+  },
+  "facing=east": {
+   "model": "electricity:mesh/solar_panel",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "electricity:mesh/solar_panel",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "electricity:mesh/solar_panel",
+   "y": 270
+  }
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "PCP",
+  "CBC",
+  "PCP"
+ ],
+ "key": {
+  "P": {
+   "tag": "minecraft:planks"
+  },
+  "C": {
+   "item": "minecraft:copper_ingot"
+  },
+  "B": {
+   "item": "minecraft:iron_ingot"
+  }
+ },
+ "result": {
+  "item": "electricity:overhead_line",
+  "count": 4
+ }
+}

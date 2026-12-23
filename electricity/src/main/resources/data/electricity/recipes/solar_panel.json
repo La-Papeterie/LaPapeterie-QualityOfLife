@@ -1,0 +1,26 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "VVV",
+  "LRL",
+  "FFF"
+ ],
+ "key": {
+  "V": {
+   "item": "minecraft:glass"
+  },
+  "L": {
+   "item": "minecraft:lapis_lazuli"
+  },
+  "R": {
+   "item": "minecraft:redstone"
+  },
+  "F": {
+   "item": "minecraft:iron_ingot"
+  }
+ },
+ "result": {
+  "item": "electricity:solar_panel",
+  "count": 2
+ }
+}

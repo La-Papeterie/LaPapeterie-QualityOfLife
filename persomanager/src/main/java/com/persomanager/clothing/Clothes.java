@@ -30,7 +30,6 @@ public final class Clothes {
     private Clothes() {}
 
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(net.minecraft.core.registries.BuiltInRegistries.ITEM, PersoManager.MODID);
-    public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(net.minecraft.core.registries.Registries.CREATIVE_MODE_TAB, PersoManager.MODID);
 
     public static final Map<String, RegistryObject<Item>> BY_ID = new LinkedHashMap<>();
     public static final Map<String, ClothingSlot> SLOT_OF = new LinkedHashMap<>();
@@ -144,17 +143,11 @@ public final class Clothes {
         if (c != null && c.getContainerSize() > 0) c.setItem(0, stack);
     }
 
-    public static final RegistryObject<CreativeModeTab> TAB = TABS.register("vetements", () -> net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup.builder()
-            .title(Component.literal("Vêtements"))
-            .icon(() -> BY_ID.isEmpty() ? ItemStack.EMPTY : new ItemStack(BY_ID.values().iterator().next().get()))
-            .displayItems((params, out) -> {
-                com.persomanager.wardrobe.Furniture.ALL.forEach(o -> out.accept(o.get()));
-                BY_ID.values().forEach(o -> out.accept(o.get()));
-            })
-            .build());
-
     public static void register() {
         ITEMS.register();
-        TABS.register();
+        fr.lapapeterie.qualityoflife.Onglet.ajoute(out -> {
+            com.persomanager.wardrobe.Furniture.ALL.forEach(o -> out.accept(o.get()));
+            BY_ID.values().forEach(o -> out.accept(o.get()));
+        });
     }
 }

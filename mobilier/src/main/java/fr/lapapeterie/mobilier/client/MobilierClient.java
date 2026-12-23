@@ -22,6 +22,7 @@ public final class MobilierClient implements ClientModInitializer {
         for (String b : new String[]{"multimedia:popcorn_machine", "multimedia:snack_machine", "lapapeterie_economie:frigo"})
             BlockRenderLayerMap.INSTANCE.putBlock(net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(new net.minecraft.resources.ResourceLocation(b)), RenderType.translucent());
         BlockEntityRenderers.register(Mobilier.MEUBLE_ENTITE, c -> new MeubleRenderer());
+        BlockEntityRenderers.register(Mobilier.LAMPE_ENTITE, c -> new MeubleRenderer.Lampe());
         for (MeubleBlock b : Mobilier.BLOCS.values()) {
             BlockRenderLayerMap.INSTANCE.putBlock(b, b.def.verre ? RenderType.translucent() : RenderType.cutoutMipped());
             if (b.def.teinte < 0) continue;
@@ -29,6 +30,8 @@ public final class MobilierClient implements ClientModInitializer {
             ColorProviderRegistry.ITEM.register((s, i) -> i == 0 ? b.def.teinte : -1, b);
         }
         ColorProviderRegistry.ITEM.register((s, i) -> i == 0 ? Outils.couleur(s) : -1, Mobilier.POT, Mobilier.ROULEAU);
+        MeubleVue.init();
+        if (Mobilier.FLOWCRAFT) EauVue.init();
         if (Mobilier.DIEGESIS) fr.lapapeterie.mobilier.compat.StationVue.init();
     }
 

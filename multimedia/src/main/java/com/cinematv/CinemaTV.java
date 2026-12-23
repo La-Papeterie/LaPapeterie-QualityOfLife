@@ -328,52 +328,47 @@ public class CinemaTV implements net.fabricmc.api.ModInitializer {
     public static final RegistryObject<BlockEntityType<com.cinematv.drink.GlassBlockEntity>> GLASS_BE = BLOCK_ENTITIES.register("drink_glass",
             () -> BlockEntityType.Builder.of(com.cinematv.drink.GlassBlockEntity::new, GLASS.get()).build(null));
 
-    public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
-
-    public static final RegistryObject<CreativeModeTab> TAB = TABS.register("tv", () -> net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup.builder()
-            .title(Component.translatable("itemGroup.cinematv"))
-            .icon(() -> new ItemStack(SCREEN_ITEM.get()))
-            .displayItems((params, out) -> {
-                out.accept(SCREEN_ITEM.get());
-                out.accept(TV_ITEM.get());
-                out.accept(TV_WALL_ITEM.get());
-                TV_MORE_ITEMS.forEach(i -> out.accept(i.get()));
-                out.accept(REMOTE.get());
-                out.accept(VIDEO_SCREEN_ITEM.get());
-                out.accept(IMAX_SCREEN_ITEM.get());
-                out.accept(CONFIG_TOOL.get());
-                out.accept(SOUND_TOOL.get());
-                out.accept(MICROPHONE.get());
-                out.accept(MIC_STAND_ITEM.get());
-                out.accept(HEADSET.get());
-                out.accept(TICKET_MACHINE_ITEM.get());
-                out.accept(TICKET_SCANNER_ITEM.get());
-                out.accept(BARMAN_SPAWN.get());
-                out.accept(DANCER_SPAWN.get());
-                out.accept(ENTRY_TICKET.get());
-                out.accept(SUB_CARD.get());
-                out.accept(TRUSS_ITEM.get());
-                out.accept(TRUSS_JUNCTION_ITEM.get());
-                out.accept(VENT_DUCT_ITEM.get());
-                out.accept(POLISHED_CONCRETE_ITEM.get());
-                out.accept(POLISHED_CONCRETE_SLAB_ITEM.get());
-                out.accept(STAGE_LIGHT_ITEM.get());
-                CLUB_ITEMS.values().forEach(i -> out.accept(i.get()));
-                CINEMA_ITEMS.forEach(i -> out.accept(i.get()));
-                BAR_VARIANT_ITEMS.forEach(i -> out.accept(i.get()));
-                DECOR_ITEMS.values().forEach(i -> out.accept(i.get()));
-                out.accept(GLASS_ITEM.get());
-                out.accept(FLUTE_ITEM.get());
-                BOTTLES.values().forEach(i -> out.accept(i.get()));
-            })
-            .build());
+    static {
+        fr.lapapeterie.qualityoflife.Onglet.ajoute(out -> {
+            out.accept(SCREEN_ITEM.get());
+            out.accept(TV_ITEM.get());
+            out.accept(TV_WALL_ITEM.get());
+            TV_MORE_ITEMS.forEach(i -> out.accept(i.get()));
+            out.accept(REMOTE.get());
+            out.accept(VIDEO_SCREEN_ITEM.get());
+            out.accept(IMAX_SCREEN_ITEM.get());
+            out.accept(CONFIG_TOOL.get());
+            out.accept(SOUND_TOOL.get());
+            out.accept(MICROPHONE.get());
+            out.accept(MIC_STAND_ITEM.get());
+            out.accept(HEADSET.get());
+            out.accept(TICKET_MACHINE_ITEM.get());
+            out.accept(TICKET_SCANNER_ITEM.get());
+            out.accept(BARMAN_SPAWN.get());
+            out.accept(DANCER_SPAWN.get());
+            out.accept(ENTRY_TICKET.get());
+            out.accept(SUB_CARD.get());
+            out.accept(TRUSS_ITEM.get());
+            out.accept(TRUSS_JUNCTION_ITEM.get());
+            out.accept(VENT_DUCT_ITEM.get());
+            out.accept(POLISHED_CONCRETE_ITEM.get());
+            out.accept(POLISHED_CONCRETE_SLAB_ITEM.get());
+            out.accept(STAGE_LIGHT_ITEM.get());
+            CLUB_ITEMS.values().forEach(i -> out.accept(i.get()));
+            CINEMA_ITEMS.forEach(i -> out.accept(i.get()));
+            BAR_VARIANT_ITEMS.forEach(i -> out.accept(i.get()));
+            DECOR_ITEMS.values().forEach(i -> out.accept(i.get()));
+            out.accept(GLASS_ITEM.get());
+            out.accept(FLUTE_ITEM.get());
+            BOTTLES.values().forEach(i -> out.accept(i.get()));
+        });
+    }
 
     @Override
     public void onInitialize() {
         BLOCKS.register();
         ITEMS.register();
         BLOCK_ENTITIES.register();
-        TABS.register();
         EFFECTS.register();
         ENTITIES.register();
         com.cinematv.entity.Sit.register();

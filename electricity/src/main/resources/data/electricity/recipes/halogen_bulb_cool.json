@@ -1,0 +1,26 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  " V ",
+  "PRP",
+  " C "
+ ],
+ "key": {
+  "V": {
+   "item": "minecraft:glass"
+  },
+  "P": {
+   "item": "minecraft:iron_nugget"
+  },
+  "R": {
+   "item": "minecraft:light_blue_dye"
+  },
+  "C": {
+   "item": "minecraft:copper_ingot"
+  }
+ },
+ "result": {
+  "item": "electricity:halogen_bulb_cool",
+  "count": 4
+ }
+}

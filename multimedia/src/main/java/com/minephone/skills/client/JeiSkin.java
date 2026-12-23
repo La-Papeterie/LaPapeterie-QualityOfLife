@@ -60,7 +60,7 @@ public final class JeiSkin {
 
     /** Largeur prise à gauche de l'écran par la carte du personnage : les favoris de JEI se mettent plus loin. */
     public static int card(AbstractContainerScreen<?> s, int left) {
-        int w = s instanceof InventoryScreen ? InventorySkin.cardWidth(left) : 0;
+        int w = s instanceof InventoryScreen ? InventorySkin.cardWidth(left) : s instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen ? 44 : 0;
         return w > 0 ? w + 4 : 0;
     }
 

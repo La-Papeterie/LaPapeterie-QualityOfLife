@@ -3,6 +3,7 @@ package fr.lapapeterie.mobilier;
 import com.cinematv.entity.SeatEntity;
 import com.minephone.skills.Mental;
 import com.minephone.skills.ServerSkills;
+import fr.lapapeterie.qualityoflife.courant.Appareil;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -59,12 +60,16 @@ public class MeubleBlock extends BaseEntityBlock {
     public final Def def;
 
     public MeubleBlock(Def d) {
-        super(props(d));
+        this(d, props(d));
+    }
+
+    protected MeubleBlock(Def d, BlockBehaviour.Properties p) {
+        super(p);
         def = d;
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false).setValue(BAISSE, false));
     }
 
-    private static BlockBehaviour.Properties props(Def d) {
+    protected static BlockBehaviour.Properties props(Def d) {
         var p = BlockBehaviour.Properties.of().strength(1.2f, 3).noOcclusion().pushReaction(PushReaction.BLOCK).isViewBlocking((s, l, b) -> false).isSuffocating((s, l, b) -> false)
                 .sound(d.courant || d.cout != null && d.cout.containsKey("minecraft:iron_ingot") ? SoundType.METAL : d.canape ? SoundType.WOOL : SoundType.WOOD);
         int l = d.lumiere > 0 ? d.lumiere : d.chaleur ? 9 : d.four ? 7 : 0;
@@ -118,7 +123,22 @@ public class MeubleBlock extends BaseEntityBlock {
 
     // ------------------------------------------------------------------ pose et casse
 
-    static BlockPos partie(BlockPos p, int[] o, Direction f) {
+    /** Bloc invisible à poser à l'écart {@code o} du maître. */
+    protected BlockState partie(int[] o, BlockState s) {
+        return Mobilier.PARTIE.defaultBlockState();
+    }
+
+    /** Vrai si on vise le robinet ou la cuve, et non le rangement d'en dessous. */
+    protected boolean eauVisee(Vec3 v, boolean dessus) {
+        return dessus;
+    }
+
+    /** Ce qui empêche l'eau de couler ici, ou null. */
+    public String manque(Level l, BlockPos p, BlockState s) {
+        return null;
+    }
+
+    public static BlockPos partie(BlockPos p, int[] o, Direction f) {
         double[] d = Def.tourne(o[0], o[2], f);
         return p.offset((int) d[0], o[1], (int) d[1]);
     }
@@ -143,7 +163,7 @@ public class MeubleBlock extends BaseEntityBlock {
         if (l.getBlockEntity(p) instanceof MeubleEntity m) m.depuis = l.getGameTime(); // la première récolte se mérite aussi
         for (int[] o : def.parties) {
             BlockPos q = partie(p, o, s.getValue(FACING));
-            l.setBlock(q, Mobilier.PARTIE.defaultBlockState(), 3);
+            l.setBlock(q, partie(o, s), 3);
             if (l.getBlockEntity(q) instanceof PartieBlock.Entite x) x.maitre(p);
         }
     }
@@ -151,10 +171,7 @@ public class MeubleBlock extends BaseEntityBlock {
     @Override
     public void onRemove(BlockState s, Level l, BlockPos p, BlockState n, boolean moved) {
         if (!s.is(n.getBlock())) {
-            if (l.getBlockEntity(p) instanceof MeubleEntity e) {
-                if (!l.isClientSide) Containers.dropContents(l, p, e);
-                e.retire();
-            }
+            if (!l.isClientSide && l.getBlockEntity(p) instanceof MeubleEntity e) Containers.dropContents(l, p, e);
             super.onRemove(s, l, p, n, moved);
             for (int[] o : def.parties) {
                 BlockPos q = partie(p, o, s.getValue(FACING));
@@ -180,7 +197,7 @@ public class MeubleBlock extends BaseEntityBlock {
         boolean haut = h.getDirection() == Direction.UP;
         if (haut && it.getItem() instanceof BlockItem) return false; // on pose le bloc dessus
         Vec3 v = local(s, p, h.getLocation());
-        return !(b.def.eau && haut) && !b.def.surBouton(v.x, v.y, haut);
+        return !b.def.surBouton(v.x, v.y, haut) && !(b.def.eau && b.eauVisee(v, haut));
     }
 
     @Override
@@ -188,7 +205,7 @@ public class MeubleBlock extends BaseEntityBlock {
         return use(s, l, p, pl, hand, hit, p);
     }
 
-    InteractionResult use(BlockState s, Level l, BlockPos p, Player pl, InteractionHand hand, BlockHitResult hit, BlockPos touche) {
+    public InteractionResult use(BlockState s, Level l, BlockPos p, Player pl, InteractionHand hand, BlockHitResult hit, BlockPos touche) {
         ItemStack it = pl.getItemInHand(hand);
         if (hand != InteractionHand.MAIN_HAND || Outils.outil(it) || !(l.getBlockEntity(p) instanceof MeubleEntity e)) return InteractionResult.PASS;
         boolean haut = hit.getDirection() == Direction.UP;
@@ -213,7 +230,7 @@ public class MeubleBlock extends BaseEntityBlock {
             return InteractionResult.sidedSuccess(l.isClientSide);
         }
         if (def.eau) {
-            InteractionResult r = eau(l, p, pl, hand, it, e, haut || def.pieces.length == 0);
+            InteractionResult r = eau(l, p, pl, hand, it, e, haut || def.pieces.length == 0, v);
             if (r != InteractionResult.PASS) return r;
         }
         if (it.isEmpty() || !(it.getItem() instanceof BlockItem) || !haut) {
@@ -222,7 +239,8 @@ public class MeubleBlock extends BaseEntityBlock {
                 return InteractionResult.sidedSuccess(l.isClientSide);
             }
             if (def.cafe) {
-                if (!l.isClientSide) cafe(l, p, (ServerPlayer) pl);
+                if (!l.isClientSide && !e.alimente()) refuse(l, p, pl, Appareil.SANS_COURANT);
+                else if (!l.isClientSide) cafe(l, p, (ServerPlayer) pl);
                 return InteractionResult.sidedSuccess(l.isClientSide);
             }
             if (def.allumable() && def.surBouton(v.x, v.y, haut)) {
@@ -235,6 +253,12 @@ public class MeubleBlock extends BaseEntityBlock {
             return InteractionResult.sidedSuccess(l.isClientSide);
         }
         if (def.toilettes) {
+            String non = l.isClientSide ? null : manque(l, p, s);
+            if (non != null) {
+                refuse(l, p, pl, non);
+                return InteractionResult.CONSUME;
+            }
+            if (!l.isClientSide) evacue(l, p, 6);
             if (pl instanceof ServerPlayer sp) com.cinematv.entity.Sit.toilet(l, p, sp, def.assise / 16, s.getValue(FACING));
             return InteractionResult.sidedSuccess(l.isClientSide);
         }
@@ -252,17 +276,19 @@ public class MeubleBlock extends BaseEntityBlock {
 
     private void bascule(Level l, BlockPos p, BlockState s, MeubleEntity e, Player pl) {
         boolean on = !s.getValue(LIT);
-        if (on && !e.alimente()) {
-            pl.displayClientMessage(Component.literal("Pas de courant : relie cet appareil à une prise ou à un câble"), true);
-            l.playSound(null, p, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, .3f, .5f);
+        String non = !on ? null : def.courant && !e.alimente() ? Appareil.SANS_COURANT : def.laver ? manque(l, p, s) : null;
+        if (non != null) {
+            refuse(l, p, pl, non);
             return;
         }
+        if (on && def.laver) evacue(l, p, 50);
+        if (on && def.douche && manque(l, p, s) != null) pl.displayClientMessage(Component.literal(manque(l, p, s)), true);
         l.setBlock(p, s.setValue(LIT, on), 3);
         e.depuis = l.getGameTime();
         l.playSound(null, p, def.chaleur && !def.courant && on ? SoundEvents.FLINTANDSTEEL_USE : SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, .3f, on ? .9f : .7f);
     }
 
-    private InteractionResult eau(Level l, BlockPos p, Player pl, InteractionHand hand, ItemStack it, MeubleEntity e, boolean robinet) {
+    protected InteractionResult eau(Level l, BlockPos p, Player pl, InteractionHand hand, ItemStack it, MeubleEntity e, boolean robinet, Vec3 v) {
         ItemStack plein = it.is(Items.BUCKET) ? new ItemStack(Items.WATER_BUCKET) : it.is(Items.GLASS_BOTTLE) ? PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.WATER) : null;
         if (plein != null) {
             if (l.isClientSide) return InteractionResult.SUCCESS;
@@ -288,6 +314,14 @@ public class MeubleBlock extends BaseEntityBlock {
         }
         return InteractionResult.sidedSuccess(l.isClientSide);
     }
+
+    protected static void refuse(Level l, BlockPos p, Player pl, String non) {
+        pl.displayClientMessage(Component.literal(non), true);
+        l.playSound(null, p, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, .3f, .5f);
+    }
+
+    /** Eau usée envoyée à l'égout, en litres. */
+    protected void evacue(Level l, BlockPos p, int litres) {}
 
     private static void cafe(Level l, BlockPos p, ServerPlayer pl) {
         if (pl.getCooldowns().isOnCooldown(Items.COCOA_BEANS)) return;
@@ -332,11 +366,17 @@ public class MeubleBlock extends BaseEntityBlock {
             }
             x += f.getStepX() * .16 - pieds.getStepX() * .12;
             z += f.getStepZ() * .16 - pieds.getStepZ() * .12;
+        } else if (d.bain) { // tête à l'opposé du robinet, hanches en avant du rebord où repose la nuque
+            double[] c = Def.tourne(0, -.76, f);
+            if (!SeatEntity.bath(l, new Vec3(x + c[0], y, z + c[1]), pl, f.getOpposite().toYRot())) return false;
+            ((SeatEntity) pl.getVehicle()).hint(Component.keybind("key.sneak").append(" : sortir du bain"));
+            Mental.change(pl, 1);
+            return true;
         } else {
             double[] o = Def.detourne(touche.getX() - p.getX(), touche.getZ() - p.getZ(), f);
             boolean large = false;
             for (int[] q : d.parties) large |= q[0] == 1 && q[2] == 0;
-            double[] c = Def.tourne(large ? (o[0] >= .5 ? 1 : 0) + (o[0] >= .5 ? -.08 : .08) : 0, d.bain ? .1 : .12, f);
+            double[] c = Def.tourne(large ? (o[0] >= .5 ? 1 : 0) + (o[0] >= .5 ? -.08 : .08) : 0, .12, f);
             x += c[0];
             z += c[1];
         }
@@ -351,7 +391,7 @@ public class MeubleBlock extends BaseEntityBlock {
     @Override
     public void animateTick(BlockState s, Level l, BlockPos p, RandomSource r) {
         if (!s.getValue(LIT)) return;
-        if (def.douche) for (int i = 0; i < 14; i++)
+        if (def.douche && !Mobilier.FLOWCRAFT) for (int i = 0; i < 14; i++)
             l.addParticle(ParticleTypes.FALLING_WATER, p.getX() + .3 + r.nextDouble() * .4, p.getY() + 1.86, p.getZ() + .3 + r.nextDouble() * .4, 0, 0, 0);
         else if (def.chaleur && !def.courant && !def.four && r.nextInt(3) == 0) {
             l.addParticle(ParticleTypes.SMOKE, p.getX() + .5, p.getY() + 1, p.getZ() + .5, 0, .03, 0);

@@ -22,6 +22,10 @@ public class RemoteItem extends Item {
         if (level.isClientSide) {
             if (stack.hasTag() && stack.getTag().contains(TAG)) {
                 long pos = stack.getTag().getLong(TAG);
+                if (level.getBlockEntity(net.minecraft.core.BlockPos.of(pos)) instanceof com.cinematv.block.ScreenBlockEntity s && s.sansCourant()) {
+                    player.displayClientMessage(net.minecraft.network.chat.Component.literal(fr.lapapeterie.qualityoflife.courant.Appareil.SANS_COURANT), true);
+                    return InteractionResultHolder.consume(stack);
+                }
                 com.cinematv.Plat.client(() -> () -> com.cinematv.client.ClientHooks.openRemote(pos));
             } else {
                 player.displayClientMessage(net.minecraft.network.chat.Component.literal("Lie d'abord la télécommande : clic droit sur une télé avec"), true);

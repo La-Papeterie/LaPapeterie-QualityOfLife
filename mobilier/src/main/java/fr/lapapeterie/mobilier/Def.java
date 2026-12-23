@@ -26,10 +26,14 @@ public final class Def {
     public String id, nom, modele, son, atelier, geste, bouton = "";
     public int cat, teinte = -1, cases, lumiere;
     public float assise, couche;
-    public boolean dort, canape, courant, libre, chaleur, four, eau, bain, douche, verre, laver, coffre, jette, repare, gonfle, bac, passe, toilettes, cafe, etal, petit;
+    public boolean dort, canape, courant, chaleur, four, eau, bain, douche, verre, laver, coffre, jette, repare, gonfle, bac, passe, toilettes, cafe, etal, petit;
     public double[][] boites;
     public double[][] etageres = {};
     public int[][] parties = {};
+    /** Luminaire à ampoule du réseau électrique : style d'Electricity le plus proche, pose (sol, plafond, mur, tout), nombre d'ampoules et foyer en pixels. */
+    public String lampe, pose;
+    public int ampoules = 1;
+    public double[] foyer;
     public Piece[] pieces = {};
     public Map<String, Integer> cout;
 
@@ -70,6 +74,11 @@ public final class Def {
     /** Rangement ou plateau que l'on manie à la main avec Diegesis. */
     public boolean station() {
         return cases > 0 && (pieces.length > 0 || etal);
+    }
+
+    /** Appareil raccordé à l'arrivée d'eau et à l'évacuation. */
+    public boolean plomberie() {
+        return eau || laver || toilettes;
     }
 
     public boolean allumable() {

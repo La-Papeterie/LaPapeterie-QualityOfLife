@@ -47,7 +47,7 @@ final class AtmosRoom {
             az[i] = a;
             boolean r = x > 0;
             feeds[i] = b.kind() == ClubDeviceBlock.Kind.ATMOS_SUB ? Atmos.LFE
-                    : b.getBlockState().getValue(ClubDeviceBlock.HANGING) ? r ? Atmos.HR : Atmos.HL
+                    : ClubDeviceBlock.pendu(b.getBlockState()) ? r ? Atmos.HR : Atmos.HL
                     : deg < 8 ? Atmos.C : deg < 52 ? r ? Atmos.FR : Atmos.FL : deg < 125 ? r ? Atmos.SR : Atmos.SL : r ? Atmos.BR : Atmos.BL;
             count[feeds[i]]++;
         }

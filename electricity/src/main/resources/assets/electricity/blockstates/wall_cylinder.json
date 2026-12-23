@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "electricity:lamp/wall_cylinder"
+  },
+  "facing=east": {
+   "model": "electricity:lamp/wall_cylinder",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "electricity:lamp/wall_cylinder",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "electricity:lamp/wall_cylinder",
+   "y": 270
+  }
+ }
+}

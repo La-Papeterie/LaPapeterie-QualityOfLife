@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "V ",
+  "OC"
+ ],
+ "key": {
+  "V": {
+   "item": "minecraft:glass"
+  },
+  "O": {
+   "item": "minecraft:gold_ingot"
+  },
+  "C": {
+   "item": "minecraft:copper_ingot"
+  }
+ },
+ "result": {
+  "item": "electricity:wall_globe",
+  "count": 1
+ }
+}

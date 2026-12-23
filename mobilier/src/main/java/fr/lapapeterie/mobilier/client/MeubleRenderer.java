@@ -7,6 +7,7 @@ import fr.lapapeterie.mobilier.Def;
 import fr.lapapeterie.mobilier.MeubleBlock;
 import fr.lapapeterie.mobilier.MeubleEntity;
 import java.util.List;
+import net.fabricmc.fabric.api.renderer.v1.RendererAccess;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -18,9 +19,8 @@ final class MeubleRenderer implements BlockEntityRenderer<MeubleEntity> {
     @Override
     public void render(MeubleEntity e, float pt, PoseStack pose, MultiBufferSource buf, int light, int overlay) {
         Def d = e.def();
-        if (e.def().courant && fr.lapapeterie.mobilier.Mobilier.CABLES) fr.lapapeterie.mobilier.compat.CableVue.dessine(e);
         boolean bas = e.getBlockState().getValue(MeubleBlock.BAISSE);
-        if (d.pieces.length == 0 && !bas) return;
+        if (!bas && (d.pieces.length == 0 || !e.bouge() && RendererAccess.INSTANCE.hasRenderer())) return;
         e.anime();
         pose.pushPose();
         pose.translate(.5, 0, .5);
@@ -35,6 +35,24 @@ final class MeubleRenderer implements BlockEntityRenderer<MeubleEntity> {
         VertexConsumer c = buf.getBuffer(RenderType.cutoutMipped());
         for (int i = 0; i < d.pieces.length; i++) piece(d, i, e.pose[i], e.couleur(), pose, c, light);
         pose.popPose();
+        // Pas de lot en attente : au survol d'un objet rangé, Diegesis change la caméra du moteur avant que le lot ne parte, et la porte se dessinait n'importe où.
+        if (buf instanceof MultiBufferSource.BufferSource b) b.endBatch(RenderType.cutoutMipped());
+    }
+
+    /** Lampe posée sur un meuble plus bas qu'un bloc : elle descend jusqu'à lui. Les autres sont dans le maillage du chunk. */
+    static final class Lampe implements BlockEntityRenderer<net.minecraft.world.level.block.entity.BlockEntity> {
+        @Override
+        public void render(net.minecraft.world.level.block.entity.BlockEntity e, float pt, PoseStack pose, MultiBufferSource buf, int light, int overlay) {
+            var s = e.getBlockState();
+            if (!(s.getBlock() instanceof MeubleBlock b) || !s.getValue(MeubleBlock.BAISSE)) return;
+            pose.pushPose();
+            pose.translate(.5, MeubleBlock.descente(e.getLevel(), e.getBlockPos()), .5);
+            pose.mulPose(Axis.YP.rotationDegrees(180 - s.getValue(MeubleBlock.FACING).toYRot()));
+            pose.translate(-.5, 0, -.5);
+            int c = ((net.fabricmc.fabric.api.blockview.v2.RenderDataBlockEntity) e).getRenderData() instanceof Integer i ? i : 0xFFFFFF;
+            entier(b.def, s.getValue(MeubleBlock.LIT), 0, 0xFFFFFF, c, pose, buf, light);
+            pose.popPose();
+        }
     }
 
     static void piece(Def d, int i, float o, int couleur, PoseStack pose, VertexConsumer c, int light) {
@@ -59,10 +77,14 @@ final class MeubleRenderer implements BlockEntityRenderer<MeubleEntity> {
 
     /** Meuble complet : catalogue, ou petit objet descendu sur son support. */
     static void entier(Def d, boolean on, float ouvert, int couleur, PoseStack pose, MultiBufferSource buf, int light) {
+        entier(d, on, ouvert, couleur, 0xFFFFFF, pose, buf, light);
+    }
+
+    static void entier(Def d, boolean on, float ouvert, int couleur, int lueur, PoseStack pose, MultiBufferSource buf, int light) {
         String t = on && !Modeles.maille(d.modele + "_glow").isEmpty() ? d.modele + "_on" : d.modele;
         VertexConsumer c = buf.getBuffer(RenderType.cutoutMipped());
         met(Modeles.quads(d.modele, t), pose, c, 0xFFFFFF, light);
-        met(Modeles.quads(d.modele + "_glow", t), pose, c, 0xFFFFFF, light);
+        met(Modeles.quads(d.modele + "_glow", t), pose, c, lueur, on ? 0xF000F0 : light);
         met(Modeles.quads(d.modele + "_teinte", t), pose, c, couleur, light);
         for (int i = 0; i < d.pieces.length; i++) piece(d, i, ouvert, couleur, pose, c, light);
         if (d.verre) met(Modeles.quads(d.modele + "_verre", "verre"), pose, buf.getBuffer(RenderType.translucent()), 0xFFFFFF, light);

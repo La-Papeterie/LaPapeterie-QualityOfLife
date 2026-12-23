@@ -40,7 +40,7 @@ public class BarCounterBlock extends ClubDeviceBlock {
     }
 
     private static boolean counter(BlockState s) {
-        return s.getBlock() instanceof BarCounterBlock && !s.getValue(HANGING);
+        return s.getBlock() instanceof BarCounterBlock;
     }
 
     private static StairsShape shape(BlockState s, BlockGetter level, BlockPos pos) {

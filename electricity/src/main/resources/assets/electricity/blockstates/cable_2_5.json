@@ -1,0 +1,7 @@
+{
+ "variants": {
+  "": {
+   "model": "electricity:cable/cable_2_5"
+  }
+ }
+}

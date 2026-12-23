@@ -2,6 +2,7 @@
   "required": true,
   "package": "fr.lapapeterie.qualityoflife.mixin",
   "compatibilityLevel": "JAVA_17",
+  "mixins": ["OngletsFlowcraftMixin"],
   "client": ["MenuMinecraftMixin"],
   "injectors": { "defaultRequire": 0 },
   "refmap": "lapapeterie_qualityoflife.refmap.json"

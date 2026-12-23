@@ -1,0 +1,96 @@
+package com.electricity.client;
+
+import com.electricity.ElectricityMod;
+import com.electricity.block.BatteryBlock;
+import com.electricity.block.CableBlock;
+import com.electricity.block.ElectricFurnaceBlock;
+import com.electricity.block.LampBlockEntity;
+import com.electricity.block.OutletBlockEntity;
+import com.electricity.block.PanelBlock;
+import com.electricity.block.PylonBlock;
+import com.electricity.block.PylonBlockEntity;
+import com.electricity.block.SwitchBlock;
+import com.electricity.block.SwitchBlockEntity;
+import com.electricity.compat.Furniture;
+import com.electricity.grid.GridBlock;
+import com.electricity.grid.Solver;
+import com.electricity.item.Bulb;
+import com.electricity.item.BulbItem;
+import com.electricity.item.LineItem;
+import com.electricity.item.ToolCaseItem;
+import fr.lapapeterie.qualityoflife.client.Visee;
+import fr.lapapeterie.qualityoflife.client.Visee.Cible;
+import fr.lapapeterie.qualityoflife.client.Visee.Vue;
+import java.util.Arrays;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.state.BlockState;
+
+/** Texte du viseur pour le réseau électrique : ce que font les outils et les clics. À inscrire avant les autres : la mallette passe devant les appareils. */
+final class DeviceHints {
+    private DeviceHints() {}
+
+    static void init() { Visee.ajoute(v -> Cible.de(text(v))); }
+
+    private static String text(Vue v) {
+        BlockPos pos = Furniture.master(v.monde(), v.pos());
+        BlockState s = v.monde().getBlockState(pos);
+        var be = v.monde().getBlockEntity(pos);
+        ItemStack held = v.main();
+        BlockPos pylon = held.is(ElectricityMod.LINE) ? PylonBlock.base(v.monde(), pos) : null;
+        if (pylon != null) return line(v, held, pylon);
+        if (held.is(ElectricityMod.MULTIMETER)) return s.getBlock() instanceof GridBlock || Furniture.appliance(be) ? "Mesurer" : null;
+        if (held.is(ElectricityMod.TOOL_CASE)) return tool(v, held, pos, s, be);
+        if (be instanceof LampBlockEntity lamp) return lamp(v, lamp, held);
+        if (be instanceof SwitchBlockEntity sw) {
+            var links = sw.links[((SwitchBlock) s.getBlock()).key(s, pos, v.point().getLocation())];
+            if (links.isEmpty()) return "Aucune lampe reliée : utilise la mallette";
+            for (long l : links) if (v.monde().getBlockEntity(BlockPos.of(l)) instanceof LampBlockEntity o && o.on) return "Éteindre";
+            return "Allumer";
+        }
+        if (be instanceof OutletBlockEntity o) return o.live ? "Prise sous tension" : "Prise sans courant";
+        if (s.getBlock() instanceof CableBlock) return !s.getValue(CableBlock.COVERED) && held.getItem() instanceof BlockItem i && !(i.getBlock() instanceof EntityBlock)
+                && i.getBlock().defaultBlockState().isCollisionShapeFullBlock(v.monde(), pos) ? "Cacher le câble" : null;
+        if (s.getBlock() instanceof PanelBlock) return "Ouvrir le tableau";
+        if (s.getBlock() instanceof ElectricFurnaceBlock) return "Ouvrir le four";
+        return s.getBlock() instanceof BatteryBlock ? "Voir la charge" : null;
+    }
+
+    private static String lamp(Vue v, LampBlockEntity lamp, ItemStack held) {
+        int n = lamp.bulbs();
+        if (held.getItem() instanceof BulbItem b && !lamp.style().strip()) {
+            if (lamp.bulb == b.bulb) return "Cette ampoule est déjà en place";
+            if (!v.joueur().getAbilities().instabuild && held.getCount() < n) return "Il faut " + n + " ampoules";
+            return (lamp.bulb == Bulb.NONE ? "Placer " : "Changer ") + (n > 1 ? "les " + n + " ampoules" : "l'ampoule");
+        }
+        if (lamp.bulb == Bulb.NONE) return n > 1 ? "Il manque " + n + " ampoules" : "Il manque une ampoule";
+        if (!held.isEmpty()) return null;
+        if (lamp.style().plugged() && !v.joueur().isShiftKeyDown()) return lamp.volts < Solver.MIN_VOLTS ? lamp.outlet == 0 ? "À brancher sur une prise" : "Pas de courant" : lamp.on ? "Éteindre" : "Allumer";
+        return lamp.volts < Solver.MIN_VOLTS ? "Régler la lampe (pas de courant)" : "Régler la lampe";
+    }
+
+    private static String tool(Vue v, ItemStack held, BlockPos pos, BlockState s, net.minecraft.world.level.block.entity.BlockEntity be) {
+        if (be instanceof SwitchBlockEntity) return "Choisir cet interrupteur";
+        if (be instanceof OutletBlockEntity) return "Choisir cette prise";
+        BlockPos sel = ToolCaseItem.selected(held);
+        var from = sel == null ? null : v.monde().getBlockEntity(sel);
+        if (be instanceof LampBlockEntity lamp) {
+            if (from instanceof SwitchBlockEntity sw) return sw.links[ToolCaseItem.key(held)].contains(pos.asLong()) ? "Délier de l'interrupteur" : "Relier à l'interrupteur";
+            if (from instanceof OutletBlockEntity) return !lamp.style().plugged() ? "Se câble, ne se branche pas" : lamp.outlet == sel.asLong() ? "Débrancher" : "Brancher";
+            return "Choisis d'abord un interrupteur" + (lamp.style().plugged() ? " ou une prise" : "");
+        }
+        if (Furniture.appliance(be)) return !(from instanceof OutletBlockEntity) ? "Choisis d'abord une prise" : Furniture.pluggedAt(be, sel) ? "Débrancher" : "Brancher";
+        return s.getBlock() instanceof CableBlock && s.getValue(CableBlock.COVERED) ? "Dévoiler le câble" : null;
+    }
+
+    private static String line(Vue v, ItemStack held, BlockPos to) {
+        BlockPos from = LineItem.from(held);
+        if (from == null) return "Partir de ce pylône";
+        if (from.equals(to)) return "Annuler la ligne";
+        if (v.monde().getBlockEntity(to) instanceof PylonBlockEntity e && Arrays.stream(e.lines).anyMatch(l -> l == from.asLong())) return "Retirer la ligne";
+        int d = (int) Math.round(Math.sqrt(from.distSqr(to)));
+        return from.closerThan(to, LineItem.REACH) ? "Tendre la ligne · " + d + " m" : "Trop loin : " + d + " m";
+    }
+}

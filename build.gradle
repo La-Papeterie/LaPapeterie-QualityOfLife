@@ -11,7 +11,7 @@ tasks.withType(JavaCompile).configureEach {
     options.compilerArgs << '-Xmaxerrs' << '500'
 }
 
-def modules = ['multimedia', 'persomanager', 'economie', 'vehicules', 'temps', 'mobilier']
+def modules = ['multimedia', 'persomanager', 'economie', 'vehicules', 'temps', 'mobilier', 'electricity']
 sourceSets.main {
     java.srcDirs = ['src/main/java'] + modules.collect { "${it}/src/main/java" }
     resources.srcDirs = ['src/main/resources'] + modules.collect { "${it}/src/main/resources" }
@@ -46,7 +46,24 @@ if (!diegesis.exists()) {
     }
 }
 
+// Create embarque ses bibliothèques (Flywheel, Porting Lib, Registrate...) : on les sort de son jar pour compiler.
+def createJar = fileTree(tiers) { include 'create-fabric-*.jar' }.singleFile
+def embarques = file(".gradle/tiers/${createJar.name}")
+if (!embarques.exists()) copy {
+    from(zipTree(createJar)) { include 'META-INF/jars/*.jar'; exclude '**/jsr305*', '**/forgeconfigapiport*' }
+    eachFile { it.path = it.name }
+    includeEmptyDirs = false
+    into embarques
+}
+// Le calcul du réseau électrique se vérifie sans Minecraft.
+sourceSets.test.java.srcDirs = ['electricity/src/test/java']
+test { useJUnitPlatform() }
+
 dependencies {
+    modCompileOnly files(createJar)
+    fileTree(embarques) { include '*.jar' }.each { modCompileOnly files(it) }
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
     minecraft "com.mojang:minecraft:${minecraft_version}"
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${loader_version}"
@@ -56,7 +73,7 @@ dependencies {
     modCompileOnly "dev.onyxstudios.cardinal-components-api:cardinal-components-entity:5.2.2"
     compileOnly "de.maxhenkel.voicechat:voicechat-api:2.5.0"
     modCompileOnly files(diegesis)
-    modCompileOnly files("${tiers}/refurbished_furniture-fabric-1.20.1-1.0.20.jar")
+    modCompileOnly files(fileTree(tiers) { include 'lapapeterie_liquids-fabric-*.jar' }.singleFile)
     compileOnly "com.google.code.findbugs:jsr305:3.0.2"
     // Mods tiers, non inclus dans notre jar
     modCompileOnly files("${tiers}/Immersive Vehicles Fabric-1.20.1-25.0.0.jar")

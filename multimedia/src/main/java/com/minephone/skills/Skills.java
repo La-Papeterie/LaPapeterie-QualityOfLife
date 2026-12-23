@@ -19,7 +19,7 @@ import static com.minephone.MinePhone.ITEMS;
 public final class Skills {
     private Skills() {}
 
-    /** Onglets créatifs : « Compétence » (livres, école, besoins) et « Sport » (salle de sport). */
+    /** Pour l'onglet créatif : livres, école et besoins, puis salle de sport. */
     public static final List<RegistryObject<Item>> SKILL_TAB = new ArrayList<>(), SPORT_TAB = new ArrayList<>();
 
     private static RegistryObject<Block> block(String id, List<RegistryObject<Item>> tab, java.util.function.Supplier<Block> b) {
@@ -77,14 +77,10 @@ public final class Skills {
         return r;
     }
 
-    public static final RegistryObject<net.minecraft.world.item.CreativeModeTab> SKILL_GROUP = com.minephone.MinePhone.TABS.register("competence",
-            () -> net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup.builder().title(net.minecraft.network.chat.Component.literal("Compétence"))
-                    .icon(() -> new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(new net.minecraft.resources.ResourceLocation("multimedia", "livre_sciences"))))
-                    .displayItems((p, out) -> SKILL_TAB.forEach(i -> out.accept(i.get()))).build());
-    public static final RegistryObject<net.minecraft.world.item.CreativeModeTab> SPORT_GROUP = com.minephone.MinePhone.TABS.register("sport",
-            () -> net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup.builder().title(net.minecraft.network.chat.Component.literal("Sport"))
-                    .icon(() -> new net.minecraft.world.item.ItemStack(DUMBBELLS.get()))
-                    .displayItems((p, out) -> SPORT_TAB.forEach(i -> out.accept(i.get()))).build());
-
-    public static void init() {}
+    public static void init() {
+        fr.lapapeterie.qualityoflife.Onglet.ajoute(out -> {
+            SPORT_TAB.forEach(i -> out.accept(i.get()));
+            SKILL_TAB.forEach(i -> out.accept(i.get()));
+        });
+    }
 }

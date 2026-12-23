@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "WWW",
+  " C ",
+  "BBB"
+ ],
+ "key": {
+  "W": {
+   "tag": "minecraft:wool"
+  },
+  "C": {
+   "item": "minecraft:copper_ingot"
+  },
+  "B": {
+   "item": "minecraft:stick"
+  }
+ },
+ "result": {
+  "item": "electricity:floor_lamp",
+  "count": 1
+ }
+}

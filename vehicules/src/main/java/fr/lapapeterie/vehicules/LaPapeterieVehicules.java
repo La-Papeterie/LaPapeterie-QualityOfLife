@@ -4,7 +4,6 @@ import com.mojang.logging.LogUtils;
 import fr.lapapeterie.vehicules.config.VehiclesConfig;
 import fr.lapapeterie.vehicules.network.ModNetwork;
 import fr.lapapeterie.vehicules.registry.ModBlockEntities;
-import fr.lapapeterie.vehicules.registry.ModCreativeTabs;
 import fr.lapapeterie.vehicules.registry.ModItems;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -31,7 +30,7 @@ public class LaPapeterieVehicules implements ModInitializer {
         // Charger les classes de registre enregistre blocs, objets et block entities (références statiques).
         ModItems.POMPE.get();
         ModBlockEntities.POMPE.get();
-        ModCreativeTabs.PRINCIPAL.get();
+        fr.lapapeterie.qualityoflife.Onglet.ajoute(out -> fr.lapapeterie.vehicules.registry.ModItems.ALL.forEach(i -> out.accept(i.get())));
         VehiclesConfig.load();
         ModNetwork.register();
         ServerLifecycleEvents.SERVER_STARTING.register(s -> server = s);

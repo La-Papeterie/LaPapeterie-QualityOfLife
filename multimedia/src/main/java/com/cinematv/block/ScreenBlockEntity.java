@@ -1,6 +1,8 @@
 package com.cinematv.block;
 
 import com.cinematv.CinemaTV;
+import fr.lapapeterie.qualityoflife.courant.Appareil;
+import fr.lapapeterie.qualityoflife.courant.Branchement;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -15,7 +17,7 @@ import net.minecraft.world.phys.AABB;
 import java.util.UUID;
 
 /** Données d'un écran, synchronisées pour que tous les joueurs voient la même chose. */
-public class ScreenBlockEntity extends BlockEntity implements NamedDevice, BrowserHost {
+public class ScreenBlockEntity extends BlockEntity implements NamedDevice, BrowserHost, Appareil {
     public static final int MAX_SIZE = 16;
     public static final int MAX_URL = 2048;
     public static final int[] EQ_BANDS = {60, 250, 1000, 4000, 12000};
@@ -39,6 +41,21 @@ public class ScreenBlockEntity extends BlockEntity implements NamedDevice, Brows
     private int height = 2;
     private int volume = 80;
     private boolean powered = false;
+    private final Branchement branchement = new Branchement();
+
+    @Override public Branchement branchement() { return branchement; }
+    /** Les télés seulement : les écrans de cinéma et de DJ n'ont pas besoin d'une prise. */
+    @Override public boolean electrique() { return getBlockState().getBlock() instanceof TvBlock; }
+    @Override public double watts() { return powered ? 90 : 1; }
+
+    /** Une télé coupée se rallume seule quand le courant revient. */
+    @Override
+    public void courantChange() {
+        setChanged();
+        if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+    }
+
+    public boolean sansCourant() { return electrique() && !branchement.sous_tension(); }
 
     /** Joueur qui contrôle l'écran : son navigateur est le seul à tourner, et il diffuse image et son aux autres. */
     private UUID controller;
@@ -99,7 +116,7 @@ public class ScreenBlockEntity extends BlockEntity implements NamedDevice, Brows
         @Override public boolean shared() { return true; }
         @Override public BlockPos hostPos() { return worldPosition; }
         @Override public int slot() { return SLOT; }
-        @Override public boolean browserActive() { return powered && !hasSource() && !replay.isEmpty(); }
+        @Override public boolean browserActive() { return isPowered() && !hasSource() && !replay.isEmpty(); }
         @Override public String browserUrl() { return replay.startsWith("yt:") ? "https://www.youtube.com/watch?v=" + replay.substring(3) : "cinema:player"; }
         @Override public int aspectW() { return width; }
         @Override public int aspectH() { return height; }
@@ -115,7 +132,7 @@ public class ScreenBlockEntity extends BlockEntity implements NamedDevice, Brows
     // ---- BrowserHost
     @Override public BlockPos hostPos() { return worldPosition; }
     @Override public int slot() { return 0; }
-    @Override public boolean browserActive() { return powered && !url.isEmpty() && !hasSource(); }
+    @Override public boolean browserActive() { return isPowered() && !url.isEmpty() && !hasSource(); }
     @Override public String browserUrl() { return url; }
     @Override public int aspectW() { return width; }
     @Override public int aspectH() { return height; }
@@ -135,7 +152,7 @@ public class ScreenBlockEntity extends BlockEntity implements NamedDevice, Brows
     public int getWidth() { return width; }
     public int getHeight() { return height; }
     public int getVolume() { return volume; }
-    public boolean isPowered() { return powered; }
+    public boolean isPowered() { return powered && !sansCourant(); }
     public UUID getController() { return controller; }
 
     /** Côté client : on prend la main tout de suite (le serveur confirme via la mise à jour du bloc). */
@@ -202,6 +219,7 @@ public class ScreenBlockEntity extends BlockEntity implements NamedDevice, Brows
         tag.putInt("H", height);
         tag.putInt("Vol", volume);
         tag.putBoolean("On", powered);
+        branchement.save(tag);
         if (controller != null) tag.putUUID("Ctrl", controller);
         tag.putIntArray("EQ", eq);
         tag.putInt("Rev", reverb);
@@ -227,6 +245,7 @@ public class ScreenBlockEntity extends BlockEntity implements NamedDevice, Brows
         height = tag.contains("H") ? Mth.clamp(tag.getInt("H"), 1, MAX_SIZE) : 2;
         volume = tag.contains("Vol") ? Mth.clamp(tag.getInt("Vol"), 0, 100) : 80;
         powered = tag.getBoolean("On");
+        branchement.load(tag);
         controller = tag.hasUUID("Ctrl") ? tag.getUUID("Ctrl") : null;
         int[] e = tag.getIntArray("EQ");
         for (int i = 0; i < eq.length; i++) eq[i] = i < e.length ? Mth.clamp(e[i], -12, 12) : 0;

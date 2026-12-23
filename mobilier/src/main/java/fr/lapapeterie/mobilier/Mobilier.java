@@ -4,12 +4,10 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents;
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.BlockItem;
@@ -30,31 +28,47 @@ public final class Mobilier implements ModInitializer {
     public static PartieBlock PARTIE;
     public static BlockEntityType<MeubleEntity> MEUBLE_ENTITE;
     public static BlockEntityType<PartieBlock.Entite> PARTIE_ENTITE;
-    /** Le mod de meubles électriques est là : ses câbles, et les prises d'Electricity, alimentent nos appareils. */
-    public static final boolean CABLES = FabricLoader.getInstance().isModLoaded("refurbished_furniture"), DIEGESIS = FabricLoader.getInstance().isModLoaded("diegesis");
+    /** Entité des luminaires, fournie par le module Electricity. */
+    public static BlockEntityType<net.minecraft.world.level.block.entity.BlockEntity> LAMPE_ENTITE;
+    /** Avec Flowcraft, l'eau arrive et repart par ses tuyaux. */
+    public static final boolean FLOWCRAFT = FabricLoader.getInstance().isModLoaded("flowcraft"), DIEGESIS = FabricLoader.getInstance().isModLoaded("diegesis");
 
     public static ResourceLocation id(String s) {
         return new ResourceLocation(ID, s);
     }
 
+    /** Un luminaire sauvegardé avant qu'il ait une ampoule porte encore le nom « meuble » : il devient ici une vraie lampe (le jeu ne regarde pas le type exact). */
+    @SuppressWarnings("unchecked")
+    private static <T extends net.minecraft.world.level.block.entity.BlockEntity> T meuble(net.minecraft.core.BlockPos p, net.minecraft.world.level.block.state.BlockState s) {
+        return (T) ((MeubleBlock) s.getBlock()).newBlockEntity(p, s);
+    }
+
+    private static MeubleBlock bloc(Def d) {
+        if (d.lampe != null) return new com.electricity.compat.MeubleLampe(d);
+        return FLOWCRAFT && d.plomberie() ? fr.lapapeterie.mobilier.compat.EauBlock.cree(d) : new MeubleBlock(d);
+    }
+
     @Override
     public void onInitialize() {
         for (Def d : Def.TOUS) {
-            MeubleBlock b = Registry.register(BuiltInRegistries.BLOCK, id(d.id), new MeubleBlock(d));
+            MeubleBlock b = Registry.register(BuiltInRegistries.BLOCK, id(d.id), bloc(d));
             BLOCS.put(d.id, b);
             Registry.register(BuiltInRegistries.ITEM, id(d.id), new BlockItem(b, new Item.Properties()));
         }
-        PARTIE = Registry.register(BuiltInRegistries.BLOCK, id("partie"), new PartieBlock());
+        PARTIE = Registry.register(BuiltInRegistries.BLOCK, id("partie"), FLOWCRAFT ? fr.lapapeterie.mobilier.compat.EauBlock.partie() : new PartieBlock());
         MEUBLE_ENTITE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("meuble"),
-                FabricBlockEntityTypeBuilder.create(MeubleEntity::cree, BLOCS.values().toArray(Block[]::new)).build());
+                FabricBlockEntityTypeBuilder.<MeubleEntity>create(Mobilier::meuble, BLOCS.values().stream().filter(b -> b.def.lampe == null).toArray(Block[]::new)).build());
+        LAMPE_ENTITE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("lampe"),
+                FabricBlockEntityTypeBuilder.create((p, s) -> ((MeubleBlock) s.getBlock()).newBlockEntity(p, s), BLOCS.values().stream().filter(b -> b.def.lampe != null).toArray(Block[]::new)).build());
         PARTIE_ENTITE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("partie"), FabricBlockEntityTypeBuilder.create(PartieBlock.Entite::new, PARTIE).build());
         Registry.register(BuiltInRegistries.ITEM, id("pot_vide"), POT_VIDE);
         Registry.register(BuiltInRegistries.ITEM, id("pot_peinture"), POT);
         Registry.register(BuiltInRegistries.ITEM, id("rouleau"), ROULEAU);
         Registry.register(BuiltInRegistries.ITEM, id("catalogue"), Outils.CATALOGUE);
-        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("mobilier"), FabricItemGroup.builder().title(Component.translatable("itemGroup." + ID))
-                .icon(() -> new ItemStack(BLOCS.get("fauteuil_oreilles"))).displayItems((p, o) -> onglet(o)).build());
-        net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage.SIDED.registerForBlockEntity((e, side) -> e.def().eau ? e.eau : null, MEUBLE_ENTITE);
+        fr.lapapeterie.qualityoflife.Onglet.ajoute(Mobilier::onglet);
+        // Par bloc et non par type d'entité : un luminaire n'a pas la même entité qu'un meuble.
+        if (!FLOWCRAFT) net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage.SIDED.registerForBlocks((l, p, st, e, side) -> e instanceof MeubleEntity m ? m.eau : null,
+                BLOCS.values().stream().filter(b -> b.def.eau).toArray(Block[]::new));
         // Nos lits ne sont pas des BedBlock : on le dit au jeu, et la tête est du côté du dossier.
         EntitySleepEvents.ALLOW_BED.register((e, pos, state, ok) -> state.getBlock() instanceof MeubleBlock m && m.def.dort ? InteractionResult.SUCCESS : InteractionResult.PASS);
         EntitySleepEvents.MODIFY_SLEEPING_DIRECTION.register((e, pos, dir) -> {

@@ -1,0 +1,195 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "facing": "north"
+   },
+   "apply": {
+    "model": "electricity:mesh/switch_double"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "a": "true"
+   },
+   "apply": {
+    "model": "electricity:mesh/switch_double_a_on--switch_double"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "a": "false"
+   },
+   "apply": {
+    "model": "electricity:mesh/switch_double_a_off--switch_double"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "b": "true"
+   },
+   "apply": {
+    "model": "electricity:mesh/switch_double_b_on--switch_double"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "b": "false"
+   },
+   "apply": {
+    "model": "electricity:mesh/switch_double_b_off--switch_double"
+   }
+  },
+  {
+   "when": {
+    "facing": "east"
+   },
+   "apply": {
+    "model": "electricity:mesh/switch_double",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "a": "true"
+   },
+   "apply": {
+    "model": "electricity:mesh/switch_double_a_on--switch_double",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "a": "false"
+   },
+   "apply": {
+    "model": "electricity:mesh/switch_double_a_off--switch_double",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "b": "true"
+   },
+   "apply": {
+    "model": "electricity:mesh/switch_double_b_on--switch_double",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "b": "false"
+   },
+   "apply": {
+    "model": "electricity:mesh/switch_double_b_off--switch_double",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south"
+   },
+   "apply": {
+    "model": "electricity:mesh/switch_double",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "a": "true"
+   },
+   "apply": {
+    "model": "electricity:mesh/switch_double_a_on--switch_double",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "a": "false"
+   },
+   "apply": {
+    "model": "electricity:mesh/switch_double_a_off--switch_double",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "b": "true"
+   },
+   "apply": {
+    "model": "electricity:mesh/switch_double_b_on--switch_double",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "b": "false"
+   },
+   "apply": {
+    "model": "electricity:mesh/switch_double_b_off--switch_double",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west"
+   },
+   "apply": {
+    "model": "electricity:mesh/switch_double",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "a": "true"
+   },
+   "apply": {
+    "model": "electricity:mesh/switch_double_a_on--switch_double",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "a": "false"
+   },
+   "apply": {
+    "model": "electricity:mesh/switch_double_a_off--switch_double",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "b": "true"
+   },
+   "apply": {
+    "model": "electricity:mesh/switch_double_b_on--switch_double",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "b": "false"
+   },
+   "apply": {
+    "model": "electricity:mesh/switch_double_b_off--switch_double",
+    "y": 270
+   }
+  }
+ ]
+}

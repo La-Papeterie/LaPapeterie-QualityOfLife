@@ -66,6 +66,10 @@ final class Gestes {
         ServerLevel l = p.serverLevel();
         BlockPos b = e.getBlockPos();
         ItemStack main = p.getMainHandItem();
+        if (e.def().courant && !e.alimente()) {
+            dit(p, fr.lapapeterie.qualityoflife.courant.Appareil.SANS_COURANT);
+            return;
+        }
         switch (e.def().geste) {
             case "plante" -> {
                 if (!eau(p, main)) dit(p, "Arrose-la avec une bouteille d'eau");
@@ -138,10 +142,6 @@ final class Gestes {
                 Mental.change(p, 1);
             }
             case "seche" -> {
-                if (!e.alimente()) {
-                    dit(p, "Pas de courant");
-                    return;
-                }
                 p.setTicksFrozen(0);
                 if (pret(p, "seche", 1200)) Mental.change(p, 1.5f);
                 p.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 60, 0, true, false, false));

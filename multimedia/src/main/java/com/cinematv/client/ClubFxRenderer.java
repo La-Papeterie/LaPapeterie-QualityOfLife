@@ -212,6 +212,9 @@ public final class ClubFxRenderer {
     /** Pictogrammes néon : segments dans un carré -1..1. */
     public static final String[] ICONS = {"Aucun", "Cœur", "Étoile", "Cocktail", "Note", "Flèche", "Éclair", "Couronne", "Lèvres", "Diamant", "Smiley"};
 
+    /** Un seul tableau par pictogramme : {@link NeonTube} le reconnaît. */
+    private static final java.util.Map<Integer, float[]> TRACES = new java.util.HashMap<>();
+
     private static float[] icon(int id) {
         return switch (id) {
             case 1 -> closedPath(LaserProgram.preset(2));
@@ -286,17 +289,16 @@ public final class ClubFxRenderer {
     }
 
     /**
-     * Enseigne néon : texte libre et/ou pictogramme en tubes lumineux, avec halo coloré sur le mur.
+     * Enseigne néon : texte libre et/ou pictogramme en tubes de verre lumineux (voir {@link NeonTube}).
      * Repère : déjà tourné selon l'orientation (+Z = devant), origine au centre bas du bloc.
      */
     public static void neonSign(ClubDeviceBlockEntity be, int colorId, float level, long now, PoseStack pose, MultiBufferSource buffers) {
         var p = be.getBlockPos();
         int rgb = AudioLink.color(colorId, now, (p.getX() + p.getZ()) * 0.06f);
-        float r = (rgb >> 16 & 0xFF) / 255f, g = (rgb >> 8 & 0xFF) / 255f, b = (rgb & 0xFF) / 255f;
         float scale = be.neonSize / 100f;
         float px = 1 / 16f, z = 0.5f - 14.5f * px + 0.008f;
         String text = be.neonText;
-        float[] ic = icon(be.neonIcon);
+        float[] ic = TRACES.computeIfAbsent(be.neonIcon, ClubFxRenderer::icon);
         Font font = Minecraft.getInstance().font;
         int tw = text.isEmpty() ? 0 : font.width(text);
         // dimensions en blocs
@@ -305,17 +307,13 @@ public final class ClubFxRenderer {
         float gap = ic.length > 0 && tw > 0 ? 0.08f * scale : 0;
         float totalW = textW + (ic.length > 0 ? iconS : 0) + gap;
         float x0 = -totalW / 2, cy = 0.5f;
-        VertexConsumer vc = buffers.getBuffer(ModRenderTypes.glow());
-        Matrix4f m = pose.last().pose();
-        float a = Math.min(1f, level * 1.3f);
         // pictogramme
         if (ic.length > 0) {
-            float icx = x0 + iconS / 2, h2 = iconS / 2;
-            for (int i = 0; i + 3 < ic.length; i += 4) {
-                float ax = icx + ic[i] * h2, ay = cy + ic[i + 1] * h2, bx = icx + ic[i + 2] * h2, by = cy + ic[i + 3] * h2;
-                segment(vc, m, ax, ay, bx, by, z + 0.004f, 0.016f * scale + 0.006f, r, g, b, a);
-                segment(vc, m, ax, ay, bx, by, z, 0.05f * scale + 0.01f, r, g, b, 0.22f * level);
-            }
+            pose.pushPose();
+            pose.translate(x0 + iconS / 2, cy, z);
+            pose.scale(iconS / 2, iconS / 2, 1);
+            NeonTube.dessine(ic, 0.055f, iconS / 2, rgb, level, pose, buffers);
+            pose.popPose();
         }
         // texte : police du jeu, tube clair + contour coloré lumineux
         if (tw > 0) {
@@ -336,16 +334,6 @@ public final class ClubFxRenderer {
         int g = (int) ((a >> 8 & 0xFF) * (1 - f) + (b >> 8 & 0xFF) * f);
         int bl = (int) ((a & 0xFF) * (1 - f) + (b & 0xFF) * f);
         return r << 16 | g << 8 | bl;
-    }
-
-    static void segment(VertexConsumer vc, Matrix4f m, float ax, float ay, float bx, float by, float z,
-                        float half, float r, float g, float b, float a) {
-        float dx = bx - ax, dy = by - ay;
-        float len = (float) Math.sqrt(dx * dx + dy * dy);
-        if (len < 1e-5f) return;
-        float nx = -dy / len * half, ny = dx / len * half, ex = dx / len * half, ey = dy / len * half;
-        ax -= ex; ay -= ey; bx += ex; by += ey;
-        Fx.quad(vc, m, ax + nx, ay + ny, z, ax - nx, ay - ny, z, bx - nx, by - ny, z, bx + nx, by + ny, z, r, g, b, a, a);
     }
 
     private ClubFxRenderer() {}

@@ -33,7 +33,7 @@ final class Sitting {
         m.head.z = Mth.lerp(w, m.head.z, z);
         m.head.xRot += p[3] * w;
         m.head.zRot += p[4] * w;
-        if (in.seat >= SeatEntity.BACK) { // la tête repose : elle ne suit qu'un peu le regard
+        if (in.seat >= SeatEntity.BACK && in.seat <= SeatEntity.BELLY) { // la tête repose : elle ne suit qu'un peu le regard
             m.head.xRot = Mth.lerp(w, m.head.xRot, p[3]);
             m.head.yRot = Mth.lerp(w, m.head.yRot, in.seat == SeatEntity.BELLY ? 1.15f : m.head.yRot * 0.4f); // sur le ventre, la joue sur les bras
         }
@@ -126,6 +126,16 @@ final class Sitting {
                     int side = i == 0 ? -1 : 1;
                     arm(p, i, -2.5f, side * -0.5f, side * 0.35f, -1.5f);
                     leg(p, i, side * 0.08f, 1, 0.02f, 0, 0, 1, i == 0 ? 0.05f : 0.75f + 0.45f * Mth.sin(t * 0.09f));
+                }
+            }
+            case SeatEntity.BATH -> { // dos contre la pente de la baignoire, nuque sur le rebord, bras posés sur les bords
+                p[0] = -0.92f + 0.012f * breath;
+                p[3] = 0.42f;
+                p[4] = 0.04f * slow;
+                for (int i = 0; i < 2; i++) {
+                    int side = i == 0 ? -1 : 1;
+                    arm(p, i, -0.35f + 0.015f * breath, side * 0.12f, side * -0.3f, -0.75f);
+                    leg(p, i, side * 0.05f, i == 0 ? 0.02f : -0.3f, -1, 0, 1, 0, i == 0 ? 0.08f : 0.75f + 0.03f * slow);
                 }
             }
             default -> { // au bord : jambes dans le vide, qui se balancent

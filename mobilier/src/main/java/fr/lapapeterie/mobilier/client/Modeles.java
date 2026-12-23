@@ -149,17 +149,24 @@ public final class Modeles {
 
         @Override
         public BakedModel bake(ModelBaker baker, Function<Material, TextureAtlasSprite> sprites, ModelState state, ResourceLocation id) {
-            if (modele.equals("vide")) return new Cuit(List.of(), List.of(), sprites.apply(mat("peinture")), false);
+            if (modele.equals("vide")) return new Cuit(List.of(), List.of(), sprites.apply(mat("peinture")), false, List.of(), List.of());
             boolean plie = texture.equals("plie");
             TextureAtlasSprite s = sprites.apply(mat(plie ? modele : texture));
             Matrix4f m = new Matrix4f(state.getRotation().getMatrix());
             if (objet) m = recadre();
             List<BakedQuad> l = new ArrayList<>();
-            for (String x : nus) l.addAll(cuit(maille(modele + x), s, -1, m));
+            for (String x : nus) if (objet || !x.equals("_glow") || !texture.endsWith("_on")) l.addAll(cuit(maille(modele + x), s, -1, m));
             // tissu replié : rideau poussé sur le côté, toile du parasol rabattue le long du mât
             Matrix4f pli = !plie ? m : modele.equals("rideau") ? new Matrix4f(m).translate(-.35f, 0, 0).scale(.28f, 1, 1) : new Matrix4f(m).translate(0, .28f, 0).scale(.16f, .92f, .16f);
             for (String x : teints) l.addAll(cuit(maille(modele + x), s, 0, pli));
-            return new Cuit(l, cuit(maille(modele + "_verre"), sprites.apply(mat("verre")), -1, m), s, objet);
+            List<BakedQuad> portes = new ArrayList<>();
+            Def d = objet ? null : Def.TOUS.stream().filter(x -> x.modele.equals(modele)).findFirst().orElse(null);
+            if (d != null) for (Def.Piece x : d.pieces) {
+                TextureAtlasSprite nue = sprites.apply(mat(modele));
+                portes.addAll(cuit(maille(modele + "_" + x.g), nue, -1, m));
+                portes.addAll(cuit(maille(modele + "_" + x.g + "_t"), nue, 0, m));
+            }
+            return new Cuit(l, cuit(maille(modele + "_verre"), sprites.apply(mat("verre")), -1, m), s, objet, objet || !texture.endsWith("_on") ? List.of() : cuit(maille(modele + "_glow"), s, -1, m), portes);
         }
 
         /** Un grand meuble tient dans sa case. */
@@ -227,7 +234,7 @@ public final class Modeles {
 
         @Override
         default void emitBlockQuads(BlockAndTintGetter l, BlockState s, BlockPos p, Supplier<RandomSource> r, RenderContext x) {
-            if (isVanillaAdapter()) {
+            if (verre().isEmpty() || !RendererAccess.INSTANCE.hasRenderer()) {
                 BakedModel.super.emitBlockQuads(l, s, p, r, x);
                 return;
             }
@@ -248,7 +255,33 @@ public final class Modeles {
         }
     }
 
-    private record Cuit(List<BakedQuad> plein, List<BakedQuad> verre, TextureAtlasSprite image, boolean objet) implements Vitre {
+    /** {@code portes} : portes et tiroirs, là tant qu'ils sont fermés. {@code lueur} : partie qui éclaire, séparée du reste seulement quand la lampe est allumée ; elle prend la couleur de l'ampoule. */
+    private record Cuit(List<BakedQuad> plein, List<BakedQuad> verre, TextureAtlasSprite image, boolean objet, List<BakedQuad> lueur, List<BakedQuad> portes) implements Vitre {
+        @Override public boolean isVanillaAdapter() { return lueur.isEmpty() && portes.isEmpty() ? Vitre.super.isVanillaAdapter() : !RendererAccess.INSTANCE.hasRenderer(); }
+
+        @Override
+        public void emitBlockQuads(BlockAndTintGetter l, BlockState s, BlockPos p, Supplier<RandomSource> r, RenderContext x) {
+            Vitre.super.emitBlockQuads(l, s, p, r, x);
+            if (isVanillaAdapter()) return;
+            Object etat = ((net.fabricmc.fabric.api.blockview.v2.FabricBlockView) l).getBlockEntityRenderData(p);
+            if (!portes.isEmpty() && etat == null) {
+                RenderMaterial m = RendererAccess.INSTANCE.getRenderer().materialFinder().blendMode(BlendMode.CUTOUT_MIPPED).ambientOcclusion(TriState.FALSE).find();
+                for (BakedQuad q : portes) x.getEmitter().fromVanilla(q, m, null).emit();
+            }
+            if (lueur.isEmpty()) return;
+            int c = etat instanceof Integer i ? 0xFF000000 | i : -1;
+            RenderMaterial m = RendererAccess.INSTANCE.getRenderer().materialFinder().blendMode(BlendMode.CUTOUT_MIPPED).ambientOcclusion(TriState.FALSE).disableDiffuse(true).emissive(true).find();
+            for (BakedQuad q : lueur) x.getEmitter().fromVanilla(q, m, null).color(c, c, c, c).emit();
+        }
+
+        @Override
+        public List<BakedQuad> tout() {
+            if (lueur.isEmpty()) return Vitre.super.tout();
+            List<BakedQuad> o = new ArrayList<>(Vitre.super.tout());
+            o.addAll(lueur);
+            return o;
+        }
+
         @Override public List<BakedQuad> getQuads(BlockState s, Direction d, RandomSource r) { return d == null ? tout() : List.of(); }
         @Override public boolean useAmbientOcclusion() { return false; }
         @Override public boolean isGui3d() { return true; }

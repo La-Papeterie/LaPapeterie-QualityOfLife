@@ -92,6 +92,16 @@ public class ClubDeviceBlock extends BaseEntityBlock {
                     || this == NEON_TUBE || this == MONITOR || this == COMPUTER || this == UV_CANNON || this == CINEMA_COMPUTER || atmos();
         }
 
+        /** Peut jouer ses mouvements en décalé des autres (réglage Synchro). */
+        public boolean decale() {
+            return this == MOVING_HEAD || this == LASER || this == STROBE;
+        }
+
+        /** Se fixe aussi contre un mur. */
+        public boolean mural() {
+            return this == CAMERA || this == ATMOS_SPEAKER;
+        }
+
         /** Enceintes à son 3D (voir {@code Atmos}). */
         public boolean atmos() {
             return this == ATMOS_SPEAKER || this == ATMOS_SUB;
@@ -140,44 +150,61 @@ public class ClubDeviceBlock extends BaseEntityBlock {
     public final Kind kind;
 
     public ClubDeviceBlock(Kind kind, Properties props) {
-        super(props);
+        super(avant(kind, props));
         this.kind = kind;
-        registerDefaultState(stateDefinition.any()
+        BlockState s = stateDefinition.any()
                 .setValue(MODE, kind == Kind.NEON_TUBE || kind == Kind.CAMERA || kind == Kind.MONITOR || kind.cinema()
                         || kind == Kind.FLAME_MACHINE || kind == Kind.PYRO_FOUNTAIN || kind == Kind.CO2_JET || kind == Kind.UV_CANNON ? StageLightBlock.Mode.STATIC
                         : kind == Kind.LED_FLOOR || kind.isSpeaker() || kind.ambient() ? StageLightBlock.Mode.BASS : StageLightBlock.Mode.BEAT)
                 .setValue(COLOR, kind.defaultColor)
-                .setValue(HANGING, false)
                 .setValue(FACING, Direction.NORTH)
-                .setValue(SYNC, true)
-                .setValue(POWERED, true)
-                .setValue(WALL, false));
+                .setValue(POWERED, true);
+        if (kind.decale()) s = s.setValue(SYNC, true);
+        if (kind.hangable) s = s.setValue(HANGING, false);
+        if (kind.mural()) s = s.setValue(WALL, false);
+        registerDefaultState(s);
     }
+
+    /** Appareil en construction : Minecraft demande ses propriétés avant que {@link #kind} soit rempli. */
+    private static Kind enCours;
+
+    private static Properties avant(Kind kind, Properties props) {
+        enCours = kind;
+        return props;
+    }
+
+    /** Fixé au plafond ; faux pour un appareil qui ne se suspend pas. */
+    public static boolean pendu(BlockState s) { return s.hasProperty(HANGING) && s.getValue(HANGING); }
+
+    /** Fixé à un mur ; faux pour un appareil qui ne s'y fixe pas. */
+    public static boolean auMur(BlockState s) { return s.hasProperty(WALL) && s.getValue(WALL); }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
-        b.add(MODE, COLOR, HANGING, FACING, SYNC, POWERED, WALL);
+        // SYNC, HANGING et WALL seulement là où ils servent : chacun double le nombre d'états, tous gardés en mémoire.
+        b.add(MODE, COLOR, FACING, POWERED);
+        if (enCours.decale()) b.add(SYNC);
+        if (enCours.hangable) b.add(HANGING);
+        if (enCours.mural()) b.add(WALL);
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
         Direction face = ctx.getClickedFace();
-        if ((kind == Kind.CAMERA || kind == Kind.ATMOS_SPEAKER) && face.getAxis().isHorizontal()) {
+        if (kind.mural() && face.getAxis().isHorizontal()) {
             // contre un mur : la caméra regarde à l'opposé du mur
             return defaultBlockState().setValue(WALL, true).setValue(FACING, face);
         }
-        boolean hanging = kind.hangable && face == Direction.DOWN;
-        return defaultBlockState()
-                .setValue(HANGING, hanging)
-                .setValue(FACING, ctx.getHorizontalDirection().getOpposite());
+        BlockState s = defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
+        return kind.hangable ? s.setValue(HANGING, face == Direction.DOWN) : s;
     }
 
     @Override
     @SuppressWarnings("deprecation")
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        if (state.getValue(WALL)) return ShapeUtil.rotate(kind == Kind.ATMOS_SPEAKER ? ATMOS_WALL : WALL_CAMERA, state.getValue(FACING));
-        if (kind == Kind.ATMOS_SPEAKER && state.getValue(HANGING)) return ATMOS_TOP;
-        VoxelShape shape = state.getValue(HANGING) ? kind.ceiling : kind.floor;
+        if (auMur(state)) return ShapeUtil.rotate(kind == Kind.ATMOS_SPEAKER ? ATMOS_WALL : WALL_CAMERA, state.getValue(FACING));
+        if (kind == Kind.ATMOS_SPEAKER && pendu(state)) return ATMOS_TOP;
+        VoxelShape shape = pendu(state) ? kind.ceiling : kind.floor;
         return kind.directional() ? ShapeUtil.rotate(shape, state.getValue(FACING)) : shape;
     }
 

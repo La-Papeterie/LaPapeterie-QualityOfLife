@@ -1,0 +1,269 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "facing": "north"
+   },
+   "apply": {
+    "model": "electricity:mesh/battery"
+   }
+  },
+  {
+   "when": {
+    "facing": "north"
+   },
+   "apply": {
+    "model": "electricity:mesh/battery_seg--battery"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "charge": "1|2|3|4|5"
+   },
+   "apply": {
+    "model": "electricity:glow/battery_seg1--led_vert"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "charge": "2|3|4|5"
+   },
+   "apply": {
+    "model": "electricity:glow/battery_seg2--led_vert"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "charge": "3|4|5"
+   },
+   "apply": {
+    "model": "electricity:glow/battery_seg3--led_vert"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "charge": "4|5"
+   },
+   "apply": {
+    "model": "electricity:glow/battery_seg4--led_vert"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "charge": "5"
+   },
+   "apply": {
+    "model": "electricity:glow/battery_seg5--led_vert"
+   }
+  },
+  {
+   "when": {
+    "facing": "east"
+   },
+   "apply": {
+    "model": "electricity:mesh/battery",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east"
+   },
+   "apply": {
+    "model": "electricity:mesh/battery_seg--battery",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "charge": "1|2|3|4|5"
+   },
+   "apply": {
+    "model": "electricity:glow/battery_seg1--led_vert",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "charge": "2|3|4|5"
+   },
+   "apply": {
+    "model": "electricity:glow/battery_seg2--led_vert",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "charge": "3|4|5"
+   },
+   "apply": {
+    "model": "electricity:glow/battery_seg3--led_vert",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "charge": "4|5"
+   },
+   "apply": {
+    "model": "electricity:glow/battery_seg4--led_vert",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "charge": "5"
+   },
+   "apply": {
+    "model": "electricity:glow/battery_seg5--led_vert",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south"
+   },
+   "apply": {
+    "model": "electricity:mesh/battery",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south"
+   },
+   "apply": {
+    "model": "electricity:mesh/battery_seg--battery",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "charge": "1|2|3|4|5"
+   },
+   "apply": {
+    "model": "electricity:glow/battery_seg1--led_vert",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "charge": "2|3|4|5"
+   },
+   "apply": {
+    "model": "electricity:glow/battery_seg2--led_vert",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "charge": "3|4|5"
+   },
+   "apply": {
+    "model": "electricity:glow/battery_seg3--led_vert",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "charge": "4|5"
+   },
+   "apply": {
+    "model": "electricity:glow/battery_seg4--led_vert",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "charge": "5"
+   },
+   "apply": {
+    "model": "electricity:glow/battery_seg5--led_vert",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west"
+   },
+   "apply": {
+    "model": "electricity:mesh/battery",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west"
+   },
+   "apply": {
+    "model": "electricity:mesh/battery_seg--battery",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "charge": "1|2|3|4|5"
+   },
+   "apply": {
+    "model": "electricity:glow/battery_seg1--led_vert",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "charge": "2|3|4|5"
+   },
+   "apply": {
+    "model": "electricity:glow/battery_seg2--led_vert",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "charge": "3|4|5"
+   },
+   "apply": {
+    "model": "electricity:glow/battery_seg3--led_vert",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "charge": "4|5"
+   },
+   "apply": {
+    "model": "electricity:glow/battery_seg4--led_vert",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "charge": "5"
+   },
+   "apply": {
+    "model": "electricity:glow/battery_seg5--led_vert",
+    "y": 270
+   }
+  }
+ ]
+}

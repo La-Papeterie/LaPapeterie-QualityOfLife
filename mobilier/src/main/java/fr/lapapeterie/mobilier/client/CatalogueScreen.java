@@ -413,7 +413,7 @@ public class CatalogueScreen extends Screen {
         if (d.repare) return "Répare les véhicules";
         if (d.gonfle) return "Regonfle les pneus";
         if (d.eau) return "Eau courante";
-        if (d.lumiere > 0) return "S'allume d'un clic";
+        if (d.lumiere > 0) return d.lampe != null ? "Support d'ampoule : à visser, puis à relier au courant" : "S'allume d'un clic";
         if (d.assise > 0) return "Pour s'asseoir";
         if (d.cases > 0) return "Rangement, " + d.cases + " cases";
         return d.teinte >= 0 ? "Se peint et se teint" : "Décoration";

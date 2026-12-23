@@ -1,0 +1,27 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "electricity:mesh/dynamo"
+  },
+  "facing=south": {
+   "model": "electricity:mesh/dynamo",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "electricity:mesh/dynamo",
+   "y": 90
+  },
+  "facing=west": {
+   "model": "electricity:mesh/dynamo",
+   "y": 270
+  },
+  "facing=up": {
+   "model": "electricity:mesh/dynamo",
+   "x": 270
+  },
+  "facing=down": {
+   "model": "electricity:mesh/dynamo",
+   "x": 90
+  }
+ }
+}

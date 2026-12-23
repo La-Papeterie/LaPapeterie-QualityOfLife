@@ -22,7 +22,7 @@ import java.util.function.Supplier;
 /** Objets (Fabric) : mêmes identifiants, dans le même ordre (onglet créatif), que la version Forge. */
 public final class ModItems {
     /** Ordre d'enregistrement, repris par l'onglet créatif. */
-    static final List<Item> ENTRIES = new ArrayList<>();
+    public static final List<Item> ENTRIES = new ArrayList<>();
 
     private static final Map<Denomination, Item> MONEY = new EnumMap<>(Denomination.class);
 

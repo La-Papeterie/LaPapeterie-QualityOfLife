@@ -53,6 +53,11 @@ public final class PlayerAnim {
     /** Bras et jambes tels que posés ici, pour repérer ceux qu'un autre mod reprend ensuite (volant, arme, micro). */
     private static final float[] SET = new float[4];
     private static boolean live;
+    /**
+     * Dessin dans un menu. Le même joueur est aussi dessiné dans le monde, tourné autrement : sans état à part, chaque image
+     * ressemblerait à un demi-tour et il ferait des pas sans fin.
+     */
+    public static boolean menu;
 
     private static ModelPart[] limbs(PlayerModel<?> m) { return new ModelPart[]{m.rightArm, m.leftArm, m.rightLeg, m.leftLeg}; }
 
@@ -67,7 +72,7 @@ public final class PlayerAnim {
         live = age != 0; // 0 = bras de la vue à la 1re personne
         if (!live) return;
         Input in = read(m, e, limb, amount, age);
-        State s = STATES.computeIfAbsent(e.getId(), k -> new State());
+        State s = STATES.computeIfAbsent(menu ? -1 - e.getId() : e.getId(), k -> new State());
         long now = System.nanoTime();
         float dt = s.at == 0 || now - s.at > 500_000_000L ? 1 : (now - s.at) / 1e9f;
         s.at = now;
@@ -134,6 +139,11 @@ public final class PlayerAnim {
         if (e.getVehicle() instanceof com.cinematv.entity.SeatEntity seat) {
             in.seat = seat.style();
             in.push = seat.push(Minecraft.getInstance().getFrameTime());
+        }
+        if (menu) {
+            in.amount = in.bodyYaw = in.vy = 0;
+            in.pace = -1;
+            in.sprint = in.air = in.climb = in.fly = in.back = false;
         }
         in.off = e.isSleeping() || e.isFallFlying() || e.isAutoSpinAttack() || e.getPose() == Pose.DYING || Emotes.playing(e);
         return in;

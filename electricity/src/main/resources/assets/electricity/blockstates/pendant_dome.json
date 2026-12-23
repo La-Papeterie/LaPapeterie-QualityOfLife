@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "electricity:lamp/pendant_dome"
+  },
+  "facing=east": {
+   "model": "electricity:lamp/pendant_dome",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "electricity:lamp/pendant_dome",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "electricity:lamp/pendant_dome",
+   "y": 270
+  }
+ }
+}

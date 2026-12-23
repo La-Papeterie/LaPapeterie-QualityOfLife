@@ -10,8 +10,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class CameraUtil {
     /** Hauteur (dans le bloc) du pivot de la tête de caméra. */
     public static float pivotY(BlockState st) {
-        if (st.getValue(ClubDeviceBlock.WALL)) return 0.44f;
-        return st.getValue(ClubDeviceBlock.HANGING) ? 0.45f : 0.55f;
+        if (ClubDeviceBlock.auMur(st)) return 0.44f;
+        return ClubDeviceBlock.pendu(st) ? 0.45f : 0.55f;
     }
 
     /** Point de vue de la caméra : {x, y, z, yaw, pitch} en coordonnées monde. */

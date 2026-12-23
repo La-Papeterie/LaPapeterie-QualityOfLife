@@ -87,7 +87,7 @@ public final class ClubEffects {
 
     private static void shootConfetti(Level level, BlockPos pos, BlockState state, ClubDeviceBlockEntity be) {
         RandomSource rnd = level.random;
-        boolean hanging = state.getValue(ClubDeviceBlock.HANGING);
+        boolean hanging = ClubDeviceBlock.pendu(state);
         int colorId = state.getValue(ClubDeviceBlock.COLOR);
         double x = pos.getX() + 0.5, z = pos.getZ() + 0.5;
         double y = hanging ? pos.getY() + 0.3 : pos.getY() + 0.7;
@@ -145,7 +145,7 @@ public final class ClubEffects {
     private static void pyro(Level level, BlockPos pos, BlockState state, ClubDeviceBlockEntity be) {
         if (!DjFx.active(pos)) return;
         RandomSource rnd = level.random;
-        boolean hanging = state.getValue(ClubDeviceBlock.HANGING);
+        boolean hanging = ClubDeviceBlock.pendu(state);
         double x = pos.getX() + 0.5, y = hanging ? pos.getY() + 0.7 : pos.getY() + 5 / 16.0, z = pos.getZ() + 0.5;
         double dir = hanging ? -1 : 1;
         if (be.manualShot) {
@@ -163,7 +163,7 @@ public final class ClubEffects {
     private static void co2(Level level, BlockPos pos, BlockState state, ClubDeviceBlockEntity be) {
         if (!DjFx.active(pos)) return;
         RandomSource rnd = level.random;
-        boolean hanging = state.getValue(ClubDeviceBlock.HANGING);
+        boolean hanging = ClubDeviceBlock.pendu(state);
         double x = pos.getX() + 0.5, y = hanging ? pos.getY() + 0.4 : pos.getY() + 10 / 16.0, z = pos.getZ() + 0.5;
         double dir = hanging ? -1 : 1;
         if (be.manualShot) {

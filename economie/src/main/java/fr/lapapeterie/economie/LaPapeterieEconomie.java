@@ -6,7 +6,6 @@ import fr.lapapeterie.economie.command.EconomyCommands;
 import fr.lapapeterie.economie.config.EconomyConfig;
 import fr.lapapeterie.economie.network.ModNetwork;
 import fr.lapapeterie.economie.registry.ModBlockEntities;
-import fr.lapapeterie.economie.registry.ModCreativeTabs;
 import fr.lapapeterie.economie.util.RpNames;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -31,7 +30,7 @@ public class LaPapeterieEconomie implements ModInitializer {
     public void onInitialize() {
         // Charger ModBlockEntities enregistre aussi blocs et objets (références statiques).
         ModBlockEntities.SHOP.get();
-        ModCreativeTabs.PRINCIPAL.get();
+        fr.lapapeterie.qualityoflife.Onglet.ajoute(out -> fr.lapapeterie.economie.registry.ModItems.ENTRIES.forEach(out::accept));
         EconomyConfig.load();
         ModNetwork.register();
 

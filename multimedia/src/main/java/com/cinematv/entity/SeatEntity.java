@@ -28,6 +28,8 @@ public class SeatEntity extends Entity {
     public static final int CHAIR = 0, TAILOR = 1, STRETCHED = 2, KNEES = 3, EDGE = 4, TOILET = 5;
     /** Allongé : sur le dos, sur le côté, sur le ventre. L'entité est sous la tête, les pieds vers son avant. */
     public static final int BACK = 6, SIDE = 7, BELLY = 8;
+    /** Dans la baignoire : hanches au fond, dos incliné, nuque sur le rebord. L'entité est sous les hanches, les pieds vers son avant. */
+    public static final int BATH = 9;
     /** Durée d'un pet (ticks), animation comprise. */
     public static final int PUSH = 26;
 
@@ -86,8 +88,16 @@ public class SeatEntity extends Entity {
         return put(level, at, player, yaw, BACK);
     }
 
+    /** Installe le joueur dans une baignoire, les hanches en {@code at}. */
+    public static boolean bath(Level level, Vec3 at, Player player, float yaw) {
+        if (player.isPassenger() || !level.getEntitiesOfClass(SeatEntity.class, new AABB(at, at).inflate(0.5)).isEmpty()) return false;
+        player.setYRot(yaw);
+        player.setYHeadRot(yaw);
+        return put(level, at, player, yaw, BATH);
+    }
+
     public boolean lying() {
-        return style() >= BACK;
+        return style() >= BACK && style() <= BELLY;
     }
 
     /** Client : passage de la position debout à allongée, 0 à 1. */
@@ -146,6 +156,7 @@ public class SeatEntity extends Entity {
         super.tick();
         // Minecraft affiche son propre message quand on monte : le nôtre passe juste après
         if (hint != null && tickCount == 4 && getFirstPassenger() instanceof Player p) p.displayClientMessage(hint, true);
+        if (style() == BATH && !level().isClientSide && getFirstPassenger() instanceof Player p) p.setAirSupply(p.getMaxAirSupply()); // la tête est hors de l'eau, même baignoire pleine
         if (!level().isClientSide && (getPassengers().isEmpty() || !held())) {
             ejectPassengers();
             discard();

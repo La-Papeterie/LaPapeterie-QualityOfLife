@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  " H ",
+  " C ",
+  "FFF"
+ ],
+ "key": {
+  "H": {
+   "item": "minecraft:chain"
+  },
+  "C": {
+   "item": "minecraft:copper_ingot"
+  },
+  "F": {
+   "item": "minecraft:iron_ingot"
+  }
+ },
+ "result": {
+  "item": "electricity:pendant_dome",
+  "count": 1
+ }
+}

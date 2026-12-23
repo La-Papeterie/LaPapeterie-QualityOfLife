@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "FFF",
+  "CCC",
+  "VVV"
+ ],
+ "key": {
+  "F": {
+   "item": "minecraft:iron_ingot"
+  },
+  "C": {
+   "item": "minecraft:copper_ingot"
+  },
+  "V": {
+   "item": "minecraft:glass"
+  }
+ },
+ "result": {
+  "item": "electricity:track_spots",
+  "count": 2
+ }
+}

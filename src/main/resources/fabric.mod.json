@@ -3,7 +3,7 @@
   "id": "lapapeterie_qualityoflife",
   "version": "${version}",
   "name": "La Papeterie - Quality of Life",
-  "description": "Multimédia and More, PersoManager, Économie, Véhicules et Temps réunis en un seul mod : téléphones et cinéma, personnage et vêtements, euros et banques, stations-service et radars, saisons et météo.",
+  "description": "Multimédia and More, PersoManager, Économie, Véhicules, Temps, Mobilier et Electricity réunis en un seul mod : téléphones et cinéma, personnage et vêtements, euros et banques, stations-service et radars, saisons et météo.",
   "authors": ["Bready", "Yahiito"],
   "contact": {
     "sources": "https://github.com/La-Papeterie/LaPapeterie-QualityOfLife",
@@ -11,26 +11,30 @@
   },
   "license": "All Rights Reserved",
   "environment": "*",
-  "provides": ["multimedia", "minephone", "cinematv", "persomanager", "lapapeterie_economie", "lapapeterie_vehicules", "lapapeterie_temps"],
+  "provides": ["multimedia", "minephone", "cinematv", "persomanager", "lapapeterie_economie", "lapapeterie_vehicules", "lapapeterie_temps", "lapapeterie_mobilier", "electricity"],
   "entrypoints": {
     "main": [
       "fr.lapapeterie.temps.LaPapeterieTemps",
       "fr.lapapeterie.economie.LaPapeterieEconomie",
       "com.persomanager.PersoManager",
+      "com.electricity.ElectricityMod",
       "fr.lapapeterie.mobilier.Mobilier",
       "com.minephone.MinePhone",
       "com.cinematv.CinemaTV",
-      "fr.lapapeterie.vehicules.LaPapeterieVehicules"
+      "fr.lapapeterie.vehicules.LaPapeterieVehicules",
+      "fr.lapapeterie.qualityoflife.Onglet"
     ],
     "client": [
       "fr.lapapeterie.temps.LaPapeterieTemps::client",
       "fr.lapapeterie.economie.client.ClientEvents",
       "com.persomanager.client.ClientModEvents",
+      "com.electricity.client.ElectricityClient",
       "fr.lapapeterie.mobilier.client.MobilierClient",
       "com.minephone.client.ClientSetup",
       "com.cinematv.client.ClientSetup",
       "fr.lapapeterie.vehicules.client.ClientEvents",
       "fr.lapapeterie.qualityoflife.client.TouchesParDefaut",
+      "fr.lapapeterie.qualityoflife.client.Visee",
       "fr.lapapeterie.qualityoflife.client.menu.Menus"
     ],
     "voicechat": [
@@ -46,7 +50,10 @@
     "multimedia_phone.mixins.json",
     "multimedia_tv.mixins.json",
     "lapapeterie_mobilier.mixins.json",
-    "lapapeterie_menu.mixins.json"
+    "lapapeterie_menu.mixins.json",
+    { "config": "electricity.client.mixins.json", "environment": "client" },
+    { "config": "electricity.phone.mixins.json", "environment": "client" },
+    "electricity.cinema.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=0.15.0",
@@ -54,20 +61,21 @@
     "minecraft": "~1.20.1",
     "java": ">=17",
     "trinkets": "*",
+    "create": ">=6.0.0",
     "mts": "*"
   },
-  "breaks": { "electricity": "<1.2.0" },
   "suggests": { "voicechat": "*" },
   "custom": {
     "lapapeterie:modules": {
-      "multimedia": "1.12.0",
-      "minephone": "1.12.0",
-      "cinematv": "1.12.0",
-      "persomanager": "1.17.0",
-      "lapapeterie_economie": "1.7.0",
-      "lapapeterie_vehicules": "1.10.0",
+      "multimedia": "1.13.0",
+      "minephone": "1.13.0",
+      "cinematv": "1.13.0",
+      "persomanager": "1.17.1",
+      "lapapeterie_economie": "1.7.1",
+      "lapapeterie_vehicules": "1.10.1",
       "lapapeterie_temps": "1.0.4",
-      "lapapeterie_mobilier": "1.0.0"
+      "lapapeterie_mobilier": "1.1.0",
+      "electricity": "1.3.0"
     }
   }
 }

@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "electricity:lamp/ceiling_light"
+  },
+  "facing=east": {
+   "model": "electricity:lamp/ceiling_light",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "electricity:lamp/ceiling_light",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "electricity:lamp/ceiling_light",
+   "y": 270
+  }
+ }
+}

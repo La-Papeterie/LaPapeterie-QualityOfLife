@@ -14,21 +14,22 @@
 
 </div>
 
-Un seul mod, un seul jar. Il réunit cinq mods La Papeterie, qui n'existent plus séparément, et un module de meubles :
+Un seul mod, un seul jar. Il réunit six mods La Papeterie, qui n'existent plus séparément, et un module de meubles :
 
 | Module | En bref | Version | Guide complet |
 |---|---|---|---|
-| 📱 **Multimédia and More** | Téléphones, ordinateurs, télévisions, cinéma, boîte de nuit, métiers, compétences et sport | 1.12.0 | [multimedia](multimedia/README.md) |
-| 🧍 **PersoManager** | Création du personnage, coiffures, vêtements, armoire et boutiques | 1.17.0 | [persomanager](persomanager/README.md) |
-| 💶 **Économie** | Euros, comptes, cartes bancaires, distributeurs et magasins | 1.7.0 | [economie](economie/README.md) |
-| 🚗 **Véhicules** | Stations-service, radars, amendes et cartes grises pour Immersive Vehicles | 1.10.0 | [vehicules](vehicules/README.md) |
+| 📱 **Multimédia and More** | Téléphones, ordinateurs, télévisions, cinéma, boîte de nuit, métiers, compétences et sport | 1.13.0 | [multimedia](multimedia/README.md) |
+| 🧍 **PersoManager** | Création du personnage, coiffures, vêtements, armoire et boutiques | 1.17.1 | [persomanager](persomanager/README.md) |
+| 💶 **Économie** | Euros, comptes, cartes bancaires, distributeurs et magasins | 1.7.1 | [economie](economie/README.md) |
+| 🚗 **Véhicules** | Stations-service, radars, amendes et cartes grises pour Immersive Vehicles | 1.10.1 | [vehicules](vehicules/README.md) |
 | 🕰️ **Temps** | Durée des journées, saisons, météo et calendrier | 1.0.4 | [temps](temps/README.md) |
-| 🛋️ **Mobilier** | 194 meubles et luminaires, catalogue à feuilleter et peinture des murs | 1.0.0 | [mobilier](mobilier/README.md) |
+| 🛋️ **Mobilier** | 194 meubles et luminaires, catalogue à feuilleter et peinture des murs | 1.1.0 | [mobilier](mobilier/README.md) |
+| ⚡ **Electricity** | Production, câbles, tableau, prises, éclairage et lignes aériennes | 1.3.0 | [electricity](electricity/README.md) |
 
 ## Sommaire
 
 - [Ce que contient le mod](#ce-que-contient-le-mod)
-  - [Multimédia and More](#-multimédia-and-more) · [PersoManager](#-persomanager) · [Économie](#-économie) · [Véhicules](#-véhicules) · [Temps](#%EF%B8%8F-temps) · [Mobilier](#%EF%B8%8F-mobilier) · [Menus du jeu](#-menus-du-jeu)
+  - [Multimédia and More](#-multimédia-and-more) · [PersoManager](#-persomanager) · [Économie](#-économie) · [Véhicules](#-véhicules) · [Temps](#%EF%B8%8F-temps) · [Mobilier](#%EF%B8%8F-mobilier) · [Electricity](#-electricity) · [Menus du jeu](#-menus-du-jeu)
 - [Ce que les modules font ensemble](#ce-que-les-modules-font-ensemble)
 - [Installation](#installation)
 - [Premiers pas](#premiers-pas)
@@ -118,7 +119,15 @@ Un seul mod, un seul jar. Il réunit cinq mods La Papeterie, qui n'existent plus
 - **Catalogue** aux pages qui se tournent, avec 16 pièces décorées ; il sert aussi à fabriquer.
 - **Peinture des murs** : mélange, pot, bac et rouleau. Un bloc posé devant ne gêne pas.
 - **Lits** pour la nuit et la sieste, **canapés** où s'allonger.
-- Relié au courant, à l'eau, à Farmer's Delight, à Croptopia et à Immersive Vehicles.
+- **Eau de Flowcraft** : éviers, douches et baignoires demandent une arrivée et une évacuation ; chaque bac d'un évier double a son robinet.
+- **Courant d'Electricity** : lampes avec ampoule, électroménager branché sur une prise.
+- Relié à Farmer's Delight, à Croptopia et à Immersive Vehicles.
+
+### ⚡ Electricity
+
+- **Production** avec Create ou le soleil, batteries, câbles cachés dans les murs, tableau à disjoncteurs.
+- **Prises, interrupteurs et luminaires** reliés avec la mallette ; éclairage réglable au téléphone.
+- **Lignes aériennes** : cinq pylônes et poteaux, un clic sur chacun tend les fils.
 
 ### ✨ Menus du jeu
 
@@ -150,13 +159,14 @@ Les joueurs gèrent leur argent et leurs amendes depuis le téléphone : `/solde
 | Minecraft 1.20.1 | Fabric Loader 0.15 ou plus récent, Java 17. Il n'y a pas de version Forge. |
 | Fabric API | Obligatoire |
 | Trinkets | Obligatoire (emplacements de vêtements) |
+| Create 6 | Obligatoire (dynamo d'Electricity) |
 | Immersive Vehicles (MTS) | Obligatoire, dans sa version Fabric |
 | Chrome, Edge, Brave, Opera ou Vivaldi | Sur le PC du joueur, pour les pages web des téléphones, ordinateurs et télévisions |
 
-**Facultatif :** Simple Voice Chat (appels, micros), Xaero's Minimap et World Map (carte du GPS), FlenixRoads (routes du GPS), Emotecraft (danses), Croptopia (ingrédients des boissons), Diegesis (meubles ouverts à la main), MrCrayfish's Furniture Refurbished ou Electricity (courant des appareils), Farmer's Delight (cuisine).
+**Facultatif :** Simple Voice Chat (appels, micros), Xaero's Minimap et World Map (carte du GPS), FlenixRoads (routes du GPS), Emotecraft (danses), Croptopia (ingrédients des boissons), Diegesis (meubles ouverts à la main), Flowcraft / Liquids+ (eau des éviers, douches et baignoires), Farmer's Delight (cuisine).
 
 1. **Faites une sauvegarde du monde.**
-2. Retirez du dossier `mods` les anciens jars Multimédia, PersoManager, Économie, Véhicules et Temps, et l'ancien jar Quality of Life.
+2. Retirez du dossier `mods` les anciens jars Multimédia, PersoManager, Économie, Véhicules, Temps et Electricity, et l'ancien jar Quality of Life.
 3. Ajoutez `lapapeterie_qualityoflife-fabric-<version>.jar`.
 
 **Les données du monde sont gardées.** Chaque module a les mêmes blocs, objets et sauvegardes qu'avant, avec les mêmes identifiants : un monde créé avec les mods séparés s'ouvre sans conversion. Les mods qui demandent Économie, Temps ou MinePhone (Casino, MTR…) trouvent Quality of Life à la place.
@@ -172,7 +182,7 @@ Les joueurs gèrent leur argent et leurs amendes depuis le téléphone : `/solde
 3. Mettez une carte SIM dans un téléphone, puis ouvrez-le avec **Y**.
 4. Conduisez votre véhicule jusqu'à la borne de la préfecture pour l'immatriculer.
 
-Les objets sont dans plusieurs onglets du mode créatif : un pour chaque domaine (téléphones, cinéma, sport, compétences, vêtements, économie, véhicules). Les objets d'Économie et de Véhicules n'ont pas de recette : c'est l'admin qui les fournit.
+Les objets sont dans un seul onglet du mode créatif, « Quality of Life » : les catégories sont à gauche, et « Meubles » ouvre une page par pièce. « Électricité » et « Eau et liquides » ont les câbles, tuyaux, appareils et outils ; les lampes et les sanitaires sont dans « Meubles ». Flowcraft (Liquids+) n'a plus d'onglets à part. Les objets d'Économie et de Véhicules n'ont pas de recette : c'est l'admin qui les fournit.
 
 ## Touches
 

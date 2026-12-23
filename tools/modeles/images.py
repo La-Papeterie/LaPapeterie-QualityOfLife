@@ -311,6 +311,14 @@ print('images faites')
 t = Toile(256, 64, (0, 0, 0, 0))
 t.texte(128, 30, 'PAPIER', 44, '#D8DDE4')
 t.ecrit('m', 'logo_enceinte')
+# emblème du téléphone : une feuille au coin plié et sa ligne d'écriture
+for nom, clair, pli in (('logo_tel', '#E9ECF1', '#AEB5C0'), ('logo_tel_fonce', '#4A4E56', '#8B909A')):
+    t = Toile(128, 128, (0, 0, 0, 0))
+    t.poly([(28, 12), (76, 12), (102, 38), (102, 116), (28, 116)], clair)
+    t.poly([(76, 12), (102, 38), (76, 38)], pli)
+    t.trait([(42, 62), (52, 52), (62, 72), (72, 52), (82, 66), (90, 62)], pli, 7)
+    t.rect(42, 88, 80, 95, pli)
+    t.ecrit('m', nom)
 t = Toile(256, 48, '#F2B705')
 for i in range(-2, 12):
     t.poly([(i * 28, 48), (i * 28 + 14, 48), (i * 28 + 38, 0), (i * 28 + 24, 0)], '#17181B')

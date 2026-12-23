@@ -1,0 +1,9 @@
+{
+ "replace": false,
+ "values": [
+  "electricity:cable_1_5",
+  "electricity:cable_2_5",
+  "electricity:cable_6",
+  "electricity:cable_25"
+ ]
+}

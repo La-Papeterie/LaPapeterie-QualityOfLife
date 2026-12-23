@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "LCL"
+ ],
+ "key": {
+  "L": {
+   "item": "minecraft:dried_kelp"
+  },
+  "C": {
+   "item": "minecraft:copper_ingot"
+  }
+ },
+ "result": {
+  "item": "electricity:cable_1_5",
+  "count": 8
+ }
+}

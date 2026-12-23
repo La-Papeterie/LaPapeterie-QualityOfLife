@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "electricity:lamp/pendant_globe"
+  },
+  "facing=east": {
+   "model": "electricity:lamp/pendant_globe",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "electricity:lamp/pendant_globe",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "electricity:lamp/pendant_globe",
+   "y": 270
+  }
+ }
+}

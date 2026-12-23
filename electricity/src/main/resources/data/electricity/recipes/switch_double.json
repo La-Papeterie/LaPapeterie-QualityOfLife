@@ -1,0 +1,15 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "ingredients": [
+  {
+   "item": "electricity:switch_single"
+  },
+  {
+   "item": "electricity:switch_single"
+  }
+ ],
+ "result": {
+  "item": "electricity:switch_double",
+  "count": 1
+ }
+}

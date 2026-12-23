@@ -1,0 +1,49 @@
+{
+ "variants": {
+  "base=0,facing=north": {
+   "model": "electricity:lamp/led_step"
+  },
+  "base=0,facing=east": {
+   "model": "electricity:lamp/led_step",
+   "y": 90
+  },
+  "base=0,facing=south": {
+   "model": "electricity:lamp/led_step",
+   "y": 180
+  },
+  "base=0,facing=west": {
+   "model": "electricity:lamp/led_step",
+   "y": 270
+  },
+  "base=1,facing=north": {
+   "model": "electricity:lamp/led_step_nez--1"
+  },
+  "base=1,facing=east": {
+   "model": "electricity:lamp/led_step_nez--1",
+   "y": 90
+  },
+  "base=1,facing=south": {
+   "model": "electricity:lamp/led_step_nez--1",
+   "y": 180
+  },
+  "base=1,facing=west": {
+   "model": "electricity:lamp/led_step_nez--1",
+   "y": 270
+  },
+  "base=2,facing=north": {
+   "model": "electricity:lamp/led_step_nez--2"
+  },
+  "base=2,facing=east": {
+   "model": "electricity:lamp/led_step_nez--2",
+   "y": 90
+  },
+  "base=2,facing=south": {
+   "model": "electricity:lamp/led_step_nez--2",
+   "y": 180
+  },
+  "base=2,facing=west": {
+   "model": "electricity:lamp/led_step_nez--2",
+   "y": 270
+  }
+ }
+}

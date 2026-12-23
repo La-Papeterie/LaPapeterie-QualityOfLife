@@ -1,0 +1,26 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "BCB",
+  "BBB",
+  "PIP"
+ ],
+ "key": {
+  "B": {
+   "item": "minecraft:iron_block"
+  },
+  "C": {
+   "item": "electricity:cable_25"
+  },
+  "P": {
+   "item": "minecraft:smooth_stone"
+  },
+  "I": {
+   "item": "minecraft:iron_ingot"
+  }
+ },
+ "result": {
+  "item": "electricity:pylon_giant",
+  "count": 1
+ }
+}
