@@ -1,0 +1,166 @@
+{
+ "work_plane": 8,
+ "idle_visible": true,
+ "camera": {
+  "position": [
+   11,
+   21.0,
+   -50.0
+  ],
+  "target": [
+   8,
+   15.5,
+   4
+  ],
+  "fov": 36,
+  "interactive_at": 0.6
+ },
+ "interface": {
+  "hide_player": true,
+  "inventory_panel": false,
+  "highlight_color": "#26FFFFFF",
+  "counts_on_top": true
+ },
+ "inventory_drawer": {
+  "layout": "hotbar",
+  "always_open": true,
+  "carry_size": 3.2
+ },
+ "placing": {
+  "group": "items",
+  "item_size": 2.4,
+  "scale_range": [
+   0.5,
+   1.6
+  ],
+  "counts": "hover",
+  "physics": {},
+  "light_color": "#00FFC888",
+  "surfaces": [
+   {
+    "from": [
+     1,
+     6
+    ],
+    "to": [
+     15,
+     15
+    ],
+    "height": 0.8,
+    "clearance": 5,
+    "aim_height": 3,
+    "wall": 15,
+    "open": [
+     "front"
+    ]
+   },
+   {
+    "from": [
+     1,
+     6
+    ],
+    "to": [
+     15,
+     15
+    ],
+    "height": 8.6,
+    "clearance": 5,
+    "aim_height": 3,
+    "wall": 15,
+    "open": [
+     "front"
+    ]
+   },
+   {
+    "from": [
+     1,
+     6
+    ],
+    "to": [
+     15,
+     15
+    ],
+    "height": 16.6,
+    "clearance": 5,
+    "aim_height": 3,
+    "wall": 15,
+    "open": [
+     "front"
+    ]
+   },
+   {
+    "from": [
+     1,
+     6
+    ],
+    "to": [
+     15,
+     15
+    ],
+    "height": 24.6,
+    "clearance": 5,
+    "aim_height": 3,
+    "wall": 15,
+    "open": [
+     "front"
+    ]
+   }
+  ]
+ },
+ "player": {
+  "walk": {
+   "stand": [
+    8,
+    0,
+    -15
+   ]
+  },
+  "reach": {
+   "lean": 20
+  }
+ },
+ "nodes": [
+  {
+   "id": "porte",
+   "pos": [
+    1,
+    0,
+    5
+   ],
+   "pickable": true,
+   "collider": {
+    "from": [
+     0,
+     0.2,
+     -2
+    ],
+    "to": [
+     14,
+     15.8,
+     0
+    ]
+   }
+  },
+  {
+   "id": "porte2",
+   "pos": [
+    1,
+    0,
+    5
+   ],
+   "pickable": true,
+   "collider": {
+    "from": [
+     0,
+     16.2,
+     -2
+    ],
+    "to": [
+     14,
+     31.8,
+     0
+    ]
+   }
+  }
+ ]
+}

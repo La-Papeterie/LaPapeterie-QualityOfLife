@@ -38,6 +38,7 @@ public class HealthApp extends App {
         float cy = y0 + 6 - (float) scrollY;
         cy = header(g, cy);
         cy = today(g, cy);
+        cy = mental(g, cy);
         cy = muscles(g, cy);
         cy = cardio(g, cy);
         cy = skills(g, cy);
@@ -72,6 +73,23 @@ public class HealthApp extends App {
             float ty = my - 25 + i * 18;
             fit(g, names[i], tx, ty, 0.75f, room, Ui.sub(), 0);
             fit(g, v >= 1 ? "Limite atteinte" : "Reste " + Math.round((1 - v) * 100) + " %", tx, ty + 8, 0.85f, room, colors[i], 0);
+        }
+        return cy + ch + PAD;
+    }
+
+    private float mental(GuiGraphics g, float cy) {
+        var e = com.minephone.skills.Mental.etat(ClientSkills.moral, ClientSkills.violence, ClientSkills.delits);
+        float ch = 92, left = x + PAD + IN, right = x + w - PAD - IN, ry = cy + 46;
+        card(g, cy, ch, "État psychologique", 0xFF9B6BDF);
+        text(g, e.nom, left, cy + 19, 1.35f, e.couleur, 0);
+        fit(g, e.conseil, left, cy + 34, 0.68f, right - left, Ui.sub(), 0);
+        String[] n = {"Moral", "Violence", "Délits"};
+        float[] v = {ClientSkills.moral, ClientSkills.violence, ClientSkills.delits};
+        int[] c = {0xFF5CCB7A, 0xFFE0503A, 0xFFC98A3A};
+        for (int i = 0; i < 3; i++, ry += 15) {
+            fit(g, n[i], left, ry, 0.75f, (right - left) / 2, Ui.fg(), 0);
+            text(g, Math.round(v[i]) + " %", right, ry, 0.75f, c[i], 1);
+            bar(g, left, ry + 8, right - left, v[i] / 100, c[i]);
         }
         return cy + ch + PAD;
     }

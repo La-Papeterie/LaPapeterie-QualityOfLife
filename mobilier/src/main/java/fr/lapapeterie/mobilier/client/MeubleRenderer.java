@@ -1,0 +1,75 @@
+package fr.lapapeterie.mobilier.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import fr.lapapeterie.mobilier.Def;
+import fr.lapapeterie.mobilier.MeubleBlock;
+import fr.lapapeterie.mobilier.MeubleEntity;
+import java.util.List;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+
+/** Portes et tiroirs : ils s'ouvrent en douceur, avec un petit rebond, comme ceux de Hands-On Furniture. */
+final class MeubleRenderer implements BlockEntityRenderer<MeubleEntity> {
+    @Override
+    public void render(MeubleEntity e, float pt, PoseStack pose, MultiBufferSource buf, int light, int overlay) {
+        Def d = e.def();
+        if (e.def().courant && fr.lapapeterie.mobilier.Mobilier.CABLES) fr.lapapeterie.mobilier.compat.CableVue.dessine(e);
+        boolean bas = e.getBlockState().getValue(MeubleBlock.BAISSE);
+        if (d.pieces.length == 0 && !bas) return;
+        e.anime();
+        pose.pushPose();
+        pose.translate(.5, 0, .5);
+        pose.mulPose(Axis.YP.rotationDegrees(180 - e.getBlockState().getValue(MeubleBlock.FACING).toYRot()));
+        pose.translate(-.5, 0, -.5);
+        if (bas) {
+            pose.translate(0, MeubleBlock.descente(e.getLevel(), e.getBlockPos()), 0);
+            entier(d, e.getBlockState().getValue(MeubleBlock.LIT), 0, e.couleur(), pose, buf, light);
+            pose.popPose();
+            return;
+        }
+        VertexConsumer c = buf.getBuffer(RenderType.cutoutMipped());
+        for (int i = 0; i < d.pieces.length; i++) piece(d, i, e.pose[i], e.couleur(), pose, c, light);
+        pose.popPose();
+    }
+
+    static void piece(Def d, int i, float o, int couleur, PoseStack pose, VertexConsumer c, int light) {
+        Def.Piece p = d.pieces[i];
+        pose.pushPose();
+        if (p.m.equals("z")) pose.translate(0, 0, p.a * o / 16);
+        else if (p.m.equals("g")) pose.translate(p.a * o / 16, 0, 0);
+        else {
+            pose.translate(p.p[0] / 16, p.p[1] / 16, p.p[2] / 16);
+            pose.mulPose((p.m.equals("y") ? Axis.YP : Axis.XP).rotationDegrees(p.a * o));
+            pose.translate(-p.p[0] / 16, -p.p[1] / 16, -p.p[2] / 16);
+        }
+        met(Modeles.quads(d.modele + "_" + p.g, d.modele), pose, c, 0xFFFFFF, light);
+        met(Modeles.quads(d.modele + "_" + p.g + "_t", d.modele), pose, c, couleur, light);
+        pose.popPose();
+    }
+
+    static void met(List<BakedQuad> l, PoseStack pose, VertexConsumer c, int rgb, int light) {
+        float r = (rgb >> 16 & 255) / 255f, g = (rgb >> 8 & 255) / 255f, b = (rgb & 255) / 255f;
+        for (BakedQuad q : l) c.putBulkData(pose.last(), q, r, g, b, light, OverlayTexture.NO_OVERLAY);
+    }
+
+    /** Meuble complet : catalogue, ou petit objet descendu sur son support. */
+    static void entier(Def d, boolean on, float ouvert, int couleur, PoseStack pose, MultiBufferSource buf, int light) {
+        String t = on && !Modeles.maille(d.modele + "_glow").isEmpty() ? d.modele + "_on" : d.modele;
+        VertexConsumer c = buf.getBuffer(RenderType.cutoutMipped());
+        met(Modeles.quads(d.modele, t), pose, c, 0xFFFFFF, light);
+        met(Modeles.quads(d.modele + "_glow", t), pose, c, 0xFFFFFF, light);
+        met(Modeles.quads(d.modele + "_teinte", t), pose, c, couleur, light);
+        for (int i = 0; i < d.pieces.length; i++) piece(d, i, ouvert, couleur, pose, c, light);
+        if (d.verre) met(Modeles.quads(d.modele + "_verre", "verre"), pose, buf.getBuffer(RenderType.translucent()), 0xFFFFFF, light);
+    }
+
+    @Override
+    public boolean shouldRenderOffScreen(MeubleEntity e) {
+        return e.def().parties.length > 0;
+    }
+}

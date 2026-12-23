@@ -221,32 +221,20 @@ public class ClubDeviceRenderer implements BlockEntityRenderer<ClubDeviceBlockEn
      */
     private static void drawMovingHead(PoseStack pose, MultiBufferSource buffers, int light, boolean hanging,
                                        float pivotY, float nx, float ny, float nz) {
-        VertexConsumer cab = buffers.getBuffer(RenderType.entitySolid(CABINET));
-        VertexConsumer rig = buffers.getBuffer(RenderType.entitySolid(RIGGING));
         float hx = nx, hz = nz;
         if (hx * hx + hz * hz < 1e-4f) { hx = 0; hz = 1; }
         // Bras (tourne autour de l'axe vertical)
         pose.pushPose();
-        pose.translate(0.5, 0, 0.5);
+        pose.translate(0.5, hanging ? 0.75 : 0.25, 0.5);
         pose.mulPose(new org.joml.Quaternionf().rotationTo(0, 0, 1, hx, 0, hz));
-        float baseY = hanging ? 0.75f : 0.25f, s = hanging ? -1 : 1;
-        float plateA = baseY, plateB = baseY + s * 0.05f;
-        box(pose, rig, rig, -0.16f, Math.min(plateA, plateB), -0.16f, 0.16f, Math.max(plateA, plateB), 0.16f, light); // plateau tournant
-        float armA = baseY + s * 0.03f, armB = pivotY + s * 0.07f;
-        float lo = Math.min(armA, armB), hi = Math.max(armA, armB);
-        box(pose, cab, cab, -0.31f, lo, -0.07f, -0.24f, hi, 0.07f, light);   // bras gauche
-        box(pose, cab, cab, 0.24f, lo, -0.07f, 0.31f, hi, 0.07f, light);     // bras droit
-        float yokeA = baseY + s * 0.03f, yokeB = baseY + s * 0.09f;
-        box(pose, cab, cab, -0.31f, Math.min(yokeA, yokeB), -0.07f, 0.31f, Math.max(yokeA, yokeB), 0.07f, light); // traverse du U
+        if (hanging) pose.mulPose(Axis.ZP.rotationDegrees(180));
+        fr.lapapeterie.mobilier.client.Remplace.piece("multimedia", "moving_head", "m_lyre", pose, buffers, light);
         pose.popPose();
         // Tête (bascule vers la direction visée)
         pose.pushPose();
         pose.translate(0.5, pivotY, 0.5);
         pose.mulPose(new org.joml.Quaternionf().rotationTo(0, 1, 0, nx, ny, nz));
-        box(pose, cab, cab, -0.2f, -0.17f, -0.17f, 0.2f, 0.17f, 0.17f, light);   // corps de la tête
-        box(pose, cab, cab, -0.16f, 0.17f, -0.16f, 0.16f, 0.2f, 0.16f, light);   // collerette de la lentille
-        box(pose, rig, rig, -0.24f, -0.04f, -0.04f, -0.2f, 0.04f, 0.04f, light); // axes de rotation
-        box(pose, rig, rig, 0.2f, -0.04f, -0.04f, 0.24f, 0.04f, 0.04f, light);
+        fr.lapapeterie.mobilier.client.Remplace.piece("multimedia", "moving_head", "m_tete", pose, buffers, light);
         pose.popPose();
     }
 
@@ -343,26 +331,7 @@ public class ClubDeviceRenderer implements BlockEntityRenderer<ClubDeviceBlockEn
         pose.pushPose();
         pose.translate(0.5, cy, 0.5);
         pose.mulPose(Axis.YP.rotation(be.spin));
-        VertexConsumer solid = buffers.getBuffer(RenderType.entitySolid(MIRROR));
-        Matrix4f m = pose.last().pose();
-        Matrix3f n = pose.last().normal();
-        int lat = 6, lon = 12;
-        int ballLight = e != null ? FULL_BRIGHT : light;
-        for (int a = 0; a < lat; a++) {
-            double t0 = Math.PI * a / lat - Math.PI / 2, t1 = Math.PI * (a + 1) / lat - Math.PI / 2;
-            for (int b = 0; b < lon; b++) {
-                double p0 = Math.PI * 2 * b / lon, p1 = Math.PI * 2 * (b + 1) / lon;
-                float[] v0 = sph(t0, p0, radius), v1 = sph(t0, p1, radius), v2 = sph(t1, p1, radius), v3 = sph(t1, p0, radius);
-                float[] nm = sph((t0 + t1) / 2, (p0 + p1) / 2, 1);
-                // u/v décalés par facette : chaque carreau a un reflet différent
-                float u = (a * 3 + b * 5) % 4 / 4f, v = (a * 5 + b * 3) % 4 / 4f;
-                solidVertex(solid, m, n, v0, nm, u, v, ballLight);
-                solidVertex(solid, m, n, v3, nm, u, v + 0.25f, ballLight);
-                solidVertex(solid, m, n, v2, nm, u + 0.25f, v + 0.25f, ballLight);
-                solidVertex(solid, m, n, v1, nm, u + 0.25f, v, ballLight);
-            }
-        }
-
+        fr.lapapeterie.mobilier.client.Remplace.piece("multimedia", "disco_ball", "m_boule", pose, buffers, e != null ? FULL_BRIGHT : light);
         // Les rayons reflétés
         if (e != null) {
             VertexConsumer vc = buffers.getBuffer(ModRenderTypes.glow());
@@ -430,14 +399,13 @@ public class ClubDeviceRenderer implements BlockEntityRenderer<ClubDeviceBlockEn
         pose.pushPose();
         pose.translate(0.5, 0, 0.5);
         pose.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
-        VertexConsumer vc = buffers.getBuffer(RenderType.entitySolid(CONE));
         Matrix4f m = pose.last().pose();
-        Matrix3f n = pose.last().normal();
         float front = 6 / 16f + 0.004f;
         float wy = 0.4f, wr = 0.26f, ty = 0.82f, tr = 0.085f;
-        disc(vc, m, n, 0, wy, front + 0.010f + bass * 0.025f, wr, 24, light); // boomer qui pousse sur les basses (toujours devant la façade)
-        disc(buffers.getBuffer(RenderType.entitySolid(TWEETER)), m, n, 0, ty, front + 0.010f, tr, 16, light); // tweeter (texture à part)
-
+        pose.pushPose(); // le boomer pousse sur les basses
+        pose.translate(0, wy, front + 0.004f + bass * 0.03f);
+        fr.lapapeterie.mobilier.client.Remplace.tete("multimedia", "speaker", "m_boomer", pose, buffers, light);
+        pose.popPose();
 
         // Anneaux LED autour des haut-parleurs
         if (e != null) {
@@ -520,52 +488,19 @@ public class ClubDeviceRenderer implements BlockEntityRenderer<ClubDeviceBlockEn
      * Chaque module pivote sur le bord avant-bas du précédent : la courbe en J se forme vers l'arrière.
      */
     private static void lineArray(Direction facing, PoseStack pose, MultiBufferSource buffers, int light) {
-        VertexConsumer grille = buffers.getBuffer(RenderType.entitySolid(GRILLE));
-        VertexConsumer cab = buffers.getBuffer(RenderType.entitySolid(CABINET));
-        VertexConsumer rig = buffers.getBuffer(RenderType.entitySolid(RIGGING));
-        float hw = 7 / 16f, h = 0.3f, depth = 0.72f;
+        float h = 0.3f;
         pose.pushPose();
         pose.translate(0.5, 0, 0.5);
         pose.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
         pose.translate(0, 14 / 16f, 6 / 16f); // charnière : avant du cadre d'accroche
         float prev = 0;
-        for (int i = 0; i < ARRAY_TILT.length; i++) {
-            float tilt = ARRAY_TILT[i];
+        for (float tilt : ARRAY_TILT) {
             pose.mulPose(Axis.XP.rotationDegrees(tilt - prev));
             prev = tilt;
-            // caisson (grille en façade)
-            box(pose, grille, cab, -hw, -h, -depth, hw, -0.01f, 0, light);
-            // Plaques d'accroche latérales : décollées du caisson et décalées d'un module à l'autre,
-            // sinon leurs faces se superposent et clignotent (z-fighting).
-            float gap = 0.004f + (i % 2) * 0.006f, t = 0.035f;
-            box(pose, rig, rig, -hw - gap - t, -h - 0.03f, -depth + 0.05f, -hw - gap, 0.03f, -depth + 0.25f, light);
-            box(pose, rig, rig, hw + gap, -h - 0.03f, -depth + 0.05f, hw + gap + t, 0.03f, -depth + 0.25f, light);
+            fr.lapapeterie.mobilier.client.Remplace.tete("multimedia", "line_array", "m_module", pose, buffers, light);
             pose.translate(0, -h, 0); // charnière suivante : bord avant-bas
         }
         pose.popPose();
-    }
-
-    /** Pavé texturé : face avant (+Z) avec {@code front}, les autres avec {@code side}. */
-    private static void box(PoseStack pose, VertexConsumer front, VertexConsumer side,
-                            float x0, float y0, float z0, float x1, float y1, float z1, int light) {
-        Matrix4f m = pose.last().pose();
-        Matrix3f n = pose.last().normal();
-        face(front, m, n, light, 0, 0, 1, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1);   // avant
-        face(side, m, n, light, 0, 0, -1, x1, y0, z0, x0, y0, z0, x0, y1, z0, x1, y1, z0);   // arrière
-        face(side, m, n, light, 1, 0, 0, x1, y0, z1, x1, y0, z0, x1, y1, z0, x1, y1, z1);    // droite
-        face(side, m, n, light, -1, 0, 0, x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0);   // gauche
-        face(side, m, n, light, 0, 1, 0, x0, y1, z1, x1, y1, z1, x1, y1, z0, x0, y1, z0);    // dessus
-        face(side, m, n, light, 0, -1, 0, x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1);   // dessous
-    }
-
-    /** Une face (sommets dans l'ordre bas-gauche, bas-droite, haut-droite, haut-gauche). */
-    private static void face(VertexConsumer vc, Matrix4f m, Matrix3f n, int light, float nx, float ny, float nz,
-                             float ax, float ay, float az, float bx, float by, float bz,
-                             float cx, float cy, float cz, float dx, float dy, float dz) {
-        vc.vertex(m, ax, ay, az).color(255, 255, 255, 255).uv(0, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(n, nx, ny, nz).endVertex();
-        vc.vertex(m, bx, by, bz).color(255, 255, 255, 255).uv(1, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(n, nx, ny, nz).endVertex();
-        vc.vertex(m, cx, cy, cz).color(255, 255, 255, 255).uv(1, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(n, nx, ny, nz).endVertex();
-        vc.vertex(m, dx, dy, dz).color(255, 255, 255, 255).uv(0, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(n, nx, ny, nz).endVertex();
     }
 
     /** Numéro de caméra (CAM n) par moniteur, recalculé toutes les 2 s. */
@@ -674,22 +609,18 @@ public class ClubDeviceRenderer implements BlockEntityRenderer<ClubDeviceBlockEn
     /** Caméra : corps orientable (lacet / tangage) sur son support, voyant REC rouge. */
     private static void camera(ClubDeviceBlockEntity be, boolean on, Direction facing, boolean hanging, long now,
                                PoseStack pose, MultiBufferSource buffers, int light) {
-        VertexConsumer cab = buffers.getBuffer(RenderType.entitySolid(CABINET));
-        VertexConsumer rig = buffers.getBuffer(RenderType.entitySolid(RIGGING));
         pose.pushPose();
         pose.translate(0.5, CameraUtil.pivotY(be.getBlockState()), 0.5);
         pose.mulPose(Axis.YP.rotationDegrees(-facing.toYRot() - be.camYaw));
         pose.mulPose(Axis.XP.rotationDegrees(be.camPitch));
-        box(pose, rig, cab, -0.11f, -0.1f, -0.22f, 0.11f, 0.1f, 0.2f, light);   // corps
-        box(pose, cab, cab, -0.13f, 0.1f, -0.15f, 0.13f, 0.12f, 0.26f, light);  // pare-soleil
+        fr.lapapeterie.mobilier.client.Remplace.tete("multimedia", "camera", "m_corps", pose, buffers, light);
         if (on && (now / 700) % 2 == 0) {
             VertexConsumer vc = buffers.getBuffer(ModRenderTypes.glow());
-            Fx.glow(vc, pose.last().pose(), 0.08f, 0.06f, 0.205f, 0.015f, 0xFF2020, 1f);
+            Fx.glow(vc, pose.last().pose(), -0.08f, 0.06f, 0.2f, 0.015f, 0xFF2020, 1f);
         }
         pose.popPose();
     }
 
-    /** Disque face à +Z (éventail de quads). */
     /** Bandeau LED doux : cœur fin peu saturé et halo qui s'éteint au-dessus et au-dessous. */
     private static void neon(VertexConsumer vc, Matrix4f m, float ax, float az, float bx, float bz, float y0, float y1,
                              float r, float g, float b, float level) {
@@ -697,25 +628,6 @@ public class ClubDeviceRenderer implements BlockEntityRenderer<ClubDeviceBlockEn
         Fx.quad(vc, m, ax, y0, az, bx, y0, bz, bx, y1, bz, ax, y1, az, r, g, b, core, core);
         Fx.quad(vc, m, ax, y1, az, bx, y1, bz, bx, y1 + h, bz, ax, y1 + h, az, r, g, b, halo, 0f);
         Fx.quad(vc, m, ax, y0, az, bx, y0, bz, bx, y0 - h, bz, ax, y0 - h, az, r, g, b, halo, 0f);
-    }
-
-    private static void disc(VertexConsumer vc, Matrix4f m, Matrix3f n, float cx, float cy, float z, float r,
-                             int seg, int light) {
-        for (int k = 0; k < seg; k++) {
-            double a0 = Math.PI * 2 * k / seg, a1 = Math.PI * 2 * (k + 1) / seg;
-            float x0 = cx + (float) Math.cos(a0) * r, y0 = cy + (float) Math.sin(a0) * r;
-            float x1 = cx + (float) Math.cos(a1) * r, y1 = cy + (float) Math.sin(a1) * r;
-            vertex(vc, m, n, cx, cy, z - 0.008f, 0.5f, 0.5f, light);
-            vertex(vc, m, n, x0, y0, z, 0.5f + (x0 - cx) / r / 2, 0.5f - (y0 - cy) / r / 2, light);
-            vertex(vc, m, n, x1, y1, z, 0.5f + (x1 - cx) / r / 2, 0.5f - (y1 - cy) / r / 2, light);
-            vertex(vc, m, n, cx, cy, z - 0.008f, 0.5f, 0.5f, light);
-        }
-    }
-
-    private static void vertex(VertexConsumer vc, Matrix4f m, Matrix3f n, float x, float y, float z,
-                               float u, float v, int light) {
-        vc.vertex(m, x, y, z).color(255, 255, 255, 255).uv(u, v)
-                .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(n, 0, 0, 1).endVertex();
     }
 
     // ---------------------------------------------------------------- Platine DJ

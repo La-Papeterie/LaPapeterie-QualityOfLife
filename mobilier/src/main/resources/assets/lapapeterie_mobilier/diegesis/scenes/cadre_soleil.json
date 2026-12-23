@@ -1,0 +1,94 @@
+{
+ "work_plane": 8,
+ "idle_visible": true,
+ "camera": {
+  "position": [
+   11,
+   13.0,
+   -37.25
+  ],
+  "target": [
+   8,
+   7.5,
+   4
+  ],
+  "fov": 36,
+  "interactive_at": 0.6
+ },
+ "interface": {
+  "hide_player": true,
+  "inventory_panel": false,
+  "highlight_color": "#26FFFFFF",
+  "counts_on_top": true
+ },
+ "inventory_drawer": {
+  "layout": "hotbar",
+  "always_open": true,
+  "carry_size": 3.2
+ },
+ "placing": {
+  "group": "items",
+  "item_size": 2.4,
+  "scale_range": [
+   0.5,
+   1.6
+  ],
+  "counts": "hover",
+  "physics": {},
+  "light_color": "#00FFC888",
+  "surfaces": [
+   {
+    "from": [
+     2.8,
+     14.4
+    ],
+    "to": [
+     13.2,
+     15.9
+    ],
+    "height": 1.8,
+    "clearance": 12.4,
+    "aim_height": 3,
+    "wall": 15,
+    "open": [
+     "front"
+    ]
+   }
+  ]
+ },
+ "player": {
+  "walk": {
+   "stand": [
+    8,
+    0,
+    -15
+   ]
+  },
+  "reach": {
+   "lean": 20
+  }
+ },
+ "nodes": [
+  {
+   "id": "porte",
+   "pos": [
+    14,
+    0,
+    15.9
+   ],
+   "pickable": true,
+   "collider": {
+    "from": [
+     -12,
+     1,
+     -1.3
+    ],
+    "to": [
+     0,
+     15,
+     0.0
+    ]
+   }
+  }
+ ]
+}

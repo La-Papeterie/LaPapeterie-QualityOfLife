@@ -123,7 +123,7 @@ public final class ClientSetup implements ClientModInitializer {
         if (mc.player == null) return;
         while (SIT.consumeClick()) sit(com.cinematv.entity.Sit.KEY);
         boolean left = mc.player.input.left, right = mc.player.input.right;
-        if ((left || right) && !sideHeld && mc.player.getVehicle() instanceof com.cinematv.entity.SeatEntity s && s.onGroundSeat())
+        if ((left || right) && !sideHeld && mc.player.getVehicle() instanceof com.cinematv.entity.SeatEntity s && (s.onGroundSeat() || s.lying()))
             sit(right ? com.cinematv.entity.Sit.NEXT : com.cinematv.entity.Sit.PREVIOUS);
         sideHeld = left || right;
         while (MINIMAP_ZOOM.consumeClick()) {

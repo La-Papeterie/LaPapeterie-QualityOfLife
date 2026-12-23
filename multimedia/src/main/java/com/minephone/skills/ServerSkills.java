@@ -58,6 +58,7 @@ public final class ServerSkills {
             HP = UUID.fromString("6c1c3b9e-1b0a-4a51-9b51-0f6d2b1e5a03");
 
     public static void register() {
+        Mental.register();
         net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, be) -> {
             if (!(player instanceof ServerPlayer p)) return;
             float hard = state.getDestroySpeed(level, pos);
@@ -214,6 +215,7 @@ public final class ServerSkills {
                     p.displayClientMessage(Component.literal("Tu as une envie pressante : trouve des toilettes !").withStyle(ChatFormatting.YELLOW), true);
                 }
             }
+            Mental.tick(p, t);
             if (t % 100 == 0) applyBonuses(p);
             sync(p);
         }
@@ -411,6 +413,7 @@ public final class ServerSkills {
         t.put("xp", data.getCompound("xp").copy());
         t.putFloat("thirst", data.getFloat("thirst"));
         t.putFloat("bladder", data.getFloat("bladder"));
+        Mental.ecrit(p, t);
         t.put("muscles", data.getCompound("muscles").copy());
         t.put("day", today(p).copy());
         t.putDouble("day_xp", DAY_XP);

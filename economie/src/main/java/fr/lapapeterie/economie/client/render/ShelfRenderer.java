@@ -100,17 +100,7 @@ public class ShelfRenderer implements BlockEntityRenderer<ShelfBlockEntity> {
 
     /** Cintre en bois : crochet métal sur la barre, deux bras inclinés et une traverse. */
     private static void hanger(PoseStack pose, MultiBufferSource buffers, int light) {
-        int wood = 0xFF8A5A2B, metal = 0xFFB8B8B8;
-        RenderUtil.box(pose, buffers, -0.006F, 0.355F, -0.006F, 0.006F, 0.43F, 0.006F, metal, light);
-        RenderUtil.box(pose, buffers, -0.006F, 0.42F, -0.006F, 0.035F, 0.432F, 0.006F, metal, light);
-        for (int side = -1; side <= 1; side += 2) {
-            pose.pushPose();
-            pose.translate(0, 0.36F, 0);
-            pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(side * 17));
-            RenderUtil.box(pose, buffers, side < 0 ? -0.28F : 0, -0.012F, -0.012F, side < 0 ? 0 : 0.28F, 0.012F, 0.012F, wood, light);
-            pose.popPose();
-        }
-        RenderUtil.box(pose, buffers, -0.26F, 0.27F, -0.006F, 0.26F, 0.28F, 0.006F, wood, light);
+        fr.lapapeterie.mobilier.client.Remplace.piece("lapapeterie_economie", "cintre", "m_cintre", pose, buffers, light);
     }
 
     private void renderTag(PoseStack pose, MultiBufferSource buffers, ItemStack stack, ShelfBlockEntity shelf, int slot, float cx, float base) {

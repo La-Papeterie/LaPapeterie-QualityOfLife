@@ -33,6 +33,10 @@ final class Sitting {
         m.head.z = Mth.lerp(w, m.head.z, z);
         m.head.xRot += p[3] * w;
         m.head.zRot += p[4] * w;
+        if (in.seat >= SeatEntity.BACK) { // la tête repose : elle ne suit qu'un peu le regard
+            m.head.xRot = Mth.lerp(w, m.head.xRot, p[3]);
+            m.head.yRot = Mth.lerp(w, m.head.yRot, in.seat == SeatEntity.BELLY ? 1.15f : m.head.yRot * 0.4f); // sur le ventre, la joue sur les bras
+        }
         for (int i = 0; i < 4; i++) {
             ModelPart q = i == 0 ? m.rightArm : i == 1 ? m.leftArm : i == 2 ? m.rightLeg : m.leftLeg;
             int o = 5 + i * 4, side = i % 2 == 0 ? -1 : 1;
@@ -94,6 +98,34 @@ final class Sitting {
                     int side = i == 0 ? -1 : 1;
                     arm(p, i, -0.3f - 0.06f * strain, side * 0.3f, side * -0.04f, -0.38f - 0.15f * strain);
                     leg(p, i, side * 0.2f, i == 0 ? -0.14f * strain : 0.03f, -1, 0, 1, 0, 1.42f - 0.1f * strain);
+                }
+            }
+            case SeatEntity.BACK -> { // sur le dos : une main sous la nuque, l'autre sur le ventre, un genou relevé
+                p[0] = 0.01f * breath;
+                p[3] = 0.3f + 0.02f * breath;
+                p[4] = 0.05f * slow;
+                arm(p, 0, -2.72f, -0.35f, 0.42f, -2.2f);
+                arm(p, 1, -0.5f + 0.03f * breath, 1.25f, 0.05f, -1.45f);
+                leg(p, 0, -0.06f, 1, -0.02f, 0, 0, 1, 0.05f);
+                leg(p, 1, 0.12f, 0.62f + 0.02f * slow, -0.78f, 0, 0.78f, 0.62f, 1.75f);
+            }
+            case SeatEntity.SIDE -> { // sur le côté, genoux ramenés
+                p[0] = 0.16f + 0.012f * breath;
+                p[3] = 0.15f;
+                p[4] = -0.12f;
+                arm(p, 0, -1.5f, 0.1f, 0.1f, -1.5f);
+                arm(p, 1, -0.75f + 0.02f * breath, -0.2f, 0, -0.9f);
+                leg(p, 0, -0.02f, 0.72f, -0.7f, 0, 0.5f, 0.86f, 1.25f);
+                leg(p, 1, 0.02f, 0.9f, -0.44f, 0, 0.35f, 0.94f, 0.9f);
+            }
+            case SeatEntity.BELLY -> { // sur le ventre, bras croisés sous la tête, un pied qui balance
+                p[0] = -0.04f - 0.01f * breath;
+                p[3] = -0.25f;
+                p[4] = 0.1f;
+                for (int i = 0; i < 2; i++) {
+                    int side = i == 0 ? -1 : 1;
+                    arm(p, i, -2.5f, side * -0.5f, side * 0.35f, -1.5f);
+                    leg(p, i, side * 0.08f, 1, 0.02f, 0, 0, 1, i == 0 ? 0.05f : 0.75f + 0.45f * Mth.sin(t * 0.09f));
                 }
             }
             default -> { // au bord : jambes dans le vide, qui se balancent

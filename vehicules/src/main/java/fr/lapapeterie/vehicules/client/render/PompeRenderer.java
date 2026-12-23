@@ -30,8 +30,11 @@ public class PompeRenderer implements BlockEntityRenderer<PompeBlockEntity> {
         RenderUtil.faceFront(pose, facing);
         boolean blink = pump.getLevel() == null || pump.getLevel().getGameTime() / 10 % 2 == 0;
         int color = pump.getStationColor() == 0 ? PumpArt.DEFAULT_COLOR : pump.getStationColor();
-        PoseCanvas canvas = new PoseCanvas(pose, buffers, font, light);
-        PumpArt.body(canvas, color);
+        pose.pushPose(); // carrosserie à la couleur de la station
+        pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180));
+        pose.translate(-0.5, 0, -0.5);
+        fr.lapapeterie.mobilier.client.Remplace.piece("lapapeterie_vehicules", "pompe_a_essence", "m_corps", pose, buffers, light, color & 0xFFFFFF);
+        pose.popPose();
         PumpArt.draw(new PoseCanvas(pose, buffers, font, light), 0.252F, new PumpArt.State(pump.getStationName(),
                 MoneyFormat.format(pump.getDispAmount()), String.format(Locale.FRANCE, "%.2f", pump.getDispUnits()),
                 pump.getDispUnit(), pump.isDispensing(), blink, pump.getDispProduct(), color,

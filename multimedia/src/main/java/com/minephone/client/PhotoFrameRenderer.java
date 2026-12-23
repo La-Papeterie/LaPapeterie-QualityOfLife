@@ -36,8 +36,18 @@ public class PhotoFrameRenderer implements BlockEntityRenderer<PhotoFrameBlock.E
         Matrix3f n = pose.last().normal();
         float front = -0.5f + 1 / 16f, x0 = -w / 2; // même repère que les écrans CinemaTV
         // baguette (tout le cadre) puis passe-partout un peu en avant
-        quad(buf.getBuffer(RenderType.entitySolid(WOOD)), m, n, x0, 0, x0 + w, h, front + 0.002f, 0, 0, w, h, light);
         float b = Math.min(w, h) * 0.06f + 0.03f;
+        for (int k = 0; k < 4; k++) { // moulure en relief, une baguette par côté
+            float len = k % 2 == 0 ? w : h, off = k % 2 == 0 ? h / 2 : w / 2;
+            pose.pushPose();
+            pose.translate(0, h / 2, front);
+            pose.mulPose(Axis.ZP.rotationDegrees(90 * k));
+            pose.translate(len / 2, -off, 0);
+            pose.mulPose(Axis.YP.rotationDegrees(180));
+            pose.scale(len, b, 1);
+            fr.lapapeterie.mobilier.client.Remplace.piece("multimedia", "cadre_photo", "m_barre", pose, buf, light);
+            pose.popPose();
+        }
         quad(buf.getBuffer(RenderType.entitySolid(MAT)), m, n, x0 + b, b, x0 + w - b, h - b, front + 0.005f, 0, 0, 1, 1, light);
         long pid = be.pid();
         PhotoCache.Photo p = pid == 0 ? null : image(be, pid);

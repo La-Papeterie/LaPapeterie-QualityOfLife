@@ -72,16 +72,8 @@ public class GymRenderer implements BlockEntityRenderer<GymBlock.Entity> {
             pose.mulPose(Axis.XP.rotationDegrees(swing));
             pose.mulPose(Axis.ZP.rotationDegrees(roll));
             pose.translate(-0.5, -pivot, -0.5);
-            VertexConsumer vc = buf.getBuffer(RenderType.entityCutout(BAG));
-            box(vc, pose, 4.5f, 11f, 4.5f, 11.5f, 27f, 11.5f, light); // sac, à hauteur de poitrine
-            VertexConsumer pc = buf.getBuffer(RenderType.entityCutout(PLASTIC));
-            bar(pc, pose, 4.3f, 26.6f, 4.3f, 11.7f, 27.6f, 11.7f, light); // capuchon du haut
-            bar(pc, pose, 4.3f, 10.6f, 4.3f, 11.7f, 11.3f, 11.7f, light); // fond renforcé
-            VertexConsumer ch = buf.getBuffer(RenderType.entityCutout(CHROME));
-            bar(ch, pose, 7.3f, 28.6f, 7.3f, 8.7f, 29.2f, 8.7f, light); // anneau
-            bar(ch, pose, 7.75f, 29.2f, 7.75f, 8.25f, 30f, 8.25f, light); // émerillon
-            for (int i = 0; i < 4; i++) // 4 chaînes de l'anneau aux coins du sac
-                segment(ch, pose, 8, 28.6f, 8, i < 2 ? 5f : 11f, 27.6f, i % 2 == 0 ? 5f : 11f, 0.25f, light);
+            fr.lapapeterie.mobilier.client.Remplace.piece("multimedia", "sac_de_frappe", "m_sac", pose, buf, light);
+            fr.lapapeterie.mobilier.client.Remplace.image("multimedia", "sac_de_frappe", "i_bande_sac", "b3d/img/bande_sac", pose, buf, light, 0xFFFFFF);
         } else if (gb.type.equals("bench")) {
             // barre olympique chargée : sur les crochets au repos, dans les mains pendant la séance
             ClientSkills.Ended end = ClientSkills.endedAt(be.getBlockPos());
@@ -95,20 +87,8 @@ public class GymRenderer implements BlockEntityRenderer<GymBlock.Entity> {
             // crochets : y 22.6, z 9 ; bras tendus au-dessus des épaules : y 23.4, z 8 ; sur la poitrine : y 15.2
             float arc = Mth.sin(lift * Mth.PI) * 0.8f; // on soulève la barre au-dessus des crochets avant de la ramener
             float by = Mth.lerp(lift, 22.6f, Mth.lerp(ext, 15.2f, 23.4f)) + arc, bz = Mth.lerp(lift, 9f, 8f);
-            VertexConsumer vc = buf.getBuffer(RenderType.entityCutout(CHROME));
-            float r = 0.45f;
-            bar(vc, pose, -2f, by - r, bz - r, 18f, by + r, bz + r, light); // barre
-            bar(vc, pose, -7f, by - 0.7f, bz - 0.7f, -2f, by + 0.7f, bz + 0.7f, light); // manchons
-            bar(vc, pose, 18f, by - 0.7f, bz - 0.7f, 23f, by + 0.7f, bz + 0.7f, light);
-            bar(vc, pose, -2.6f, by - 1f, bz - 1f, -2f, by + 1f, bz + 1f, light); // butées
-            bar(vc, pose, 18f, by - 1f, bz - 1f, 18.6f, by + 1f, bz + 1f, light);
-            VertexConsumer kn = buf.getBuffer(RenderType.entityCutout(KNURL));
-            for (float x : new float[]{1.5f, 11f}) bar(kn, pose, x, by - r - 0.02f, bz - r - 0.02f, x + 3.5f, by + r + 0.02f, bz + r + 0.02f, light); // moletage
-            VertexConsumer al = buf.getBuffer(RenderType.entityCutout(ALU));
-            for (float x : new float[]{-6.6f, 21.6f}) bar(al, pose, x, by - 1.1f, bz - 1.1f, x + 0.8f, by + 1.1f, bz + 1.1f, light); // colliers
-            VertexConsumer pl = buf.getBuffer(RenderType.entityCutout(PLATE));
-            for (float x : new float[]{-4.4f, 18.6f}) bar(pl, pose, x, by - 4.8f, bz - 4.8f, x + 1.8f, by + 4.8f, bz + 4.8f, light); // 20 kg
-            for (float x : new float[]{-5.7f, 20.4f}) bar(pl, pose, x, by - 3.4f, bz - 3.4f, x + 1.3f, by + 3.4f, bz + 3.4f, light); // 10 kg
+            pose.translate(0.5, by / 16, bz / 16);
+            fr.lapapeterie.mobilier.client.Remplace.piece("multimedia", "banc_de_musculation", "m_barre", pose, buf, light);
         }
         pose.popPose();
     }

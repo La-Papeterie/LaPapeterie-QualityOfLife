@@ -25,7 +25,7 @@ public final class Sit {
     private Sit() {}
 
     public static final ResourceLocation PACKET = new ResourceLocation(CinemaTV.MODID, "sit");
-    private static final String KEY_NAME = "key.multimedia.sit";
+    public static final String KEY_NAME = "key.multimedia.sit";
     /** KEY : touche X. NEXT, PREVIOUS : change de position. */
     public static final int KEY = 0, NEXT = 1, PREVIOUS = 2;
     public static final SoundEvent FART = SoundEvent.createVariableRangeEvent(new ResourceLocation(CinemaTV.MODID, "toilet.fart"));
@@ -48,16 +48,37 @@ public final class Sit {
         if (p.getVehicle() instanceof SeatEntity seat) {
             if (action == KEY) {
                 if (seat.style() == SeatEntity.TOILET) fart(p, seat);
-                else p.stopRiding();
-            } else if (seat.style() >= SeatEntity.TAILOR && seat.style() <= SeatEntity.KNEES)
+                else if (!change(p, seat)) p.stopRiding();
+            } else if (seat.lying()) seat.style(SeatEntity.BACK + Math.floorMod(seat.style() - SeatEntity.BACK + (action == NEXT ? 1 : -1), 3));
+            else if (seat.style() >= SeatEntity.TAILOR && seat.style() <= SeatEntity.KNEES)
                 seat.style(Math.floorMod(seat.style() - 1 + (action == NEXT ? 1 : -1), 3) + 1);
             return;
         }
         if (action != KEY || p.isPassenger() || p.isSpectator() || p.isSleeping() || !p.isAlive() || !p.onGround() || p.isInWater()) return;
+        if (p.pick(4, 1, false) instanceof net.minecraft.world.phys.BlockHitResult h && h.getType() != net.minecraft.world.phys.HitResult.Type.MISS && lieOn(p, h.getBlockPos())) return;
         boolean edge = edge(p);
         if (!SeatEntity.ground(p, edge ? SeatEntity.EDGE : SeatEntity.TAILOR + p.getRandom().nextInt(3))) return;
         Component up = Component.keybind(KEY_NAME).append(" : se lever");
         ((SeatEntity) p.getVehicle()).hint(edge ? up : Component.keybind("key.left").append(" / ").append(Component.keybind("key.right")).append(" : changer de position · ").append(up));
+    }
+
+    /** Meuble où l'on peut s'allonger. */
+    private static boolean lieOn(ServerPlayer p, BlockPos at) {
+        BlockPos b = p.level().getBlockEntity(at) instanceof fr.lapapeterie.mobilier.PartieBlock.Entite e && e.maitre() != null ? e.maitre() : at;
+        return fr.lapapeterie.mobilier.MeubleBlock.allonge(p.level().getBlockState(b), p.level(), b, p, at);
+    }
+
+    /** Assis sur un canapé : on s'allonge ; allongé sur un canapé : on se rassoit. */
+    private static boolean change(ServerPlayer p, SeatEntity seat) {
+        BlockPos at = seat.blockPosition();
+        var s = p.level().getBlockState(at);
+        if (!(s.getBlock() instanceof fr.lapapeterie.mobilier.MeubleBlock m) || m.def.couche <= 0 || m.def.assise <= 0) return false;
+        boolean lying = seat.lying();
+        p.stopRiding();
+        seat.discard();
+        if (lying ? !SeatEntity.sit(p.level(), at, p, m.def.assise / 16, s.getValue(fr.lapapeterie.mobilier.MeubleBlock.FACING)) : !lieOn(p, at))
+            SeatEntity.sit(p.level(), at, p, m.def.assise / 16, s.getValue(fr.lapapeterie.mobilier.MeubleBlock.FACING));
+        return true;
     }
 
     /** Le vide commence juste devant les pieds : on laisse pendre ses jambes. */

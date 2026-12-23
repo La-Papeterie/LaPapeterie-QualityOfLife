@@ -17,6 +17,7 @@
       "fr.lapapeterie.temps.LaPapeterieTemps",
       "fr.lapapeterie.economie.LaPapeterieEconomie",
       "com.persomanager.PersoManager",
+      "fr.lapapeterie.mobilier.Mobilier",
       "com.minephone.MinePhone",
       "com.cinematv.CinemaTV",
       "fr.lapapeterie.vehicules.LaPapeterieVehicules"
@@ -25,6 +26,7 @@
       "fr.lapapeterie.temps.LaPapeterieTemps::client",
       "fr.lapapeterie.economie.client.ClientEvents",
       "com.persomanager.client.ClientModEvents",
+      "fr.lapapeterie.mobilier.client.MobilierClient",
       "com.minephone.client.ClientSetup",
       "com.cinematv.client.ClientSetup",
       "fr.lapapeterie.vehicules.client.ClientEvents",
@@ -43,6 +45,7 @@
     "persomanager.mixins.json",
     "multimedia_phone.mixins.json",
     "multimedia_tv.mixins.json",
+    "lapapeterie_mobilier.mixins.json",
     "lapapeterie_menu.mixins.json"
   ],
   "depends": {
@@ -57,13 +60,14 @@
   "suggests": { "voicechat": "*" },
   "custom": {
     "lapapeterie:modules": {
-      "multimedia": "1.11.0",
-      "minephone": "1.11.0",
-      "cinematv": "1.11.0",
-      "persomanager": "1.16.0",
-      "lapapeterie_economie": "1.6.6",
-      "lapapeterie_vehicules": "1.9.1",
-      "lapapeterie_temps": "1.0.4"
+      "multimedia": "1.12.0",
+      "minephone": "1.12.0",
+      "cinematv": "1.12.0",
+      "persomanager": "1.17.0",
+      "lapapeterie_economie": "1.7.0",
+      "lapapeterie_vehicules": "1.10.0",
+      "lapapeterie_temps": "1.0.4",
+      "lapapeterie_mobilier": "1.0.0"
     }
   }
 }

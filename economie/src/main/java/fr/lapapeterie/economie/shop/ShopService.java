@@ -437,6 +437,7 @@ public final class ShopService {
             }
             GATE_COOLDOWN.put(player.getUUID(), now);
             gate.setAlarmUntil(now + 80);
+            com.minephone.skills.Mental.vol(player);
             player.displayClientMessage(Component.literal("⚠ Article non payé !").withStyle(ChatFormatting.RED, ChatFormatting.BOLD), true);
             ShopBlockEntity caisse = linked(gate);
             if (caisse != null) {

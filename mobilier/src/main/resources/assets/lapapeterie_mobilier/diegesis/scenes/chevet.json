@@ -1,0 +1,126 @@
+{
+ "work_plane": 8,
+ "idle_visible": true,
+ "camera": {
+  "position": [
+   8,
+   30.4,
+   -24
+  ],
+  "target": [
+   8,
+   7.4,
+   0
+  ],
+  "fov": 42,
+  "interactive_at": 0.6
+ },
+ "interface": {
+  "hide_player": true,
+  "inventory_panel": false,
+  "highlight_color": "#26FFFFFF",
+  "counts_on_top": true
+ },
+ "inventory_drawer": {
+  "layout": "hotbar",
+  "always_open": true,
+  "carry_size": 3.2
+ },
+ "placing": {
+  "group": "items",
+  "item_size": 3.0,
+  "scale_range": [
+   0.5,
+   1.6
+  ],
+  "counts": "hover",
+  "physics": {},
+  "light_color": "#00FFC888",
+  "surfaces": [
+   {
+    "from": [
+     3,
+     4
+    ],
+    "to": [
+     13,
+     12
+    ],
+    "height": 9.5,
+    "clearance": 3,
+    "headroom": 12,
+    "flat_rest": "lie"
+   },
+   {
+    "from": [
+     3,
+     4
+    ],
+    "to": [
+     13,
+     12
+    ],
+    "height": 5.3,
+    "clearance": 3,
+    "headroom": 12,
+    "flat_rest": "lie"
+   }
+  ]
+ },
+ "player": {
+  "walk": {
+   "stand": [
+    8,
+    0,
+    -15
+   ]
+  },
+  "reach": {
+   "lean": 20
+  }
+ },
+ "nodes": [
+  {
+   "id": "tiroir",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "pickable": true,
+   "collider": {
+    "from": [
+     1.8,
+     8.5,
+     1.2
+    ],
+    "to": [
+     14.2,
+     12.5,
+     3.2
+    ]
+   }
+  },
+  {
+   "id": "tiroir2",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "pickable": true,
+   "collider": {
+    "from": [
+     1.8,
+     4.3,
+     1.2
+    ],
+    "to": [
+     14.2,
+     8.35,
+     3.2
+    ]
+   }
+  }
+ ]
+}

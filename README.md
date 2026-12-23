@@ -14,20 +14,21 @@
 
 </div>
 
-Un seul mod, un seul jar. Il réunit cinq mods La Papeterie, qui n'existent plus séparément :
+Un seul mod, un seul jar. Il réunit cinq mods La Papeterie, qui n'existent plus séparément, et un module de meubles :
 
 | Module | En bref | Version | Guide complet |
 |---|---|---|---|
-| 📱 **Multimédia and More** | Téléphones, ordinateurs, télévisions, cinéma, boîte de nuit, métiers, compétences et sport | 1.11.0 | [multimedia](multimedia/README.md) |
-| 🧍 **PersoManager** | Création du personnage, coiffures, vêtements, armoire et boutiques | 1.16.0 | [persomanager](persomanager/README.md) |
-| 💶 **Économie** | Euros, comptes, cartes bancaires, distributeurs et magasins | 1.6.6 | [economie](economie/README.md) |
-| 🚗 **Véhicules** | Stations-service, radars, amendes et cartes grises pour Immersive Vehicles | 1.9.1 | [vehicules](vehicules/README.md) |
+| 📱 **Multimédia and More** | Téléphones, ordinateurs, télévisions, cinéma, boîte de nuit, métiers, compétences et sport | 1.12.0 | [multimedia](multimedia/README.md) |
+| 🧍 **PersoManager** | Création du personnage, coiffures, vêtements, armoire et boutiques | 1.17.0 | [persomanager](persomanager/README.md) |
+| 💶 **Économie** | Euros, comptes, cartes bancaires, distributeurs et magasins | 1.7.0 | [economie](economie/README.md) |
+| 🚗 **Véhicules** | Stations-service, radars, amendes et cartes grises pour Immersive Vehicles | 1.10.0 | [vehicules](vehicules/README.md) |
 | 🕰️ **Temps** | Durée des journées, saisons, météo et calendrier | 1.0.4 | [temps](temps/README.md) |
+| 🛋️ **Mobilier** | 194 meubles et luminaires, catalogue à feuilleter et peinture des murs | 1.0.0 | [mobilier](mobilier/README.md) |
 
 ## Sommaire
 
 - [Ce que contient le mod](#ce-que-contient-le-mod)
-  - [Multimédia and More](#-multimédia-and-more) · [PersoManager](#-persomanager) · [Économie](#-économie) · [Véhicules](#-véhicules) · [Temps](#%EF%B8%8F-temps) · [Menus du jeu](#-menus-du-jeu)
+  - [Multimédia and More](#-multimédia-and-more) · [PersoManager](#-persomanager) · [Économie](#-économie) · [Véhicules](#-véhicules) · [Temps](#%EF%B8%8F-temps) · [Mobilier](#%EF%B8%8F-mobilier) · [Menus du jeu](#-menus-du-jeu)
 - [Ce que les modules font ensemble](#ce-que-les-modules-font-ensemble)
 - [Installation](#installation)
 - [Premiers pas](#premiers-pas)
@@ -60,6 +61,7 @@ Un seul mod, un seul jar. Il réunit cinq mods La Papeterie, qui n'existent plus
 - Cinq compétences de 0 à 100 : Force, Endurance, Intelligence, Sociabilité et Agilité.
 - Six zones musculaires qui se développent selon l'exercice, avec une limite par jour. Tout se suit dans l'appli **Santé** du téléphone.
 - Salle de sport : tapis de course, sac de frappe, banc de musculation, barre de traction, haltères.
+- **État psychologique** : il baisse sous terre et dans le noir, remonte dehors, au cinéma ou à la sieste. Frapper et voler le font basculer.
 - Livres de savoir, pupitre, soif et envie pressante. Barres de vie, inventaire et chat redessinés.
 
 **Télévision, cinéma et boîte de nuit**
@@ -109,6 +111,15 @@ Un seul mod, un seul jar. Il réunit cinq mods La Papeterie, qui n'existent plus
 - **Calendrier du monde** utilisé par les téléphones, les amendes, les tickets et les cartes grises.
 - **Sommeil** : dormir mène au lever du soleil du jour.
 
+### 🛋️ Mobilier
+
+- **194 meubles, luminaires et objets** pour toute la maison, le garage et le jardin. Chacun a son usage.
+- **Rangements ouverts à la main** avec Diegesis : portes, tiroirs, objets posés sur les étagères.
+- **Catalogue** aux pages qui se tournent, avec 16 pièces décorées ; il sert aussi à fabriquer.
+- **Peinture des murs** : mélange, pot, bac et rouleau. Un bloc posé devant ne gêne pas.
+- **Lits** pour la nuit et la sieste, **canapés** où s'allonger.
+- Relié au courant, à l'eau, à Farmer's Delight, à Croptopia et à Immersive Vehicles.
+
 ### ✨ Menus du jeu
 
 - **Accueil**, menu **Échap**, **options** et écrans de connexion redessinés, avec une police lisse et sans pixels.
@@ -142,7 +153,7 @@ Les joueurs gèrent leur argent et leurs amendes depuis le téléphone : `/solde
 | Immersive Vehicles (MTS) | Obligatoire, dans sa version Fabric |
 | Chrome, Edge, Brave, Opera ou Vivaldi | Sur le PC du joueur, pour les pages web des téléphones, ordinateurs et télévisions |
 
-**Facultatif :** Simple Voice Chat (appels, micros), Xaero's Minimap et World Map (carte du GPS), FlenixRoads (routes du GPS), Emotecraft (danses), Croptopia (ingrédients des boissons).
+**Facultatif :** Simple Voice Chat (appels, micros), Xaero's Minimap et World Map (carte du GPS), FlenixRoads (routes du GPS), Emotecraft (danses), Croptopia (ingrédients des boissons), Diegesis (meubles ouverts à la main), MrCrayfish's Furniture Refurbished ou Electricity (courant des appareils), Farmer's Delight (cuisine).
 
 1. **Faites une sauvegarde du monde.**
 2. Retirez du dossier `mods` les anciens jars Multimédia, PersoManager, Économie, Véhicules et Temps, et l'ancien jar Quality of Life.

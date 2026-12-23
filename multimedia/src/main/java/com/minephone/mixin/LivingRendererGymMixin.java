@@ -16,6 +16,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class LivingRendererGymMixin {
     @Inject(method = "setupRotations", at = @At("TAIL"))
     private void multimedia$gym(LivingEntity e, PoseStack pose, float age, float bodyYaw, float pt, CallbackInfo ci) {
+        if (e.getVehicle() instanceof com.cinematv.entity.SeatEntity s && s.lying()) { // lit, canapé : l'entité est sous la tête
+            float k = s.lying(pt);
+            boolean side = s.style() == com.cinematv.entity.SeatEntity.SIDE;
+            pose.mulPose(Axis.YP.rotationDegrees(bodyYaw - s.getYRot()));
+            pose.translate(0, 0.75 + (0.625 + (side ? 0.24 : 0.13)) * k, -1.5 * k);
+            pose.mulPose(Axis.XP.rotationDegrees(90 * k));
+            pose.mulPose(Axis.YP.rotationDegrees(side ? 90 * k : s.style() == com.cinematv.entity.SeatEntity.BELLY ? 180 * k : 0));
+            return;
+        }
         ClientSkills.Gym g = ClientSkills.GYM.get(e.getUUID());
         if (g == null) {
             ClientSkills.Ended end = ClientSkills.ENDED.get(e.getUUID());

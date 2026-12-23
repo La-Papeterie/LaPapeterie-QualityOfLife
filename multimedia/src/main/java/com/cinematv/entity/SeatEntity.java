@@ -26,6 +26,8 @@ import net.minecraft.world.phys.Vec3;
 public class SeatEntity extends Entity {
     /** Position du joueur (voir {@code Sitting}, PersoManager). De TAILOR à KNEES : au sol. EDGE : au bord du vide. */
     public static final int CHAIR = 0, TAILOR = 1, STRETCHED = 2, KNEES = 3, EDGE = 4, TOILET = 5;
+    /** Allongé : sur le dos, sur le côté, sur le ventre. L'entité est sous la tête, les pieds vers son avant. */
+    public static final int BACK = 6, SIDE = 7, BELLY = 8;
     /** Durée d'un pet (ticks), animation comprise. */
     public static final int PUSH = 26;
 
@@ -76,6 +78,24 @@ public class SeatEntity extends Entity {
         return player.startRiding(seat);
     }
 
+    /** Allonge le joueur, la tête en {@code at} (dessus du matelas). */
+    public static boolean lie(Level level, Vec3 at, Player player, float yaw) {
+        if (player.isPassenger() || !level.getEntitiesOfClass(SeatEntity.class, new AABB(at, at).inflate(0.3)).isEmpty()) return false;
+        player.setYRot(yaw);
+        player.setYHeadRot(yaw);
+        return put(level, at, player, yaw, BACK);
+    }
+
+    public boolean lying() {
+        return style() >= BACK;
+    }
+
+    /** Client : passage de la position debout à allongée, 0 à 1. */
+    public float lying(float partial) {
+        float p = Mth.clamp((tickCount + partial) / 14, 0, 1);
+        return lying() ? p * p * (3 - 2 * p) : 0;
+    }
+
     /** Touches utiles, montrées au joueur une fois assis. */
     public void hint(Component text) {
         hint = text;
@@ -118,7 +138,7 @@ public class SeatEntity extends Entity {
         if (onGroundSeat()) // toute l'emprise du joueur : au bord, le bloc n'est pas sous son centre
             return level().getBlockCollisions(this, new AABB(getX() - 0.3, getY() - 0.1, getZ() - 0.3, getX() + 0.3, getY() + 0.01, getZ() + 0.3)).iterator().hasNext();
         var b = level().getBlockState(blockPosition()).getBlock();
-        return b instanceof DecorBlock || b instanceof ToiletBlock;
+        return b instanceof DecorBlock || b instanceof ToiletBlock || b instanceof fr.lapapeterie.mobilier.MeubleBlock || b instanceof fr.lapapeterie.mobilier.PartieBlock;
     }
 
     @Override
@@ -135,7 +155,7 @@ public class SeatEntity extends Entity {
     @Override
     public double getPassengersRidingOffset() {
         // Le joueur assis a les cuisses ~0,625 au-dessus de ses pieds, et Minecraft le décale déjà de -0,35.
-        return -0.275;
+        return lying() ? -1.025 : -0.275; // allongé, les yeux sont au ras de l'oreiller
     }
 
     /** Par terre et aux toilettes, le corps reste tourné comme le siège : seule la tête suit le regard. */

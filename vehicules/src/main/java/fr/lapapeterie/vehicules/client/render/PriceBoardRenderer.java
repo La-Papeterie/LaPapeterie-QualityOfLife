@@ -40,7 +40,7 @@ public class PriceBoardRenderer implements BlockEntityRenderer<PriceBoardBlockEn
 
         pose.pushPose();
         RenderUtil.faceFront(pose, facing);
-        TotemArt.body(front, w, h, accent);
+        corps(pose, buffers, front.light(), w, h, accent);
         TotemArt.face(front, w, h, accent, name, rows);
         float cx = (w - 1) / 2.0F;
         pose.translate(cx, 0, 0);
@@ -48,6 +48,31 @@ public class PriceBoardRenderer implements BlockEntityRenderer<PriceBoardBlockEn
         pose.translate(-cx, 0, 0);
         // Simple face : au dos, seulement l'enseigne
         TotemArt.face(back, w, h, accent, name, totem.isDoubleSided() ? rows : List.of());
+        pose.popPose();
+    }
+
+    /** Totem en tuiles d'un bloc : socle en pierre, corps, montants en aluminium, chapeau à la couleur de l'enseigne. */
+    private static void corps(PoseStack pose, MultiBufferSource buffers, int light, int w, int h, int accent) {
+        for (int x = 0; x < w; x++) {
+            tuile("m_socle", pose, buffers, light, x, 0, 1, 0xFFFFFF);
+            float y0 = 6 / 16F, y1 = h - 0.2F;
+            for (float y = y0; y < y1 - 0.001F; y += 1) tuile("m_corps", pose, buffers, light, x, y, Math.min(1, y1 - y), 0xFFFFFF);
+            tuile("m_corniche", pose, buffers, light, x, h, 1, 0xFFFFFF);
+            tuile("m_chapeau", pose, buffers, light, x, h, 1, accent & 0xFFFFFF);
+        }
+        for (float y = 6 / 16F; y < h - 0.201F; y += 1) {
+            float k = Math.min(1, h - 0.2F - y);
+            tuile("m_montant", pose, buffers, light, 0, y, k, 0xFFFFFF);
+            tuile("m_montant", pose, buffers, light, w - 0.1F, y, k, 0xFFFFFF);
+        }
+    }
+
+    /** Une tuile, son bord gauche à {@code x} blocs du bord du totem. */
+    private static void tuile(String piece, PoseStack pose, MultiBufferSource buffers, int light, float x, float y, float haut, int rgb) {
+        pose.pushPose();
+        pose.translate(x - 0.5, y, -0.5);
+        pose.scale(1, haut, 1);
+        fr.lapapeterie.mobilier.client.Remplace.piece("lapapeterie_vehicules", "totem", piece, pose, buffers, light, rgb);
         pose.popPose();
     }
 

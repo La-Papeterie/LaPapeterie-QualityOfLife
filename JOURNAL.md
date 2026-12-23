@@ -2,6 +2,17 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 23/12/2026 - Version 2.13.0 (Bready, avec Claude) : meubles, peinture, état psychologique, modèles refaits
+
+- **Nouveau module Mobilier 1.0.0** (`mobilier/`, espace de noms `lapapeterie_mobilier`), Multimédia 1.12.0, PersoManager 1.17.0, Économie 1.7.0, Véhicules 1.10.0. **Serveur et joueurs en même temps.** Electricity 1.2.0 convient.
+- **194 meubles** : données dans `mobilier/catalogue.json`, écrites par `mobilier/tools/catalogue.py`. Un rangement compte toujours des rangées de 9 cases.
+- **Diegesis** (facultatif) : il n'ouvre que depuis le client et sur le bloc maître ; un clic sur le haut d'un grand meuble est rejoué dessus (`StationVue`).
+- **Peinture** : sauvegarde `lapapeterie_peinture`, une couleur par face. Les faces sont recolorées à la construction du tronçon (Fabric Renderer API ; avec Sodium, il faut Indium) : ne pas reposer une couche par-dessus, elle scintille avec les shaders.
+- **État psychologique** (`skills/Mental`) : le portique antivol compte comme un vol.
+- **Tous les anciens modèles refaits dans Blender** : `tools/modeles` (lire son README). `Remplace` met les nouvelles formes à la place des anciennes ; **les fichiers JSON d'origine restent nécessaires** (pose en main, variantes, particules). Ne pas changer un modèle dans son JSON : changer le script Blender, cuire, puis `index.py`.
+- Compilation : le jar de Diegesis du pack est copié dans `.gradle/tiers` sans son numéro de Loom.
+- Vérifié : serveur d'essai (meubles, contenu, sommeil, courant, cuisson, vol), et en jeu avec le pack complet et des shaders (peinture, frigo, tiroirs, catalogue, galerie des modèles). **Non testé en jeu** : lumières et enceintes avec musique, vidéo sur les télés, machines de sport en séance, réparation des véhicules, tuyaux d'eau, plusieurs joueurs.
+
 ## 22/12/2026 - Version 2.12.0 (Bready, avec Claude) : affiches et panneaux de cinéma
 
 - Multimédia 1.11.0. **Serveur et joueurs en même temps** : trois nouveaux blocs et un nouveau paquet (`CineSignPacket`). Electricity 1.2.0 convient.

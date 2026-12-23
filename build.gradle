@@ -11,7 +11,7 @@ tasks.withType(JavaCompile).configureEach {
     options.compilerArgs << '-Xmaxerrs' << '500'
 }
 
-def modules = ['multimedia', 'persomanager', 'economie', 'vehicules', 'temps']
+def modules = ['multimedia', 'persomanager', 'economie', 'vehicules', 'temps', 'mobilier']
 sourceSets.main {
     java.srcDirs = ['src/main/java'] + modules.collect { "${it}/src/main/java" }
     resources.srcDirs = ['src/main/resources'] + modules.collect { "${it}/src/main/resources" }
@@ -30,6 +30,22 @@ loom {
     accessWidenerPath = file('src/main/resources/lapapeterie_qualityoflife.accesswidener')
 }
 
+// Diegesis vient d'un Loom plus récent, que le nôtre refuse : on compile avec une copie sans ce numéro de version.
+def diegesis = file('.gradle/tiers/diegesis-beta.24.jar')
+if (!diegesis.exists()) {
+    diegesis.parentFile.mkdirs()
+    new java.util.zip.ZipFile(file("${tiers}/diegesis-fabric-1.20.1-1.0.0-beta.24.jar")).withCloseable { z ->
+        new java.util.zip.ZipOutputStream(diegesis.newOutputStream()).withCloseable { o ->
+            z.entries().each { e ->
+                o.putNextEntry(new java.util.zip.ZipEntry(e.name))
+                byte[] b = z.getInputStream(e).bytes
+                o.write(e.name == 'META-INF/MANIFEST.MF' ? new String(b, 'UTF-8').readLines().findAll { !it.startsWith('Fabric-Loom-Version') }.join('\n').concat('\n').getBytes('UTF-8') : b)
+                o.closeEntry()
+            }
+        }
+    }
+}
+
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
     mappings loom.officialMojangMappings()
@@ -39,6 +55,8 @@ dependencies {
     modCompileOnly "dev.onyxstudios.cardinal-components-api:cardinal-components-base:5.2.2"
     modCompileOnly "dev.onyxstudios.cardinal-components-api:cardinal-components-entity:5.2.2"
     compileOnly "de.maxhenkel.voicechat:voicechat-api:2.5.0"
+    modCompileOnly files(diegesis)
+    modCompileOnly files("${tiers}/refurbished_furniture-fabric-1.20.1-1.0.20.jar")
     compileOnly "com.google.code.findbugs:jsr305:3.0.2"
     // Mods tiers, non inclus dans notre jar
     modCompileOnly files("${tiers}/Immersive Vehicles Fabric-1.20.1-25.0.0.jar")
