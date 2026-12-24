@@ -18,7 +18,7 @@ import net.minecraft.world.item.ItemStack;
 
 /** Fabrication demandée depuis les établis. Le serveur vérifie tout : distance, matériaux. */
 public final class Reseau {
-    public static final ResourceLocation MEUBLE = Mobilier.id("fabrique"), COULEUR = Mobilier.id("melange");
+    public static final ResourceLocation MEUBLE = Mobilier.id("fabrique"), COULEUR = Mobilier.id("melange"), ARROSOIR = Mobilier.id("arrosoir");
 
     private Reseau() {}
 
@@ -61,13 +61,15 @@ public final class Reseau {
 
     private static void fabrique(ServerPlayer p, BlockPos pos, String id) {
         MeubleBlock b = Mobilier.BLOCS.get(id);
-        if (b == null || !pres(p, pos, "meubles")) return;
+        Def d = b != null ? b.def : Def.de(id);
+        ItemStack fait = b != null ? new ItemStack(b) : d == null || d.objet == null ? ItemStack.EMPTY : d.article();
+        if (fait.isEmpty() || !pres(p, pos, "meubles")) return;
         Inventory inv = p.getInventory();
         if (!p.getAbilities().instabuild) {
-            for (Map.Entry<String, Integer> c : b.def.cout.entrySet()) if (possede(inv, c.getKey()) < c.getValue()) return;
-            b.def.cout.forEach((k, n) -> prend(inv, k, n));
+            for (Map.Entry<String, Integer> c : d.cout.entrySet()) if (possede(inv, c.getKey()) < c.getValue()) return;
+            d.cout.forEach((k, n) -> prend(inv, k, n));
         }
-        inv.placeItemBackInInventory(new ItemStack(b));
+        inv.placeItemBackInInventory(fait);
         p.level().playSound(null, pos, SoundEvents.UI_STONECUTTER_TAKE_RESULT, SoundSource.BLOCKS, .8f, 1);
     }
 
@@ -85,6 +87,23 @@ public final class Reseau {
         }
         p.getInventory().placeItemBackInInventory(Outils.pot(c));
         p.level().playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS, 1, .9f);
+    }
+
+    /** Geste d'arrosoir, montré au joueur et à ceux qui le voient. {@code angle} : direction du bec, en radians (cos en x, sin en z). */
+    static void arrosoir(ServerPlayer p, int genre, BlockPos b, net.minecraft.world.phys.Vec3 v, float angle, float jet) {
+        if (p.hasDisconnected()) return;
+        var vus = new java.util.HashSet<>(net.fabricmc.fabric.api.networking.v1.PlayerLookup.tracking(p));
+        vus.add(p);
+        for (ServerPlayer q : vus) {
+            FriendlyByteBuf o = PacketByteBufs.create();
+            o.writeVarInt(p.getId());
+            o.writeByte(genre);
+            o.writeBlockPos(b);
+            o.writeDouble(v.x).writeDouble(v.y).writeDouble(v.z);
+            o.writeFloat(angle);
+            o.writeFloat(jet);
+            if (ServerPlayNetworking.canSend(q, ARROSOIR)) ServerPlayNetworking.send(q, ARROSOIR, o);
+        }
     }
 
     public static FriendlyByteBuf meuble(BlockPos p, String id) {

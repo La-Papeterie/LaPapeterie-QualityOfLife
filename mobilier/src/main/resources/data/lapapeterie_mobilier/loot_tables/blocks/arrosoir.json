@@ -1,1 +1,1 @@
-{"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "lapapeterie_mobilier:arrosoir"}]}]}
+{"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "lapapeterie_mobilier:arrosoir", "functions": [{"function": "minecraft:copy_nbt", "source": "block_entity", "ops": [{"source": "Litres", "target": "BlockEntityTag.Litres", "op": "replace"}, {"source": "Couleur", "target": "BlockEntityTag.Couleur", "op": "replace"}]}]}]}]}

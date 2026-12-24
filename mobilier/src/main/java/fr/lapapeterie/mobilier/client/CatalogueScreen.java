@@ -42,7 +42,7 @@ public class CatalogueScreen extends Screen {
     private static final int PAPIER = 0xFFF7F4EC, ENCRE = 0xFF1C2230, SOURD = 0xFF6C7280, BLEU = 0xFF1F4E79, SOLEIL = 0xFFF0B429;
     private static final int COL = 3, LIG = 4;
     private static final float DUREE = .75f;
-    private static final String[] ONGLETS = {"Cuisine", "Bain", "Chambre", "Salon", "Bureau", "Garage", "Entrée", "Jardin", "Enfants", "Lumière", "Déco", "Peinture"};
+    private static final String[] ONGLETS = {"Cuisine", "Bain", "Chambre", "Salon", "Bureau", "Garage", "Entrée", "Jardin", "Enfants", "Lumière", "Déco", "Peinture", "Multi", "Brico"};
     private static int derniere;
 
     /** Une page : couverture, sommaire, décor ou produits. */
@@ -74,7 +74,7 @@ public class CatalogueScreen extends Screen {
         for (int c = 0; c < Def.CATEGORIES.length; c++) {
             int k = c;
             List<Decor> d = Decor.TOUS.stream().filter(x -> x.cat.equals(Def.CATEGORIES[k])).toList();
-            List<Def> p = Def.TOUS.stream().filter(x -> x.cat == k).toList();
+            List<Def> p = rayon(k);
             List<Page> prod = new ArrayList<>();
             int feuilles = Math.max(d.size(), (p.size() + COL * LIG - 1) / (COL * LIG)); // articles répartis : aucune page presque vide
             for (int i = 0; i < feuilles; i++) prod.add(new Page(3, c, null, p.subList(p.size() * i / feuilles, p.size() * (i + 1) / feuilles), i));
@@ -86,6 +86,16 @@ public class CatalogueScreen extends Screen {
             if (pages.size() % 2 == 1) pages.add(new Page(4, c, null, null, 0));
         }
         vue = Math.min(derniere, pages.size() / 2 - 1);
+    }
+
+    /** Meubles du rayon, puis articles des mods présents. */
+    private static List<Def> rayon(int c) {
+        List<Def> l = new ArrayList<>(Def.TOUS.stream().filter(x -> x.cat == c).toList());
+        for (Def d : Def.ARTICLES) if (d.cat == c && !d.article().isEmpty()) {
+            d.nom = d.article().getHoverName().getString();
+            l.add(d);
+        }
+        return l;
     }
 
     // ------------------------------------------------------------------ navigation
@@ -292,7 +302,7 @@ public class CatalogueScreen extends Screen {
         float y = ly + 118, h = (ph - 210) / Def.CATEGORIES.length;
         for (int i = 0; i < Def.CATEGORIES.length; i++, y += h) {
             int k = i, n = 0;
-            for (Def d : Def.TOUS) if (d.cat == i) n++;
+            n = rayon(i).size();
             float a = actif ? ui.anim("s" + i, ui.zone("s" + i, x + 36, y, pw - 72, h, () -> va(rayon[k]))) : 0;
             t.rond(x + 36, y + 2, pw - 72, h - 4, 10, Toile.voile(SOLEIL, a * .55f));
             t.texte(Def.CATEGORIES[i], x + 50 + 6 * a, y + h / 2, 23, 600, ENCRE);
@@ -377,10 +387,11 @@ public class CatalogueScreen extends Screen {
 
     /** Ce que fait le meuble, en deux mots. */
     private static String resume(Def d) {
+        if (d.objet != null) return d.phrase;
+        if (d.trous.length > 0) return "À garnir de légumes ou de fleurs";
         if (d.geste != null) switch (d.geste) {
-            case "plante": return "À arroser";
+            case "plante": return "À arroser à l'arrosoir";
             case "fleurs": return "À cueillir et à arroser";
-            case "potager": return "Donne des légumes";
             case "heure": return "Donne la date et le moment";
             case "globe": return "Dit où tu es";
             case "miroir": return "On se voit dedans";
@@ -390,7 +401,7 @@ public class CatalogueScreen extends Screen {
             case "pain": return "Grille le pain";
             case "the": return "Prépare le thé";
             case "eteint": return "Éteint les feux autour";
-            case "arrose": return "Arrose les cultures autour";
+            case "arrose": return "Se remplit au robinet, arrose plantes et cultures";
             case "calin": return "Pour les câlins";
             case "jeu": return "Pour jouer";
             case "fusee": return "Tire un feu d'artifice";
@@ -482,7 +493,7 @@ public class CatalogueScreen extends Screen {
         else {
             float s = ui.anim("fab", peut && ui.zone("fab", cx, by, cw, 50, () -> ClientPlayNetworking.send(Reseau.MEUBLE, Reseau.meuble(atelier, d.id))));
             t.rond(cx, by, cw, 50, 25, peut ? Toile.melange(BLEU, 0xFF2F6DA6, s) : 0xFFC9CDD4);
-            t.centre(peut ? "Fabriquer" : "Il manque des matériaux", cx + cw / 2, by + 25, 19, 600, 0xFFFFFFFF);
+            t.centre(peut ? d.n > 1 ? "Fabriquer (" + d.n + ")" : "Fabriquer" : "Il manque des matériaux", cx + cw / 2, by + 25, 19, 600, 0xFFFFFFFF);
         }
         if (d.pieces.length > 0) {
             ui.zone("ouvrir", x + 30, y + h - 70, 130, 40, () -> ouverte = !ouverte);

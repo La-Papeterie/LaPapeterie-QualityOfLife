@@ -23,7 +23,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
-import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Ce que fait un clic sur les petits objets : chacun a son usage. */
@@ -33,7 +32,7 @@ final class Gestes {
 
     private Gestes() {}
 
-    private static boolean pret(ServerPlayer p, String quoi, int ticks) {
+    static boolean pret(ServerPlayer p, String quoi, int ticks) {
         long t = p.level().getGameTime();
         Long l = REPOS.get(p.getUUID() + quoi);
         if (l != null && t >= l && t - l < ticks) return false;
@@ -41,15 +40,15 @@ final class Gestes {
         return true;
     }
 
-    private static void dit(ServerPlayer p, String s) {
+    static void dit(ServerPlayer p, String s) {
         p.displayClientMessage(Component.literal(s), true);
     }
 
-    private static void son(MeubleEntity e, SoundEvent s, float v, float ton) {
+    static void son(MeubleEntity e, SoundEvent s, float v, float ton) {
         e.getLevel().playSound(null, e.getBlockPos(), s, SoundSource.BLOCKS, v, ton);
     }
 
-    private static void donne(ServerPlayer p, ItemStack s) {
+    static void donne(ServerPlayer p, ItemStack s) {
         p.getInventory().placeItemBackInInventory(s);
     }
 
@@ -71,22 +70,9 @@ final class Gestes {
             return;
         }
         switch (e.def().geste) {
-            case "plante" -> {
-                if (!eau(p, main)) dit(p, "Arrose-la avec une bouteille d'eau");
-                else soin(p, e, l, b);
-            }
             case "fleurs" -> {
-                if (eau(p, main)) soin(p, e, l, b);
+                if (e.humide == 0) dit(p, "Les fleurs sont fanées : arrose-les");
                 else recolte(p, e, 6000, "Rien à cueillir pour l'instant", new ItemStack(l.random.nextBoolean() ? Items.POPPY : Items.CORNFLOWER, 2));
-            }
-            case "potager" -> {
-                if (eau(p, main)) {
-                    soin(p, e, l, b);
-                    if (pret(p, "potager" + b.asLong(), 1200)) e.depuis -= 2400; // arrosé, il pousse plus vite
-                } else {
-                    ItemStack[] r = {objet(3, "farmersdelight:tomato", "croptopia:tomato", "minecraft:beetroot"), objet(2, "croptopia:lettuce", "farmersdelight:cabbage", "minecraft:carrot"), objet(2, "farmersdelight:onion", "croptopia:onion", "minecraft:potato")};
-                    recolte(p, e, 9000, "Les légumes poussent encore", r);
-                }
             }
             case "heure" -> {
                 long t = l.getDayTime() % 24000;
@@ -125,7 +111,7 @@ final class Gestes {
                 dit(p, "Un thé bien chaud");
             }
             case "eteint" -> eteint(p, e, l, b);
-            case "arrose" -> arrose(p, e, l, b);
+            case "arrose" -> reprend(p, e, l, b);
             case "calin" -> {
                 if (pret(p, "calin", 1200)) Mental.change(p, 3);
                 son(e, SoundEvents.WOOL_HIT, .8f, 1.4f);
@@ -185,21 +171,16 @@ final class Gestes {
             }
     }
 
-    private static boolean eau(ServerPlayer p, ItemStack m) {
-        boolean seau = m.is(Items.WATER_BUCKET), bouteille = m.is(Items.POTION) && net.minecraft.world.item.alchemy.PotionUtils.getPotion(m) == net.minecraft.world.item.alchemy.Potions.WATER;
-        if (!seau && !bouteille) return false;
-        if (bouteille && !p.getAbilities().instabuild) {
-            m.shrink(1);
-            donne(p, new ItemStack(Items.GLASS_BOTTLE));
-        }
-        return true;
+    /** Seau ou bouteille d'eau. */
+    static boolean eau(ItemStack m) {
+        return m.is(Items.WATER_BUCKET) || m.is(Items.POTION) && net.minecraft.world.item.alchemy.PotionUtils.getPotion(m) == net.minecraft.world.item.alchemy.Potions.WATER;
     }
 
-    private static void soin(ServerPlayer p, MeubleEntity e, ServerLevel l, BlockPos b) {
-        if (pret(p, "plante", 1200)) Mental.change(p, 2);
-        son(e, SoundEvents.BOTTLE_EMPTY, .7f, 1);
-        l.sendParticles(ParticleTypes.HAPPY_VILLAGER, b.getX() + .5, b.getY() + .8, b.getZ() + .5, 8, .3, .3, .3, 0);
-        dit(p, "Elle en avait besoin");
+    /** La bouteille se vide ; un seau suffit pour bien des plantes. */
+    static void boit(ServerPlayer p, ItemStack m) {
+        if (!m.is(Items.POTION) || p.getAbilities().instabuild) return;
+        m.shrink(1);
+        donne(p, new ItemStack(Items.GLASS_BOTTLE));
     }
 
     private static void recolte(ServerPlayer p, MeubleEntity e, int ticks, String non, ItemStack... r) {
@@ -264,20 +245,15 @@ final class Gestes {
         dit(p, n == 0 ? "Aucun feu à éteindre" : n + (n > 1 ? " feux éteints" : " feu éteint"));
     }
 
-    /** Arrose autour : la terre labourée devient humide et les cultures avancent un peu. */
-    private static void arrose(ServerPlayer p, MeubleEntity e, ServerLevel l, BlockPos b) {
-        if (!pret(p, "arrose", 600)) {
-            dit(p, "L'arrosoir se remplit");
-            return;
-        }
-        for (BlockPos q : BlockPos.betweenClosed(b.offset(-4, -1, -4), b.offset(4, 1, 4))) {
-            BlockState o = l.getBlockState(q);
-            if (o.is(net.minecraft.world.level.block.Blocks.FARMLAND)) l.setBlock(q, o.setValue(net.minecraft.world.level.block.FarmBlock.MOISTURE, 7), 2);
-            else if (o.getBlock() instanceof CropBlock c && !c.isMaxAge(o) && l.random.nextInt(3) == 0) l.setBlock(q, c.getStateForAge(c.getAge(o) + 1), 2);
-            else continue;
-            l.sendParticles(ParticleTypes.SPLASH, q.getX() + .5, q.getY() + 1, q.getZ() + .5, 4, .3, .1, .3, 0);
-        }
-        son(e, SoundEvents.BUCKET_EMPTY, .6f, 1.4f);
+    /** On reprend l'arrosoir en main, avec son eau et sa couleur. */
+    private static void reprend(ServerPlayer p, MeubleEntity e, ServerLevel l, BlockPos b) {
+        ItemStack a = new ItemStack(e.getBlockState().getBlock());
+        a.getOrCreateTagElement(net.minecraft.world.item.BlockItem.BLOCK_ENTITY_TAG).putInt("Couleur", e.couleur());
+        Arrosoir.eau(a, e.litres);
+        if (!l.removeBlock(b, false)) return;
+        if (p.getMainHandItem().isEmpty()) p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, a);
+        else donne(p, a);
+        l.playSound(null, b, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, .4f, 1);
     }
 
     private static ItemStack feu() {

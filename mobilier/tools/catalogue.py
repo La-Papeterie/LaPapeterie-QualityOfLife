@@ -91,13 +91,14 @@ m('chaise_jardin', 'Chaise de jardin', J, [[1.8, 0, 2.6, 14.2, 8.8, 13], [1.8, 8
 m('transat', 'Transat', J, [[1.6, 0, -14, 14.4, 7, 14]], {BOIS: 3, LAINE: 2}, teinte=0x5E93AE, parties=[[0, 0, -1]], couche=7)
 m('parasol', 'Parasol', J, [[3.6, 0, 3.6, 12.4, 2, 12.4], [7, 2, 7, 9, 33, 9]], {BOIS: 2, LAINE: 3, PIERRE: 1}, teinte=0xD9C39A, parties=[[0, 1, 0]])
 m('barbecue', 'Barbecue', J, [[1.4, 0, 1.4, 14.6, 13.8, 14.6]], {FER: 4, 'minecraft:coal': 2}, chaleur=True, bouton='haut')
-m('jardiniere', 'Jardinière fleurie', J, [[0, 0, 2.6, 16, 6.6, 13.4]], {BOIS: 2, 'minecraft:dirt': 1, '#minecraft:small_flowers': 2})
+m('jardiniere', 'Jardinière', J, [[0, 0, 2.6, 16, 6.6, 13.4]], {BOIS: 2, 'minecraft:dirt': 1})
 P = 'Peinture'
 m('etabli_peinture', 'Établi de peinture', P, [[0, 0, 0, 16, 14, 16]], {FER: 3, '#minecraft:planks': 1}, atelier='couleur')
 m('bac_peinture', 'Bac à peinture', P, [[3, 0, 1, 13, 2.4, 15]], {FER: 1}, teinte=0x1C1D20, bac=True)
 m('etabli_meubles', "Établi d'aménagement", P, [[0, 0, 0, 16, 15, 16]], {BOIS: 6, FER: 1}, atelier='meubles')
 
 
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'plantes.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'catalogue2.py'), encoding='utf-8').read())
 L.sort(key=lambda d: d['cat'])
 
@@ -137,6 +138,17 @@ if __name__ == '__main__':
             ecrit(A + 'diegesis/scenes/%s.json' % i, dict(work_plane=8, idle_visible=True, camera=cam, interface=dict(hide_player=True, inventory_panel=False, highlight_color='#26FFFFFF', counts_on_top=True),
                   inventory_drawer=dict(layout='hotbar', always_open=True, carry_size=3.2), placing=dict(group='items', item_size=5.0 if etal else 3.0 if tiroirs else 2.4, scale_range=[.5, 1.6], counts='hover', physics={}, light_color='#00FFC888', surfaces=surf),
                   player=dict(walk=dict(stand=[8, 0, -15]), reach=dict(lean=20)), nodes=noeuds))
+    # L'arrosoir cassé garde son eau et sa couleur
+    f = 'loot_tables/blocks/arrosoir.json'
+    ecrit(D + f, dict(type='minecraft:block', pools=[dict(rolls=1, entries=[dict(type='minecraft:item', name=NS + ':arrosoir', functions=[dict(function='minecraft:copy_nbt', source='block_entity',
+          ops=[dict(source=q, target='BlockEntityTag.' + q, op='replace') for q in ('Litres', 'Couleur')])])])]))
+    ecrit('mobilier/plantes.json', PLANTES)
+    for i, (nom, base) in FLEURS.items():
+        lang['block.%s.%s' % (NS, i)] = nom
+        ecrit(A + 'blockstates/%s.json' % i, dict(variants={'': dict(model=f'{NS}:fleur/{i}')}))
+        mure = dict(condition='minecraft:block_state_property', block=f'{NS}:{i}', properties=dict(age='3'))
+        ecrit(D + 'loot_tables/blocks/%s.json' % i, dict(type='minecraft:block', pools=[dict(rolls=1, entries=[dict(type='minecraft:item', name=f'{NS}:{i}', functions=[dict(function='minecraft:set_count', count=2, conditions=[mure])])])]))
+        ecrit(D + 'recipes/%s.json' % i, dict(type='minecraft:crafting_shapeless', category='misc', ingredients=[dict(item='minecraft:' + base), dict(item='minecraft:bone_meal')], result=dict(item=f'{NS}:{i}', count=2)))
     ecrit(A + 'blockstates/partie.json', dict(variants={'': dict(model=NS + ':meuble/vide')}))
     ecrit(A + 'lang/fr_fr.json', lang)
     ecrit(A + 'lang/en_us.json', lang)

@@ -5,6 +5,7 @@ CATS.insert(9, 'Luminaires')
 CATS.insert(10, 'Décoration')
 for d in L:
     if d['cat'] == 8: d['cat'] = 11
+CATS.extend(('Multimédia', 'Bricolage'))  # objets des autres modules : tools/articles.py ; toujours à la fin, l'onglet créatif compte les rayons
 MA = dict(b=BOIS, l=LAINE, f=FER, v=VERRE, p=PIERRE, o=OR_, q='minecraft:quartz', r='minecraft:redstone', t='minecraft:terracotta', g='minecraft:glowstone_dust', s='minecraft:stick', c='minecraft:leather', a='#minecraft:saplings', e='#minecraft:small_flowers', x='minecraft:paper', d='minecraft:dirt', w='minecraft:book')
 
 
@@ -24,7 +25,7 @@ def bornes(mo):
     return [round(x, 1) for x in lo + hi]
 
 
-SUFF = {'_teinte', '_glow', '_verre'} | {'_' + g + t for g in ('porte', 'porte2', 'tiroir', 'tiroir2', 'tiroir3') for t in ('', '_t')}
+SUFF = {'_teinte', '_glow', '_verre', '_terre', '_vie'} | {'_' + g + t for g in ('porte', 'porte2', 'tiroir', 'tiroir2', 'tiroir3') for t in ('', '_t')}
 
 
 def n(id, nom, cat, cout, **k):
@@ -134,6 +135,8 @@ n('brasero', 'Brasero', J, 'f4', lumiere=14, chaleur=True, bouton='tout')
 n('coffre_jardin', 'Coffre de jardin', J, 'b4f1', cases=54, pieces=[lid('porte', 9.6, 15, 70, [0, 9, 2, 16, 10.8, 15])], etageres=[et(1, 5, 13, h=8)], son='cooler')
 n('bac_potager', 'Bac potager', J, 'b4d2')
 n('arrosoir', 'Arrosoir', J, 'f3', teinte=0x4F7A5C)
+n('pot_fleur', 'Pot de fleur', J, 't1d1', teinte=0xB5643C)
+n('pot_jardin', 'Grand pot de jardin', J, 't3d1', teinte=0xB5643C)
 n('hamac', 'Hamac', J, 'b4l3', teinte=0xD98F4E, couche=5, boites=[[2, 0, -14, 14, 6, 14]])
 n('grand_pot', 'Arbuste en pot', J, 't3a1', teinte=0xB5674A)
 n('boite_lettres', 'Boîte aux lettres', J, 'b1f3', teinte=0x3F6E8C, cases=9, pieces=[porte('porte', 4, 3, 105, [4, 11, 1.6, 12, 18, 3])], etageres=[et(11.7, 4, 12, 5, 11, 5)], son='storage_cabinet')
@@ -187,12 +190,15 @@ for i, q in dict(cadre_soleil=[(2, 1, 14, 15)], cadre_formes=[(1, 3, 15, 13)], c
 cherche('micro_ondes')['cases'] = 9
 cherche('mur_tv').update(lumiere=9, bouton='tout', courant=True)
 for i in ('lampe_table', 'lampe_champignon', 'lampe_boule', 'lampe_architecte', 'bougies', 'lanterne', 'vase_fleurs', 'vase_pampa', 'cactus', 'plante', 'globe', 'savon', 'organiseur', 'imprimante', 'vaisselle', 'corbeille_fruits', 'bloc_couteaux', 'grille_pain', 'bouilloire', 'cafetiere',
-          'vide_poche', 'ours', 'cubes_jeu', 'fusee', 'bac_peinture', 'caisse_outils', 'bidon_huile', 'corbeille', 'arrosoir'): cherche(i)['petit'] = True
+          'vide_poche', 'ours', 'cubes_jeu', 'fusee', 'bac_peinture', 'caisse_outils', 'bidon_huile', 'corbeille', 'arrosoir', 'pot_fleur'): cherche(i)['petit'] = True
 # Gestes : ce que fait un clic
-for i, a in dict(plante='plante', cactus='plante', grande_plante='plante', plante_suspendue='plante', grand_pot='plante', vase_fleurs='fleurs', vase_pampa='fleurs', jardiniere='fleurs', bac_potager='potager', horloge='heure', globe='globe',
+for i, a in dict(plante='plante', cactus='plante', grande_plante='plante', plante_suspendue='plante', grand_pot='plante', vase_fleurs='fleurs', vase_pampa='fleurs', horloge='heure', globe='globe',
         miroir='miroir', miroir_rond='miroir', miroir_pied='miroir', coiffeuse='', armoire_toilette='', imprimante='copie', tableau_blanc='tableau', tableau_liege='tableau', derouleur='papier', savon='', grille_pain='pain', bouilloire='the',
         extincteur='eteint', arrosoir='arrose', ours='calin', cubes_jeu='jeu', fusee='fusee', tapis_route='jeu', seche_serviettes='seche', bidon_huile='', cone='cone', rideau='rideau', parasol='', tapis='tapis', tapis_rond='tapis', tapis_raye='tapis', tapis_bain='tapis', tipi='tipi').items():
     if a: cherche(i)['geste'] = a
+# Bacs et pots à garnir : places des plantes (x, y, z en pixels, échelle)
+for i, t in dict(bac_potager=[(x, 9.9, 8, .6) for x in (3.4, 8, 12.6)], jardiniere=[(x, 5.9, 8, .62) for x in (3.4, 8, 12.6)], pot_fleur=[(8, 5.5, 8, .72)], pot_jardin=[(8, 8.8, 5.2, .8), (5.2, 8.8, 9.8, .8), (10.8, 8.8, 9.8, .8)]).items():
+    cherche(i)['trous'] = [list(q) for q in t]
 cherche('bidon_huile').update(repare=True, bouton='tout')
 cherche('seche_serviettes').update(courant=True)
 cherche('rideau').update(bouton='')
@@ -213,6 +219,6 @@ for i, (st, po, na, fo) in dict(lampadaire_arc=('FLOOR_LAMP', 'sol', 1, (4, 22, 
         suspension_papier=('PENDANT_GLOBE', 'plafond', 1, (8, 7.8, 8)), lustre=('CHANDELIER', 'plafond', 6, (8, 9, 8)), plafonnier=('CEILING_LIGHT', 'plafond', 1, (8, 12.8, 8)), applique=('WALL_GLOBE', 'mur', 1, (8, 10.8, 12.6)),
         guirlande=('LED_CORNICE', 'tout', 1, (8, 9, 8)), borne_jardin=('WALL_LANTERN', 'sol', 1, (8, 11.3, 8)), neon=('LED_BAR', 'mur', 2, (8, 8, 13.6))).items():
     cherche(i).update(lampe=st, pose=po, ampoules=na, foyer=list(fo), courant=True)
-RESTE = [d['id'] for d in L if not any(d.get(k) for k in ('cases', 'assise', 'couche', 'eau', 'bouton', 'atelier', 'bac', 'geste', 'cafe', 'toilettes', 'chaleur', 'lumiere'))]
+RESTE = [d['id'] for d in L if not any(d.get(k) for k in ('cases', 'assise', 'couche', 'eau', 'bouton', 'atelier', 'bac', 'geste', 'cafe', 'toilettes', 'chaleur', 'lumiere', 'trous'))]
 print('sans fonction :', RESTE)
 print('coffre simple :', [d['id'] for d in L if d.get('cases') and not d.get('pieces') and not d.get('etal')], '· pas des rangées :', [d['id'] for d in L if d.get('cases', 0) % 9])

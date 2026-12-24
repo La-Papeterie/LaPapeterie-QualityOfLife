@@ -30,8 +30,9 @@ mur_tv 1 0 3 0
 mur_tv 2 0 3 0
 mur_tv 3 0 3 0
 meuble_tv_long 2 0 3 0
-vase_pampa 0.8 0.62 3 0
-lampe_boule 3.2 0.62 3 0
+multimedia:tv_flat 2 0.62 3 0
+vase_pampa 0.6 0.62 3 0
+lampe_boule 3.4 0.62 3 0
 etagere_cubes_haute 0 0 3 0
 cheminee 4 0 2 90
 horloge 4 1.4 2 90
@@ -238,6 +239,54 @@ cone 4 0 2 0
 table 0 0 3 0
 plante 4 0 3 0
 tabouret_atelier 1 0 2.6 0''', mur2=0xC9704B)
+d('Multimédia', 'Tout est connecté.', 'La télé, le son, le Wi-Fi : on pose, on branche, on lance.', 0x2C3440, 'spruce_planks', '''
+mur_tv 1 0 3 0
+mur_tv 2 0 3 0
+mur_tv 3 0 3 0
+meuble_tv_long 2 0 3 0
+multimedia:tv_large 2 0.62 3 0
+multimedia:box_internet 0.6 0.62 3 0
+multimedia:speaker 0 0 3 0
+multimedia:speaker 4 0 3 0
+pouf 0.9 0 0.9 0
+tapis_rond 2.2 0 1.6 0
+table_ronde_basse 2.2 0.05 1.6 0
+multimedia:pc_laptop 2.2 0.47 1.6 20
+lampadaire_arc 4.2 0 1.6 0''', mur2=0x343E4C)
+d('Multimédia', 'Le bureau qui répond.', 'Un ordinateur, une imprimante, et un écran au mur.', 0xC7D3DA, 'birch_planks', '''
+bureau 2 0 3 0
+multimedia:pc_laptop 2 0.93 3 0
+multimedia:imprimante 3.2 0.93 3 0
+bureau 3 0 3 0
+chaise_bureau 2.2 0 1.8 160
+cadre_soleil 4 1.6 3 0
+multimedia:tv_flat_wall 2 1.6 3 0
+multimedia:box_internet 0 1 3 0
+etagere_cubes 0 0 3 0
+grande_plante 4 0 3 0
+tapis_raye 2 0 1.4 0''', mur2=0xB9C7D0)
+d('Bricolage', 'Le courant, sans court-circuit.', 'Un tableau, des câbles, une mallette : le reste suit.', 0xD9C08A, 'smooth_stone', '''
+electricity:electric_panel 1 1.2 3 0
+electricity:battery 0 0.6 3 0
+electricity:switch_single 2 1.2 3 0
+electricity:outlet 3 0.6 3 0
+etabli_garage 2 0 3 0
+electricity:tool_case 2 1 3 0
+etagere_metal 4 0 3 0
+servante 0.4 0 1.4 30
+cone 1.6 0 1 0
+neon 2 1.9 3 0
+bidon_huile 1 0 2.6 0''', mur2=0xC9AF78)
+d('Bricolage', "L'eau, du robinet au bassin.", 'Tu branches le tuyau sur la pompe, tu choisis la pression, et ça remplit.', 0xA9CFE2, 'grass', '''
+flowcraft:pressure_pump 2 0 3 0
+flowcraft:hose_reel 2.9 0 1.3 0
+flowcraft:junction_box 1 0 3.2 0
+flowcraft:water_recycler 0 0 3.2 0
+bac_potager 1 0 1.8 0
+arrosoir 4 0 1.5 30
+pot_jardin 4 0 3 0
+jardiniere 3.4 0 4 0
+jardiniere 0.4 0 4.2 0''', p=5, dehors=True)
 open('src/main/resources/mobilier/decors.json', 'w', encoding='utf8', newline='\n').write(json.dumps(D, ensure_ascii=False))
-ids = {m['id'] for m in json.load(open('src/main/resources/mobilier/catalogue.json', encoding='utf8'))['meubles']}
+ids = {m['id'] for m in json.load(open('src/main/resources/mobilier/catalogue.json', encoding='utf8'))['meubles']} | {m['id'] for m in json.load(open('src/main/resources/mobilier/articles.json', encoding='utf8'))}
 print(len(D), 'décors', {o['id'] for x in D for o in x['objets']} - ids)

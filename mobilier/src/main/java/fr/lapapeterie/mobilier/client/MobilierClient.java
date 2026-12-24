@@ -27,9 +27,16 @@ public final class MobilierClient implements ClientModInitializer {
             BlockRenderLayerMap.INSTANCE.putBlock(b, b.def.verre ? RenderType.translucent() : RenderType.cutoutMipped());
             if (b.def.teinte < 0) continue;
             ColorProviderRegistry.BLOCK.register((s, l, p, i) -> l != null && p != null && l.getBlockEntity(p) instanceof MeubleEntity e ? e.couleur() : b.def.teinte, b);
-            ColorProviderRegistry.ITEM.register((s, i) -> i == 0 ? b.def.teinte : -1, b);
+            ColorProviderRegistry.ITEM.register((s, i) -> {
+                var t = net.minecraft.world.item.BlockItem.getBlockEntityData(s);
+                return i != 0 ? -1 : t != null && t.contains("Couleur") ? t.getInt("Couleur") : b.def.teinte;
+            }, b);
         }
         ColorProviderRegistry.ITEM.register((s, i) -> i == 0 ? Outils.couleur(s) : -1, Mobilier.POT, Mobilier.ROULEAU);
+        for (var f : Mobilier.FLEURS) BlockRenderLayerMap.INSTANCE.putBlock(f, RenderType.cutoutMipped());
+        fr.lapapeterie.qualityoflife.client.Visee.ajoute(JardinVue::vise);
+        net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry.getInstance().register(Mobilier.GOUTTE, s -> (t, l, x, y, z, dx, dy, dz) -> new Goutte(l, x, y, z, dx, dy, dz, s));
+        ArrosoirVue.init();
         MeubleVue.init();
         if (Mobilier.FLOWCRAFT) EauVue.init();
         if (Mobilier.DIEGESIS) fr.lapapeterie.mobilier.compat.StationVue.init();

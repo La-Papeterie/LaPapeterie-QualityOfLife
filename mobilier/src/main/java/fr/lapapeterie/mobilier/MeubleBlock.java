@@ -74,6 +74,7 @@ public class MeubleBlock extends BaseEntityBlock {
                 .sound(d.courant || d.cout != null && d.cout.containsKey("minecraft:iron_ingot") ? SoundType.METAL : d.canape ? SoundType.WOOL : SoundType.WOOD);
         int l = d.lumiere > 0 ? d.lumiere : d.chaleur ? 9 : d.four ? 7 : 0;
         if (d.petit) p = p.dynamicShape();
+        if (d.vivant()) p = p.randomTicks();
         return l == 0 ? p : p.lightLevel(s -> s.getValue(LIT) ? l : 0);
     }
 
@@ -171,7 +172,10 @@ public class MeubleBlock extends BaseEntityBlock {
     @Override
     public void onRemove(BlockState s, Level l, BlockPos p, BlockState n, boolean moved) {
         if (!s.is(n.getBlock())) {
-            if (!l.isClientSide && l.getBlockEntity(p) instanceof MeubleEntity e) Containers.dropContents(l, p, e);
+            if (!l.isClientSide && l.getBlockEntity(p) instanceof MeubleEntity e) {
+                Containers.dropContents(l, p, e);
+                for (String q : e.plants) if (Plante.de(q) != null) popResource(l, p, Plante.de(q).recolte(1));
+            }
             super.onRemove(s, l, p, n, moved);
             for (int[] o : def.parties) {
                 BlockPos q = partie(p, o, s.getValue(FACING));
@@ -222,6 +226,10 @@ public class MeubleBlock extends BaseEntityBlock {
         if (def.atelier != null) {
             if (l.isClientSide) fr.lapapeterie.mobilier.client.MobilierClient.atelier(def.atelier, p);
             return InteractionResult.sidedSuccess(l.isClientSide);
+        }
+        if (def.vivant()) { // avant la règle « on pose le bloc dessus » : une carotte est aussi un bloc
+            InteractionResult r = Culture.clic(e, pl, it, v);
+            if (r != InteractionResult.PASS) return r;
         }
         if (def.geste != null && !(haut && it.getItem() instanceof BlockItem)) {
             if (def.geste.equals("miroir")) {
@@ -315,7 +323,7 @@ public class MeubleBlock extends BaseEntityBlock {
         return InteractionResult.sidedSuccess(l.isClientSide);
     }
 
-    protected static void refuse(Level l, BlockPos p, Player pl, String non) {
+    public static void refuse(Level l, BlockPos p, Player pl, String non) {
         pl.displayClientMessage(Component.literal(non), true);
         l.playSound(null, p, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, .3f, .5f);
     }
@@ -387,6 +395,11 @@ public class MeubleBlock extends BaseEntityBlock {
     }
 
     // ------------------------------------------------------------------ divers
+
+    @Override
+    public void randomTick(BlockState s, net.minecraft.server.level.ServerLevel l, BlockPos p, RandomSource r) {
+        if (l.getBlockEntity(p) instanceof MeubleEntity e) e.pousse(l, r);
+    }
 
     @Override
     public void animateTick(BlockState s, Level l, BlockPos p, RandomSource r) {

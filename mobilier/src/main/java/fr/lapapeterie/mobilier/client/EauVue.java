@@ -40,9 +40,30 @@ final class EauVue {
         return q == null ? null : MeubleVue.piece(q, p, s);
     }
 
+    /** Tuyau d'arrosage, pompe et enrouleur (Flowcraft 1.11) : lus par leur nom, pour marcher aussi avec une version plus ancienne. */
+    private static String arrosage(Vue v, BlockState s) {
+        var noms = net.minecraft.core.registries.BuiltInRegistries.BLOCK;
+        String b = noms.getKey(s.getBlock()).toString();
+        boolean tuyau = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(v.main().getItem()).toString().equals("flowcraft:hose"), pompe = b.equals("flowcraft:pressure_pump");
+        if (b.equals("flowcraft:hose_reel")) {
+            boolean plein = "true".equals(lit(s, "hose"));
+            return tuyau ? plein ? "Il y a déjà un tuyau dessus" : "Enrouler le tuyau" : !v.main().isEmpty() ? null : plein ? "Prendre la lance" : "Vide : à garnir d'un tuyau d'arrosage";
+        }
+        if (tuyau && lit(noms.get(new net.minecraft.resources.ResourceLocation("flowcraft", "hose_reel")).defaultBlockState(), "hose") != null && (pompe || b.equals("flowcraft:faucet") || s.getBlock() instanceof PipeBlock p && !p.isWaste()))
+            return v.main().hasTag() && v.main().getTag().contains("Anchor") && v.main().getTag().getLong("Anchor") == v.pos().asLong() ? "Débrancher le tuyau" : "Brancher le tuyau";
+        return pompe ? "Pression " + lit(s, "pressure") + "/5 · clic : monter · accroupi : baisser" : null;
+    }
+
+    private static String lit(BlockState s, String nom) {
+        var p = s.getBlock().getStateDefinition().getProperty(nom);
+        return p == null ? null : s.getValue(p).toString();
+    }
+
     private static String plomberie(Vue v) {
         BlockState s = v.etat();
         Block b = s.getBlock();
+        String tuyau = arrosage(v, s);
+        if (tuyau != null) return tuyau;
         double y = v.point().getLocation().y - v.pos().getY();
         if (b instanceof PipeBlock) return !s.getValue(PipeBlock.COVERED) && v.main().getItem() instanceof BlockItem i && PipeBlock.plain(i.getBlock().defaultBlockState()) ? "Cacher le tuyau" : null;
         if (b instanceof BathtubBlock) return s.getValue(BathtubBlock.PLUG_OUT) ? "Boucher" : "Vider";

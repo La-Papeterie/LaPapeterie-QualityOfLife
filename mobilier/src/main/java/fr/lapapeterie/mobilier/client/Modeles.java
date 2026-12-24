@@ -90,6 +90,7 @@ public final class Modeles {
 
     /** Boîte du meuble complet, en blocs : x0 y0 z0 x1 y1 z1. */
     static float[] bornes(Def d) {
+        if (d.objet != null) return ArticleVue.bornes(d);
         return BORNES.computeIfAbsent(d.modele, k -> {
             float[] b = {9, 9, 9, -9, -9, -9};
             for (String s : pieces(d)) for (float[] q : maille(d.modele + s)) for (int i = 0; i < 32; i++) if (i % 8 < 3) {
@@ -101,7 +102,7 @@ public final class Modeles {
     }
 
     private static List<String> pieces(Def d) {
-        List<String> l = new ArrayList<>(List.of("", "_glow", "_teinte", "_verre"));
+        List<String> l = new ArrayList<>(List.of("", "_glow", "_teinte", "_verre", "_terre", "_vie"));
         for (Def.Piece p : d.pieces) {
             l.add("_" + p.g);
             l.add("_" + p.g + "_t");
@@ -123,11 +124,14 @@ public final class Modeles {
                     String m = p.substring(7, p.length() - (on ? 4 : 0));
                     return new Brut(m, on ? m + "_on" : m, List.of("", "_glow"), List.of("_teinte"), false);
                 }
-                if (p.startsWith("item/")) {
-                    String m = p.substring(5);
+                boolean fleur = p.startsWith("fleur/");
+                if (fleur || p.startsWith("item/")) {
+                    String m = p.substring(fleur ? 6 : 5);
+                    if (net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(Mobilier.id(m)) instanceof fr.lapapeterie.mobilier.FleurBlock)
+                        return new Brut("fleur_" + m, fleur ? "fleur" : "fleur_" + m, List.of("", "_fleur"), List.of(), true);
                     var b = Mobilier.BLOCS.get(m);
                     if (b == null) return new Brut(m, m, List.of(""), List.of("_teinte"), true);
-                    List<String> n = new ArrayList<>(List.of("", "_glow")), t = new ArrayList<>(List.of("_teinte"));
+                    List<String> n = new ArrayList<>(List.of("", "_glow", "_terre", "_vie")), t = new ArrayList<>(List.of("_teinte"));
                     for (Def.Piece x : b.def.pieces) {
                         n.add("_" + x.g);
                         t.add("_" + x.g + "_t");
@@ -150,7 +154,7 @@ public final class Modeles {
         @Override
         public BakedModel bake(ModelBaker baker, Function<Material, TextureAtlasSprite> sprites, ModelState state, ResourceLocation id) {
             if (modele.equals("vide")) return new Cuit(List.of(), List.of(), sprites.apply(mat("peinture")), false, List.of(), List.of());
-            boolean plie = texture.equals("plie");
+            boolean fleur = texture.equals("fleur"), plie = texture.equals("plie") || fleur;
             TextureAtlasSprite s = sprites.apply(mat(plie ? modele : texture));
             Matrix4f m = new Matrix4f(state.getRotation().getMatrix());
             if (objet) m = recadre();
@@ -166,7 +170,8 @@ public final class Modeles {
                 portes.addAll(cuit(maille(modele + "_" + x.g), nue, -1, m));
                 portes.addAll(cuit(maille(modele + "_" + x.g + "_t"), nue, 0, m));
             }
-            return new Cuit(l, cuit(maille(modele + "_verre"), sprites.apply(mat("verre")), -1, m), s, objet, objet || !texture.endsWith("_on") ? List.of() : cuit(maille(modele + "_glow"), s, -1, m), portes);
+            Cuit c = new Cuit(l, cuit(maille(modele + "_verre"), sprites.apply(mat("verre")), -1, m), s, objet, objet || !texture.endsWith("_on") ? List.of() : cuit(maille(modele + "_glow"), s, -1, m), portes);
+            return fleur ? new PlantesVue.Fleur(c) : d != null && d.vivant() ? new PlantesVue.Bac(c, d) : c;
         }
 
         /** Un grand meuble tient dans sa case. */

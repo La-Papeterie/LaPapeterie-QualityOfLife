@@ -3,7 +3,7 @@
   "package": "fr.lapapeterie.mobilier.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": ["ChunkMapMixin", "ServerLevelMixin"],
-  "client": ["RenduBlocMixin", "SodiumPeintureMixin", "SansCourantMixin"],
+  "client": ["RenduBlocMixin", "SodiumPeintureMixin", "SansCourantMixin", "ArrosoirEnMainMixin"],
   "injectors": { "defaultRequire": 1 },
   "refmap": "lapapeterie_qualityoflife.refmap.json"
 }

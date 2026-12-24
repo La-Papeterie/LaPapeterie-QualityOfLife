@@ -429,8 +429,8 @@ def bake(s, o, image):
 
 
 def ecarte(o, sens):
-    """Portes et tiroirs sont cuits loin du meuble : fermés, l'intérieur serait tout noir et le resterait une fois ouvert."""
-    noms = sorted({g.removesuffix('_t') for g in GROUPS if g.startswith(('porte', 'tiroir', 'couvercle', 'm_'))})
+    """Portes et tiroirs sont cuits loin du meuble : fermés, l'intérieur serait tout noir et le resterait une fois ouvert. Un bouton de fleur aussi : il noircirait la fleur qui prend sa place."""
+    noms = sorted({g.removesuffix('_t') for g in GROUPS if g.startswith(('porte', 'tiroir', 'couvercle', 'm_', 'bouton'))})
     if not noms:
         return
     grp = [d.value for d in o.data.attributes['grp'].data]
@@ -564,5 +564,5 @@ def add_glass(quads):
         bpy.context.collection.objects.link(bpy.data.objects.new(me.name, me))
 
 
-for f in os.environ['MODELES_SCRIPTS'].split(';') if 'MODELES_SCRIPTS' in os.environ else [os.path.join(os.path.dirname(os.path.abspath(__file__)), x) for x in ('meubles.py', 'meubles2.py')]:
+for f in os.environ['MODELES_SCRIPTS'].split(';') if 'MODELES_SCRIPTS' in os.environ else [os.path.join(os.path.dirname(os.path.abspath(__file__)), x) for x in ('meubles.py', 'meubles2.py', 'plantes.py')]:
     exec(open(f, encoding='utf-8').read())

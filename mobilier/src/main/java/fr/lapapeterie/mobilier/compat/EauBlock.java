@@ -2,7 +2,6 @@ package fr.lapapeterie.mobilier.compat;
 
 import com.flowcraft.block.BathtubBlock;
 import com.flowcraft.block.Outlet;
-import com.flowcraft.block.PipeBlock;
 import com.flowcraft.block.PipeNet;
 import com.flowcraft.block.Siphon;
 import com.flowcraft.block.WaterShape;
@@ -46,7 +45,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public final class EauBlock extends MeubleBlock implements Outlet, Siphon, WaterShape {
     /** Bonde ôtée : l'eau part. */
     public static final BooleanProperty BONDE = BathtubBlock.PLUG_OUT;
-    private static final String ARRIVEE = "Pas d'arrivée d'eau : raccorde un tuyau de cuivre ou PER relié à de l'eau", SORTIE = "Pas d'évacuation : raccorde un tuyau d'évacuation en PVC";
+    static final String ARRIVEE = "Pas d'arrivée d'eau : raccorde un tuyau de cuivre ou PER relié à de l'eau", SORTIE = "Pas d'évacuation : raccorde un tuyau d'évacuation en PVC";
 
     /** Second robinet et seconde bonde (double vasque) : chaque côté a les siens. */
     public static final BooleanProperty LIT2 = BooleanProperty.create("lit2"), BONDE2 = BooleanProperty.create("plug_out2");
@@ -220,11 +219,7 @@ public final class EauBlock extends MeubleBlock implements Outlet, Siphon, Water
     }
 
     private BlockPos source(Level l, BlockPos p, BlockState s) {
-        for (BlockPos q : feeds(s, p)) if (l.getBlockState(q).getBlock() instanceof PipeBlock t && !t.isWaste()) {
-            BlockPos o = PipeNet.source(l, q);
-            if (o != null) return o;
-        }
-        return null;
+        return RobinetEau.source(l, p, s, this);
     }
 
     @Override

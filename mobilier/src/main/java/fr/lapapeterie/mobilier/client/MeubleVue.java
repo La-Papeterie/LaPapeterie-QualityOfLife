@@ -65,9 +65,7 @@ final class MeubleVue {
 
     private static String geste(String g, boolean on) {
         return switch (g) {
-            case "plante" -> "Arroser";
-            case "fleurs" -> "Cueillir ou arroser";
-            case "potager" -> "Récolter ou arroser";
+            case "fleurs" -> "Cueillir";
             case "heure" -> "Lire l'heure";
             case "globe" -> "Se repérer";
             case "copie" -> "Copier une carte ou un livre";
@@ -76,7 +74,7 @@ final class MeubleVue {
             case "pain" -> "Griller du pain";
             case "the" -> "Se servir un thé";
             case "eteint" -> "Éteindre les feux autour";
-            case "arrose" -> "Arroser les cultures";
+            case "arrose" -> "Reprendre l'arrosoir";
             case "calin" -> "Faire un câlin";
             case "jeu" -> "Jouer";
             case "fusee" -> "Lancer la fusée";

@@ -93,6 +93,7 @@ public final class Onglet implements ModInitializer {
             case "lapapeterie_vehicules" -> { return Page.VEHICULES; }
             case "lapapeterie_mobilier" -> {
                 Def d = Def.de(n);
+                if (s.getItem() instanceof net.minecraft.world.item.BlockItem b && b.getBlock() instanceof fr.lapapeterie.mobilier.FleurBlock) return Page.JARDIN;
                 return d == null || n.equals("etabli_meubles") ? Page.PEINTURE : Page.values()[Page.CUISINE.ordinal() + d.cat];
             }
             case "electricity" -> { return s.getItem() instanceof net.minecraft.world.item.BlockItem b && b.getBlock() instanceof com.electricity.block.LampBlock ? Page.LUMINAIRES : n.equals("electric_furnace") ? Page.CUISINE : Page.ELECTRICITE; }
@@ -111,7 +112,7 @@ public final class Onglet implements ModInitializer {
         // Plomberie de Flowcraft, si elle est là : les meubles et les tuyaux dans cet ordre, puis tout le reste (seaux, sources). Ses propres onglets sont retirés par OngletsFlowcraftMixin.
         ajoute(o -> {
             for (String n : List.of("sink_ceramic", "sink_steel", "sink_black", "bathtub", "bathtub_long", "shower_cabin", "shower_cabin_round", "shower_tray", "shower_glass", "shower_column", "shower_column_brass", "shower_head", "shower_round", "shower_ceiling", "shower_hand",
-                    "water_tap", "faucet", "pvc_pipe", "pvc_pipe_small", "waste_pipe", "floor_drain", "junction_box", "water_recycler", "hose", "pipe_wrench"))
+                    "water_tap", "faucet", "pvc_pipe", "pvc_pipe_small", "waste_pipe", "floor_drain", "junction_box", "water_recycler", "hose", "hose_reel", "pressure_pump", "pipe_wrench"))
                 BuiltInRegistries.ITEM.getOptional(new ResourceLocation("flowcraft", n)).ifPresent(o::accept);
             for (var i : BuiltInRegistries.ITEM) if (BuiltInRegistries.ITEM.getKey(i).getNamespace().equals("flowcraft")) o.accept(i);
         });

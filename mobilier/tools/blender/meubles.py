@@ -170,7 +170,7 @@ def feuilles(cx, cy, cz, n, r, h, seed):
         m = len(v); v2 = v + [(x, y - .06, z) for x, y, z in v]
         o.append(deux_faces(v, v2[m:], f, 'feuille'))
     return o
-asset('plante', [lathe((8, 0, 8), UP, [(0, 0), (2.8, 0), (3.6, 5.6), (3.9, 5.8), (3.8, 6.4), (3.3, 6.4), (3.1, 5.4), (0, 5.4)], 'ceramique', 28), lathe((8, 5.3, 8), UP, [(0, -.3), (3.1, 0), (0, .3)], 'terre', 20)] + feuilles(8, 5.4, 8, 16, 8.6, 14, 3), 256, ('sol',), {'c': (8, 9.5, 8), 'span': 27})
+asset('plante', [lathe((8, 0, 8), UP, [(0, 0), (2.8, 0), (3.6, 5.6), (3.9, 5.8), (3.8, 6.4), (3.3, 6.4), (3.1, 5.4), (0, 5.4)], 'ceramique', 28), lathe((8, 5.3, 8), UP, [(0, -.3), (3.1, 0), (0, .3)], 'terre', 20)] + G('vie', *feuilles(8, 5.4, 8, 16, 8.6, 14, 3)), 256, ('sol',), {'c': (8, 9.5, 8), 'span': 27})
 
 # ================================================================== bureau
 asset('bureau', [box(0, 13.6, 1, 16, 14.8, 16, 'chene_h', .15)] + [box(0, 0, 2, .9, 13.6, 15.6, 'noir_mat', .1)] + caisse(9, 0, 3.2, 16, 13.6, 15.6, 'noir_mat') + tiroir('tiroir', 9.1, 9, 15.9, 13.4, 2.4) + tiroir('tiroir2', 9.1, 4.6, 15.9, 8.85, 2.4) + tiroir('tiroir3', 9.1, .3, 15.9, 4.45, 2.4), 256, ('mur', 'sol'), V1)
@@ -208,12 +208,7 @@ bq = [lathe((8, 9, 8), UP, [(0, 0), (3, .3), (5.6, 1.8), (6.6, 4.2), (6.8, 4.4),
 bq += [tube([(8 - math.sqrt(max(0, 41 - d * d)), 13.7, 8 + d), (8 + math.sqrt(max(0, 41 - d * d)), 13.7, 8 + d)], .13, 'chrome', 6) for d in np.linspace(-5.6, 5.6, 13)] + [tube([(1.4, 12, 8), (0, 12.4, 8)], .4, 'chene', 10)]
 random.seed(2)
 asset('barbecue', bq + G('glow', *[coussin(x, 11, z, x + 1.6, 12.4, z + 1.6, 'braise', .3) for x, z in [(random.uniform(4, 10.4), random.uniform(4, 10.4)) for _ in range(12)]]), 256, ('sol',), V1, lit=3.0)
-fl = []
-random.seed(9)
-for i in range(9):
-    x, z, h = random.uniform(2, 14), random.uniform(4, 12), random.uniform(3.4, 6)
-    fl += [tube([(x, 6, z), (x + .3, 6 + h, z)], .13, 'feuille', 6), lathe((x + .3, 6 + h, z), UP, [(0, 0), (1.2, .5), (1.4, 1.1), (.5, .8), (0, 1)], random.choice(('rose', 'jaune', 'blanc_mat', 'rouge')), 8)]
-asset('jardiniere', [box(0, 0, 2.6, 16, 6.6, 3.6, 'chene_h', .15), box(0, 0, 12.4, 16, 6.6, 13.4, 'chene_h', .15), box(0, 0, 2.6, 1, 6.6, 13.4, 'chene', .1), box(15, 0, 2.6, 16, 6.6, 13.4, 'chene', .1), box(1, .4, 3.6, 15, 6, 12.4, 'terre', .02)] + fl + feuilles(4.4, 6, 8, 6, 3.4, 4, 1) + feuilles(11.4, 6, 8, 6, 3.4, 4, 2), 256, ('sol',), {'c': (8, 6, 8), 'span': 24})
+asset('jardiniere', [box(0, 0, 2.6, 16, 6.6, 3.6, 'chene_h', .15), box(0, 0, 12.4, 16, 6.6, 13.4, 'chene_h', .15), box(0, 0, 2.6, 1, 6.6, 13.4, 'chene', .1), box(15, 0, 2.6, 16, 6.6, 13.4, 'chene', .1)] + G('terre', box(1, .4, 3.6, 15, 6, 12.4, 'terre', .02)), 256, ('sol',), {'c': (8, 6, 8), 'span': 24})
 toile = [lathe((8, 0, 8), UP, [(0, 33.4), (.6, 33), (22, 27), (22, 26.2), (21.7, 26.6), (.6, 32.6), (0, 32.6)], 'drap', 8, 20)]
 asset('parasol', [lathe((8, 0, 8), UP, [(0, 0), (4.4, 0), (4.4, .8), (1.2, 1.6), (.9, 3), (0, 3)], 'pierre', 32), tube([(8, 1, 8), (8, 33, 8)], .55, 'chene', 12), lathe((8, 33.2, 8), UP, [(.5, 0), (.3, 1.2), (0, 1.3)], 'laiton', 12)] + T(*toile), 256, ('sol',), {'c': (8, 17, 8), 'span': 58, 'pitch': 12})
 

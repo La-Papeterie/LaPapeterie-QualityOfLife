@@ -25,6 +25,8 @@ public final class Mobilier implements ModInitializer {
     public static final Logger LOG = LoggerFactory.getLogger("Mobilier");
     public static final Map<String, MeubleBlock> BLOCS = new LinkedHashMap<>();
     public static final Item POT_VIDE = new Item(new Item.Properties()), POT = new Outils.Pot(), ROULEAU = new Outils.Rouleau();
+    public static final java.util.List<FleurBlock> FLEURS = new java.util.ArrayList<>();
+    public static final net.minecraft.core.particles.SimpleParticleType GOUTTE = net.fabricmc.fabric.api.particle.v1.FabricParticleTypes.simple();
     public static PartieBlock PARTIE;
     public static BlockEntityType<MeubleEntity> MEUBLE_ENTITE;
     public static BlockEntityType<PartieBlock.Entite> PARTIE_ENTITE;
@@ -53,7 +55,12 @@ public final class Mobilier implements ModInitializer {
         for (Def d : Def.TOUS) {
             MeubleBlock b = Registry.register(BuiltInRegistries.BLOCK, id(d.id), bloc(d));
             BLOCS.put(d.id, b);
-            Registry.register(BuiltInRegistries.ITEM, id(d.id), new BlockItem(b, new Item.Properties()));
+            Registry.register(BuiltInRegistries.ITEM, id(d.id), "arrose".equals(d.geste) ? new Arrosoir(b) : new BlockItem(b, new Item.Properties()));
+        }
+        for (String f : FleurBlock.TOUTES) {
+            FleurBlock b = Registry.register(BuiltInRegistries.BLOCK, id(f), new FleurBlock(f.equals("tournesol")));
+            FLEURS.add(b);
+            Registry.register(BuiltInRegistries.ITEM, id(f), new BlockItem(b, new Item.Properties()));
         }
         PARTIE = Registry.register(BuiltInRegistries.BLOCK, id("partie"), FLOWCRAFT ? fr.lapapeterie.mobilier.compat.EauBlock.partie() : new PartieBlock());
         MEUBLE_ENTITE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("meuble"),
@@ -78,6 +85,8 @@ public final class Mobilier implements ModInitializer {
         // Le jeu fixe le point de réapparition avant de refuser un sommeil (monstres, jour) : pour nos lits, on ne le fixe qu'en s'endormant.
         EntitySleepEvents.ALLOW_SETTING_SPAWN.register((p, pos) -> !(p.level().getBlockState(pos).getBlock() instanceof MeubleBlock));
         Peinture.init();
+        Registry.register(BuiltInRegistries.PARTICLE_TYPE, id("goutte"), GOUTTE);
+        Arrosoir.init();
         Reseau.init();
         if (DIEGESIS) fr.lapapeterie.mobilier.compat.Station.init();
     }
@@ -89,6 +98,7 @@ public final class Mobilier implements ModInitializer {
         o.accept(Outils.pot(0x7F9A8B));
         o.accept(Outils.pot(0xC9704B));
         o.accept(ROULEAU);
+        FLEURS.forEach(o::accept);
         BLOCS.forEach((k, b) -> {
             if (!k.equals("etabli_meubles")) o.accept(b);
         });

@@ -23,7 +23,7 @@ Un seul mod, un seul jar. Il réunit six mods La Papeterie, qui n'existent plus 
 | 💶 **Économie** | Euros, comptes, cartes bancaires, distributeurs et magasins | 1.7.1 | [economie](economie/README.md) |
 | 🚗 **Véhicules** | Stations-service, radars, amendes, cartes grises, engins de chantier et pompiers pour Immersive Vehicles | 1.11.0 | [vehicules](vehicules/README.md) |
 | 🕰️ **Temps** | Durée des journées, saisons, météo et calendrier | 1.0.4 | [temps](temps/README.md) |
-| 🛋️ **Mobilier** | 194 meubles et luminaires, catalogue à feuilleter et peinture des murs | 1.1.0 | [mobilier](mobilier/README.md) |
+| 🛋️ **Mobilier** | 196 meubles et luminaires, jardin à planter et à arroser, catalogue à feuilleter et peinture des murs | 1.1.0 | [mobilier](mobilier/README.md) |
 | ⚡ **Electricity** | Production, câbles, tableau, prises, éclairage et lignes aériennes | 1.3.0 | [electricity](electricity/README.md) |
 
 ## Sommaire
@@ -114,13 +114,14 @@ Un seul mod, un seul jar. Il réunit six mods La Papeterie, qui n'existent plus 
 
 ### 🛋️ Mobilier
 
-- **194 meubles, luminaires et objets** pour toute la maison, le garage et le jardin. Chacun a son usage.
+- **196 meubles, luminaires et objets** pour toute la maison, le garage et le jardin. Chacun a son usage.
 - **Rangements ouverts à la main** avec Diegesis : portes, tiroirs, objets posés sur les étagères.
-- **Catalogue** aux pages qui se tournent, avec 16 pièces décorées ; il sert aussi à fabriquer.
+- **Catalogue** aux pages qui se tournent, avec 20 pièces décorées ; il sert aussi à fabriquer.
 - **Peinture des murs** : mélange, pot, bac et rouleau. Un bloc posé devant ne gêne pas.
 - **Lits** pour la nuit et la sieste, **canapés** où s'allonger.
 - **Eau de Flowcraft** : éviers, douches et baignoires demandent une arrivée et une évacuation ; chaque bac d'un évier double a son robinet.
 - **Courant d'Electricity** : lampes avec ampoule, électroménager branché sur une prise.
+- **Jardin** : bacs, jardinières et pots où l'on plante 67 légumes, céréales et fruits au choix, et 8 fleurs à modèle 3D (aussi en pleine terre). L'arrosoir se pose sous le robinet et se remplit à vue, puis arrose ; sans eau, rien ne pousse et tout se fane, mais rien ne meurt.
 - Relié à Farmer's Delight, à Croptopia et à Immersive Vehicles.
 
 ### ⚡ Electricity

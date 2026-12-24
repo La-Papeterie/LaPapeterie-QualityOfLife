@@ -20,6 +20,14 @@ final class MeubleRenderer implements BlockEntityRenderer<MeubleEntity> {
     public void render(MeubleEntity e, float pt, PoseStack pose, MultiBufferSource buf, int light, int overlay) {
         Def d = e.def();
         boolean bas = e.getBlockState().getValue(MeubleBlock.BAISSE);
+        if (e.litres > 0) {
+            pose.pushPose();
+            pose.translate(.5, bas ? MeubleBlock.descente(e.getLevel(), e.getBlockPos()) : 0, .5);
+            pose.mulPose(Axis.YP.rotationDegrees(180 - e.getBlockState().getValue(MeubleBlock.FACING).toYRot()));
+            pose.translate(-.5, 0, -.5);
+            ArrosoirVue.eau(pose, buf, e.litres / (float) fr.lapapeterie.mobilier.Arrosoir.PLEIN, light, 0, false);
+            pose.popPose();
+        }
         if (!bas && (d.pieces.length == 0 || !e.bouge() && RendererAccess.INSTANCE.hasRenderer())) return;
         e.anime();
         pose.pushPose();
@@ -28,7 +36,7 @@ final class MeubleRenderer implements BlockEntityRenderer<MeubleEntity> {
         pose.translate(-.5, 0, -.5);
         if (bas) {
             pose.translate(0, MeubleBlock.descente(e.getLevel(), e.getBlockPos()), 0);
-            entier(d, e.getBlockState().getValue(MeubleBlock.LIT), 0, e.couleur(), pose, buf, light);
+            entier(d, e.getBlockState().getValue(MeubleBlock.LIT), 0, e.couleur(), 0xFFFFFF, e.terre(), pose, buf, light);
             pose.popPose();
             return;
         }
@@ -81,12 +89,22 @@ final class MeubleRenderer implements BlockEntityRenderer<MeubleEntity> {
     }
 
     static void entier(Def d, boolean on, float ouvert, int couleur, int lueur, PoseStack pose, MultiBufferSource buf, int light) {
+        entier(d, on, ouvert, couleur, lueur, null, pose, buf, light);
+    }
+
+    /** {@code terre} : ce qui y pousse ; null, au catalogue : garni et en fleur. */
+    static void entier(Def d, boolean on, float ouvert, int couleur, int lueur, MeubleEntity.Terre terre, PoseStack pose, MultiBufferSource buf, int light) {
+        if (d.objet != null) {
+            ArticleVue.dessine(d, pose, buf, light);
+            return;
+        }
         String t = on && !Modeles.maille(d.modele + "_glow").isEmpty() ? d.modele + "_on" : d.modele;
         VertexConsumer c = buf.getBuffer(RenderType.cutoutMipped());
         met(Modeles.quads(d.modele, t), pose, c, 0xFFFFFF, light);
         met(Modeles.quads(d.modele + "_glow", t), pose, c, lueur, on ? 0xF000F0 : light);
         met(Modeles.quads(d.modele + "_teinte", t), pose, c, couleur, light);
         for (int i = 0; i < d.pieces.length; i++) piece(d, i, ouvert, couleur, pose, c, light);
+        if (d.vivant()) PlantesVue.pour(d, terre != null ? terre : new MeubleEntity.Terre(2, List.of(MeubleEntity.garni(d)), java.util.Collections.nCopies(d.trous.length, 3)), 0, (l, rgb) -> met(l, pose, c, rgb, light));
         if (d.verre) met(Modeles.quads(d.modele + "_verre", "verre"), pose, buf.getBuffer(RenderType.translucent()), 0xFFFFFF, light);
     }
 

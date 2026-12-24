@@ -30,7 +30,8 @@ final class Decor {
         int c;
 
         Def def() {
-            return Def.de(id);
+            Def d = Def.de(id);
+            return d == null || d.objet == null || !d.article().isEmpty() ? d : null; // article d'un mod absent
         }
     }
 

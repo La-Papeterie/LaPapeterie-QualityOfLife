@@ -34,11 +34,17 @@ public final class Def {
     public String lampe, pose;
     public int ampoules = 1;
     public double[] foyer;
+    /** Bac ou pot à garnir : places des plantes, x y z en pixels puis échelle. */
+    public double[][] trous = {};
     public Piece[] pieces = {};
     public Map<String, Integer> cout;
 
+    /** Article d'un autre module (identifiant de l'objet), montré et fabriqué par le catalogue sans être un meuble ; sa phrase, et combien on en reçoit. */
+    public String objet, phrase;
+    public int n = 1;
+
     public static final String[] CATEGORIES;
-    public static final List<Def> TOUS;
+    public static final List<Def> TOUS, ARTICLES;
 
     static {
         try (var in = new InputStreamReader(Def.class.getResourceAsStream("/mobilier/catalogue.json"), StandardCharsets.UTF_8)) {
@@ -48,16 +54,31 @@ public final class Def {
         } catch (Exception e) {
             throw new IllegalStateException("Catalogue de meubles illisible", e);
         }
+        try (var in = new InputStreamReader(Def.class.getResourceAsStream("/mobilier/articles.json"), StandardCharsets.UTF_8)) {
+            ARTICLES = List.of(new Gson().fromJson(in, Def[].class));
+        } catch (Exception e) {
+            throw new IllegalStateException("Articles du catalogue illisibles", e);
+        }
+        for (Def d : ARTICLES) {
+            d.objet = d.id;
+            d.boites = new double[0][];
+        }
     }
 
     private static final Map<String, Def> PAR_ID = new java.util.HashMap<>();
 
     static {
         for (Def d : TOUS) PAR_ID.put(d.id, d);
+        for (Def d : ARTICLES) PAR_ID.put(d.id, d);
     }
 
     public static Def de(String id) {
         return PAR_ID.get(id);
+    }
+
+    /** L'objet d'un article ; vide si son mod n'est pas là. */
+    public net.minecraft.world.item.ItemStack article() {
+        return new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(new net.minecraft.resources.ResourceLocation(objet)), n);
     }
 
     /** Le bouton marche/arrêt ne prend pas la place des tiroirs : il n'est que sur une zone. */
@@ -74,6 +95,11 @@ public final class Def {
     /** Rangement ou plateau que l'on manie à la main avec Diegesis. */
     public boolean station() {
         return cases > 0 && (pieces.length > 0 || etal);
+    }
+
+    /** Plante, ou bac et pot où l'on plante : sa terre sèche et s'arrose. */
+    public boolean vivant() {
+        return trous.length > 0 || "plante".equals(geste) || "fleurs".equals(geste);
     }
 
     /** Appareil raccordé à l'arrivée d'eau et à l'évacuation. */

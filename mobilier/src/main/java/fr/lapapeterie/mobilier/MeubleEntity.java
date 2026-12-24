@@ -41,6 +41,13 @@ public class MeubleEntity extends BaseContainerBlockEntity implements Appareil {
     public long depuis;
     /** Note d'un tableau. */
     public String note = "";
+    /** Plantes d'un bac ou d'un pot (identifiants, vide = place libre), leur âge, et la terre ({@link Culture}). */
+    public final String[] plants = new String[def().trous.length];
+    public final int[] ages = new int[plants.length];
+    public int humide = 1;
+    /** Eau d'un arrosoir posé, en millilitres. */
+    public int litres;
+    private volatile Terre terre;
     private boolean raccorde;
     /** Réserve d'eau : remplie par un tuyau, elle remplace alors le robinet de la ville. */
     public final SingleVariantStorage<FluidVariant> eau = new SingleVariantStorage<>() {
@@ -73,13 +80,23 @@ public class MeubleEntity extends BaseContainerBlockEntity implements Appareil {
         return b || System.nanoTime() < repos;
     }
 
+    /** Copie figée de ce qui pousse ici : le dessin des tronçons se fait sur un autre fil. */
+    public record Terre(int humide, java.util.List<String> plants, java.util.List<Integer> ages) {}
+
+    public Terre terre() {
+        Terre t = terre;
+        return t != null ? t : (terre = new Terre(humide, java.util.List.of(plants), java.util.Arrays.stream(ages).boxed().toList()));
+    }
+
     /** Lu à la construction du tronçon : non nul, les portes n'y sont pas. */
     public Object getRenderData() {
+        if (def().vivant()) return terre();
         return bouge ? Boolean.TRUE : null;
     }
 
     protected MeubleEntity(BlockPos p, BlockState s) {
         super(Mobilier.MEUBLE_ENTITE, p, s);
+        java.util.Arrays.fill(plants, "");
     }
 
     public static MeubleEntity cree(BlockPos p, BlockState s) {
@@ -121,6 +138,46 @@ public class MeubleEntity extends BaseContainerBlockEntity implements Appareil {
     private void montre() {
         setChanged();
         if (level != null && !level.isClientSide) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+    }
+
+    public void humide(int h) {
+        if (h == humide) return;
+        humide = h;
+        terre = null;
+        montre();
+    }
+
+    public void plante(int i, String id, int age) {
+        plants[i] = id;
+        ages[i] = age;
+        terre = null;
+        montre();
+    }
+
+    /** Tirage au hasard du jeu : la terre sèche (moins vite pour une plante d'intérieur), la pluie arrose, et ce qui est arrosé pousse. */
+    void pousse(net.minecraft.server.level.ServerLevel l, net.minecraft.util.RandomSource r) {
+        int haut = 1;
+        for (int[] o : def().parties) haut = Math.max(haut, o[1] + 1);
+        int h = l.isRainingAt(worldPosition.above(haut)) ? Culture.TREMPE : FleurBlock.seche(humide, plants.length > 0 ? 6 : 30, r);
+        boolean change = h != humide;
+        humide = h;
+        if (h >= 2) for (int i = 0; i < plants.length; i++) if (!plants[i].isEmpty() && ages[i] < Plante.MURE && r.nextInt(4) == 0) {
+            ages[i]++;
+            change = true;
+        }
+        if (!change) return;
+        terre = null;
+        montre();
+    }
+
+    /** Bacs posés avant que l'on puisse planter : ils avaient déjà leurs légumes ou leurs fleurs. */
+    public static String[] garni(Def d) {
+        String[][] m = switch (d.id) {
+            case "bac_potager" -> new String[][]{{"farmersdelight:tomato", "croptopia:tomato", "minecraft:beetroot"}, {"croptopia:lettuce", "farmersdelight:cabbage", "minecraft:carrot"}, {"farmersdelight:onion", "croptopia:onion", "minecraft:potato"}};
+            case "jardiniere" -> new String[][]{{Mobilier.ID + ":marguerite"}, {Mobilier.ID + ":rose"}, {Mobilier.ID + ":pensee"}};
+            default -> new String[d.trous.length][0];
+        };
+        return java.util.Arrays.stream(m).map(x -> java.util.Arrays.stream(x).filter(i -> Plante.de(i) != null).findFirst().orElse("")).toArray(String[]::new);
     }
 
     public int couleur() {
@@ -337,6 +394,14 @@ public class MeubleEntity extends BaseContainerBlockEntity implements Appareil {
         t.putLong("Depuis", depuis);
         branchement.save(t);
         if (!note.isEmpty()) t.putString("Note", note);
+        if (litres > 0) t.putInt("Litres", litres);
+        if (def().vivant()) {
+            t.putInt("Humide", humide);
+            net.minecraft.nbt.ListTag l = new net.minecraft.nbt.ListTag();
+            for (String p : plants) l.add(net.minecraft.nbt.StringTag.valueOf(p));
+            t.put("Plants", l);
+            t.putIntArray("Ages", ages);
+        }
     }
 
     @Override
@@ -353,8 +418,27 @@ public class MeubleEntity extends BaseContainerBlockEntity implements Appareil {
         depuis = t.getLong("Depuis");
         branchement.load(t);
         note = t.getString("Note");
+        litres = t.getInt("Litres");
+        Terre vue = terre();
+        if (t.contains("Humide")) {
+            humide = net.minecraft.util.Mth.clamp(t.getInt("Humide"), 0, Culture.TREMPE);
+            var l = t.getList("Plants", 8);
+            int[] a = t.getIntArray("Ages");
+            for (int i = 0; i < plants.length; i++) {
+                plants[i] = l.getString(i);
+                ages[i] = i < a.length ? net.minecraft.util.Mth.clamp(a[i], 0, Plante.MURE) : 0;
+            }
+        } else if (def().vivant()) {
+            humide = 2;
+            String[] g = garni(def());
+            for (int i = 0; i < plants.length; i++) {
+                plants[i] = g[i];
+                ages[i] = Plante.MURE;
+            }
+        }
+        terre = null;
         if (t.contains("Ouvert")) ouvert = t.getInt("Ouvert"); // seulement dans les paquets : au chargement, tout est fermé
-        if (level != null && level.isClientSide && avant != couleur) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 8);
+        if (level != null && level.isClientSide && (avant != couleur || !vue.equals(terre()))) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 8);
     }
 
     @Override
