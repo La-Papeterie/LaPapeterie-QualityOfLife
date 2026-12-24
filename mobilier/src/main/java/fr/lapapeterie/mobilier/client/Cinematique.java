@@ -39,7 +39,7 @@ import org.lwjgl.glfw.GLFW;
 
 /**
  * Cinématique d'arrivée : deux minutes et demie pour montrer tout ce qu'on peut faire. Rien n'est filmé d'avance : la ville, le nom et les touches sont ceux du joueur.
- * Une voix raconte chaque chapitre (tools/accueil/voix.py) : changer une durée ici, c'est la changer là-bas.
+ * Une voix raconte chaque chapitre (tools/accueil/voix.py) : changer une durée ici, c'est la changer dans musique.py.
  */
 final class Cinematique extends Screen {
     private static final int NUIT = 0xFF0B1220, BLEU = 0xFF1F4E79, SOLEIL = 0xFFF0B429, BLANC = 0xFFFFFFFF, CLAIR = 0xFFC9D3E0, GRIS = 0xFF8C98AB, VERT = 0xFF5FD08A;

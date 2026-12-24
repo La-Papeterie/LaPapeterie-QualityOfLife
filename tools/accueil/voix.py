@@ -1,55 +1,77 @@
-"""Voix qui raconte la cinématique d'accueil. Usage : python tools/accueil/voix.py   (edge-tts, numpy, soundfile ; Internet nécessaire)
-Une phrase par chapitre de Cinematique.java, posée au début du chapitre. CHAP doit rester égal aux durées de Cinematique.java."""
-import asyncio, io, pathlib
+"""Voix qui raconte la cinématique d'accueil. Usage : python tools/accueil/voix.py [voix] [sortie.ogg]   (edge-tts, numpy, soundfile ; Internet nécessaire)
+Une phrase par chapitre de Cinematique.java, posée au début du chapitre, sur la musique de musique.py. CHAP (dans musique.py) doit rester égal aux durées de Cinematique.java."""
+import asyncio, io, pathlib, runpy, sys
 import edge_tts, numpy as np, soundfile as sf
 
-VOIX, DEBIT = "fr-FR-RemyMultilingualNeural", "+0%"
+VOIX = sys.argv[1] if len(sys.argv) > 1 else "en-US-BrianMultilingualNeural"  # parle français
+DEBIT, HAUTEUR = "+6%", "+5Hz"  # un peu plus vif et plus haut : plus joyeux
+MUSIQUE = runpy.run_path(str(pathlib.Path(__file__).with_name("musique.py")))
+CHAP, SR = MUSIQUE["CHAP"], MUSIQUE["SR"]
 AVANT, APRES = .6, .5  # silence en début et en fin de chapitre : le rideau passe
-CHAP = [9.6, 9.6, 9.6, 7.2, 7.2, 9.6, 9.6, 7.2, 9.6, 7.2, 9.6, 7.2, 9.6, 14.4, 9.6, 7.2]
 TEXTE = [
-    "Bonjour, je suis Claude, et je vais vous expliquer votre potentiel dans votre nouvelle vie. Bienvenue à Los Peritos.",
-    "Ici, vous choisissez qui vous êtes : votre nom, votre visage, votre coiffure, et votre style, parmi des centaines de vêtements.",
-    "Votre téléphone fait presque tout : appels, messages, photos, GPS, banque. Il vous faut juste une carte SIM.",
-    "Vous avez un compte en banque à votre nom, une carte et un code secret, pour payer dans tous les magasins.",
-    "Trouvez un métier, formez-vous à l'école, ou devenez patron de votre propre entreprise.",
-    "Prenez le volant, en voiture, à moto ou en camion. Immatriculez votre véhicule, faites le plein, et attention aux radars.",
-    "Aménagez votre maison, avec près de deux cents meubles qui servent vraiment. Peignez les murs, choisissez les lumières : vous êtes chez vous.",
-    "Raccordez l'eau et le courant, du compteur jusqu'à la prise : sans eux, rien ne marche.",
-    "Fabriquez de vos mains, à l'établi, avec de vrais outils. Le livre des objets vous guide, et votre liste de courses reste à l'écran.",
-    "Plantez, arrosez, récoltez, au rythme des quatre saisons, puis passez en cuisine.",
-    "Et le soir, sortez : cinéma, boîte de nuit, casino, ou un tour au parc d'attractions. La ville ne dort jamais.",
-    "Mangez, buvez, dormez, et gardez le moral : sortez, et voyez du monde.",
-    "Ensuite, à vous de choisir : rester à Los Peritos, ou partir à la conquête de nouvelles terres, et y fonder votre propre ville.",
-    "Avec MineColonies, posez votre hôtel de ville, et des colons arrivent. Logez-les, nourrissez-les, donnez-leur un métier : ils travaillent pour vous. Et formez des gardes, contre les pillards.",
-    "Pour bien commencer, quatre choses : une carte bancaire, une carte SIM, un travail, puis une voiture en règle.",
-    "Voilà, vous savez tout. Votre nouvelle vie commence maintenant.",
+    "Bonjour ! Je suis Claude, et je vais vous expliquer votre potentiel dans votre nouvelle vie ! Bienvenue à Los Peritos !",
+    "Alors, qui allez-vous devenir ? Nom, visage, coiffure, style : amusez-vous, c'est vous qui décidez !",
+    "Votre téléphone, c'est votre meilleur ami ! Appelez, repérez-vous, et gérez même votre argent !",
+    "Et oui, vous avez un vrai compte en banque, avec une carte pour vous faire plaisir !",
+    "Côté travail, apprenez un métier à l'école, ou lancez votre propre entreprise !",
+    "Envie de bouger ? Allez, en voiture ! Pensez juste à l'immatriculer, et souriez aux radars !",
+    "Et le soir, quel bonheur de rentrer chez soi, dans une maison décorée exactement comme vous l'aimez !",
+    "Pensez à l'eau et au courant, sinon la soirée sera un peu sombre !",
+    "Vous aimez bricoler ? Super ! À l'établi, un livre vous guide pas à pas, et tout devient facile !",
+    "Dehors, les saisons défilent, et votre jardin change avec elles !",
+    "Et pour s'amuser, la ville ne dort jamais ! Cinéma, casino, boîte de nuit, il y en a pour tous les goûts !",
+    "Mais prenez soin de vous ! Mangez bien, dormez bien, et voyez du monde !",
+    "Et maintenant, le grand choix ! Rester vivre à Los Peritos, ou partir fonder votre propre ville !",
+    "Si l'aventure vous tente, MineColonies est là pour ça ! Posez votre hôtel de ville, et des colons vous rejoindront ! Offrez-leur un toit et un métier, et ils feront grandir la ville avec vous ! Et prévoyez quelques gardes !",
+    "Pour bien démarrer, passez à la banque, prenez une carte SIM, et trouvez-vous un travail !",
+    "Voilà, vous savez tout ! Amusez-vous bien, et très belle vie à vous !",
 ]
 
 
 async def dit(s):
-    b = b"".join([m["data"] async for m in edge_tts.Communicate(s, VOIX, rate=DEBIT).stream() if m["type"] == "audio"])
+    for essai in range(5):  # le service refuse parfois une phrase
+        try:
+            b = b"".join([m["data"] async for m in edge_tts.Communicate(s, VOIX, rate=DEBIT, pitch=HAUTEUR).stream() if m["type"] == "audio"])
+            break
+        except edge_tts.exceptions.NoAudioReceived:
+            if essai == 4: raise
+            await asyncio.sleep(1 + essai)
     x, sr = sf.read(io.BytesIO(b))
     x = x if x.ndim == 1 else x.mean(1)
-    fort = np.flatnonzero(np.abs(x) > .01)
-    return x[fort[0]:fort[-1] + 1], sr
+    fort, bord = np.flatnonzero(np.abs(x) > .01), int(.1 * sr)
+    x = x[max(0, fort[0] - bord):fort[-1] + bord].copy()  # garde le souffle : une coupe nette s'entend
+    x[:bord // 2] *= np.linspace(0, 1, bord // 2)
+    x[-bord // 2:] *= np.linspace(1, 0, len(x[-bord // 2:]))
+    n = round(len(x) * SR / sr)
+    x = np.fft.irfft(np.fft.rfft(x), n)  # passe à la fréquence de la musique
+    return x * .1 / np.sqrt((x ** 2).mean())  # même volume d'une phrase à l'autre
 
 
 async def tout(): return await asyncio.gather(*map(dit, TEXTE))
 
 assert len(TEXTE) == len(CHAP)
 sons = asyncio.run(tout())
-SR = sons[0][1]
 piste, debut, trop = np.zeros(int((sum(CHAP) + .5) * SR)), 0, []
-for i, ((x, _), d) in enumerate(zip(sons, CHAP)):
+for i, (x, d) in enumerate(zip(sons, CHAP)):
     v = len(x) / SR
     print(f"{i:2} chapitre {d:4} s, voix {v:5.2f} s, reste {d - AVANT - APRES - v:5.2f}")
     if v > d - AVANT - APRES: trop.append(i)
     p = int((debut + AVANT) * SR)
     piste[p:p + len(x)] += x[:len(piste) - p]
     debut += d
-piste *= .9 / np.abs(piste).max()
 assert not trop, f"voix trop longue pour les chapitres {trop} : allonger CHAP ici et dans Cinematique.java"
-sortie = pathlib.Path(__file__).parents[2] / "mobilier/src/main/resources/assets/lapapeterie_mobilier/sounds/accueil.ogg"
-with sf.SoundFile(sortie, "w", SR, 1, format="OGG", subtype="VORBIS") as f:
-    for i in range(0, len(piste), SR): f.write(piste[i:i + SR])  # d'un seul bloc, libsndfile plante sous Windows
+# la musique reste légère, et baisse encore pendant qu'il parle
+k = int(.35 * SR)
+somme = np.cumsum(np.pad((np.abs(piste) > .01).astype(float), (k, k)))
+parle = np.clip((somme[k + k // 2:-(k - k // 2)] - somme[k // 2:-(k + k - k // 2)]) / k * 1.6, 0, 1)
+S = np.zeros((len(piste), 2))
+m = MUSIQUE["S"][:len(piste)]
+S[:len(m)] = m / np.sqrt((m ** 2).mean()) * (.034 - .02 * parle[:len(m), None])
+S[-int(.4 * SR):] *= np.linspace(1, 0, int(.4 * SR))[:, None]
+S += piste[:, None]
+print("musique sous la voix : %.0f dB" % (20 * np.log10(.014 / .1)))
+S *= .9 / np.abs(S).max()
+sortie = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else pathlib.Path(__file__).parents[2] / "mobilier/src/main/resources/assets/lapapeterie_mobilier/sounds/accueil.ogg"
+with sf.SoundFile(sortie, "w", SR, 2, format="OGG", subtype="VORBIS") as f:
+    for i in range(0, len(S), SR): f.write(S[i:i + SR])  # d'un seul bloc, libsndfile plante sous Windows
 print(SR, "Hz", sortie.stat().st_size // 1024, "Ko")
