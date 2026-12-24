@@ -496,6 +496,21 @@ if __name__ == '__main__':
 
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     vite = '--vite' in args
+    if '--moteurs' in args:  # icônes seulement : ces moteurs sont déjà dessinés sur les motos
+        q = M()
+        bloc(q, 0, 0)
+        cuit('moteur_moto', 'parts/engines', {'m': q.o['cadre']}, {'': ('', (0, 0, 0))}, 256)
+        q = M()
+        q('m', loft([(-.24, .02, .045, .080), (-.06, .0, .060, .105), (.14, .03, .055, .090), (.26, .04, .040, .055)], 3.2, 18), 'gris')
+        q.tour('m', (.055, .03, .12), (1, 0, 0), [(0, .016), (.050, .014), (.062, 0), (.062, -.03)], 'noir', 24)
+        q.tour('m', (.052, .0, -.10), (1, 0, 0), [(0, .014), (.066, .012), (.078, 0), (.078, -.03)], 'noir', 24)
+        cuit('moteur_scooter', 'parts/engines', q.o, {'': ('', (0, 0, 0))}, 256)
+        q = velo('velo_vtt', COTES['velo_vtt'])
+        cuit('pedalier', 'parts/engines', {k: q[k] for k in ('pedalier', 'pedale_g', 'pedale_d')}, {'': ('', (0, 0, 0))}, 256)
+        for n in ('moteur_moto', 'moteur_scooter', 'pedalier'):
+            os.remove(A + 'objmodels/parts/engines/%s.obj' % n)
+            os.remove(A + 'textures/parts/engines/%s.png' % n)
+        sys.exit()
     for n in [a for a in args if a[0] != '-'] or FAB:
         C = COTES[n]
         va = roue_velo(n, C) if n[:4] == 'velo' else roue_moto(n, C, True)

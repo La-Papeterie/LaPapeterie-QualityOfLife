@@ -31,8 +31,8 @@ def boucle(son, a, pente, base=0., vol=.8, clampMin=None):
             "pitchAnimations": [tra("engine_rpm_percent_safe", [0, pente, 0], offset=base)], "volumeAnimations": [tra("engine_running", [0, vol, 0])]}
 
 
-def moteur(nom, typ, titre, eng, sons, mat, sante=100):
-    objet('parts/engines', nom, {"generic": {"type": typ}, "engine": eng, "definitions": defs(titre), "rendering": {"sounds": sons, "modelType": "none"},
+def moteur(nom, typ, titre, eng, sons, mat, sante=100, modele='none'):
+    objet('parts/engines', nom, {"generic": {"type": typ}, "engine": eng, "definitions": defs(titre), "rendering": {"sounds": sons, "modelType": modele},
                                  "general": {"health": sante, "materialLists": [mat]}})
 
 
@@ -40,7 +40,7 @@ BASE = {"type": "normal", "starterPower": 60, "shiftSpeed": 5, "clutchTime": 6, 
 moteur('moteur_clio', 'engine_car', "Moteur essence 4 cylindres", {**BASE, "maxRPM": 7500, "maxSafeRPM": 6400, "idleRPM": 750, "startRPM": 600, "stallRPM": 250, "revlimitRPM": 6600, "revlimitBounce": 8, "fuelConsumption": 1.5, "gearRatios": [-2.4, 0.0, 2.4, 1.45, 1.0, .74, .58]},
        [ACT("gvp:generic_i4_starting", vis("engine_running", 1, 1)), {"name": "gvp:generic_i4_cranking", "looping": True, "activeAnimations": [vis("engine_starter", 1, 1), vis("engine_running", 0, 0)]},
         boucle("gvp:generic_i4_idle", (0, .22), 1.6, .80, .7), boucle("gvp:generic_i4_low", (.18, .48), 1.9, .40, .8), boucle("gvp:generic_i4_mid", (.44, .76), 1.2, .30, .8), boucle("gvp:generic_i4_high", (.72, 9), .9, .25, .85)],
-       ["minecraft:iron_block:0:2", "minecraft:piston:0:4", "minecraft:redstone:0:4"])
+       ["minecraft:iron_block:0:2", "minecraft:piston:0:4", "minecraft:redstone:0:4"], modele='obj')
 KAWA = [ACT("gvp:kawasaki_twin2_starting", vis("engine_running", 1, 1)), boucle("gvp:kawasaki_twin2_idle", (0, .20), 4.0, .5, .7), boucle("gvp:kawasaki_twin2_low", (.16, .42), 4.4, .15, .8), boucle("gvp:kawasaki_twin2_mid", (.38, .74), 1.5, 0, .85), boucle("gvp:kawasaki_twin2_high", (.70, 9), 1.25, 0, .9)]
 moteur('moteur_moto', 'engine_moto', "Bicylindre de moto", {**BASE, "maxRPM": 10500, "maxSafeRPM": 9000, "idleRPM": 1100, "startRPM": 900, "stallRPM": 400, "revlimitRPM": 9400, "revlimitBounce": 8, "revResistance": 7, "fuelConsumption": .48, "gearRatios": [-2.5, 0.0, 2.2, 1.5, 1.12, .88, .72, .60]}, KAWA,
        ["minecraft:iron_block:0:1", "minecraft:piston:0:2", "minecraft:redstone:0:2"])
@@ -90,7 +90,7 @@ def clio(nom, c, titre, desc, axle, masse):
             x, z = c[k]
             anims += [PORTE(d + g, s(i * x, 0, z), i), obj('translucent_' + d + g, [], d + g)]
     x, y, z = c['siege']
-    siege = lambda x, z, y=y, **k: {"pos": s(x, y, z), "isPermanent": True, "defaultPart": "mts:invisible_seat", "types": ["seat"], "dismountPos": [1.7 if x >= 0 else -1.7, .2, s(z)[0]], **k}
+    siege = lambda x, z, y=y, **k: {"pos": s(x, y, z), "isPermanent": True, "defaultPart": "mts:invisible_seat", "types": ["seat"], "playerScale": [.88, .88, .88], "dismountPos": [1.7 if x >= 0 else -1.7, .2, s(z)[0]], **k}
     porte = lambda n: {"interactableVariables": [[n]]}
     roue = lambda i, z, **k: {"pos": s(i * c['voie'], r, z), "rot": [0, 0 if i > 0 else 180, 0], **({"isMirrored": True} if i < 0 else {}), "maxValue": 1.2, "defaultPart": f"{P}:roue_{nom}", "types": ["ground_wheel"], **k}
     parts = [roue(1, wb, turnsWithSteer=True, animations=[BRAQUE]), roue(-1, wb, turnsWithSteer=True, animations=[BRAQUE]), roue(1, 0), roue(-1, 0),
@@ -220,9 +220,9 @@ print(len(t), 'habitacles')
 import glob
 from PIL import Image
 avant = apres = 0
-for d in ('vehicles/voitures', 'vehicles/deux_roues', 'parts/ground'):
+for d in ('vehicles/voitures', 'vehicles/deux_roues', 'parts/ground', 'parts/engines'):
     for q in glob.glob(f'{R}{P}/textures/{d}/*.png'):
-        if 'chenille' in q or 'benne' in q:
+        if 'chenille' in q or 'benne' in q or 'moteur_engin' in q:
             continue
         i = Image.open(q).convert('RGBA')
         r = Image.merge('RGBA', [c.point(lambda x: x & 254) for c in i.split()[:3]] + [i.split()[3]])

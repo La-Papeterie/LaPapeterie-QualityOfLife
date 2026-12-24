@@ -238,7 +238,7 @@
     ]
    }
   ],
-  "modelType": "none"
+  "modelType": "obj"
  },
  "general": {
   "health": 100,

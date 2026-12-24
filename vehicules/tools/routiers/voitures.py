@@ -495,9 +495,36 @@ def roue(n, r=.302, l=.185, m='jante'):
 MODELES = {'clio2': c2, 'clio3': c3, 'clio4': c4, 'clio5': c5}
 BRANCHES = {'clio2': 7, 'clio3': 5, 'clio4': 10, 'clio5': 5}
 
+def moteur():
+    """Quatre cylindres en travers, vu capot ouvert ; origine au milieu du bloc."""
+    o = []
+    b = lambda x0, y0, z0, x1, y1, z1, m, c=.012: o.append((solide(boite(x0, y0, z0, x1, y1, z1, m, c)), m))
+    b(-.26, -.18, -.13, .22, .06, .13, 'gris', .02)
+    b(-.24, .06, -.11, .20, .15, .11, 'alu')
+    b(-.25, .15, -.09, .21, .205, .07, 'noir', .02)
+    for k in range(4):
+        x = -.19 + k * .11
+        o.append((solide(cyl((x, .20, -.01), (x, .222, -.01), .020, 'rouge', 14)), 'rouge'))
+        o.append((solide(tube([(x, .10, .10), (x, .13, .17), (x, .05, .21)], .021, 'noir', 10)), 'noir'))
+    b(-.24, .00, .17, .20, .08, .24, 'plastique', .02)
+    o.append((solide(tour((.12, .215, .02), (0, 1, 0), [(0, .014), (.024, .014), (.026, 0)], 'orange', 16)), 'orange'))
+    for y, r in ((-.10, .075), (.10, .050), (.00, .032)):
+        o.append((solide(tour((-.265, y, -.02 + y * .3), (-1, 0, 0), [(0, .022), (r * .5, .018), (r, .022), (r, -.004)], 'gris', 22)), 'gris'))
+    b(.27, -.12, -.12, .45, .10, .06, 'noir')
+    b(.27, .10, -.12, .45, .115, .06, 'plastique', .004)
+    for z in (-.08, .02):
+        o.append((solide(cyl((.32, .11, z), (.32, .135, z), .012, 'gris', 10)), 'gris'))
+    o.append((solide(cyl((-.40, -.10, -.10), (-.40, .14, -.10), .060, 'blanc', 18, .012)), 'blanc'))
+    o.append((solide(cyl((-.40, .14, -.10), (-.40, .165, -.10), .026, 'bleu', 14)), 'bleu'))
+    return {'moteur': o}
+
+
 if __name__ == '__main__':
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     vite = '--vite' in args
+    if '--moteur' in args:
+        cuit('moteur_clio', 'parts/engines', moteur(), {'': ('', (0, 0, 0))}, 256, S)
+        sys.exit()
     for n in [a for a in args if a[0] != '-'] or MODELES:
         c = MODELES[n]
         objets = clio(c)

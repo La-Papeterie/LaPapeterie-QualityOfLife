@@ -149,6 +149,11 @@
    "types": [
     "seat"
    ],
+   "playerScale": [
+    0.88,
+    0.88,
+    0.88
+   ],
    "dismountPos": [
     1.7,
     0.2,
@@ -172,6 +177,11 @@
    "types": [
     "seat"
    ],
+   "playerScale": [
+    0.88,
+    0.88,
+    0.88
+   ],
    "dismountPos": [
     -1.7,
     0.2,
@@ -194,6 +204,11 @@
    "types": [
     "seat"
    ],
+   "playerScale": [
+    0.88,
+    0.88,
+    0.88
+   ],
    "dismountPos": [
     1.7,
     0.2,
@@ -215,6 +230,11 @@
    "defaultPart": "mts:invisible_seat",
    "types": [
     "seat"
+   ],
+   "playerScale": [
+    0.88,
+    0.88,
+    0.88
    ],
    "dismountPos": [
     -1.7,
