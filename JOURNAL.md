@@ -2,6 +2,15 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 24/12/2026 - Version 2.16.0 (Bready, avec Claude) : jardin, arrosoir animé, bateaux électriques
+
+- **Mobilier 1.2.0, Electricity 1.4.0. Serveur et joueurs en même temps**, avec **Liquids+ (Flowcraft) 1.11.0** : tuyau d'arrosage en 3D, pompe à pression, enrouleur.
+- **Jardin** (`mobilier/`) : `Culture` (règles), `Plante` et `plantes.json` (75 plantes, écrites par `tools/plantes.py` ; l'identifiant est celui de l'objet récolté), `FleurBlock` (8 fleurs, sans entité). La terre a quatre états, rien ne meurt. Un bac ou une jardinière sans donnée `Humide` date d'avant : il garde ses anciennes plantes.
+- **Arrosoir** : le serveur mène le geste (`Arrosoir.avance`), `client/ArrosoirVue` le dessine. Son eau est dans `BlockEntityTag.Litres`. L'événement passe après les protections de terrain (phase `jardin`).
+- **Catalogue** : rayons Multimédia et Bricolage. `tools/articles.py` lit le coût dans les recettes : le relancer quand l'une change. Les nouveaux rayons s'ajoutent à la fin de `CATS`, l'onglet créatif compte dessus.
+- **Bateaux** (`electricity/.../bord`) : moteur hors-bord, moteur à arbre, batteries marines, volant, manette, écran, console, feux, borne de quai, établi à moteurs. Valkyrien Skies, Eureka et Clockwork restent facultatifs (`electricity.eureka.mixins.json`, non requis). Mode d'emploi dans `electricity/README.md`.
+- Vérifié : jardin, arrosoir et catalogue en jeu, en solo, avec le pack et des shaders ; règles sur serveur d'essai. **Non testé** : plusieurs joueurs ; pour les bateaux, la vitesse corrigée, le moteur à arbre avec Clockwork, la barre d'Eureka, l'établi, la borne, les feux, l'ancre, le cap tenu, la corne, les pages Carte et Moteurs, la remise à sec.
+
 ## 24/12/2026 - Version 2.15.0 (Bready, avec Claude) : engins de chantier, pompiers, aide à la visée des véhicules
 
 - **Véhicules 1.11.0. Serveur et joueurs en même temps** (nouveaux blocs, objets et paquets). Le jar contient maintenant un pack Immersive Vehicles, `lapapeterie_engins` : rien à installer en plus.
