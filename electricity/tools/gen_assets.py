@@ -181,8 +181,8 @@ morceaux('electric_furnace', [({}, 'mesh/electric_furnace'), ({'lit': 'false'}, 
 etat('dynamo', {'variants': {'facing=north': ap('mesh/dynamo'), 'facing=south': ap('mesh/dynamo', 180), 'facing=east': ap('mesh/dynamo', 90), 'facing=west': ap('mesh/dynamo', 270), 'facing=up': ap('mesh/dynamo', 0, 270), 'facing=down': ap('mesh/dynamo', 0, 90)}})
 
 # Bateaux
-SIMPLES = ['outboard_motor', 'motor_bench', 'boat_wheel', 'boat_throttle', 'boat_display', 'boat_console', 'boat_desk', 'dock_charger']
-BATEAU = ['motor_bench', 'outboard_motor', 'shaft_motor', 'marine_battery', 'dock_charger', 'boat_desk', 'boat_wheel', 'boat_throttle', 'boat_display', 'boat_console', 'nav_light']
+SIMPLES = ['outboard_motor', 'motor_bench', 'boat_wheel', 'boat_throttle', 'boat_display', 'boat_console', 'boat_desk', 'dock_charger', 'ship_floater', 'ballast_pump']
+BATEAU = ['motor_bench', 'outboard_motor', 'shaft_motor', 'marine_battery', 'dock_charger', 'boat_desk', 'boat_wheel', 'boat_throttle', 'boat_display', 'boat_console', 'nav_light', 'ship_floater', 'ballast_pump']
 for n in SIMPLES: etat(n, {'variants': {f'facing={f}': ap('mesh/' + n, y) for f, y in Y.items()}})
 etat('shaft_motor', {'variants': {'facing=north': ap('mesh/shaft_motor'), 'facing=south': ap('mesh/shaft_motor', 180), 'facing=east': ap('mesh/shaft_motor', 90), 'facing=west': ap('mesh/shaft_motor', 270), 'facing=up': ap('mesh/shaft_motor', 0, 270), 'facing=down': ap('mesh/shaft_motor', 0, 90)}})
 morceaux('marine_battery', [({}, 'mesh/marine_battery'), ({}, 'mesh/marine_battery_seg--marine_battery')] + [({'charge': '|'.join(map(str, range(k, 6)))}, f'glow/marine_battery_seg{k}--led_vert') for k in range(1, 6)])
@@ -204,10 +204,10 @@ for n in MAIN:
 # ================================================================ butin, étiquettes, recettes
 for n in BLOCS:
     save(D + f'electricity/loot_tables/blocks/{n}.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': ID + n}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
-for n, cles in (('marine_battery', ['Wh']), ('outboard_motor', ['Ch', 'Vmax']), ('shaft_motor', ['Ch', 'Vmax'])):
+for n, cles in (('marine_battery', ['Wh']), ('outboard_motor', ['Ch', 'Vmax']), ('shaft_motor', ['Ch', 'Vmax']), ('ship_floater', ['Force', 'Fixe'])):
     # La charge et le réglage restent dans l'objet.
     save(D + f'electricity/loot_tables/blocks/{n}.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': ID + n, 'functions': [{'function': 'minecraft:copy_nbt', 'source': 'block_entity', 'ops': [{'source': k, 'target': 'BlockEntityTag.' + k, 'op': 'replace'} for k in cles]}]}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
-save(D + 'electricity/vs_mass/boats.json', [{'block': ID + n, 'mass': float(m)} for n, m in (('marine_battery', 260), ('outboard_motor', 180), ('shaft_motor', 240), ('motor_bench', 300), ('dock_charger', 120), ('boat_desk', 120), ('boat_wheel', 40), ('boat_throttle', 25), ('boat_display', 20), ('boat_console', 35), ('nav_light', 8))])
+save(D + 'electricity/vs_mass/boats.json', [{'block': ID + n, 'mass': float(m)} for n, m in (('marine_battery', 260), ('outboard_motor', 180), ('shaft_motor', 240), ('motor_bench', 300), ('dock_charger', 120), ('boat_desk', 120), ('boat_wheel', 40), ('boat_throttle', 25), ('boat_display', 20), ('boat_console', 35), ('nav_light', 8), ('ship_floater', 150), ('ballast_pump', 250))])
 save(D + 'electricity/tags/blocks/not_a_hull.json', {'replace': False, 'values': ['minecraft:' + n for n in ('kelp', 'kelp_plant', 'seagrass', 'tall_seagrass', 'sea_pickle', 'bubble_column', 'gravel', 'clay', 'bedrock', 'snow', 'snow_block', 'powder_snow', 'grass', 'tall_grass', 'fern', 'large_fern', 'dead_bush', 'sugar_cane', 'lily_pad', 'sandstone', 'red_sandstone', 'netherrack', 'fire')] + ['#minecraft:coral_blocks', '#minecraft:small_flowers', '#minecraft:tall_flowers', ID + 'dock_charger']})
 # mineable/pickaxe : un seul fichier pour tout le mod, dans src/main/resources à la racine. Y ajouter à la main un nouveau bloc.
 save(D + 'create/tags/blocks/wrench_pickup.json', {'replace': False, 'values': [ID + n for n in CABLES]})
@@ -275,6 +275,8 @@ forme('boat_throttle', [' L ', ' F ', 'FRF'], {'L': 'leather', 'F': FER, 'R': RS
 forme('boat_display', ['FVF', 'VRV', 'FCF'], {'F': FER, 'V': V_, 'R': 'compass', 'C': CU})
 forme('boat_console', ['BBB', 'FRF', 'FCF'], {'B': 'stone_button', 'F': FER, 'R': RS, 'C': CU})
 forme('nav_light', ['F', 'V', 'F'], {'F': FER, 'V': 'glowstone'}, 3)
+forme('ship_floater', ['FAF', 'BVB', 'FAF'], {'F': FER, 'A': 'create:andesite_alloy', 'B': 'barrel', 'V': 'create:fluid_valve'})
+forme('ballast_pump', ['FCF', 'TPT', 'FRF'], {'F': FER, 'C': CU, 'T': 'create:fluid_pipe', 'P': 'create:mechanical_pump', 'R': RS})
 forme('tool_case', [' F ', 'JCJ', 'FCF'], {'F': FER, 'J': 'yellow_dye', 'C': CU})
 
 # ================================================================ textes
@@ -325,6 +327,7 @@ T = {
     'block.electricity.motor_bench': ('Motor Workbench', 'Établi à moteurs'), 'block.electricity.outboard_motor': ('Electric Outboard Motor', 'Moteur hors-bord électrique'), 'block.electricity.shaft_motor': ('Electric Shaft Motor', 'Moteur électrique à arbre'),
     'block.electricity.marine_battery': ('Marine Battery (20 kWh)', 'Batterie marine (20 kWh)'), 'block.electricity.dock_charger': ('Dock Charger', 'Borne de quai'), 'block.electricity.boat_desk': ('Helm Desk', 'Pupitre de barre'), 'block.electricity.boat_wheel': ('Boat Wheel', 'Volant de bateau'),
     'block.electricity.boat_throttle': ('Throttle Lever', 'Manette des gaz'), 'block.electricity.boat_display': ('Radar Display', 'Écran radar'), 'block.electricity.boat_console': ('Switch Console', 'Console de commande'), 'block.electricity.nav_light': ('Navigation Light', 'Feu de navigation'),
+    'block.electricity.ship_floater': ('Adjustable Floater', 'Flotteur réglable'), 'block.electricity.ballast_pump': ('Ballast Pump', 'Pompe de ballast'),
     'msg.electricity.marine_battery': ('Marine battery: %s %% (%s kWh)', 'Batterie marine : %s %% (%s kWh)'), 'msg.electricity.outboard': ('%s hp, %s km/h at most, propeller %s', '%s ch, %s km/h au plus, hélice %s'),
     'msg.electricity.outboard.wet': ('in the water', "dans l'eau"), 'msg.electricity.outboard.dry': ('out of the water', "hors de l'eau"),
     'tooltip.electricity.marine_battery': ('Charge: %s %% (%s kWh)', 'Charge : %s %% (%s kWh)'),

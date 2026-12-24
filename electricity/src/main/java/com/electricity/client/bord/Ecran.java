@@ -22,6 +22,7 @@ import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -34,6 +35,7 @@ import net.minecraft.world.phys.Vec3;
 /** Écran multifonction : radar qui balaie vraiment les environs, carte vue de dessus, et propulsion. Dessiné en Java2D dix fois par seconde, seulement s'il est regardé de près. */
 final class Ecran {
     private static final int L = 640, H = 400, RAYON = 170, PAS = 110;
+    private static final int FLOTTAISON = 3, PORTEE = 4;
     private static final int[] PORTEES = {32, 64, 128, 256};
     private static final Color FOND = new Color(7, 12, 18), TRAIT = new Color(70, 200, 150), DOUX = new Color(125, 148, 160), BLANC = new Color(238, 243, 247), VERT = new Color(70, 224, 122), AMBRE = new Color(255, 182, 46), ROUGE = new Color(255, 80, 64), BLEU = new Color(89, 180, 255), CARTE = new Color(16, 24, 33);
     private static final Map<BlockPos, Ecran> TOUS = new HashMap<>();
@@ -74,7 +76,7 @@ final class Ecran {
     }
 
     void touche(int i) {
-        if (i < 3) page = i;
+        if (i < PORTEE) page = i;
         else {
             portee = (portee + 1) % PORTEES.length;
             for (byte[] b : echos) java.util.Arrays.fill(b, (byte) 0);
@@ -111,7 +113,8 @@ final class Ecran {
             switch (page) {
                 case 0 -> radar(g, l, c, e, dt);
                 case 1 -> carte(g, l, c, e);
-                default -> moteurs(g, e);
+                case 2 -> moteurs(g, e);
+                default -> flottaison(g, e);
             }
             touches(g);
         }
@@ -153,14 +156,14 @@ final class Ecran {
 
     private void touches(Graphics2D g) {
         String[] s = com.electricity.bord.Element.TOUCHES;
-        for (int i = 0; i < 4; i++) {
-            double x = L / 2.0 + (i - 1.5) * com.electricity.bord.Element.TOUCHE_PAS / com.electricity.bord.Element.DALLE_X * L / 2;
+        for (int i = 0; i < s.length; i++) {
+            double x = L / 2.0 + (i - 2) * com.electricity.bord.Element.TOUCHE_PAS / com.electricity.bord.Element.DALLE_X * L / 2;
             boolean on = i == page;
             if (on) {
                 g.setColor(new Color(36, 62, 84));
-                g.fill(new RoundRectangle2D.Double(x - 68, H - 31, 136, 27, 12, 12));
+                g.fill(new RoundRectangle2D.Double(x - 60, H - 31, 120, 27, 12, 12));
             }
-            texte(g, i == 3 ? PORTEES[portee] + " m" : s[i], x, H - 11, 19, on, on ? BLANC : DOUX, 1);
+            texte(g, i == PORTEE ? PORTEES[portee] + " m" : s[i], x, H - 11, 19, on, on ? BLANC : DOUX, 1);
         }
     }
 
@@ -401,6 +404,107 @@ final class Ecran {
         }
         String alerte = e.part < 0.99 ? "Puissance limitée : ajoute des batteries" : e.a(8) ? "Ancre mouillée" : !e.contact() ? "Moteurs coupés" : l.stream().anyMatch(m -> !m.arbre() && !m.eau()) ? "Hélice hors de l'eau" : l.size() > 3 ? "+ " + (l.size() - 3) + " moteurs" : "";
         texte(g, alerte, 551, 300, 15, true, e.part < 0.99 ? ROUGE : AMBRE, 1);
+    }
+
+    // ---------------------------------------------------------------- flottaison
+
+    /** Bouton dessiné sur la dalle : x, y, largeur, hauteur en points, texte, aide. */
+    private record Zone(int x, int y, int l, int h, String nom, String aide) {}
+
+    private static final Zone[] ZONES = {
+            new Zone(276, 66, 46, 34, "−", "Baisser le seuil haut"), new Zone(330, 66, 46, 34, "+", "Monter le seuil haut"),
+            new Zone(276, 162, 46, 34, "−", "Baisser le seuil bas"), new Zone(330, 162, 46, 34, "+", "Monter le seuil bas"),
+            new Zone(14, 316, 118, 36, "Arrêt", "Arrêter la pompe"), new Zone(140, 316, 118, 36, "Remplir", "Prendre de l'eau de mer"),
+            new Zone(266, 316, 118, 36, "Vider", "Rejeter l'eau de mer"), new Zone(392, 316, 118, 36, "Auto", "Tenir le bateau entre les seuils")};
+
+    private int zone(double[] p, BordClient.Etat e) {
+        if (page != FLOTTAISON || p == null || e == null || !e.a(64) || !e.flot.contains("hauteur")) return -1;
+        double x = L / 2.0 * (1 + p[0] / com.electricity.bord.Element.DALLE_X), y = H / 2.0 * (1 - p[1] / com.electricity.bord.Element.DALLE_Y);
+        for (int i = 0; i < ZONES.length; i++) if (x >= ZONES[i].x && y >= ZONES[i].y && x < ZONES[i].x + ZONES[i].l && y < ZONES[i].y + ZONES[i].h) return i;
+        return -1;
+    }
+
+    /** Réglage demandé en touchant la dalle ici, ou null. */
+    CompoundTag reglage(double[] p, BordClient.Etat e) {
+        int i = zone(p, e);
+        if (i < 0) return null;
+        CompoundTag t = new CompoundTag();
+        String k = i < 2 ? "max" : "min";
+        if (i < 4) t.putFloat(k, e.flot.getFloat(k) + (i % 2 == 0 ? -0.1F : 0.1F));
+        else t.putInt("mode", i - 4);
+        dernier = 0;
+        return t;
+    }
+
+    String aide(double[] p, BordClient.Etat e) {
+        int i = zone(p, e);
+        return i < 0 ? null : ZONES[i].aide;
+    }
+
+    private static void flottaison(Graphics2D g, BordClient.Etat e) {
+        CompoundTag f = e.flot;
+        if (!f.contains("hauteur")) {
+            texte(g, FlottaisonScreen.message(f), L / 2, H / 2 - 20, 26, true, AMBRE, 1);
+            return;
+        }
+        float haut = Math.max(0.5F, f.getFloat("hauteur")), w = f.getFloat("w"), min = f.getFloat("min"), max = f.getFloat("max"), bal = f.getFloat("ballast"), cap = f.getFloat("capacite");
+        // Coupe de la coque, quille en bas
+        double x0 = 30, x1 = 232, bas = 276, ech = 226 / haut;
+        Path2D c = new Path2D.Double();
+        c.moveTo(x0, bas - 226);
+        c.lineTo(x0 + 8, bas - 60);
+        c.quadTo(x0 + 14, bas, x0 + 62, bas);
+        c.lineTo(x1 - 62, bas);
+        c.quadTo(x1 - 14, bas, x1 - 8, bas - 60);
+        c.lineTo(x1, bas - 226);
+        c.closePath();
+        double mer = bas - Math.max(0, Math.min(haut * 1.06, w)) * ech;
+        if (w >= 0) {
+            g.setColor(new Color(22, 62, 98));
+            g.fill(new java.awt.geom.Rectangle2D.Double(8, mer, 246, 296 - mer));
+        }
+        g.setColor(CARTE);
+        g.fill(c);
+        if (cap > 0 && bal > 0) {
+            g.setClip(c);
+            g.setColor(new Color(60, 140, 205));
+            double y = 90 * Math.min(1, bal / cap);
+            g.fill(new java.awt.geom.Rectangle2D.Double(x0, bas - y, x1 - x0, y));
+            g.setClip(null);
+        }
+        g.setStroke(new BasicStroke(4, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.setColor(new Color(150, 165, 176));
+        g.draw(c);
+        for (int i = 0; i < 2; i++) {
+            double y = bas - (i == 0 ? max : min) * ech;
+            g.setColor(i == 0 ? ROUGE : AMBRE);
+            g.setStroke(new BasicStroke(2.4F, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND, 1, new float[]{8, 6}, 0));
+            g.draw(new java.awt.geom.Line2D.Double(12, y, 250, y));
+            texte(g, i == 0 ? "MAX" : "MIN", 131, y - 5, 13, true, i == 0 ? ROUGE : AMBRE, 1);
+        }
+        boolean lourd = w > max, leger = w >= 0 && w < min;
+        if (w >= 0) {
+            g.setStroke(new BasicStroke(3));
+            g.setColor(lourd ? ROUGE : leger ? AMBRE : VERT);
+            g.draw(new java.awt.geom.Line2D.Double(8, mer, 254, mer));
+        }
+        ligne(g, 276, 30, "SEUIL HAUT", String.format("%.1f", max), ROUGE);
+        ligne(g, 276, 126, "SEUIL BAS", String.format("%.1f", min), AMBRE);
+        ligne(g, 276, 222, f.getInt("flotteurs") > 0 ? "FLOTTEUR" : "AIR", f.getInt("flotteurs") > 0 ? FlottaisonScreen.tonnes(f.getFloat("porte")) : Math.round(f.getFloat("air")) + " m³", BLANC);
+        ligne(g, 424, 30, "ENFONCEMENT", w < 0 ? "à sec" : String.format("%.1f blocs", w), lourd ? ROUGE : leger ? AMBRE : VERT);
+        ligne(g, 424, 94, "POIDS", FlottaisonScreen.tonnes(f.getFloat("masse") + f.getFloat("fret")), BLANC);
+        ligne(g, 424, 158, "BALLAST", FlottaisonScreen.tonnes(bal) + (cap > 0 ? "  " + Math.round(100 * bal / cap) + " %" : ""), BLEU);
+        float reste = f.getFloat("reste");
+        ligne(g, 424, 222, reste >= 0 ? "ENCORE À CHARGER" : "EN TROP", FlottaisonScreen.tonnes(Math.abs(reste)), reste >= 0 ? BLANC : ROUGE);
+        int s = f.getInt("sens");
+        texte(g, s > 0 ? "Remplissage du ballast" : s < 0 ? "Vidange du ballast" : FlottaisonScreen.message(f), 276, 300, 17, true, s != 0 ? BLEU : lourd ? ROUGE : AMBRE, 0);
+        for (int i = 0; i < ZONES.length; i++) {
+            Zone z = ZONES[i];
+            boolean on = i >= 4 && f.getInt("mode") == i - 4;
+            g.setColor(on ? new Color(38, 108, 196) : new Color(36, 50, 64));
+            g.fill(new RoundRectangle2D.Double(z.x, z.y, z.l, z.h, 12, 12));
+            texte(g, z.nom, z.x + z.l / 2.0, z.y + z.h / 2.0 + (i < 4 ? 9 : 7), i < 4 ? 28 : 20, true, i >= 4 && f.getInt("pompes") == 0 ? DOUX : BLANC, 1);
+        }
     }
 
     private static void cadran(Graphics2D g, double x, double y, double r, double v, Color c, int max, String valeur, String unite) {

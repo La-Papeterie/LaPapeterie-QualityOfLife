@@ -50,7 +50,10 @@ public final class Flotte {
             Flotte f = TOUTES.get(l);
             if (f != null) f.tick();
         });
-        ServerLifecycleEvents.SERVER_STOPPED.register(s -> TOUTES.clear());
+        ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
+            TOUTES.clear();
+            Navire.vide();
+        });
     }
 
     void presse() { attente = Math.min(attente, 1); }
@@ -97,6 +100,7 @@ public final class Flotte {
             }
             pris.add(bord(g, Navire.AUCUN, pris));
         }
+        for (Bord b : bords) if (pris.stream().noneMatch(x -> x.navire == b.navire && x.tient())) Navire.oublie(b.navire);
         bords.clear();
         bords.addAll(pris);
     }
@@ -126,8 +130,11 @@ public final class Flotte {
     public static void handle(ServerPlayer p, CompoundTag t) {
         BlockPos pos = BlockPos.of(t.getLong("pos"));
         ServerLevel l = p.serverLevel();
-        if (!l.isLoaded(pos) || !(l.getBlockEntity(pos) instanceof CommandeEntity c) || c.lien().bord == null) return;
+        if (!l.isLoaded(pos) || !(l.getBlockEntity(pos) instanceof Piece q) || q.lien().bord == null) return;
         if (Navire.monde(l, pos, Vec3.atCenterOf(pos)).distanceTo(p.getEyePosition()) > 8) return;
-        c.lien().bord.commande(p, c, t);
+        CommandeEntity c = q instanceof CommandeEntity x ? x : null;
+        if (t.getString("op").equals("flot")) {
+            if (q instanceof FlotteurEntity || q instanceof PompeEntity || c != null && c.element() == Element.ECRAN) q.lien().bord.flottaison(q.entite(), t);
+        } else if (c != null) q.lien().bord.commande(p, c, t);
     }
 }

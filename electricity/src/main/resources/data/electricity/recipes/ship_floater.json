@@ -1,0 +1,26 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "FAF",
+  "BVB",
+  "FAF"
+ ],
+ "key": {
+  "F": {
+   "item": "minecraft:iron_ingot"
+  },
+  "A": {
+   "item": "create:andesite_alloy"
+  },
+  "B": {
+   "item": "minecraft:barrel"
+  },
+  "V": {
+   "item": "create:fluid_valve"
+  }
+ },
+ "result": {
+  "item": "electricity:ship_floater",
+  "count": 1
+ }
+}

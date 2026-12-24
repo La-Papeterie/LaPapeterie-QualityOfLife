@@ -40,6 +40,9 @@ final class NavireVs {
     /** Ce qui ne fait jamais partie d'une coque : pack à compléter par étiquette. */
     private static final TagKey<Block> TERRAIN = TagKey.create(Registries.BLOCK, ElectricityMod.id("not_a_hull"));
     private static final Map<Long, Navire.Pousse> POUSSES = new ConcurrentHashMap<>();
+    /** Portance donnée à chaque navire suivi, et navires quittés dont il faut rendre la portance (avec leur dimension). */
+    private static final Map<Long, Double> FACTEURS = new ConcurrentHashMap<>();
+    private static final Map<Long, String> QUITTES = new ConcurrentHashMap<>();
     private static final Map<Long, Trace> TRACES = new ConcurrentHashMap<>();
     private static final Vector3dc HAUT = new Vector3d(0, 1, 0);
 
@@ -86,6 +89,52 @@ final class NavireVs {
         return new Navire.Mesure(vec(s.getVelocity()), s.getAngularVelocity().y(), vec(s.getTransform().getPositionInWorld()), b == null ? 5 : Math.max(b.maxX() - b.minX(), b.maxZ() - b.minZ()), masse);
     }
 
+    static int[] boite(ServerLevel l, long id) {
+        Ship s = ValkyrienSkies.getShipById(l, id);
+        var b = s == null ? null : s.getShipAABB();
+        return b == null ? null : new int[]{b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY(), b.maxZ()};
+    }
+
+    static double enfoncement(ServerLevel l, long id, double y) {
+        Ship s = ValkyrienSkies.getShipById(l, id);
+        return s == null ? Double.NaN : hauteur(s.getTransform(), y);
+    }
+
+    /** Hauteur du monde vers le repère des blocs, à l'aplomb du centre de gravité. */
+    private static double hauteur(ShipTransform t, double y) {
+        Vector3dc c = t.getPositionInWorld();
+        return t.getWorldToShip().transformPosition(new Vector3d(c.x(), y, c.z())).y;
+    }
+
+    /** Neuf sondages sous la coque ; la valeur du milieu écarte un quai ou une cascade. */
+    static double surface(ServerLevel l, long id) {
+        Ship s = ValkyrienSkies.getShipById(l, id);
+        if (s == null) return Double.NaN;
+        AABBdc b = s.getWorldAABB();
+        List<Double> h = new ArrayList<>();
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int i = 0; i < 9; i++) {
+            int x = (int) Math.floor(b.minX() + (b.maxX() - b.minX()) * (1 + 2 * (i % 3)) / 6), z = (int) Math.floor(b.minZ() + (b.maxZ() - b.minZ()) * (1 + 2 * (i / 3)) / 6);
+            int y = (int) Math.floor(b.maxY()) + 1, bas = (int) Math.floor(b.minY()) - 2;
+            if (!l.isLoaded(p.set(x, y, z))) continue;
+            // Coque sous l'eau : la surface est plus haut.
+            for (int k = 0; k < 64 && eau(l, p.set(x, y, z)); k++) y++;
+            while (y >= bas && !eau(l, p.set(x, y, z))) y--;
+            if (y >= bas) h.add(y + (double) l.getFluidState(p).getHeight(l, p));
+        }
+        java.util.Collections.sort(h);
+        return h.isEmpty() ? Double.NaN : h.get(h.size() / 2);
+    }
+
+    private static boolean eau(ServerLevel l, BlockPos p) { return l.getFluidState(p).is(net.minecraft.tags.FluidTags.WATER); }
+
+    static double facteur(long id) { return FACTEURS.getOrDefault(id, Double.NaN); }
+
+    static void oublie(long id) {
+        Navire.Pousse p = POUSSES.remove(id);
+        if (p != null) QUITTES.put(id, p.dimension());
+    }
+
     static float[] siege(ServerLevel l, long id) {
         if (!(ValkyrienSkies.getShipById(l, id) instanceof LoadedServerShip s)) return null;
         SeatedControllingPlayer p = s.getAttachment(SeatedControllingPlayer.class);
@@ -106,7 +155,18 @@ final class NavireVs {
 
     // ---------------------------------------------------------------- physique
 
-    static void publie(Navire.Pousse p) { POUSSES.put(p.navire(), p); }
+    /** Fermeture du monde : un autre peut avoir des navires de mêmes numéros. */
+    static void vide() {
+        POUSSES.clear();
+        FACTEURS.clear();
+        QUITTES.clear();
+        TRACES.clear();
+    }
+
+    static void publie(Navire.Pousse p) {
+        QUITTES.remove(p.navire());
+        POUSSES.put(p.navire(), p);
+    }
 
     static boolean suivi(long id) { return POUSSES.containsKey(id); }
 
@@ -118,6 +178,18 @@ final class NavireVs {
     /** 60 fois par seconde, sur le fil de la physique. */
     private static void physique(PhysLevel monde) {
         long now = System.nanoTime();
+        QUITTES.entrySet().removeIf(e -> {
+            if (!e.getValue().equals(monde.getDimension())) return false;
+            FACTEURS.remove(e.getKey());
+            Trace t = TRACES.remove(e.getKey());
+            PhysShip s = monde.getShipById(e.getKey());
+            if (s != null) {
+                s.setBuoyantFactor(1);
+                s.setDoFluidDrag(true);
+                if (t != null && t.retenu) s.setStatic(false);
+            }
+            return true;
+        });
         for (Navire.Pousse p : POUSSES.values()) {
             // Un bord qui ne donne plus de nouvelles : bateau démonté ou déchargé.
             if (!p.dimension().equals(monde.getDimension())) continue;
@@ -129,10 +201,20 @@ final class NavireVs {
                 continue;
             }
             if (s == null || !pret(s, p) || s.isStatic()) continue;
+            porte(s, p);
             // La traînée du jeu freine autant dans tous les sens : la nôtre laisse filer la coque vers l'avant.
             s.setDoFluidDrag(false);
             if (avance(s)) pousse(s, p, now / 1e9);
         }
+    }
+
+    /** Air de la coque, flotteurs et ballast. C'est un réglage du navire, pas une force : il tient même quand le jeu rame. */
+    private static void porte(PhysShip s, Navire.Pousse p) {
+        Navire.Flot f = p.flot();
+        if (f == null) return;
+        double x = Double.isNaN(f.eau()) ? 1 : f.coque().facteur(hauteur(s.getTransform(), f.eau()) - f.quille(), f.lest(), f.porte(), f.ligne()) + f.eureka();
+        FACTEURS.put(s.getId(), x);
+        s.setBuoyantFactor(x);
     }
 
     private static final class Trace {
@@ -144,12 +226,13 @@ final class NavireVs {
 
     /**
      * Juste après un assemblage, la physique connaît tous les blocs mais pas encore leur masse : la poussée de l'eau sur une coque
-     * de quelques kilos la projetterait à des milliers de km/h. On la tient immobile jusqu'à ce que les deux masses soient égales.
+     * de quelques kilos la projetterait à des milliers de km/h. On la tient immobile jusqu'à ce que les deux masses soient égales, et l'air de
+     * la coque compté : sans lui, elle coulerait.
      */
     private static boolean pret(PhysShip s, Navire.Pousse p) {
         Trace t = TRACES.computeIfAbsent(s.getId(), k -> new Trace());
         // Une fois la coque libérée, on n'y revient pas : poser un coffre à bord ne doit pas l'arrêter net.
-        boolean ok = t.valide = t.valide || Math.abs(s.getMass() - p.masse()) < 1 + p.masse() * 0.05 || System.nanoTime() - t.debut > 10_000_000_000L;
+        boolean ok = t.valide = t.valide || p.pret() && Math.abs(s.getMass() - p.masse()) < 1 + p.masse() * 0.05 || System.nanoTime() - t.debut > 10_000_000_000L;
         if (!ok && !s.isStatic()) {
             t.retenu = true;
             s.setStatic(true);
@@ -207,7 +290,7 @@ final class NavireVs {
         // Quille : la coque glisse vers l'avant, presque pas de côté.
         // Tableau éteint : le bateau reste à Eureka ou à Clockwork, on ne fait que l'amortir.
         double derive = v.dot(droite), tient = p.allume() || p.ancre() != null ? 1 : 0.25;
-        s.applyWorldForce(new Vector3d(droite).mul(-m * derive * 1.6 * tient * eau).add(new Vector3d(av).mul(-m * va * (0.03 + 0.0042 * Math.abs(va)) * eau)).add(0, -m * v.y() * 1.2 * eau, 0), c);
+        s.applyWorldForce(new Vector3d(droite).mul(-m * derive * 1.6 * tient * eau).add(new Vector3d(av).mul(-m * va * (0.03 + 0.0042 * Math.abs(va)) * eau)).add(0, -m * v.y() * 3 * eau, 0), c);
 
         // Ancre : le bateau évite autour d'elle.
         double lacet = 0;
@@ -275,6 +358,7 @@ final class NavireVs {
         Vector3d haut = s.getTransform().getShipToWorldRotation().transform(new Vector3d(0, 1, 0));
         if (haut.y < 0.97 || s.getVelocity().length() > 1) return false;
         POUSSES.remove(id);
+        FACTEURS.remove(id);
         Vector3d m = s.getTransform().getShipToWorld().transformPosition(new Vector3d(p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5));
         org.valkyrienskies.eureka.util.ShipAssembler.INSTANCE.unfillShip(l, s, p, BlockPos.containing(m.x, m.y, m.z));
         return true;

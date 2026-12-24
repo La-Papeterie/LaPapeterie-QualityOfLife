@@ -33,6 +33,9 @@ public final class Bord {
     private final List<Moteur> moteurs = new ArrayList<>();
     private final List<BatterieEntity> batteries = new ArrayList<>();
     private final List<FeuEntity> feux = new ArrayList<>();
+    private final List<FlotteurEntity> flotteurs = new ArrayList<>();
+    private final List<PompeEntity> pompes = new ArrayList<>();
+    private final Flottaison flottaison = new Flottaison();
 
     private boolean contact, allumeFeux, capTenu;
     private double gaz, barre, cible;
@@ -63,6 +66,7 @@ public final class Bord {
             t.putDouble("ax", ancre.x);
             t.putDouble("az", ancre.z);
         }
+        flottaison.ecrit(t);
         return t;
     }
 
@@ -71,6 +75,7 @@ public final class Bord {
         allumeFeux = t.getBoolean("feux");
         gaz = Mth.clamp(t.getDouble("gaz"), -1, 1);
         barre = Mth.clamp(t.getDouble("barre"), -1, 1);
+        flottaison.lit(t);
         ancre = t.contains("ax") ? new Vec3(t.getDouble("ax"), 0, t.getDouble("az")) : null;
     }
 
@@ -81,11 +86,15 @@ public final class Bord {
         moteurs.clear();
         batteries.clear();
         feux.clear();
+        flotteurs.clear();
+        pompes.clear();
         for (Piece x : p) {
             if (x instanceof CommandeEntity c) commandes.add(c);
             else if (x instanceof Moteur m) moteurs.add(m);
             else if (x instanceof BatterieEntity b) batteries.add(b);
             else if (x instanceof FeuEntity f) feux.add(f);
+            else if (x instanceof FlotteurEntity f) flotteurs.add(f);
+            else if (x instanceof PompeEntity q) pompes.add(q);
             Piece.Lien l = x.lien();
             if (l.bord != this || l.numero != numero) {
                 l.bord = this;
@@ -93,11 +102,15 @@ public final class Bord {
                 x.montre();
             }
         }
+        pompes.sort(java.util.Comparator.comparing(q -> q.getBlockPos()));
         commandes.sort(java.util.Comparator.comparing(c -> c.element()));
         if (!feux.isEmpty()) couleurs();
     }
 
     List<BatterieEntity> batteries() { return batteries; }
+
+    /** Un vaisseau sans rien de notre bord que des feux ou des batteries garde sa physique d'origine. */
+    boolean tient() { return !(commandes.isEmpty() && moteurs.isEmpty() && flotteurs.isEmpty() && pompes.isEmpty()); }
 
     /** Vers l'avant : là où regarde le pilote ; sans commande, à l'opposé des moteurs. */
     Direction avant() {
@@ -133,6 +146,7 @@ public final class Bord {
         Vec3 avMonde = Navire.dirMonde(level, ici, av);
         cap = (Math.toDegrees(Math.atan2(avMonde.x, -avMonde.z)) + 360) % 360;
         pilotage();
+        flottaison.tick(level, navire, mesure, flotteurs, pompes, wh > 1, ticks);
         energie();
         pousse(av);
         for (FeuEntity f : feux) f.allume(allumeFeux && wh > 1);
@@ -204,7 +218,7 @@ public final class Bord {
             demande += m.watts();
             monde += m.wattsMonde();
         }
-        double bord = (allumeFeux ? 12 * feux.size() : 0) + (contact ? 60 : 0);
+        double bord = (allumeFeux ? 12 * feux.size() : 0) + (contact ? 60 : 0) + flottaison.watts();
         kwMax = debit / 1000;
         part = demande <= debit ? 1 : debit / demande;
         kw = (demande * part + bord) / 1000;
@@ -229,9 +243,8 @@ public final class Bord {
         }
         if (ancre != null && mesure.position().subtract(ancre.x, mesure.position().y, ancre.z).horizontalDistance() > 64) ancre = null; // bateau déplacé par une commande
         double houle = 0.5 + 1.6 * level.getRainLevel(1) + 2.2 * level.getThunderLevel(1);
-        // Un vaisseau sans rien de notre bord que des feux ou des batteries garde sa physique d'origine.
-        if (commandes.isEmpty() && moteurs.isEmpty()) return;
-        Navire.publie(new Navire.Pousse(navire, Navire.dimension(level), System.nanoTime(), List.copyOf(h), av, barre, vmax, contact, ancre, houle, mesure.masse()));
+        if (!tient()) return;
+        Navire.publie(new Navire.Pousse(navire, Navire.dimension(level), System.nanoTime(), List.copyOf(h), av, barre, vmax, contact, ancre, houle, mesure.masse(), flottaison.flot(), flottaison.pret()));
     }
 
     private double kmh() {
@@ -286,6 +299,7 @@ public final class Bord {
             l.add(x);
         }
         t.put("moteurs", l);
+        t.put("flot", flottaison.vue(wh > 1));
         return t;
     }
 
@@ -334,6 +348,13 @@ public final class Bord {
             }
             default -> {}
         }
+        for (Piece x : pieces) x.entite().setChanged();
+    }
+
+    /** Réglage de la flottaison, depuis l'écran, un flotteur ou une pompe. */
+    void flottaison(net.minecraft.world.level.block.entity.BlockEntity depuis, CompoundTag t) {
+        if (depuis instanceof FlotteurEntity f) f.regle(t);
+        flottaison.regle(t);
         for (Piece x : pieces) x.entite().setChanged();
     }
 

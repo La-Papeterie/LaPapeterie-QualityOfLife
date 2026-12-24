@@ -42,5 +42,13 @@
  {
   "block": "electricity:nav_light",
   "mass": 8.0
+ },
+ {
+  "block": "electricity:ship_floater",
+  "mass": 150.0
+ },
+ {
+  "block": "electricity:ballast_pump",
+  "mass": 250.0
  }
 ]

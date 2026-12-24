@@ -215,9 +215,9 @@ def ecran():
     p = [ring_plate(square(0, -0.55, 5.75, 0.9, 16, 7.75), square(0, 0, 4.35, 0.25, 16, 6.95), 0.9, -0.25, 'noir', 0.25)]
     p += [box(-7.7, -6.25, 0.25, 7.7, 5.15, 2.4, 'noir_mat', 0.7), box(-6.4, -4.8, 2.3, 6.4, 4.0, 3.6, 'noir_mat', 0.6), box(-6.96, -4.36, 0.02, 6.96, 4.36, 0.3, 'verre_noir', 0)]
     p += [box(-5.6 + k * 1.05, -3.6, 3.5, -5.1 + k * 1.05, 3.0, 3.95, 'noir', 0.08) for k in range(11)]
-    for i in range(4):
-        x = -(i - 1.5) * 3.3
-        p += group([box(x - 1.25, -5.35 - 0.42, -0.42, x + 1.25, -5.35 + 0.42, 0.1, 'plastique_gris', 0.14)], f't{i}')
+    for i in range(5):
+        x = -(i - 2) * 2.7
+        p += group([box(x - 1.05, -5.35 - 0.42, -0.42, x + 1.05, -5.35 + 0.42, 0.1, 'plastique_gris', 0.14)], f't{i}')
     out = pose_sur(p, (8, 7.6, 6.2), 18)
     for s in (-1, 1):
         out += [lathe((8 + s * 7.7, 7.0, 7.9), (s, 0, 0), [(1.0, 0), (1.0, 0.35), (0.85, 0.5), (0, 0.5)], 'noir', 16)]
@@ -281,6 +281,39 @@ def ring_ledger():
 
 
 asset('dock_charger', borne(), 512, ('sol',), {'c': (8, 7.8, 8), 'span': 22, 'yaw': 28, 'pitch': 16})
+
+
+# ================================================================== flotteur réglable : caisson à air cerclé, vanne et manomètre devant
+def flotteur():
+    out = [coussin(0.5, 0.5, 0.5, 15.5, 15.5, 15.5, 'orange_ht', 2.2)]
+    out += [slab(0.1, 0.1, 15.9, 15.9, y, y + 1.5, 'gris_bleu', 2.5, 0.25, 5) for y in (0.0, 7.25, 14.5)]
+    out += [vis(x, 8.0, 0.1, FRONT, 0.32) for x in (3.2, 12.8)] + [vis(x, 15.95, z, UP, 0.34) for x in (3.4, 12.6) for z in (3.4, 12.6)]
+    out += [lathe((8, 11.7, 0.6), FRONT, [(2.0, 0), (2.0, 0.7), (1.8, 0.85), (1.62, 0.8), (1.55, 0.4), (0, 0.4)], 'laiton', 36), lathe((8, 11.7, 0.2), FRONT, [(1.5, 0), (0, 0.01)], 'cadran', 32)]
+    out += [box(7.85, 11.6, -0.02, 8.15, 13.0, 0.1, 'rouge', 0.03), lathe((8, 11.7, 0.1), FRONT, [(0.3, 0), (0.3, 0.2), (0, 0.22)], 'noir', 16)]
+    out += [lathe((8, 4.0, 0.6), FRONT, [(1.1, 0), (1.1, 0.4), (0.5, 0.45), (0.5, 0.9), (0, 0.9)], 'inox', 28)]
+    return out + [anneau(1.7, 0.22, 'rouge', 40, 10, (8, 4.0, -0.35)), tube([(6.4, 4.0, -0.35), (9.6, 4.0, -0.35)], 0.18, 'rouge', 8), tube([(8, 2.4, -0.35), (8, 5.6, -0.35)], 0.18, 'rouge', 8)]
+
+
+asset('ship_floater', flotteur(), 512, ('sol',), {'c': (8, 8, 8), 'span': 26, 'yaw': 30, 'pitch': 24})
+
+
+# ================================================================== pompe de ballast : volute au centre (8 ; 7), volant devant qui tourne autour de z, brides de tous les côtés
+def pompe():
+    out = [coussin(1.4, 0, 1.6, 14.6, 1.3, 14.4, 'noir_mat', 1.0)]
+    out += [lathe((8, 7, 4.2), (0, 0, 1), [(0, 0), (4.6, 0), (5.2, 0.5), (5.4, 1.4), (5.4, 4.0), (5.0, 4.8), (3.6, 5.2), (3.4, 5.4), (3.4, 9.0), (3.1, 9.4), (0, 9.5)], 'emaille_bleu', 48)]
+    out += [lathe((8, 7, 9.8 + k * 0.75), (0, 0, 1), [(3.4, 0), (3.75, 0.06), (3.75, 0.3), (3.4, 0.36)], 'gris_bleu', 40) for k in range(5)]
+    # Brides : un tuyau s'y raccorde quel que soit le côté
+    for o, d in (((2.8, 7, 7), (-1, 0, 0)), ((13.2, 7, 7), (1, 0, 0)), ((8, 11.8, 7), (0, 1, 0))):
+        l = 1.8 if d[1] == 0 else 2.2
+        out += [lathe(o, d, [(1.9, 0), (1.9, l - 0.7), (2.9, l - 0.7), (2.9, l), (1.6, l), (1.6, l - 0.5), (0, l - 0.5)], 'inox', 32)]
+    out += [box(4.0, 1.2, 5.4, 12.0, 3.2, 8.2, 'emaille_bleu', 0.4), box(5.4, 1.2, 10.2, 10.6, 4.2, 12.6, 'emaille_bleu', 0.4)]
+    out += [vis(8 + 4.6 * math.cos(a), 7 + 4.6 * math.sin(a), 4.4, FRONT, 0.32) for a in np.linspace(0, 2 * math.pi, 9)[:-1]]
+    r = [anneau(3.1, 0.38, 'rouge', 48, 12, (8, 7, 2.4)), lathe((8, 7, 4.3), FRONT, [(1.0, 0), (1.0, 1.4), (0.75, 2.3), (0, 2.4)], 'chrome', 28)]
+    r += [tube([(8 + 0.7 * math.cos(a), 7 + 0.7 * math.sin(a), 2.5), (8 + 3.0 * math.cos(a), 7 + 3.0 * math.sin(a), 2.4)], 0.26, 'rouge', 10) for a in np.linspace(0, 2 * math.pi, 6)[:-1]]
+    return out + group(r, 'roue')
+
+
+asset('ballast_pump', pompe(), 512, ('sol',), {'c': (8, 7, 8), 'span': 23, 'yaw': 32, 'pitch': 22})
 
 
 # ================================================================== main droite du pilote, fermée sur une barre : l'axe de la barre est x (le pouce vers -x), le poignet part vers +z

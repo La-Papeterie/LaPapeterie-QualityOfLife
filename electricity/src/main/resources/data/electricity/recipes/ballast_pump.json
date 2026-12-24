@@ -1,0 +1,29 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "FCF",
+  "TPT",
+  "FRF"
+ ],
+ "key": {
+  "F": {
+   "item": "minecraft:iron_ingot"
+  },
+  "C": {
+   "item": "minecraft:copper_ingot"
+  },
+  "T": {
+   "item": "create:fluid_pipe"
+  },
+  "P": {
+   "item": "create:mechanical_pump"
+  },
+  "R": {
+   "item": "minecraft:redstone"
+  }
+ },
+ "result": {
+  "item": "electricity:ballast_pump",
+  "count": 1
+ }
+}

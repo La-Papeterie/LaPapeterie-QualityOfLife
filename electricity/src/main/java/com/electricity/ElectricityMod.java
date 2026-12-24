@@ -87,6 +87,8 @@ public class ElectricityMod implements ModInitializer {
         for (Element e : Element.values()) COMMANDES.put(e, block(e.id, new CommandeBlock(e == Element.PUPITRE ? Properties.of().mapColor(MapColor.WOOD).strength(2).sound(SoundType.WOOD).noOcclusion() : metal(), e)));
     }
     public static final Block FEU = block("nav_light", new FeuBlock(plastic().lightLevel(b -> b.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT) ? 9 : 0)));
+    public static final Block FLOTTEUR = block("ship_floater", FlottaisonBlock.flotteur(metal()));
+    public static final Block POMPE = block("ballast_pump", FlottaisonBlock.pompe(metal()));
     public static final Block BORNE = block("dock_charger", new BorneBlock(metal()));
     public static final Item LINE = item("overhead_line", new com.electricity.item.LineItem(new Item.Properties()));
     public static final Item MULTIMETER = item("multimeter", new MultimeterItem(new Item.Properties().stacksTo(1)));
@@ -107,6 +109,8 @@ public class ElectricityMod implements ModInitializer {
     public static final BlockEntityType<EtabliEntity> ETABLI_ENTITY = entity("motor_bench", EtabliEntity::new, ETABLI);
     public static final BlockEntityType<CommandeEntity> COMMANDE_ENTITY = entity("boat_control", CommandeEntity::new, COMMANDES.values().toArray(Block[]::new));
     public static final BlockEntityType<FeuEntity> FEU_ENTITY = entity("nav_light", FeuEntity::new, FEU);
+    public static final BlockEntityType<FlotteurEntity> FLOTTEUR_ENTITY = entity("ship_floater", FlotteurEntity::new, FLOTTEUR);
+    public static final BlockEntityType<PompeEntity> POMPE_ENTITY = entity("ballast_pump", PompeEntity::new, POMPE);
     public static final BlockEntityType<BorneEntity> BORNE_ENTITY = entity("dock_charger", BorneEntity::new, BORNE);
     public static final MenuType<FurnaceMenu> FURNACE_MENU = Registry.register(BuiltInRegistries.MENU, id("furnace"), new MenuType<>(FurnaceMenu::new, FeatureFlags.VANILLA_SET));
 

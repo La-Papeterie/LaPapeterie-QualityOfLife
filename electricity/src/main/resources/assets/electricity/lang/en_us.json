@@ -107,6 +107,8 @@
  "block.electricity.boat_display": "Radar Display",
  "block.electricity.boat_console": "Switch Console",
  "block.electricity.nav_light": "Navigation Light",
+ "block.electricity.ship_floater": "Adjustable Floater",
+ "block.electricity.ballast_pump": "Ballast Pump",
  "msg.electricity.marine_battery": "Marine battery: %s %% (%s kWh)",
  "msg.electricity.outboard": "%s hp, %s km/h at most, propeller %s",
  "msg.electricity.outboard.wet": "in the water",

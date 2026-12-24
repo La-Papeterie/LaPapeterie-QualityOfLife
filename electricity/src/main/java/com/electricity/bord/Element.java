@@ -30,9 +30,9 @@ public enum Element {
     }
 
     /** Touches de l'écran, sous la dalle, de gauche à droite. */
-    public static final String[] TOUCHES = {"Radar", "Carte", "Moteurs", "Portée"};
+    public static final String[] TOUCHES = {"Radar", "Carte", "Moteurs", "Flottaison", "Portée"};
     /** Demi-largeur et demi-hauteur de la dalle, hauteur des touches, écart entre deux touches (pixels). */
-    public static final double DALLE_X = 6.9, DALLE_Y = 4.3, TOUCHE_Y = -5.35, TOUCHE_PAS = 3.3;
+    public static final double DALLE_X = 6.9, DALLE_Y = 4.3, TOUCHE_Y = -5.35, TOUCHE_PAS = 2.7;
 
     public final String id;
     public final VoxelShape forme;
@@ -65,7 +65,7 @@ public enum Element {
 
     /** Touche de l'écran visée, ou -1. */
     public static int touche(double[] p) {
-        if (p != null && Math.abs(p[1] - TOUCHE_Y) < 0.75) for (int i = 0; i < 4; i++) if (Math.abs(p[0] - (i - 1.5) * TOUCHE_PAS) < 1.5) return i;
+        if (p != null && Math.abs(p[1] - TOUCHE_Y) < 0.75) for (int i = 0; i < TOUCHES.length; i++) if (Math.abs(p[0] - (i - 2) * TOUCHE_PAS) < 1.25) return i;
         return -1;
     }
 }

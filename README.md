@@ -24,7 +24,7 @@ Un seul mod, un seul jar. Il réunit six mods La Papeterie, qui n'existent plus 
 | 🚗 **Véhicules** | CarPlay, Clio, motos et vélos, stations-service, radars, amendes, cartes grises, engins de chantier et pompiers pour Immersive Vehicles | 1.12.0 | [vehicules](vehicules/README.md) |
 | 🕰️ **Temps** | Durée des journées, saisons, météo et calendrier | 1.0.4 | [temps](temps/README.md) |
 | 🛋️ **Mobilier** | 196 meubles et luminaires, jardin à planter et à arroser, catalogue à feuilleter et peinture des murs | 1.2.0 | [mobilier](mobilier/README.md) |
-| ⚡ **Electricity** | Production, câbles, tableau, prises, éclairage, lignes aériennes et bateaux électriques | 1.4.0 | [electricity](electricity/README.md) |
+| ⚡ **Electricity** | Production, câbles, tableau, prises, éclairage, lignes aériennes et bateaux électriques | 1.5.0 | [electricity](electricity/README.md) |
 
 ## Sommaire
 

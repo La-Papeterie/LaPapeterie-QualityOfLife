@@ -67,7 +67,7 @@ final class CommandeRenderer implements BlockEntityRenderer<CommandeEntity> {
                 }
             }
             case ECRAN -> {
-                for (int i = 0; i < 4; i++) {
+                for (int i = 0; i < Element.TOUCHES.length; i++) {
                     double p = be.getBlockPos().equals(BordClient.presse) && BordClient.bouton == i ? enfonce() * 0.6 : 0;
                     m.pushPose();
                     m.translate(-k.n.x * p, -k.n.y * p, -k.n.z * p);

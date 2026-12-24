@@ -2,6 +2,17 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 24/12/2026 - Version 2.18.0 (Bready, avec Claude) : flottaison des bateaux, flotteur réglable, ballast
+
+- **Electricity 1.5.0. Serveur et joueurs en même temps** (nouveaux blocs `ship_floater` et `ballast_pump`). Liquids+ reste en 1.11.0.
+- **Flotteurs d'Eureka** : Eureka ne les applique que si une barre Eureka est à bord. `EurekaControleMixin` les compte aussi sans barre.
+- **Coque** (`electricity/.../bord`) : `Releve` lit les blocs par lots, `Coque` calcule l'air retenu (sans classe de Minecraft, testé par `CoqueTest`), `Flottaison` règle seuils, flotteurs et ballast. Tout passe par le `buoyantFactor` du navire, jamais par une force : il tient quand le jeu rame.
+- Le contenu des coffres pèse 0,1 t par pile (`Releve.PILE`). Le ballast et le fret comptent comme de la place perdue : la masse de Valkyrien Skies n'est pas touchée.
+- **Pompe** : suit les tuyaux de Flowcraft (`compat/PompeRaccordee`, chargée seulement avec lui). L'eau est comptée dans la pompe, `PompeRenderer` n'en dessine que la surface.
+- **Écran** : cinquième touche « Flottaison », modèle `boat_display` refait.
+- Une coque noyée par-dessus bord garde son air (`shortcut:` dans `Coque`).
+- Vérifié : compilation, tests de calcul (équilibre, coque trouée, flotteur, ballast). **Rien n'a été essayé en jeu** : premier essai à faire, une coque en planches sans flotteur.
+
 ## 24/12/2026 - Version 2.17.0 (Bready, avec Claude) : CarPlay, radios, rétroviseurs, Clio, motos et vélos
 
 - **Véhicules 1.12.0, Multimédia 1.14.0. Serveur et joueurs en même temps** (nouveau paquet, nouveaux véhicules).

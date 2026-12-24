@@ -50,6 +50,8 @@
     "electricity:boat_display",
     "electricity:boat_console",
     "electricity:nav_light",
+    "electricity:ship_floater",
+    "electricity:ballast_pump",
     "electricity:dynamo",
     "electricity:solar_panel",
     "electricity:battery",

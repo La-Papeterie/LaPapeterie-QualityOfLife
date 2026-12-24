@@ -6,6 +6,7 @@ import com.electricity.bord.CommandeEntity;
 import com.electricity.bord.Element;
 import com.electricity.bord.EtabliBlock;
 import com.electricity.bord.EtabliEntity;
+import com.electricity.bord.FlottaisonBlock;
 import com.electricity.bord.HorsBordEntity;
 import com.electricity.bord.Moteur;
 import com.electricity.bord.Navire;
@@ -52,6 +53,8 @@ public final class BordClient {
         public int drapeaux, pilote = -1;
         public long navire = -1;
         public List<Etage> moteurs = List.of();
+        /** Flottaison, telle que l'écrit {@code Flottaison.vue}. */
+        public CompoundTag flot = new CompoundTag();
         private long image, recu;
 
         public boolean a(int bit) { return (drapeaux & bit) != 0; }
@@ -99,6 +102,8 @@ public final class BordClient {
         BlockEntityRenderers.register(ElectricityMod.COMMANDE_ENTITY, c -> new CommandeRenderer());
         BlockEntityRenderers.register(ElectricityMod.HORS_BORD_ENTITY, c -> new HorsBordRenderer());
         BlockEntityRenderers.register(ElectricityMod.ETABLI_ENTITY, c -> new EtabliRenderer());
+        FlottaisonBlock.ecran = p -> { if (Minecraft.getInstance().level.getBlockEntity(p) instanceof Piece e) Minecraft.getInstance().setScreen(new FlottaisonScreen(e.entite())); };
+        BlockEntityRenderers.register(ElectricityMod.POMPE_ENTITY, c -> new PompeRenderer());
         BlockEntityRenderers.register(ElectricityMod.BORNE_ENTITY, c -> new BorneRenderer());
         ParticleFactoryRegistry.getInstance().register(ElectricityMod.ECUME, Ecume.Fabrique::new);
         ClientBlockEntityEvents.BLOCK_ENTITY_LOAD.register((be, l) -> {
@@ -124,6 +129,7 @@ public final class BordClient {
             var be = v.monde().getBlockEntity(v.pos());
             if (be instanceof CommandeEntity c) return Cible.de(texte(c, v.main().isEmpty()));
             if (be instanceof com.electricity.bord.BatterieEntity) return Cible.de(v.main().isEmpty() ? "Voir la charge" : null);
+            if (be instanceof com.electricity.bord.FlotteurEntity || be instanceof com.electricity.bord.PompeEntity) return Cible.de(v.main().isEmpty() ? "Régler la flottaison" : null);
             if (be instanceof HorsBordEntity) return Cible.de(v.main().isEmpty() ? "Voir le réglage" : null);
             if (be instanceof com.electricity.bord.BorneEntity b) return Cible.de(!v.main().isEmpty() ? null : v.joueur().isShiftKeyDown() ? b.forte ? "Charge normale (3,2 kW)" : "Charge renforcée (7 kW)" : b.batterie != 0 ? "Débrancher le bateau" : "Brancher le bateau");
             if (be instanceof EtabliEntity e) return Cible.de(e.moteur.isEmpty() ? EtabliEntity.moteur(v.main()) ? "Poser le moteur" : "Concevoir un moteur" : !e.monte(v.monde()) ? "Montage en cours" : v.main().isEmpty() && !v.joueur().isShiftKeyDown() ? "Prendre le moteur" : "Changer son réglage");
@@ -172,6 +178,7 @@ public final class BordClient {
             l.add(new Etage(m.getLong("p"), m.getInt("Ch"), m.getInt("Vmax"), m.getFloat("r"), m.getBoolean("arbre"), m.getBoolean("eau")));
         }
         e.moteurs = l;
+        e.flot = t.getCompound("flot");
     }
 
     // ---------------------------------------------------------------- à la main
@@ -227,18 +234,23 @@ public final class BordClient {
             }
             case ECRAN -> {
                 int i = Element.touche(p);
-                if (i < 0) return;
-                presse = pos.immutable();
-                bouton = i;
-                instant = System.nanoTime();
-                Ecran.de(pos).touche(i);
+                if (i < 0) {
+                    CompoundTag t = Ecran.de(pos).reglage(p, s);
+                    if (t == null) return;
+                    envoie("flot", pos, t);
+                } else {
+                    presse = pos.immutable();
+                    bouton = i;
+                    instant = System.nanoTime();
+                    Ecran.de(pos).touche(i);
+                }
                 Minecraft.getInstance().level.playLocalSound(Minecraft.getInstance().player.blockPosition(), ElectricityMod.CLICK, net.minecraft.sounds.SoundSource.BLOCKS, 0.25F, 1.8F, false);
             }
             default -> {}
         }
     }
 
-    private static void envoie(String op, BlockPos pos, CompoundTag t) {
+    static void envoie(String op, BlockPos pos, CompoundTag t) {
         t.putString("op", op);
         t.putLong("pos", pos.asLong());
         ElectricityClient.send("bord", t);
@@ -316,7 +328,7 @@ public final class BordClient {
                     case QUILLE -> e.a(32) ? "Remettre à sec" : "Mettre le bateau à l'eau";
                 };
             }
-            case ECRAN -> Element.touche(p) < 0 ? null : Element.TOUCHES[Element.touche(p)];
+            case ECRAN -> Element.touche(p) < 0 ? Ecran.de(c.getBlockPos()).aide(p, e) : Element.TOUCHES[Element.touche(p)];
             case PUPITRE -> vide ? "Ouvrir le rangement" : null;
         };
     }

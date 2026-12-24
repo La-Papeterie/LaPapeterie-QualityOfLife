@@ -107,6 +107,8 @@
  "block.electricity.boat_display": "Écran radar",
  "block.electricity.boat_console": "Console de commande",
  "block.electricity.nav_light": "Feu de navigation",
+ "block.electricity.ship_floater": "Flotteur réglable",
+ "block.electricity.ballast_pump": "Pompe de ballast",
  "msg.electricity.marine_battery": "Batterie marine : %s %% (%s kWh)",
  "msg.electricity.outboard": "%s ch, %s km/h au plus, hélice %s",
  "msg.electricity.outboard.wet": "dans l'eau",
