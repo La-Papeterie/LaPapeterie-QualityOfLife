@@ -157,7 +157,10 @@ public class MinePhone implements net.fabricmc.api.ModInitializer {
             com.minephone.skills.ServerSkills.tick(s);
         });
         net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((d, ctx, env) -> commands(d));
-        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(s -> com.minephone.server.ServerTorch.stopAll());
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(s -> {
+            com.minephone.server.ServerTorch.stopAll();
+            com.minephone.server.ServerUrgences.vide();
+        });
         net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register(MinePhone::prefecture);
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((h, sender, server) -> {
             var p = h.player;

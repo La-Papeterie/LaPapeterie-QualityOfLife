@@ -1,6 +1,8 @@
 package com.minephone.client.gui.apps;
 
+import com.minephone.Secours;
 import com.minephone.client.ClientPhone;
+import com.minephone.client.ClientUrgences;
 import com.minephone.client.gui.App;
 import com.minephone.client.gui.Icons;
 import com.minephone.client.gui.TextField;
@@ -40,6 +42,10 @@ public class PhoneApp extends App {
 
     /** Appel audio ou FaceTime. */
     public static void call(String n, boolean ft) {
+        if (!Secours.service(n).isEmpty()) {
+            ClientUrgences.appelle(n, "");
+            return;
+        }
         if (!ClientPhone.online()) {
             ClientPhone.notify("phone", "Téléphone", ClientPhone.hasSim() ? "Pas de réseau" : "Aucune carte SIM");
             return;
@@ -109,8 +115,9 @@ public class PhoneApp extends App {
                 dial = dial.substring(0, dial.length() - 1);
                 return true;
             }
-            if ((key == org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER || key == org.lwjgl.glfw.GLFW.GLFW_KEY_KP_ENTER) && dial.length() == 10) {
-                call(dial);
+            if ((key == org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER || key == org.lwjgl.glfw.GLFW.GLFW_KEY_KP_ENTER) && (dial.length() == 10 || !Secours.service(dial).isEmpty())) {
+                if (dial.length() == 10) call(dial);
+                else os.launch("urgences", dial);
                 return true;
             }
         }
@@ -181,6 +188,7 @@ public class PhoneApp extends App {
         Icons.draw(g, "phone", x + w / 2f, cy + bs / 2f, bs * 0.55f, 0xFFFFFFFF);
         os.hit(x + w / 2 - bs / 2, cy, bs, bs, () -> {
             if (dial.length() == 10) call(dial);
+            else if (!Secours.service(dial).isEmpty()) os.launch("urgences", dial);
             else ClientPhone.notify("phone", "Téléphone", "Un numéro compte 10 chiffres");
         });
         if (!dial.isEmpty()) {

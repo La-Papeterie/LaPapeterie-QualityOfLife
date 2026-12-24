@@ -2,6 +2,13 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 24/12/2026 - Version 2.21.0, pas encore publiée (Bready, avec Claude) : appels d'urgence
+
+- **Multimédia 1.16.0. Serveur et joueurs en même temps** (nouveaux paquets `urg*`). Premier morceau de la feuille de route RP.
+- **Urgences** : `Secours` (numéros, motifs, métiers reconnus, testé par `SecoursTest`), `ServerUrgences` (alertes, en mémoire seulement), `ClientUrgences`, `UrgencesApp`. `ServerUrgences.alerte` peut servir aux autres modules.
+- La planche d'icônes est pleine : une nouvelle appli a son image à part (`Icons.SEULES`).
+- Vérifié : compilation et tests hors jeu. **Rien n'a été essayé en jeu.**
+
 ## 24/12/2026 - Version 2.20.0, pas encore publiée (Bready, avec Claude) : cinématique d'accueil, livres de formation
 
 - **Mobilier 1.4.0, Multimédia 1.15.0, PersoManager 1.17.2. Serveur et joueurs en même temps** (bloc `lapapeterie_mobilier:borne_accueil`, objets `multimedia:formation_*`, paquet de réglage).

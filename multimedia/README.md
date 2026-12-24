@@ -151,6 +151,12 @@ Les enceintes de club (boomer et tweeter) ont leurs propres textures `speaker_co
 - Le patron gère les **membres** ; l'onglet **Ventes** liste les ventes des stations-service reliées (mod Véhicules).
 - API serveur `com.minephone.api.BusinessApi` : entreprises d'un joueur, compte, crédit/débit et `recordSale(...)` (voir la Javadoc).
 
+### 🚨 Urgences (15, 17, 18)
+- Appli **Urgences**, présente sur tous les téléphones : SAMU, police ou pompiers, puis le motif. Marche aussi au clavier du téléphone (15, 17, 18, 112), dans CarPlay et avec Lumi (« Lumi, appelle les pompiers »). Pas besoin de carte SIM.
+- La **position** part avec l'appel. Les agents en service entendent une sirène, voient le motif, le nom et la distance, puis touchent « J'y vais » : l'itinéraire s'affiche sur le téléphone et dans CarPlay, et l'appelant est prévenu.
+- **Agents** : les métiers MineTravail **publiés par la ville** dont le nom ou le préfixe parle de police ou gendarmerie (17), de pompier (18), de SAMU, SMUR, médecin, infirmier, ambulancier, urgentiste ou chirurgien (15), et les policiers de `/amendes police`. Les postes d'entreprise ne reçoivent rien.
+- **Prise de service** dans l'onglet « Interventions ». Un appel non terminé disparaît au bout de 30 minutes ou au redémarrage du serveur.
+
 ### 💼 MineTravail (emplois)
 - Offres d'emploi, candidatures et suivi, depuis l'appli MineTravail (Store) ou le site de l'ordinateur ; les administrateurs publient les offres, embauchent et licencient depuis le même site.
 - **Entreprises des joueurs** : sur minetravail.fr (ordinateur), le patron retrouve ses entreprises MineBusiness, avec leur nom et leur adresse. Il publie ses postes, embauche et licencie. Les salaires sont payés par le compte de l'entreprise.

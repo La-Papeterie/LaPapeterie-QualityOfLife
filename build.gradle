@@ -56,7 +56,7 @@ if (!embarques.exists()) copy {
     into embarques
 }
 // Le calcul du réseau électrique se vérifie sans Minecraft.
-sourceSets.test.java.srcDirs = ['electricity/src/test/java']
+sourceSets.test.java.srcDirs = ['electricity/src/test/java', 'multimedia/src/test/java']
 test { useJUnitPlatform() }
 
 dependencies {

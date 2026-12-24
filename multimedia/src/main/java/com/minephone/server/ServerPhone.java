@@ -22,7 +22,7 @@ public final class ServerPhone {
     private static final Map<UUID, Integer> SPAM = new HashMap<>();
 
     public static final List<String> DEFAULT_APPS = List.of("messages", "phone", "internet", "camera", "photos",
-            "settings", "store", "calculator", "notes", "mail", "calendrier", "torch", "lumi", "sante");
+            "settings", "store", "calculator", "notes", "mail", "calendrier", "torch", "lumi", "sante", "urgences");
 
     private ServerPhone() {}
 
@@ -76,6 +76,13 @@ public final class ServerPhone {
             if (!has) apps.add(StringTag.valueOf("sante"));
             t.put("apps", apps);
             t.putBoolean("santeApp", true);
+        }
+        // Urgences ajoutée aux téléphones existants (une seule fois)
+        if (!t.getBoolean("urgApp")) {
+            ListTag apps = t.getList("apps", Tag.TAG_STRING);
+            if (!apps.contains(StringTag.valueOf("urgences"))) apps.add(StringTag.valueOf("urgences"));
+            t.put("apps", apps);
+            t.putBoolean("urgApp", true);
         }
         return t.getUUID("pid");
     }
@@ -347,6 +354,10 @@ public final class ServerPhone {
         }
         if (a.startsWith("mail_") || a.startsWith("pro_")) {
             ServerMail.handle(p, t);
+            return;
+        }
+        if (a.startsWith("urg_")) {
+            ServerUrgences.handle(p, t);
             return;
         }
         if (a.startsWith("job_")) {

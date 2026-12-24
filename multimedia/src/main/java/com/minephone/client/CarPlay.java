@@ -785,7 +785,7 @@ public final class CarPlay {
         Ui.circle(g, rx + rw / 2, 86, 16, Ui.GREEN);
         Icons.draw(g, "phone", rx + rw / 2f, 86, 18, BLANC);
         zone(rx + rw / 2 - 18, 68, 36, 36, () -> {
-            if (numero.length() == 10) PhoneApp.call(numero);
+            if (numero.length() == 10 || !com.minephone.Secours.service(numero).isEmpty()) PhoneApp.call(numero);
         });
         Icons.draw(g, "backspace", rx + rw / 2f, 124, 16, GRIS);
         zone(rx + rw / 2 - 14, 112, 28, 24, () -> numero = numero.isEmpty() ? "" : numero.substring(0, numero.length() - 1));

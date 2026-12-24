@@ -549,7 +549,7 @@ public final class Lumi {
             "monte le son", "augmente le son", "augmente le volume", "monte le volume", "plus fort", "baisse le son", "baisse le volume", "moins fort",
             "coupe le son", "arrête la musique", "stop la musique", "arrête le gps", "arrête le guidage", "annule le trajet",
             "quelle heure est il", "plus proche", "la plus proche", "le plus proche", "combien font", "combien fait", "plus", "moins", "fois", "divisé par", "racine de", "pour cent de", "minuteur", "minutes", "secondes", "météo", "quel temps fait il", "pile ou face", "lance un dé", "raconte moi une blague", "où suis je", "mille", "soixante", "soixante dix", "quatre vingt", "quel jour on est", "quel jour sommes nous", "on est quel jour", "quelle date", "la date", "qu'est ce que tu sais faire", "tu sais faire quoi", "que sais tu faire", "aide moi", "s'il te plaît", "est ce que", "tu peux", "bonjour", "salut", "ouvre", "ouvre moi", "ouvrir", "démarre", "affiche", "l'application", "l'appli", "appareil photo", "l'appareil photo", "la caméra", "allume", "éteins", "la lampe", "la lampe torche", "la torche", "le flash",
-            "station", "station de métro", "métro", "gare", "arrêt de bus", "bus", "tramway", "aéroport", "hôpital", "pharmacie", "boulangerie", "supermarché", "magasin", "restaurant", "banque", "poste", "mairie", "école", "parc", "plage", "hôtel", "commissariat", "police", "pompiers", "garage", "station service", "parking", "cinéma", "bar", "musée", "église", "stade", "ciel", "gims", "maître gims", "sur youtube musique",
+            "station", "station de métro", "métro", "gare", "arrêt de bus", "bus", "tramway", "aéroport", "hôpital", "pharmacie", "boulangerie", "supermarché", "magasin", "restaurant", "banque", "poste", "samu", "mairie", "école", "parc", "plage", "hôtel", "commissariat", "police", "pompiers", "garage", "station service", "parking", "cinéma", "bar", "musée", "église", "stade", "ciel", "gims", "maître gims", "sur youtube musique",
             "rue", "avenue", "boulevard", "place", "chemin", "allée", "impasse", "route", "quai", "la", "le", "les", "l'", "bis",
             "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze", "treize", "quatorze", "quinze",
             "sur la télé", "sur la télévision", "sur la tv", "sur l'écran", "sur le cinéma", "la télé", "la télévision", "l'écran", "télé", "écran",
@@ -671,6 +671,14 @@ public final class Lumi {
             if (c.matches(".*\\b(arrete|stop|stoppe|coupe) (la |le )?(musique|morceau|chanson|lecture)\\b.*")) {
                 BackgroundMedia.stop("ytmusic");
                 reply("Musique arrêtée.");
+                return;
+            }
+            // Appel d'urgence (avant les contacts)
+            if ((m = Pattern.compile("^(?:appelle|appeler|telephone a|telephoner a|compose)(?: le| la| les| au| aux| a la)?(?: numero)? (samu|ambulance|15|quinze|police|gendarmerie|17|dix sept|pompiers?|18|dix huit)$").matcher(c)).find()) {
+                if (needPhone()) return;
+                String q = m.group(1), n = q.matches("samu|ambulance|15|quinze") ? "15" : q.matches("police|gendarmerie|17|dix sept") ? "17" : "18";
+                reply("J'appelle : " + com.minephone.Secours.nom(n) + ".");
+                com.minephone.client.gui.apps.PhoneApp.call(n);
                 return;
             }
             // Appel

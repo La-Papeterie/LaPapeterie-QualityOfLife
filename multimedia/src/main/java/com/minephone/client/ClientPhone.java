@@ -480,6 +480,9 @@ public final class ClientPhone {
             case "biz" -> ClientBiz.update(t);
             case "cine" -> ClientCine.update(t);
             case "jobs" -> ClientJobs.update(t);
+            case "urg" -> ClientUrgences.update(t);
+            case "urg_new" -> ClientUrgences.nouvelle(t.getCompound("alerte"));
+            case "urg_go" -> ClientUrgences.itineraire(t.getCompound("alerte"));
             case "skills", "muscles", "gym_states" -> com.minephone.skills.client.ClientSkills.receive(a, t);
             case "stats_open" -> com.minephone.skills.client.StatsScreen.receive(t);
             case "job_tags" -> {
