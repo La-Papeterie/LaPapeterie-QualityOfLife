@@ -46,18 +46,17 @@ public final class Habitacle {
     private static Map<String, Habitacle> tous;
 
     public final Ecran ecran;
+    /** Grand écran des places arrière, ou null ; {@code fond} : l'emplacement d'origine, à couvrir de noir. */
+    public final Ecran grand, fond;
     public final List<Glace> glaces = new ArrayList<>();
     /** Arrière du véhicule. */
     public final double arriere;
 
     private Habitacle(JsonObject o) {
         arriere = o.get("ar").getAsDouble();
-        if (o.has("ecran")) {
-            JsonArray a = o.getAsJsonArray("ecran");
-            Point3D[] c = new Point3D[4];
-            for (int i = 0; i < 4; i++) c[i] = new Point3D(a.get(i * 3).getAsDouble(), a.get(i * 3 + 1).getAsDouble(), a.get(i * 3 + 2).getAsDouble());
-            ecran = new Ecran(c, o.has("pose"), (float) (c[0].distanceTo(c[1]) / c[0].distanceTo(c[3])));
-        } else ecran = null;
+        ecran = ecran(o, "ecran");
+        grand = ecran(o, "grand");
+        fond = ecran(o, "fond");
         for (String z : new String[]{"g", "c", "d"}) {
             if (!o.has(z)) continue;
             JsonObject q = o.getAsJsonObject(z);
@@ -77,6 +76,14 @@ public final class Habitacle {
             glaces.add(new Glace(z.charAt(0), point(q, "o"), point(q, "x"), point(q, "y"), p, x0, y0, x1, y1, q.has("toit") ? q.get("toit").getAsDouble() : 0,
                     q.has("t") ? new double[]{q.getAsJsonArray("t").get(0).getAsDouble(), q.getAsJsonArray("t").get(1).getAsDouble(), q.getAsJsonArray("t").get(2).getAsDouble(), q.getAsJsonArray("t").get(3).getAsDouble()} : null));
         }
+    }
+
+    private static Ecran ecran(JsonObject o, String n) {
+        if (!o.has(n)) return null;
+        JsonArray a = o.getAsJsonArray(n);
+        Point3D[] c = new Point3D[4];
+        for (int i = 0; i < 4; i++) c[i] = new Point3D(a.get(i * 3).getAsDouble(), a.get(i * 3 + 1).getAsDouble(), a.get(i * 3 + 2).getAsDouble());
+        return new Ecran(c, n.equals("ecran") && o.has("pose"), (float) (c[0].distanceTo(c[1]) / c[0].distanceTo(c[3])));
     }
 
     private static Point3D point(JsonObject o, String n) {

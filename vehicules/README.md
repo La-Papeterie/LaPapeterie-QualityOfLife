@@ -56,6 +56,12 @@
 - Tableau de bord, Plans avec guidage, Téléphone, Messages, YouTube Music, **Radio** (41 stations en direct), Météo et réglages de la voiture. Le **volume** se règle à la molette ou sur l'écran.
 - Les passagers voient l'écran et entendent la musique.
 
+- **Mercedes Classe V** : le grand écran des places arrière montre aussi CarPlay, et on peut l'utiliser depuis ces places. Quand un morceau joue, il passe à son **clip YouTube** ; à la radio ou en pause, CarPlay revient.
+- La musique suit la voiture à toutes les vitesses, pour ceux qui sont à bord comme pour ceux qui la regardent passer.
+
+### 🗂️ Inventaire créatif
+- Tous les véhicules des packs sont dans l'onglet « Quality of Life », catégorie **Véhicules** : les voitures **par marque**, puis motos, vélos, bus, camions, engins et remorques, puis les pièces, l'atelier et la route. La molette fait défiler la liste.
+
 ### 🪞 Rétroviseurs
 - Les glaces montrent la route, les véhicules, les joueurs et les animaux derrière vous, jusqu'à 64 blocs. Un rétroviseur intérieur est ajouté aux voitures qui n'en ont pas.
 - L'image ne se calcule que pour votre véhicule, à la première personne : les autres ne coûtent rien.
@@ -64,7 +70,7 @@
 - **Renault Clio 2, 3, 4 et 5**, en cinq couleurs : portes, capot et coffre qui s'ouvrent, compteurs qui bougent, feux, clignotants, plaques, quatre places, CarPlay et trois rétroviseurs.
 - **Moto roadster**, **moto sportive** et **scooter 125**, deux places, qui penchent en virage.
 - **Vélo de ville** (avec une place sur le porte-bagages), **VTT** et **vélo de course** : avancer fait pédaler, sans carburant ni permis, de 23 à 28 km/h. Les pieds suivent les pédales et les mains le guidon.
-- Ils se fabriquent à l'établi à véhicules d'Immersive Vehicles, ou se prennent dans l'onglet créatif « La Papeterie - Véhicules ».
+- Ils se fabriquent à l'établi à véhicules d'Immersive Vehicles, ou se prennent en créatif, dans l'onglet « Quality of Life », catégorie **Véhicules**.
 
 ### 🚜 Engins de chantier
 - **Pelleteuse** à chenilles, conduite comme une voiture d'Immersive Vehicles. Le bras se commande au **pavé numérique** : 4 / 6 tourner, 8 / 2 lever et baisser la flèche, 9 / 3 tendre et ramener le bras, 1 creuser (fermer le godet), 7 vider. Tout se change dans les commandes, l'aide est à l'écran.

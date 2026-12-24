@@ -18,4 +18,6 @@ for i,k in enumerate(K):
     for v in L[k]['vehicules']:
         m=k.split('/')[-1].split(':')[-1]; c=v if v.split(':')[1]==m else v+'#'+m
         out[c]=d
+# grand écran de la cloison, relevé à la main sur le modèle : image, et emplacement d'origine à couvrir
+out['new_cars:mercedes_v_class'].update(grand=[0.64,1.622,1.688,-0.64,1.622,1.688,-0.64,1.04,1.688,0.64,1.04,1.688],fond=[0.652,1.634,1.6905,-0.652,1.634,1.6905,-0.742,1.026,1.6905,0.742,1.026,1.6905])
 json.dump(out,open(sys.argv[1],'w'),separators=(',',':')); print(len(out),'véhicules',sum('ecran' in d for d in out.values()),'écrans',n,'glaces',[c for c in out if '#' in c])

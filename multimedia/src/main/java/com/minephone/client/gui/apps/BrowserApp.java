@@ -116,6 +116,7 @@ public class BrowserApp extends App {
         try {
             browser = Web.createBrowser(pending == null ? home : pending, false, resW, resH);
             browser.setDevice(com.minephone.client.web.WebBrowser.Device.PHONE);
+            if (persist != null) browser.fastVideo(720, true);
             if (persist == null) {
                 com.minephone.client.MobileUa.mark(browser);
                 browser.loadURL(pending == null ? home : pending);

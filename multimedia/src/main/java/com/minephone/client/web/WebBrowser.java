@@ -893,10 +893,18 @@ public class WebBrowser implements Page {
      * {@code max} : meilleure qualité demandée à YouTube (2160, 1440, 1080 ou 720).
      */
     public void fastVideo(int max) {
+        fastVideo(max, false);
+    }
+
+    /**
+     * À appeler dès la création de l'onglet : YouTube interdit la liaison avec le jeu aux pages ouvertes avant.
+     * {@code demande} : images brutes seulement quand {@link com.minephone.client.Clip} les réclame.
+     */
+    public void fastVideo(int max, boolean demande) {
         int p = VideoSurface.usable() ? VideoFeed.start() : 0;
         if (p == 0) return;
         try (var in = WebBrowser.class.getResourceAsStream("/assets/multimedia/web/feed.js")) {
-            String js = new String(in.readAllBytes(), StandardCharsets.UTF_8).replace("__PORT__", String.valueOf(p)).replace("__TOKEN__", token).replace("__MAX__", "hd" + max);
+            String js = new String(in.readAllBytes(), StandardCharsets.UTF_8).replace("__PORT__", String.valueOf(p)).replace("__TOKEN__", token).replace("__MAX__", "hd" + max).replace("__SEUL__", String.valueOf(demande));
             VideoFeed.listen(token, f -> {
                 if (!VideoSurface.usable()) {
                     VideoFeed.free(f);

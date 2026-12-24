@@ -26,7 +26,7 @@ public final class Onglet implements ModInitializer {
         CLUB("Boîte de nuit et bar", "multimedia:disco_ball", false),
         VETEMENTS("Vêtements", "persomanager:tshirt_bleu", false),
         ECONOMIE("Argent et magasins", "lapapeterie_economie:billet_50_euros", false),
-        VEHICULES("Véhicules et routes", "lapapeterie_vehicules:pompe_a_essence", false),
+        VEHICULES("Véhicules", "mts:lapapeterie_engins.clio5_rouge", false),
         SPORT("Sport et école", "multimedia:halteres", false),
         // même ordre que les catégories du catalogue des meubles
         CUISINE("Cuisine", "lapapeterie_mobilier:fridge", true), BAIN("Salle de bain", "lapapeterie_mobilier:baignoire", true), CHAMBRE("Chambre", "lapapeterie_mobilier:lit_double", true),
@@ -90,7 +90,7 @@ public final class Onglet implements ModInitializer {
         switch (id.getNamespace()) {
             case "persomanager" -> { return Page.VETEMENTS; }
             case "lapapeterie_economie" -> { return Page.ECONOMIE; }
-            case "lapapeterie_vehicules" -> { return Page.VEHICULES; }
+            case "lapapeterie_vehicules", "mts" -> { return Page.VEHICULES; }
             case "lapapeterie_mobilier" -> {
                 Def d = Def.de(n);
                 if (s.getItem() instanceof net.minecraft.world.item.BlockItem b && b.getBlock() instanceof fr.lapapeterie.mobilier.FleurBlock) return Page.JARDIN;
@@ -118,11 +118,11 @@ public final class Onglet implements ModInitializer {
         });
         ONGLET = Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, new ResourceLocation("lapapeterie_qualityoflife", "principal"), FabricItemGroup.builder().title(Component.literal("Quality of Life"))
                 .icon(Page.TOUT::image).displayItems((p, o) -> {
-                    List<ItemStack> tous = new ArrayList<>();
-                    for (var s : SOURCES) s.accept((stack, vue) -> {
-                        if (tous.stream().noneMatch(x -> ItemStack.isSameItemSameTags(x, stack))) tous.add(stack); // Minecraft refuse les doublons
-                    });
-                    tous.sort(java.util.Comparator.comparing(Onglet::page));
+                    var vus = net.minecraft.world.item.ItemStackLinkedSet.createTypeAndTagSet(); // Minecraft refuse les doublons
+                    for (var s : SOURCES) s.accept((stack, vue) -> vus.add(stack));
+                    List<ItemStack> tous = new ArrayList<>(vus);
+                    // les deux mille objets des packs de véhicules en dernier : « Tout » reste lisible
+                    tous.sort(java.util.Comparator.<ItemStack, Boolean>comparing(s -> BuiltInRegistries.ITEM.getKey(s.getItem()).getNamespace().equals("mts")).thenComparing(Onglet::page));
                     tous.forEach(o::accept);
                 }).build());
     }

@@ -28,7 +28,29 @@ public final class ClientBt {
     private static double connectedHear = HEAR;
     private static float connectedGain = 1f;
 
+    /**
+     * Distance réelle entre le joueur et un appareil qui bouge, 0 s'il est à bord, NaN s'il n'est pas chargé. Donnée par le module Véhicules :
+     * la position du serveur n'arrive que deux fois par seconde, une voiture rapide sortait de sa propre portée.
+     */
+    public static java.util.function.ToDoubleFunction<String> distance = id -> Double.NaN;
+
+    /** Page qui joue la musique de cet appareil chez ce joueur : celle de son téléphone, ou celle qui la rejoue s'il est auditeur. Null : rien, ou la radio. */
+    static com.minephone.client.web.WebBrowser page(String id) {
+        if (connected != null && connectedId.equals(id)) {
+            for (var e : BackgroundMedia.all().entrySet()) if (!e.getKey().equals(Radios.CLE)) return e.getValue().browser;
+            return null;
+        }
+        for (Listener l : LISTEN.values()) if (l.id.equals(id) && l.url.contains("youtube.com")) return l.browser;
+        return null;
+    }
+
+    private static double distance(String id, double x, double y, double z) {
+        double d = id.isEmpty() ? Double.NaN : distance.applyAsDouble(id);
+        return Double.isNaN(d) ? Math.sqrt(Minecraft.getInstance().player.distanceToSqr(x + 0.5, y + 0.5, z + 0.5)) : d;
+    }
+
     private static final class Listener {
+        String id = "";
         WebBrowser browser;
         String url = "";
         double pos;
@@ -172,7 +194,7 @@ public final class ClientBt {
         if (connected == null || onPhoneSpeaker()) return 1f;
         var p = Minecraft.getInstance().player;
         if (p == null) return 1f;
-        double d = Math.sqrt(p.distanceToSqr(connected[0] + 0.5, connected[1] + 0.5, connected[2] + 0.5));
+        double d = distance(connectedId, connected[0], connected[1], connected[2]);
         return (float) Math.max(0, 1 - d / connectedHear) * connectedGain;
     }
 
@@ -224,6 +246,7 @@ public final class ClientBt {
                 }
                 String k = key(t);
                 Listener l = LISTEN.computeIfAbsent(k, kk -> new Listener());
+                l.id = t.getString("id");
                 l.x = t.getInt("x");
                 l.y = t.getInt("y");
                 l.z = t.getInt("z");
@@ -361,10 +384,16 @@ public final class ClientBt {
             + "if(mp&&mp.getVideoData){id=mp.getVideoData().video_id||'';}}catch(e){}"
             + "console.log('MPBT|'+m.currentTime+'|'+(m.paused?1:0)+'|'+(id?'yt:'+id:location.href));})();";
 
+    private static float volume(Listener l) {
+        return (float) ((l.vol >= 0 ? l.vol : ClientPhone.mediaGain()) * l.gain * Math.max(0, 1 - distance(l.id, l.x, l.y, l.z) / l.hear));
+    }
+
     /** Appelé à chaque tick client. */
     public static void tick() {
         // Volume du téléphone réimposé 4 fois par seconde (une page qui se recharge perd son réglage).
         if (++ticks % 5 == 0 && Minecraft.getInstance().player != null) BackgroundMedia.applyVolumeAll();
+        if (ticks % 5 == 0 && Minecraft.getInstance().player != null)
+            for (Listener l : LISTEN.values()) if (l.browser != null) l.browser.executeJavaScript(BackgroundMedia.volumeJs(volume(l)), "", 0);
         if (ticks % 20 != 0) return;
         if (scanning && System.currentTimeMillis() - scanAt > 4000) scanning = false;
         var mc = Minecraft.getInstance();
@@ -397,11 +426,10 @@ public final class ClientBt {
         }
         // Auditeurs : un navigateur caché par enceinte proche.
         String dim = mc.level == null ? "" : mc.level.dimension().location().toString();
-        float base = ClientPhone.mediaGain();
         for (var it = LISTEN.entrySet().iterator(); it.hasNext(); ) {
             var e = it.next();
             Listener l = e.getValue();
-            double d = Math.sqrt(mc.player.distanceToSqr(l.x + 0.5, l.y + 0.5, l.z + 0.5));
+            double d = distance(l.id, l.x, l.y, l.z);
             boolean here = e.getKey().startsWith(dim + "|");
             if (!here || d > l.hear + 8 || l.url.isEmpty()) {
                 close(l);
@@ -412,14 +440,13 @@ public final class ClientBt {
                 if (!Web.isInitialized()) continue;
                 try {
                     l.browser = Web.createBrowser(l.url, false, 64, 64);
+                    if (l.id.startsWith("mts:")) l.browser.fastVideo(720, true);
                     // Reste en version ordinateur : la version mobile de YouTube ne charge la vidéo qu'après un appui sur l'écran.
                 } catch (Throwable t) {
                     continue;
                 }
             }
             double target = l.paused ? l.pos : l.pos + (System.currentTimeMillis() - l.at) / 1000.0;
-            float vol = (float) ((l.vol >= 0 ? l.vol : base) * l.gain * Math.max(0, 1 - d / l.hear));
-            l.browser.executeJavaScript(BackgroundMedia.volumeJs(vol), "", 0);
             l.browser.executeJavaScript("(function(){var m=document.querySelectorAll('video,audio');for(var i=0;i<m.length;i++){var v=m[i];"
                     + "if(isFinite(v.duration)&&Math.abs(v.currentTime-" + target + ")>3)v.currentTime=" + target + ";" // une radio en direct ne se cale pas
                     + (l.paused || own ? "v.pause();" : "if(v.paused)v.play();") + "}})();", "", 0);

@@ -2,6 +2,8 @@ package fr.lapapeterie.vehicules.client;
 
 import com.minephone.client.CarPlay;
 import com.minephone.client.CarPlayScreen;
+import com.minephone.client.ClientBt;
+import com.minephone.client.Clip;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fr.lapapeterie.qualityoflife.client.Champ;
@@ -39,6 +41,7 @@ public final class CarPlayVue {
 
     public static void init() {
         CarPlay.cap = () -> voiture == null ? null : (double) -voiture.orientation.angles.y;
+        ClientBt.distance = CarPlayVue::distance;
     }
 
     public static void oublie() {
@@ -75,10 +78,23 @@ public final class CarPlayVue {
             siege.riderRelativeOrientation.angles.set(siege.riderRelativeOrientation.angles.x * .6, siege.riderRelativeOrientation.angles.y * .6, 0);
         }
         vise = false;
+        Habitacle h = v == null ? null : Habitacle.de(v);
+        if (h != null && h.grand != null) Clip.clips(id(v));
         if (v == null || mc.screen != null || mc.options.hideGui || !mc.options.getCameraType().isFirstPerson()) return;
-        Habitacle h = Habitacle.de(v);
-        vise = h != null && h.ecran != null && Habitacle.vise(h.ecran, Habitacle.Pose.de(v, 1), mc.player.getEyePosition(), mc.player.getLookAngle()) != null;
+        vise = h != null && (vise(h.ecran, v, mc) || vise(h.grand, v, mc));
         if (vise) PointsClient.efface();
+    }
+
+    private static boolean vise(Habitacle.Ecran e, EntityVehicleF_Physics v, Minecraft mc) {
+        return e != null && Habitacle.vise(e, Habitacle.Pose.de(v, 1), mc.player.getEyePosition(), mc.player.getLookAngle()) != null;
+    }
+
+    private static double distance(String id) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!id.startsWith("mts:") || mc.level == null) return Double.NaN;
+        if (voiture != null && id.equals(id(voiture))) return 0;
+        for (EntityVehicleF_Physics v : MtsBridge.vehiclesClient(mc.level)) if (id.equals(id(v))) return MtsBridge.position(v).distanceTo(mc.player.position());
+        return Double.NaN;
     }
 
     private static String id(EntityVehicleF_Physics v) {
@@ -118,9 +134,9 @@ public final class CarPlayVue {
             Habitacle h = Habitacle.de(v);
             if (h == null || h.ecran == null) continue;
             Habitacle.Pose p = Habitacle.Pose.de(v, c.tickDelta());
-            Vec3[] q = new Vec3[4];
-            for (int i = 0; i < 4; i++) q[i] = p.monde(h.ecran.coins()[i]).subtract(cam);
-            Vec3 n = q[3].subtract(q[0]).cross(q[1].subtract(q[0])).normalize();
+            if (h.grand != null) grand(c, v, h, p, cam);
+            Vec3[] q = coins(h.ecran, p, cam);
+            Vec3 n = normale(q);
             if (n.dot(q[0]) > 0 && !h.ecran.pose() || !Champ.voit(new AABB(q[0].add(cam), q[2].add(cam)).inflate(.2))) continue;
             PoseStack.Pose m = c.matrixStack().last();
             if (h.ecran.pose()) coque(c, m, q, n, LevelRenderer.getLightColor(c.world(), BlockPos.containing(q[0].add(cam))));
@@ -136,9 +152,45 @@ public final class CarPlayVue {
         }
     }
 
-    /** Coins dans l'ordre de {@link Habitacle.Ecran} ; image de rendu : première ligne en bas. */
+    private static Vec3[] coins(Habitacle.Ecran e, Habitacle.Pose p, Vec3 cam) {
+        Vec3[] q = new Vec3[4];
+        for (int i = 0; i < 4; i++) q[i] = p.monde(e.coins()[i]).subtract(cam);
+        return q;
+    }
+
+    private static Vec3 normale(Vec3[] q) {
+        return q[3].subtract(q[0]).cross(q[1].subtract(q[0])).normalize();
+    }
+
+    /** Écran des places arrière : le clip du morceau en cours, sinon la même image que le tableau de bord. */
+    private static void grand(WorldRenderContext c, EntityVehicleF_Physics v, Habitacle h, Habitacle.Pose p, Vec3 cam) {
+        Vec3[] q = coins(h.grand, p, cam), f = coins(h.fond, p, cam);
+        Vec3 n = normale(q);
+        if (n.dot(q[0]) > 0 || !Champ.voit(new AABB(f[0].add(cam), f[2].add(cam)).inflate(.2))) return;
+        PoseStack.Pose m = c.matrixStack().last();
+        String id = id(v);
+        boolean mien = v == voiture && CarPlay.voiture() != null && CarPlay.relie();
+        Clip.Image clip = Clip.de(id);
+        ResourceLocation tex = clip != null ? clip.tex() : mien ? CarPlay.TEX : CarPlay.autre(id);
+        quad(c.consumers().getBuffer(RenderType.entitySolid(BLANC)), m, f, n, 0xFF050506, LevelRenderer.getLightColor(c.world(), BlockPos.containing(q[0].add(cam))));
+        if (tex == null && v == voiture && CarPlay.voiture() != null) tex = CarPlay.TEX; // « Connecter mon iPhone »
+        if (tex != null) {
+            if (tex == CarPlay.TEX) CarPlay.visible();
+            float forme = clip != null ? clip.forme() : CarPlay.TEX == tex ? CarPlay.forme() : h.ecran.forme(), k = Math.min(1, forme / h.grand.forme()), l = Math.min(1, h.grand.forme() / forme);
+            Vec3 o = q[0].add(q[2]).scale(.5), x = q[1].subtract(q[0]).scale(k / 2), y = q[0].subtract(q[3]).scale(l / 2);
+            Vec3[] i = {o.subtract(x).add(y), o.add(x).add(y), o.add(x).subtract(y), o.subtract(x).subtract(y)};
+            quad(c.consumers().getBuffer(RenderType.entityCutoutNoCull(tex)), m, i, n, 0xFFFFFFFF, PLEIN, clip != null);
+        }
+        if (v == voiture && vise) cadre(c, q);
+    }
+
     private static void quad(VertexConsumer b, PoseStack.Pose m, Vec3[] q, Vec3 n, int rgb, int lum) {
-        for (int i = 3; i >= 0; i--) sommet(b, m, q[i], n, i == 1 || i == 2 ? 1 : 0, i < 2 ? 1 : 0, rgb, lum);
+        quad(b, m, q, n, rgb, lum, false);
+    }
+
+    /** Coins dans l'ordre de {@link Habitacle.Ecran} ; image de rendu : première ligne en bas ; {@code droite} : première ligne en haut. */
+    private static void quad(VertexConsumer b, PoseStack.Pose m, Vec3[] q, Vec3 n, int rgb, int lum, boolean droite) {
+        for (int i = 3; i >= 0; i--) sommet(b, m, q[i], n, i == 1 || i == 2 ? 1 : 0, i < 2 != droite ? 1 : 0, rgb, lum);
     }
 
     /** Face visible des deux côtés : l'ordre des coins ne compte pas. */

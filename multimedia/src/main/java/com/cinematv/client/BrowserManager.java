@@ -443,7 +443,7 @@ public final class BrowserManager {
             """;
 
     /** Affiche uniquement la vidéo principale, en plein écran dans la page (ou annule). */
-    private static final String CLEAN_JS = """
+    public static final String CLEAN_JS = """
             (function(on){
               var id = '__ctv_clean', st = document.getElementById(id);
               if (!on) { if (st) st.remove(); return; }

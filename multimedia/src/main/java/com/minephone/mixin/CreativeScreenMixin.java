@@ -100,6 +100,11 @@ public abstract class CreativeScreenMixin extends EffectRenderingInventoryScreen
         cir.setReturnValue(true);
     }
 
+    @Inject(method = "mouseScrolled", at = @At("HEAD"), cancellable = true)
+    private void multimedia$scroll(double mx, double my, double d, CallbackInfoReturnable<Boolean> cir) {
+        if (multimedia$ours() && OngletVue.roule(mx, my, d, leftPos, topPos)) cir.setReturnValue(true);
+    }
+
     /** Relâcher sur une catégorie n'est pas « hors de l'inventaire » : cela jetterait l'objet tenu. */
     @Inject(method = "mouseReleased", at = @At("HEAD"), cancellable = true)
     private void multimedia$release(double mx, double my, int button, CallbackInfoReturnable<Boolean> cir) {

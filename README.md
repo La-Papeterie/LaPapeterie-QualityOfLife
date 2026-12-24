@@ -103,6 +103,8 @@ Un seul mod, un seul jar. Il réunit six mods La Papeterie, qui n'existent plus 
 - **Amendes** : payer, désigner le conducteur, majoration puis prélèvement automatique si on ne paie pas.
 - **Préfecture** : immatriculation, plaques posées sur le véhicule, carte grise, duplicata et vente à un autre joueur.
 - **CarPlay** dans presque tous les véhicules : l'écran du tableau de bord se relie en Bluetooth au téléphone. On le vise, on clique, il s'ouvre sur le côté pendant qu'on conduit. Musique, 41 radios en direct, Plans, téléphone, messages, météo, volume.
+- **Grand écran arrière** de la Mercedes Classe V : CarPlay, et le clip YouTube du morceau en cours.
+- **Catégorie « Véhicules »** dans l'inventaire créatif, avec les voitures rangées par marque.
 - **Rétroviseurs** qui montrent vraiment ce qu'il y a derrière.
 - **Nouveaux véhicules** : Renault Clio 2, 3, 4 et 5, deux motos, un scooter et trois vélos où l'on pédale vraiment.
 - **Conduite** : régulateur et limiteur de vitesse, autoradio relié au téléphone.

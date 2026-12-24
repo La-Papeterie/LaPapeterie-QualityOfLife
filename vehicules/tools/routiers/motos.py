@@ -486,6 +486,121 @@ if __name__ == '__main__':
         return m.o
 
 
+    def bagues(m, n, a, b, ts, r, mat, l=.012):
+        """Anneaux de couleur sur un tube de a à b (y, z)."""
+        a, b = np.array(a), np.array(b)
+        u = (b - a) / np.linalg.norm(b - a)
+        for t in ts:
+            c = a + (b - a) * t
+            m.cyl(n, P2(c - u * l / 2), P2(c + u * l / 2), r, mat, 14)
+
+
+    def details(nom, C, m):
+        """Câbles, durites, boutons, décors : ce qui se voit de près."""
+        p, emp = C['poignee'], C['emp']
+        d0, d1 = np.array(C['d0']), np.array(C['d1'])
+        if nom[:4] == 'velo':
+            bb, st = np.array(C['bb']), np.array([C['selle'][0] - .16, C['selle'][1] + .055])
+            ville = nom == 'velo_ville'
+            bagues(m, 'cadre', bb, st, (.40, .44) if ville else (.36, .39, .62), .0178 if nom != 'velo_vtt' else .0205, 'blanc' if nom != 'velo_course' else 'noir', .010)
+            c = d0 * .5 + d1 * .5
+            m.tour('cadre', (0, c[0], c[1] + .0235), (0, .25, 1), [(0, .003), (.013, .002), (.015, -.002)], 'chrome', 16)
+            q = st + np.array([.035, -.012])
+            m('cadre', solide(boite(-.020, q[0] - .016, q[1] - .030, .020, q[0] + .016, q[1] - .020, 'x', .004)), 'rouge')
+            for sx in (1, -1):      # câbles de frein
+                a = (sx * (p[0] - (.09 if nom != 'velo_course' else 0)), p[1] - .010, p[2] + (.03 if nom != 'velo_course' else .06))
+                m.tube('guidon', bezier([a, (sx * .10, p[1] + .02, p[2] + .13), (sx * .02, d1[0] + .02, d1[1] + .12), (sx * .014, d0[0] + .05, d0[1] + .012)], 9), .0028, 'noir', 5)
+            if not ville:           # bidon et son support, sur le tube oblique
+                u = (d0 - bb) / np.linalg.norm(d0 - bb)
+                w = np.array([u[1], -u[0]]) * (1 if u[1] > 0 else -1)
+                w = w if w[0] > 0 else -w
+                c = bb + u * .20 + w * .068
+                k = (d0 - bb) @ u * .26
+                m.cyl('cadre', P2(c), P2(c + u * k), .034, 'blanc', 18)
+                m.cyl('cadre', P2(c + u * k), P2(c + u * (k + .020)), .026, 'noir', 16)
+                m.cyl('cadre', P2(c + u * (k + .020)), P2(c + u * (k + .038)), .010, 'noir', 10)
+                bagues(m, 'cadre', c, c + u * k, (.42,), .0348, 'peinture', .040)
+                for t in (.12, .72):
+                    bagues(m, 'cadre', c, c + u * k, (t,), .0368, 'noir', .008)
+                m('cadre', solide(barre(P2(c - w * .036 + u * .01), P2(c - w * .036 + u * k * .9), P2(w), .018, .004)), 'noir')
+                bagues(m, 'cadre', bb, d0, (.80, .84), .0222 if nom == 'velo_course' else .0262, 'blanc', .014)
+            else:                   # sonnette, antivol
+                ax = (d1 - d0) / np.linalg.norm(d1 - d0)
+                h = d1 + ax * .075
+                q = bezier([P2(h + (.015, .05)), (.10, h[0] + .015, h[1] + .07), (p[0] - .08, p[1], p[2] + .16), (p[0] - .05, p[1], p[2] + .05), (p[0] + .055, p[1] - .003, p[2] - .045)])[6]
+                m.tour('guidon', q + (0, .026, 0), (0, 1, 0), [(.004, -.020), (.022, -.006), (.022, .002), (.014, .012), (0, .016)], 'chrome', 18)
+                m.tube('cadre', [(.028, .60, .27), (.050, .57, .19), (.050, .50, .15), (.040, .44, .20)], .009, 'noir', 8)
+            return
+        sport, scoot = nom == 'moto_sport', nom == 'scooter'
+        r_ = C['r']
+        for sx in ((1, -1) if not scoot else ()):        # durites de frein
+            x = .105
+            m.tube('guidon', bezier([(sx * (p[0] - .085), p[1] + .020, p[2] + .045), (sx * .13, p[1] - .02, p[2] + .15), (sx * (x + .035), .62, emp - .16), (sx * (x + .030), .48, emp - .09), (sx * (x + .004), r_ + .11, emp - .11)], 14), .0042, 'noir', 6)
+        m.tour('guidon', (-(p[0] - .10), p[1] + .034, p[2] + .030), (0, 1, 0), [(0, .026), (.017, .026), (.019, .020), (.017, 0)], 'noir', 16)     # bocal
+        m.tour('guidon', (-(p[0] - .10), p[1] + .034, p[2] + .030), (0, 1, 0), [(0, .0275), (.012, .0275), (.012, .024)], 'gris', 14)
+        for sx, k, mat in ((1, 0, 'orange'), (1, 1, 'gris'), (-1, 0, 'rouge'), (-1, 1, 'gris')):   # boutons
+            x, y, z = sx * (p[0] - .083), p[1] + .012 - k * .020, p[2] - .012
+            m('guidon', solide(boite(x - .008, y - .006, z - .004, x + .008, y + .006, z + .002, 'x', .002)), mat)
+        # tableau de bord : chiffres et barre de régime
+        if scoot:
+            c, n, e = np.array([0, d1[0] + .1255, d1[1] - .0490]), np.array([0, .85, -.5]), 'guidon'
+        elif sport:
+            c, n, e = np.array([0, .9325, 1.0843]), np.array([0, .80, -.60]), 'cadre'
+        else:
+            c, n, e = np.array([0, 1.0135, emp - .297]), np.array([0, .75, -.62]), 'guidon'
+        n = n / np.linalg.norm(n)
+        v = np.array([0, -n[2], n[1]])
+        for k in range(9):
+            q = c + v * .020 + (.040 - k * .010, 0, 0)
+            m(e, solide(barre(q - (.0035, 0, 0), q + (.0035, 0, 0), n, .010, .003)), 'rouge' if k > 6 else 'orange' if k > 5 else 'blanc')
+        for x, h in ((.016, .026), (-.004, .026), (-.034, .012)):
+            q = c - v * .006 + (x, 0, 0)
+            m(e, solide(barre(q - (.007, 0, 0), q + (.007, 0, 0), n, h, .003)), 'blanc')
+        if scoot:
+            for sx in (1, -1):
+                m.tube('cadre', bezier([(sx * .150, .545, .43), (sx * .172, .60, .22), (sx * .168, .655, -.02), (sx * .122, .690, -.22)], 14), .0060, 'chrome', 8)
+            m('cadre', solide(boite(-.085, .74, .884, .085, .745, .890, 'x', 0)), 'noir')
+            m.cyl('cadre', (0, .80, .878), (0, .80, .895), .010, 'chrome', 14)
+            m.tube('cadre', [(0, .690, .895), (0, .680, .862), (0, .700, .852)], .006, 'chrome', 8)
+            return
+        # contacteur, fils de bougie, visserie du carter, coutures de selle
+        m.tour('guidon', (0, d1[0] + .030, d1[1] + .010), (0, .94, -.33), [(0, .012), (.012, .012), (.016, .004), (.016, -.01)], 'chrome', 16)
+        for x in (.045, -.045) if not sport else ():
+            m.tube('cadre', bezier([(x, .72, .87), (x, .77, .84), (x * .5, .74, .74), (x * .4, .69, .68)], 8), .0045, 'rouge', 6)
+        for sx in (1, -1):
+            for k in range(6):
+                a = 2 * math.pi * k / 6
+                m.cyl('cadre', (sx * .150, .42 + .066 * math.sin(a), .65 + .066 * math.cos(a)), (sx * .159, .42 + .066 * math.sin(a), .65 + .066 * math.cos(a)), .0055, 'chrome', 6)
+            if not sport:          # filet de réservoir
+                s_ = C['selle']
+                m.tube('cadre', [(sx * .128, s_[0] + .095, s_[1] + .20), (sx * .168, s_[0] + .125, s_[1] + .32), (sx * .170, s_[0] + .125, s_[1] + .42), (sx * .150, s_[0] + .100, s_[1] + .52)], .0045, 'orange', 6)
+        y0 = C['selle'][0]
+        m.cyl('cadre', (-.158, .30, .30), (-.158, .305, .285), .0505, 'chrome', 22) if not sport else None
+
+
+    def crampons(nom, C, m, av):
+        """Pains de gomme ou rainures de la bande de roulement."""
+        r, l = (C['r'], C['l']) if av else (C.get('ra', C['r']), C.get('la', C['l']))
+        if nom == 'velo_vtt':
+            for k in range(46):
+                a = 2 * math.pi * k / 46
+                for x, h, w in ((0, .0045, .016) if k % 2 else (.0, .0045, .010), (l * .30, -.002, .011), (-l * .30, -.002, .011)):
+                    c = np.array([x, (r + h * .5) * math.sin(a), (r + h * .5) * math.cos(a)])
+                    m('roue', solide(barre(c - (w / 2, 0, 0), c + (w / 2, 0, 0), (0, math.sin(a), math.cos(a)), .012, .010)), 'caoutchouc')
+        elif nom[:4] != 'velo':
+            for k in range(26):
+                a = 2 * math.pi * k / 26
+                for sx in (1, -1):
+                    f = lambda x, b: (sx * x, (r - .012 * (x / (l * .5)) ** 2 * 2.2 + .0006) * math.sin(b), (r - .012 * (x / (l * .5)) ** 2 * 2.2 + .0006) * math.cos(b))
+                    b = a + (.5 if sx > 0 else 0) * 2 * math.pi / 26
+                    m('roue', solide(barre(f(l * .05, b), f(l * .30, b + .10), (0, math.sin(b), math.cos(b)), .007, .003)), 'dessous')
+        else:
+            for a in (.6, .6 + math.pi):
+                c = np.array([0, r * .55 * math.sin(a), r * .55 * math.cos(a)])
+                t = np.array([0, math.cos(a), -math.sin(a)]) * .040
+                m('roue', solide(barre(c - t, c + t, (1, 0, 0), .018, .008)), 'orange')
+
+
     PE = {'velo_ville': {'creme': ('Crème', (.62, .53, .36)), 'bleu': ('Bleu ciel', (.18, .40, .55)), 'noir': ('Noir', (.015, .015, .018))},
           'velo_vtt': {'orange': ('Orange', (.75, .16, .01)), 'vert': ('Vert', (.10, .38, .06)), 'gris': ('Gris', (.13, .135, .145))},
           'velo_course': {'rouge': ('Rouge', (.50, .012, .016)), 'blanc': ('Blanc', (.80, .80, .79)), 'bleu': ('Bleu', (.015, .09, .40))},
@@ -513,12 +628,20 @@ if __name__ == '__main__':
         sys.exit()
     for n in [a for a in args if a[0] != '-'] or FAB:
         C = COTES[n]
-        va = roue_velo(n, C) if n[:4] == 'velo' else roue_moto(n, C, True)
-        ar = va if n[:4] == 'velo' else roue_moto(n, C, False)
+        def roue(av):
+            m = M()
+            m.o = roue_velo(n, C) if n[:4] == 'velo' else roue_moto(n, C, av)
+            crampons(n, C, m, av)
+            return m.o
+        va = roue(True)
+        ar = va if n[:4] == 'velo' else roue(False)
+        corps = M()
+        corps.o = FAB[n](n, C)
+        details(n, C, corps)
         p = PE[n]
         if '--roues' in args or not vite:
             cuit('roue_' + n, 'parts/ground', va, {'': ('', (0, 0, 0))}, 256 if n[:4] == 'velo' else 512, 1, vite, not vite)
             if ar is not va:
                 cuit('roue_' + n + '_ar', 'parts/ground', ar, {'': ('', (0, 0, 0))}, 512, 1, vite, not vite)
         f = [(va['roue'], (0, C['r'], C['emp']), 1), (ar['roue'], (0, C.get('ra', C['r']), 0), 1)]
-        cuit(n, 'vehicles/deux_roues', FAB[n](n, C), dict(list(p.items())[:1]) if vite else p, 1024, 1, vite, not vite, [((.0, C['selle'][0] + .85, C['selle'][1]), (0, C['selle'][0] + .2, C['selle'][1] + 1.0), 80)], fantomes=f)
+        cuit(n, 'vehicles/deux_roues', corps.o, dict(list(p.items())[:1]) if vite else p, 1024, 1, vite, not vite, [((.0, C['selle'][0] + .85, C['selle'][1]), (0, C['selle'][0] + .2, C['selle'][1] + 1.0), 80)], fantomes=f)

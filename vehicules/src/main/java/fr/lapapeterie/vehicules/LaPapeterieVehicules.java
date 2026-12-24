@@ -30,6 +30,7 @@ public class LaPapeterieVehicules implements ModInitializer {
         // Charger les classes de registre enregistre blocs, objets et block entities (références statiques).
         ModItems.POMPE.get();
         ModBlockEntities.POMPE.get();
+        fr.lapapeterie.qualityoflife.Onglet.ajoute(out -> fr.lapapeterie.vehicules.mts.Garage.objets().forEach(out::accept));
         fr.lapapeterie.qualityoflife.Onglet.ajoute(out -> fr.lapapeterie.vehicules.registry.ModItems.ALL.forEach(i -> out.accept(i.get())));
         VehiclesConfig.load();
         ModNetwork.register();

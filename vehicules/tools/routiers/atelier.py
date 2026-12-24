@@ -13,10 +13,10 @@ MATS = {
     'moquette': (.035, .035, .040), 'ciel': (.42, .41, .39), 'dessous': (.018, .018, .019), 'cuir': (.040, .040, .043), 'siege': (.10, .102, .112), 'cadran': (.010, .011, .014),
     'blanc': (.85, .85, .84), 'rouge': (.65, .02, .02), 'miroir': (.45, .50, .55), 'caoutchouc': (.026, .026, .028), 'jante': (.50, .51, .53), 'jante_noire': (.045, .046, .050),
     'plaque': (.86, .86, .84), 'laque': (.010, .010, .012), 'alu': (.55, .56, .58), 'orange': (.80, .28, .02), 'beige': (.42, .34, .25), 'bois': (.30, .17, .08), 'gomme': (.05, .05, .052),
-    'bleu': (.01, .05, .42), 'optique': (.21, .22, .235),
+    'bleu': (.01, .05, .42), 'optique': (.40, .415, .44),
 }
-VITRES = {'vitre': (.030, .036, .040, .34), 'pare': (.10, .12, .13, .16), 'phare': (.92, .94, .97, 1), 'feu': (.27, .004, .006, 1), 'cligno': (.95, .42, .04, 1), 'recul': (.85, .85, .86, 1), 'jour': (.95, .97, 1, 1), 'stop': (.62, .015, .015, 1)}
-LUMIERES = {'phare': '&phares', 'feu': '&feux', 'cligno': '&cligno', 'recul': '&recul', 'jour': '&jour', 'stop': '&stop'}
+VITRES = {'vitre': (.030, .036, .040, .34), 'pare': (.10, .12, .13, .16), 'phare': (.92, .94, .97, 1), 'feu': (.40, .006, .010, 1), 'cligno': (.95, .42, .04, 1), 'cligno_b': (.60, .585, .56, 1), 'recul': (.85, .85, .86, 1), 'jour': (.95, .97, 1, 1), 'stop': (.62, .015, .015, 1)}
+LUMIERES = {'phare': '&phares', 'feu': '&feux', 'cligno': '&cligno', 'cligno_b': '&cligno', 'recul': '&recul', 'jour': '&jour', 'stop': '&stop'}
 
 
 def oriente(polys, ref=None):
@@ -134,6 +134,9 @@ def fabrique(nom, parts, mats, S):
             f.smooth = True
         bmesh.ops.remove_doubles(t, verts=t.verts, dist=.0004)
         bmesh.ops.dissolve_degenerate(t, edges=t.edges, dist=.0002)
+        if len(t.faces) > 60:   # la découpe laisse beaucoup de facettes presque planes : on les réunit, sans toucher aux bords communs avec les pièces voisines
+            bmesh.ops.dissolve_limit(t, angle_limit=math.radians(9 if m in ('garniture', 'ciel', 'moquette', 'dessous') else 2.6), use_dissolve_boundaries=False, verts=t.verts, edges=t.edges, delimit=set())
+            bmesh.ops.triangulate(t, faces=[f for f in t.faces if len(f.verts) > 4], quad_method='BEAUTY', ngon_method='BEAUTY')
         tmp = bpy.data.meshes.new('t')
         t.to_mesh(tmp)
         t.free()
@@ -144,6 +147,38 @@ def fabrique(nom, parts, mats, S):
     bm.free()
     bpy.context.collection.objects.link(o)
     return o
+
+
+# Reflet du ciel et du sol selon la pente : [(composante verticale de la normale, clarté)] ; sans lui, une carrosserie paraît en plastique mat
+REFLETS = {'peinture': ([(-1, .55), (-.15, .74), (.12, .86), (.45, .97), (1, 1)], .020), 'laque': ([(-1, 1), (1, 1)], .035), 'vernis': ([(-1, .6), (0, .8), (1, 1)], .03),
+           'chrome': ([(-1, .30), (-.25, .16), (-.02, .24), (.06, 1.0), (.35, 1.25), (1, 1.0)], 0), 'jante': ([(-1, .5), (-.1, .62), (.1, .95), (1, 1.12)], 0), 'alu': ([(-1, .6), (-.05, .72), (.1, 1), (1, 1.1)], 0)}
+
+
+def reflet(t, sortie, m):
+    pente, ciel = REFLETS[m]
+    g, x = t.nodes.new('ShaderNodeNewGeometry'), t.nodes.new('ShaderNodeSeparateXYZ')
+    t.links.new(g.outputs['Normal'], x.inputs[0])
+
+    def rampe(P):
+        a, r = t.nodes.new('ShaderNodeMapRange'), t.nodes.new('ShaderNodeValToRGB')
+        a.inputs['From Min'].default_value = -1
+        t.links.new(x.outputs['Z'], a.inputs[0])
+        t.links.new(a.outputs[0], r.inputs[0])
+        while len(r.color_ramp.elements) < len(P):
+            r.color_ramp.elements.new(.5)
+        for e, (n, v) in zip(r.color_ramp.elements, P):
+            e.position, e.color = (n + 1) / 2, (v, v, v, 1)
+        return r.outputs[0]
+
+    def mele(mode, a, b):
+        q = t.nodes.new('ShaderNodeMix')
+        q.data_type, q.blend_type = 'RGBA', mode
+        q.inputs['Factor'].default_value = 1
+        t.links.new(a, q.inputs['A'])
+        t.links.new(b, q.inputs['B'])
+        return q.outputs['Result']
+    s = mele('MULTIPLY', sortie, rampe(pente))
+    return mele('ADD', s, rampe([(-1, 0), (.12, 0), (.40, ciel), (.75, ciel * .55), (1, ciel * .8)])) if ciel else s
 
 
 def peint(mats, peinture, seule=False):
@@ -172,11 +207,24 @@ def peint(mats, peinture, seule=False):
         x.inputs['A'].default_value = (*c, 1)
         t.links.new(r.outputs[0], x.inputs['B'])
         e, s = t.nodes.new('ShaderNodeEmission'), t.nodes.new('ShaderNodeOutputMaterial')
-        t.links.new(x.outputs['Result'], e.inputs[0])
+        r_ = x.outputs['Result']
+        if n in REFLETS and not (seule and n != 'peinture'):
+            r_ = reflet(t, r_, n) if not seule else reflet_seul(t, r_)
+        t.links.new(r_, e.inputs[0])
         t.links.new(e.outputs[0], s.inputs[0])
         i = t.nodes.new('ShaderNodeTexImage')
         i.image = img
         t.nodes.active = i
+
+
+def reflet_seul(t, sortie):
+    """Pour le masque de peinture : la pente, sans l'éclat du ciel, qui ne prend pas la couleur de la voiture."""
+    pente, ciel = REFLETS['peinture']
+    REFLETS['peinture'] = (pente, 0)
+    try:
+        return reflet(t, sortie, 'peinture')
+    finally:
+        REFLETS['peinture'] = (pente, ciel)
 
 
 def sauve_obj(objs, path):
