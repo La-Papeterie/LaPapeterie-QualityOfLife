@@ -15,5 +15,18 @@
   "key.lapapeterie_vehicules.cruise": "Régulateur de vitesse",
   "key.lapapeterie_vehicules.limit": "Limiteur de vitesse",
   "key.lapapeterie_vehicules.speed_up": "Consigne +5 km/h",
-  "key.lapapeterie_vehicules.speed_down": "Consigne -5 km/h"
+  "key.lapapeterie_vehicules.speed_down": "Consigne -5 km/h",
+  "block.lapapeterie_vehicules.tas_vrac": "Tas de terre",
+  "key.categories.lapapeterie_engins": "La Papeterie - Engins de chantier",
+  "key.lapapeterie_vehicules.tourelle_gauche": "Tourner à gauche",
+  "key.lapapeterie_vehicules.tourelle_droite": "Tourner à droite",
+  "key.lapapeterie_vehicules.fleche_haut": "Lever la flèche / la benne",
+  "key.lapapeterie_vehicules.fleche_bas": "Baisser la flèche / la benne",
+  "key.lapapeterie_vehicules.bras_loin": "Tendre le bras",
+  "key.lapapeterie_vehicules.bras_pres": "Ramener le bras",
+  "key.lapapeterie_vehicules.godet_ferme": "Fermer le godet (creuser)",
+  "key.lapapeterie_vehicules.godet_vide": "Ouvrir le godet (vider)",
+  "block.lapapeterie_vehicules.borne_incendie": "Borne d'incendie",
+  "item.lapapeterie_vehicules.tuyau_pompier": "Tuyau de remplissage",
+  "item.lapapeterie_vehicules.lance_incendie": "Lance à incendie"
 }

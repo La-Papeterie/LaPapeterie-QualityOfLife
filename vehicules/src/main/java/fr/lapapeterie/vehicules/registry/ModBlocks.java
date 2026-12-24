@@ -41,6 +41,12 @@ public final class ModBlocks {
     public static final Supplier<Block> PARTIE = register("partie_structure",
             new StructurePartBlock(metal(MapColor.METAL).noOcclusion().noLootTable()));
 
+    /** Tas de terre, sable... versé par les engins de chantier. Sans objet : on ne le pose pas à la main. */
+    public static final Supplier<Block> TAS = register("tas_vrac",
+            new fr.lapapeterie.vehicules.chantier.TasBlock(BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(.6F).sound(SoundType.GRAVEL).noOcclusion().noLootTable()));
+
+    public static final Supplier<Block> BORNE_INCENDIE = register("borne_incendie", fr.lapapeterie.vehicules.pompiers.BorneBlock.cree(metal(MapColor.COLOR_RED).strength(3, 1200).noOcclusion()));
+
     private static BlockBehaviour.Properties metal(MapColor color) {
         return BlockBehaviour.Properties.of()
                 .mapColor(color)

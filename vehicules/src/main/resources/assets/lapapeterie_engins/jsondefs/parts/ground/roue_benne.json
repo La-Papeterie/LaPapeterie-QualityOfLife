@@ -1,0 +1,56 @@
+{
+ "generic": {
+  "type": "ground_benne",
+  "movementAnimations": [
+   {
+    "animationType": "rotation",
+    "variable": "ground_rotation",
+    "centerPoint": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ]
+   }
+  ]
+ },
+ "ground": {
+  "isWheel": true,
+  "width": 0.5,
+  "height": 1.0,
+  "climbHeight": 1.5,
+  "motiveFriction": 0.9,
+  "lateralFriction": 0.8,
+  "wetFrictionPenalty": -0.1,
+  "frictionModifiers": {
+   "snow": -0.2,
+   "ice": -0.2
+  }
+ },
+ "definitions": [
+  {
+   "subName": "",
+   "name": "Roues jumelées de semi-remorque",
+   "description": "",
+   "extraMaterialLists": [
+    []
+   ]
+  }
+ ],
+ "rendering": {
+  "modelType": "obj"
+ },
+ "general": {
+  "health": 100,
+  "materialLists": [
+   [
+    "minecraft:iron_ingot:0:4",
+    "minecraft:dried_kelp:0:8"
+   ]
+  ]
+ }
+}

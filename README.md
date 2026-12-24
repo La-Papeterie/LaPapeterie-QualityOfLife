@@ -21,7 +21,7 @@ Un seul mod, un seul jar. Il réunit six mods La Papeterie, qui n'existent plus 
 | 📱 **Multimédia and More** | Téléphones, ordinateurs, télévisions, cinéma, boîte de nuit, métiers, compétences et sport | 1.13.0 | [multimedia](multimedia/README.md) |
 | 🧍 **PersoManager** | Création du personnage, coiffures, vêtements, armoire et boutiques | 1.17.1 | [persomanager](persomanager/README.md) |
 | 💶 **Économie** | Euros, comptes, cartes bancaires, distributeurs et magasins | 1.7.1 | [economie](economie/README.md) |
-| 🚗 **Véhicules** | Stations-service, radars, amendes et cartes grises pour Immersive Vehicles | 1.10.1 | [vehicules](vehicules/README.md) |
+| 🚗 **Véhicules** | Stations-service, radars, amendes, cartes grises, engins de chantier et pompiers pour Immersive Vehicles | 1.11.0 | [vehicules](vehicules/README.md) |
 | 🕰️ **Temps** | Durée des journées, saisons, météo et calendrier | 1.0.4 | [temps](temps/README.md) |
 | 🛋️ **Mobilier** | 194 meubles et luminaires, catalogue à feuilleter et peinture des murs | 1.1.0 | [mobilier](mobilier/README.md) |
 | ⚡ **Electricity** | Production, câbles, tableau, prises, éclairage et lignes aériennes | 1.3.0 | [electricity](electricity/README.md) |
@@ -195,6 +195,7 @@ Les objets sont dans un seul onglet du mode créatif, « Quality of Life » : le
 | `Fin` | Régulateur de vitesse |
 | `Début` | Limiteur de vitesse |
 | `Inser` / `Suppr` | Vitesse du régulateur ou du limiteur : + ou - 5 km/h |
+| Pavé numérique | Engins de chantier : `4` `6` tourner, `8` `2` lever et baisser la flèche ou la benne, `9` `3` bras, `1` creuser, `7` vider |
 
 Tout se change dans *Options › Contrôles*. Au premier lancement de la 2.0.1, les touches restées sur les anciens réglages passent sur les nouveaux ; celles que vous avez choisies ne bougent pas.
 

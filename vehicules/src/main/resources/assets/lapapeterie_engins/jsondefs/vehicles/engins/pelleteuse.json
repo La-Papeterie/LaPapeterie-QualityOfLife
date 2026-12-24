@@ -1,0 +1,731 @@
+{
+ "motorized": {
+  "hasSkidSteer": true,
+  "hasRunningLights": true,
+  "hasHeadlights": true,
+  "emptyMass": 9000,
+  "fuelCapacity": 20000,
+  "defaultFuelQty": 10000,
+  "batteryCapacity": 14,
+  "axleRatio": 3.0,
+  "brakingFactor": 6.0,
+  "overSteer": 1.0,
+  "dragCoefficient": 2.0,
+  "climbSpeed": 0.1,
+  "steeringForceIgnoresSpeed": true,
+  "steeringForceFactor": 1.0,
+  "litVariable": "running_light",
+  "panel": "mts:default_car"
+ },
+ "parts": [
+  {
+   "pos": [
+    0,
+    1.2,
+    -0.8
+   ],
+   "maxValue": 100,
+   "defaultPart": "lapapeterie_engins:moteur_engin",
+   "types": [
+    "engine_engin"
+   ],
+   "applyAfter": "tourelle"
+  },
+  {
+   "pos": [
+    0.71,
+    1.52,
+    0.04
+   ],
+   "isController": true,
+   "isPermanent": true,
+   "defaultPart": "mts:invisible_seat",
+   "types": [
+    "seat"
+   ],
+   "applyAfter": "tourelle",
+   "dismountPos": [
+    2.0,
+    0.5,
+    0.3
+   ]
+  },
+  {
+   "pos": [
+    1.09,
+    0.4,
+    -1.2
+   ],
+   "maxValue": 1.0,
+   "extraCollisionBoxOffset": 2.4,
+   "defaultPart": "lapapeterie_engins:chenille_pelleteuse",
+   "types": [
+    "ground_chenille"
+   ],
+   "treadPath": [
+    "g_avant",
+    "g_arriere"
+   ]
+  },
+  {
+   "pos": [
+    -1.09,
+    0.4,
+    -1.2
+   ],
+   "maxValue": 1.0,
+   "extraCollisionBoxOffset": 2.4,
+   "defaultPart": "lapapeterie_engins:chenille_pelleteuse",
+   "types": [
+    "ground_chenille"
+   ],
+   "treadPath": [
+    "g_avant",
+    "g_arriere"
+   ],
+   "isMirrored": true
+  }
+ ],
+ "collisionGroups": [
+  {
+   "collisionTypes": [
+    "block",
+    "entity",
+    "click",
+    "attack",
+    "vehicle"
+   ],
+   "collisions": [
+    {
+     "pos": [
+      -0.75,
+      0.75,
+      -1.1
+     ],
+     "width": 1.0,
+     "height": 0.6
+    },
+    {
+     "pos": [
+      -0.75,
+      0.75,
+      0
+     ],
+     "width": 1.0,
+     "height": 0.6
+    },
+    {
+     "pos": [
+      -0.75,
+      0.75,
+      1.1
+     ],
+     "width": 1.0,
+     "height": 0.6
+    },
+    {
+     "pos": [
+      0.75,
+      0.75,
+      -1.1
+     ],
+     "width": 1.0,
+     "height": 0.6
+    },
+    {
+     "pos": [
+      0.75,
+      0.75,
+      0
+     ],
+     "width": 1.0,
+     "height": 0.6
+    },
+    {
+     "pos": [
+      0.75,
+      0.75,
+      1.1
+     ],
+     "width": 1.0,
+     "height": 0.6
+    }
+   ]
+  },
+  {
+   "applyAfter": "tourelle",
+   "collisionTypes": [
+    "entity",
+    "click",
+    "attack"
+   ],
+   "collisions": [
+    {
+     "pos": [
+      -0.7,
+      1.5,
+      -1.5
+     ],
+     "width": 1.0,
+     "height": 0.8
+    },
+    {
+     "pos": [
+      -0.7,
+      1.5,
+      -0.75
+     ],
+     "width": 1.0,
+     "height": 0.8
+    },
+    {
+     "pos": [
+      0.2,
+      1.5,
+      -1.5
+     ],
+     "width": 1.0,
+     "height": 0.8
+    },
+    {
+     "pos": [
+      0.2,
+      1.5,
+      -0.75
+     ],
+     "width": 1.0,
+     "height": 0.8
+    },
+    {
+     "pos": [
+      0.71,
+      1.45,
+      0.3
+     ],
+     "width": 0.95,
+     "height": 0.5
+    },
+    {
+     "pos": [
+      0.71,
+      2.72,
+      0.3
+     ],
+     "width": 0.95,
+     "height": 0.12
+    },
+    {
+     "pos": [
+      -0.9,
+      1.4,
+      0.3
+     ],
+     "width": 0.6,
+     "height": 0.6
+    }
+   ],
+   "animations": []
+  }
+ ],
+ "definitions": [
+  {
+   "subName": "",
+   "name": "Pelleteuse",
+   "description": "Creuse la terre, le sable, le gravier et l'argile. Commandes : pavé numérique.",
+   "extraMaterialLists": [
+    []
+   ]
+  }
+ ],
+ "rendering": {
+  "animatedObjects": [
+   {
+    "objectName": "chassis",
+    "animations": []
+   },
+   {
+    "objectName": "g_avant",
+    "animations": [
+     {
+      "animationType": "rotation",
+      "variable": "ground_rotation_1",
+      "centerPoint": [
+       0,
+       0.42,
+       1.45
+      ],
+      "axis": [
+       0.468,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "g_arriere",
+    "animations": [
+     {
+      "animationType": "rotation",
+      "variable": "ground_rotation_1",
+      "centerPoint": [
+       0,
+       0.42,
+       -1.45
+      ],
+      "axis": [
+       0.468,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "tourelle",
+    "animations": [
+     {
+      "animationType": "rotation",
+      "variable": "vue_tourelle",
+      "centerPoint": [
+       0,
+       0,
+       0
+      ],
+      "axis": [
+       0,
+       1,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "phares",
+    "applyAfter": "tourelle",
+    "animations": []
+   },
+   {
+    "objectName": "gyrophare",
+    "applyAfter": "tourelle",
+    "animations": []
+   },
+   {
+    "objectName": "window_cabine",
+    "applyAfter": "tourelle",
+    "animations": []
+   },
+   {
+    "objectName": "fleche",
+    "applyAfter": "tourelle",
+    "animations": [
+     {
+      "animationType": "rotation",
+      "variable": "vue_fleche",
+      "centerPoint": [
+       0,
+       1.55,
+       0.75
+      ],
+      "axis": [
+       -1,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "bras",
+    "applyAfter": "fleche",
+    "animations": [
+     {
+      "animationType": "rotation",
+      "variable": "vue_bras",
+      "centerPoint": [
+       0,
+       1.55,
+       5.05
+      ],
+      "axis": [
+       -1,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "godet",
+    "applyAfter": "bras",
+    "animations": [
+     {
+      "animationType": "rotation",
+      "variable": "vue_godet",
+      "centerPoint": [
+       0,
+       1.55,
+       7.35
+      ],
+      "axis": [
+       -1,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "v1_corps",
+    "applyAfter": "tourelle",
+    "animations": [
+     {
+      "animationType": "rotation",
+      "variable": "vue_v1_angle",
+      "centerPoint": [
+       0,
+       1.15,
+       1.35
+      ],
+      "axis": [
+       -1,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "v1_tige",
+    "applyAfter": "v1_corps",
+    "animations": [
+     {
+      "animationType": "translation",
+      "variable": "vue_v1_sortie",
+      "axis": [
+       0,
+       0.56921,
+       0.822192
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "v2_corps",
+    "applyAfter": "fleche",
+    "animations": [
+     {
+      "animationType": "rotation",
+      "variable": "vue_v2_angle",
+      "centerPoint": [
+       0,
+       2.5,
+       2.75
+      ],
+      "axis": [
+       -1,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "v2_tige",
+    "applyAfter": "v2_corps",
+    "animations": [
+     {
+      "animationType": "translation",
+      "variable": "vue_v2_sortie",
+      "axis": [
+       0,
+       -0.308505,
+       0.951223
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "v3_corps",
+    "applyAfter": "bras",
+    "animations": [
+     {
+      "animationType": "rotation",
+      "variable": "vue_v3_angle",
+      "centerPoint": [
+       0,
+       1.87,
+       5.3
+      ],
+      "axis": [
+       -1,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "v3_tige",
+    "applyAfter": "v3_corps",
+    "animations": [
+     {
+      "animationType": "translation",
+      "variable": "vue_v3_sortie",
+      "axis": [
+       0,
+       -0.01,
+       0.99995
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "terre_0",
+    "applyAfter": "godet",
+    "animations": [
+     {
+      "animationType": "visibility",
+      "variable": "vrac_total",
+      "clampMin": 1,
+      "clampMax": 99
+     },
+     {
+      "animationType": "visibility",
+      "variable": "vrac_aspect",
+      "clampMin": 0,
+      "clampMax": 0
+     },
+     {
+      "animationType": "scaling",
+      "variable": "vrac_total",
+      "centerPoint": [
+       0,
+       2.05,
+       0
+      ],
+      "axis": [
+       0,
+       0.125,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "terre_1",
+    "applyAfter": "godet",
+    "animations": [
+     {
+      "animationType": "visibility",
+      "variable": "vrac_total",
+      "clampMin": 1,
+      "clampMax": 99
+     },
+     {
+      "animationType": "visibility",
+      "variable": "vrac_aspect",
+      "clampMin": 1,
+      "clampMax": 1
+     },
+     {
+      "animationType": "scaling",
+      "variable": "vrac_total",
+      "centerPoint": [
+       0,
+       2.05,
+       0
+      ],
+      "axis": [
+       0,
+       0.125,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "terre_2",
+    "applyAfter": "godet",
+    "animations": [
+     {
+      "animationType": "visibility",
+      "variable": "vrac_total",
+      "clampMin": 1,
+      "clampMax": 99
+     },
+     {
+      "animationType": "visibility",
+      "variable": "vrac_aspect",
+      "clampMin": 2,
+      "clampMax": 2
+     },
+     {
+      "animationType": "scaling",
+      "variable": "vrac_total",
+      "centerPoint": [
+       0,
+       2.05,
+       0
+      ],
+      "axis": [
+       0,
+       0.125,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "terre_3",
+    "applyAfter": "godet",
+    "animations": [
+     {
+      "animationType": "visibility",
+      "variable": "vrac_total",
+      "clampMin": 1,
+      "clampMax": 99
+     },
+     {
+      "animationType": "visibility",
+      "variable": "vrac_aspect",
+      "clampMin": 3,
+      "clampMax": 3
+     },
+     {
+      "animationType": "scaling",
+      "variable": "vrac_total",
+      "centerPoint": [
+       0,
+       2.05,
+       0
+      ],
+      "axis": [
+       0,
+       0.125,
+       0
+      ]
+     }
+    ]
+   }
+  ],
+  "lightObjects": [
+   {
+    "objectName": "phares",
+    "emissive": true,
+    "color": "FFF4DC",
+    "brightnessAnimations": [
+     {
+      "animationType": "translation",
+      "variable": "headlight",
+      "axis": [
+       0,
+       1,
+       0
+      ]
+     }
+    ],
+    "blendableComponents": [
+     {
+      "pos": [
+       0.43,
+       2.82,
+       0.9
+      ],
+      "axis": [
+       0,
+       -0.35,
+       1
+      ],
+      "flareWidth": 0.5,
+      "flareHeight": 0.5,
+      "beamDiameter": 6,
+      "beamLength": 14
+     },
+     {
+      "pos": [
+       0.99,
+       2.82,
+       0.9
+      ],
+      "axis": [
+       0,
+       -0.35,
+       1
+      ],
+      "flareWidth": 0.5,
+      "flareHeight": 0.5,
+      "beamDiameter": 6,
+      "beamLength": 14
+     }
+    ]
+   },
+   {
+    "objectName": "gyrophare",
+    "emissive": true,
+    "color": "FF8A00",
+    "brightnessAnimations": [
+     {
+      "animationType": "visibility",
+      "variable": "engine_running_1",
+      "clampMin": 1,
+      "clampMax": 1
+     },
+     {
+      "animationType": "translation",
+      "variable": "0_10_10_cycle",
+      "axis": [
+       0,
+       1,
+       0
+      ]
+     }
+    ]
+   }
+  ],
+  "sounds": [
+   {
+    "name": "mts:backup_beeper",
+    "looping": true,
+    "activeAnimations": [
+     {
+      "animationType": "visibility",
+      "variable": "engine_reversed_1",
+      "clampMin": 1,
+      "clampMax": 1
+     },
+     {
+      "animationType": "visibility",
+      "variable": "engine_running_1",
+      "clampMin": 1,
+      "clampMax": 1
+     }
+    ],
+    "volumeAnimations": [
+     {
+      "animationType": "translation",
+      "variable": "engine_running_1",
+      "axis": [
+       0,
+       0.5,
+       0
+      ]
+     }
+    ]
+   }
+  ],
+  "modelType": "obj"
+ },
+ "general": {
+  "description": "Pelleteuse à chenilles",
+  "health": 1500,
+  "materialLists": [
+   [
+    "minecraft:iron_block:0:24",
+    "minecraft:piston:0:8",
+    "minecraft:glass_pane:0:8",
+    "minecraft:yellow_dye:0:8"
+   ]
+  ]
+ }
+}

@@ -25,6 +25,8 @@ public final class ClientEvents implements ClientModInitializer {
         BlockEntityRenderers.register(ModBlockEntities.TOTEM.get(), PriceBoardRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.PEDAGO.get(), fr.lapapeterie.vehicules.client.render.PedagoRenderer::new);
 
+        BlockEntityRenderers.register(ModBlockEntities.TAS.get(), fr.lapapeterie.vehicules.client.render.TasRenderer::new);
+
         RegisterGuiOverlaysEvent overlays = new RegisterGuiOverlaysEvent();
         FlashOverlay.ModEvents.registerOverlays(overlays);
         HudRenderCallback.EVENT.register((graphics, partialTick) -> overlays.overlays.forEach(overlay ->
@@ -33,7 +35,20 @@ public final class ClientEvents implements ClientModInitializer {
         for (var key : SpeedHud.KEYS) net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.registerKeyBinding(key);
         HudRenderCallback.EVENT.register((graphics, partialTick) -> SpeedHud.render(graphics, graphics.guiWidth(), graphics.guiHeight()));
 
+        for (var key : EnginsClient.KEYS) net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.registerKeyBinding(key);
+        HudRenderCallback.EVENT.register((graphics, partialTick) -> EnginsClient.render(graphics, graphics.guiWidth(), graphics.guiHeight()));
+        HudRenderCallback.EVENT.register((graphics, partialTick) -> PompiersClient.jauge(graphics, graphics.guiWidth(), graphics.guiHeight()));
+        fr.lapapeterie.vehicules.pompiers.TuyauItem.cherche = PompiersClient::cherche;
+        // MTS a chargé ses packs à coup sûr : sur un serveur, la définition du canon est aussi lue chez le joueur.
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STARTED.register(mc -> fr.lapapeterie.vehicules.pompiers.Citerne.retireFumee());
+        net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(PompiersClient::dessine);
+        net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(PointsClient::dessine);
+        fr.lapapeterie.qualityoflife.client.Visee.devant = PointsClient::texte;
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            EnginsClient.tick();
+            PompiersClient.tick();
+            PointsClient.tick();
             SpeedHud.tick();
             FlashOverlay.ForgeEvents.onClientTick(new TickEvent.ClientTickEvent(TickEvent.Phase.END));
             // shortcut: Forge prend la photo au début de l'image (RenderTickEvent START) ; ici en fin de tick client, hors rendu.
@@ -42,6 +57,7 @@ public final class ClientEvents implements ClientModInitializer {
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             FinesClient.clear();
             SpeedHud.clear();
+            PompiersClient.oublie();
         });
     }
 }

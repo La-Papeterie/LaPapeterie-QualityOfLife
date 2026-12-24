@@ -30,6 +30,10 @@ public final class ModItems {
     public static final Supplier<Item> CARTE_GRISE = register("carte_grise", new CarteGriseItem(new Item.Properties().stacksTo(1)));
     public static final Supplier<Item> RADAR_MOBILE = register("radar_mobile", new RadarMobileItem(new Item.Properties().stacksTo(1)));
 
+    public static final Supplier<Item> BORNE_INCENDIE = register("borne_incendie", new BlockItem(ModBlocks.BORNE_INCENDIE.get(), new Item.Properties()));
+    public static final Supplier<Item> TUYAU = register("tuyau_pompier", new fr.lapapeterie.vehicules.pompiers.TuyauItem(new Item.Properties().stacksTo(1), false));
+    public static final Supplier<Item> LANCE = register("lance_incendie", new fr.lapapeterie.vehicules.pompiers.TuyauItem(new Item.Properties().stacksTo(1), true));
+
     private static Supplier<Item> register(String id, Item item) {
         Item registered = Registry.register(BuiltInRegistries.ITEM, new ResourceLocation(LaPapeterieVehicules.MODID, id), item);
         Supplier<Item> supplier = () -> registered;

@@ -1,0 +1,1001 @@
+{
+ "motorized": {
+  "isTrailer": true,
+  "emptyMass": 7000,
+  "axleRatio": 3.7,
+  "overSteer": 8.0,
+  "overSteerAccel": 0.5,
+  "overSteerDecel": -0.2,
+  "dragCoefficient": 0.2,
+  "litVariable": "running_light",
+  "brakingFactor": 3.8,
+  "panel": "mts:default_car",
+  "hookupVariables": [
+   "right_turn_signal",
+   "running_light",
+   "left_turn_signal",
+   "engine_reversed_1",
+   "electric_power",
+   "headlight",
+   "engines_on"
+  ]
+ },
+ "parts": [
+  {
+   "pos": [
+    0.86,
+    0,
+    -1.25
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "maxValue": 1.2,
+   "defaultPart": "lapapeterie_engins:roue_benne",
+   "types": [
+    "ground_benne"
+   ]
+  },
+  {
+   "pos": [
+    -0.86,
+    0,
+    -1.25
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "maxValue": 1.2,
+   "defaultPart": "lapapeterie_engins:roue_benne",
+   "types": [
+    "ground_benne"
+   ],
+   "isMirrored": true
+  },
+  {
+   "pos": [
+    0.86,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "maxValue": 1.2,
+   "defaultPart": "lapapeterie_engins:roue_benne",
+   "types": [
+    "ground_benne"
+   ]
+  },
+  {
+   "pos": [
+    -0.86,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "maxValue": 1.2,
+   "defaultPart": "lapapeterie_engins:roue_benne",
+   "types": [
+    "ground_benne"
+   ],
+   "isMirrored": true
+  },
+  {
+   "pos": [
+    0.86,
+    0,
+    1.25
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "maxValue": 1.2,
+   "defaultPart": "lapapeterie_engins:roue_benne",
+   "types": [
+    "ground_benne"
+   ]
+  },
+  {
+   "pos": [
+    -0.86,
+    0,
+    1.25
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "maxValue": 1.2,
+   "defaultPart": "lapapeterie_engins:roue_benne",
+   "types": [
+    "ground_benne"
+   ],
+   "isMirrored": true
+  },
+  {
+   "pos": [
+    0.62,
+    0.4,
+    3.91
+   ],
+   "maxValue": 1.2,
+   "isPermanent": true,
+   "applyAfter": "bequilles",
+   "defaultPart": "mts:invisible_wheel",
+   "types": [
+    "ground_wheel"
+   ]
+  },
+  {
+   "pos": [
+    -0.62,
+    0.4,
+    3.91
+   ],
+   "maxValue": 1.2,
+   "isPermanent": true,
+   "applyAfter": "bequilles",
+   "defaultPart": "mts:invisible_wheel",
+   "types": [
+    "ground_wheel"
+   ]
+  }
+ ],
+ "collisionGroups": [
+  {
+   "collisionTypes": [
+    "block",
+    "entity",
+    "click",
+    "attack",
+    "vehicle"
+   ],
+   "collisions": [
+    {
+     "pos": [
+      0,
+      0.88,
+      -1.8
+     ],
+     "width": 1.1,
+     "height": 0.3
+    },
+    {
+     "pos": [
+      0,
+      0.88,
+      -0.7
+     ],
+     "width": 1.1,
+     "height": 0.3
+    },
+    {
+     "pos": [
+      0,
+      0.88,
+      0.4
+     ],
+     "width": 1.1,
+     "height": 0.3
+    },
+    {
+     "pos": [
+      0,
+      0.88,
+      1.5
+     ],
+     "width": 1.1,
+     "height": 0.3
+    },
+    {
+     "pos": [
+      0,
+      0.88,
+      2.6
+     ],
+     "width": 1.1,
+     "height": 0.3
+    },
+    {
+     "pos": [
+      0,
+      0.88,
+      3.7
+     ],
+     "width": 1.1,
+     "height": 0.3
+    },
+    {
+     "pos": [
+      0,
+      0.88,
+      4.8
+     ],
+     "width": 1.1,
+     "height": 0.3
+    }
+   ]
+  },
+  {
+   "applyAfter": "benne",
+   "collisionTypes": [
+    "entity",
+    "click",
+    "attack"
+   ],
+   "collisions": [
+    {
+     "pos": [
+      1.13,
+      2.0,
+      -1.85
+     ],
+     "width": 0.5,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      1.13,
+      2.0,
+      -1.1
+     ],
+     "width": 0.5,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      1.13,
+      2.0,
+      -0.35
+     ],
+     "width": 0.5,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      1.13,
+      2.0,
+      0.4
+     ],
+     "width": 0.5,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      1.13,
+      2.0,
+      1.15
+     ],
+     "width": 0.5,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      1.13,
+      2.0,
+      1.9
+     ],
+     "width": 0.5,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      1.13,
+      2.0,
+      2.65
+     ],
+     "width": 0.5,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      1.13,
+      2.0,
+      3.4
+     ],
+     "width": 0.5,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      1.13,
+      2.0,
+      4.15
+     ],
+     "width": 0.5,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      1.13,
+      2.0,
+      4.9
+     ],
+     "width": 0.5,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      1.13,
+      2.0,
+      5.6
+     ],
+     "width": 0.5,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      -1.13,
+      2.0,
+      -1.85
+     ],
+     "width": 0.5,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      -1.13,
+      2.0,
+      -1.1
+     ],
+     "width": 0.5,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      -1.13,
+      2.0,
+      -0.35
+     ],
+     "width": 0.5,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      -1.13,
+      2.0,
+      0.4
+     ],
+     "width": 0.5,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      -1.13,
+      2.0,
+      1.15
+     ],
+     "width": 0.5,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      -1.13,
+      2.0,
+      1.9
+     ],
+     "width": 0.5,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      -1.13,
+      2.0,
+      2.65
+     ],
+     "width": 0.5,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      -1.13,
+      2.0,
+      3.4
+     ],
+     "width": 0.5,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      -1.13,
+      2.0,
+      4.15
+     ],
+     "width": 0.5,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      -1.13,
+      2.0,
+      4.9
+     ],
+     "width": 0.5,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      -1.13,
+      2.0,
+      5.6
+     ],
+     "width": 0.5,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      -0.6,
+      2.0,
+      5.8
+     ],
+     "width": 0.5,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      0,
+      2.0,
+      5.8
+     ],
+     "width": 0.5,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      0.6,
+      2.0,
+      5.8
+     ],
+     "width": 0.5,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      -0.6,
+      1.12,
+      -1.5
+     ],
+     "width": 1.1,
+     "height": 0.25
+    },
+    {
+     "pos": [
+      -0.6,
+      1.12,
+      -0.4
+     ],
+     "width": 1.1,
+     "height": 0.25
+    },
+    {
+     "pos": [
+      -0.6,
+      1.12,
+      0.7
+     ],
+     "width": 1.1,
+     "height": 0.25
+    },
+    {
+     "pos": [
+      -0.6,
+      1.12,
+      1.8
+     ],
+     "width": 1.1,
+     "height": 0.25
+    },
+    {
+     "pos": [
+      -0.6,
+      1.12,
+      2.9
+     ],
+     "width": 1.1,
+     "height": 0.25
+    },
+    {
+     "pos": [
+      -0.6,
+      1.12,
+      4.0
+     ],
+     "width": 1.1,
+     "height": 0.25
+    },
+    {
+     "pos": [
+      -0.6,
+      1.12,
+      5.1
+     ],
+     "width": 1.1,
+     "height": 0.25
+    },
+    {
+     "pos": [
+      0.6,
+      1.12,
+      -1.5
+     ],
+     "width": 1.1,
+     "height": 0.25
+    },
+    {
+     "pos": [
+      0.6,
+      1.12,
+      -0.4
+     ],
+     "width": 1.1,
+     "height": 0.25
+    },
+    {
+     "pos": [
+      0.6,
+      1.12,
+      0.7
+     ],
+     "width": 1.1,
+     "height": 0.25
+    },
+    {
+     "pos": [
+      0.6,
+      1.12,
+      1.8
+     ],
+     "width": 1.1,
+     "height": 0.25
+    },
+    {
+     "pos": [
+      0.6,
+      1.12,
+      2.9
+     ],
+     "width": 1.1,
+     "height": 0.25
+    },
+    {
+     "pos": [
+      0.6,
+      1.12,
+      4.0
+     ],
+     "width": 1.1,
+     "height": 0.25
+    },
+    {
+     "pos": [
+      0.6,
+      1.12,
+      5.1
+     ],
+     "width": 1.1,
+     "height": 0.25
+    }
+   ],
+   "animations": []
+  }
+ ],
+ "connectionGroups": [
+  {
+   "groupName": "ATTELAGE",
+   "isHookup": true,
+   "connections": [
+    {
+     "type": "trailer_fifthwheel",
+     "pos": [
+      0,
+      0.7,
+      5.0
+     ],
+     "distance": 2.0
+    }
+   ]
+  }
+ ],
+ "definitions": [
+  {
+   "subName": "",
+   "name": "Semi-remorque benne",
+   "description": "256 blocs de terre, sable, gravier ou argile. S'attelle aux tracteurs à sellette.",
+   "extraMaterialLists": [
+    []
+   ]
+  }
+ ],
+ "rendering": {
+  "animatedObjects": [
+   {
+    "objectName": "chassis",
+    "animations": []
+   },
+   {
+    "objectName": "bequilles",
+    "animations": [
+     {
+      "animationType": "translation",
+      "variable": "!connection_1_1_connected",
+      "axis": [
+       0,
+       -0.0,
+       0
+      ]
+     },
+     {
+      "animationType": "translation",
+      "variable": "connection_1_1_connected",
+      "axis": [
+       0,
+       0.42,
+       0
+      ],
+      "duration": 30
+     }
+    ]
+   },
+   {
+    "objectName": "benne",
+    "animations": [
+     {
+      "animationType": "rotation",
+      "variable": "vue_levee",
+      "centerPoint": [
+       0,
+       1.08,
+       -2.0
+      ],
+      "axis": [
+       -1,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "hayon",
+    "applyAfter": "benne",
+    "animations": [
+     {
+      "animationType": "rotation",
+      "variable": "vue_hayon",
+      "centerPoint": [
+       0,
+       2.75,
+       -2.12
+      ],
+      "axis": [
+       1,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "v1_corps",
+    "animations": [
+     {
+      "animationType": "rotation",
+      "variable": "vue_v1_angle",
+      "centerPoint": [
+       0,
+       0.85,
+       6.0
+      ],
+      "axis": [
+       -1,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "v1_tige1",
+    "applyAfter": "v1_corps",
+    "animations": [
+     {
+      "animationType": "translation",
+      "variable": "vue_v1_sortie",
+      "axis": [
+       0,
+       0.25,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "v1_tige2",
+    "applyAfter": "v1_corps",
+    "animations": [
+     {
+      "animationType": "translation",
+      "variable": "vue_v1_sortie",
+      "axis": [
+       0,
+       0.5,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "v1_tige3",
+    "applyAfter": "v1_corps",
+    "animations": [
+     {
+      "animationType": "translation",
+      "variable": "vue_v1_sortie",
+      "axis": [
+       0,
+       0.75,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "v1_tige4",
+    "applyAfter": "v1_corps",
+    "animations": [
+     {
+      "animationType": "translation",
+      "variable": "vue_v1_sortie",
+      "axis": [
+       0,
+       1.0,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "terre_0",
+    "applyAfter": "benne",
+    "animations": [
+     {
+      "animationType": "visibility",
+      "variable": "vrac_total",
+      "clampMin": 1,
+      "clampMax": 9999
+     },
+     {
+      "animationType": "visibility",
+      "variable": "vrac_aspect",
+      "clampMin": 0,
+      "clampMax": 0
+     },
+     {
+      "animationType": "scaling",
+      "variable": "vrac_total",
+      "centerPoint": [
+       0,
+       1.25,
+       0
+      ],
+      "axis": [
+       0,
+       0.00390625,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "terre_1",
+    "applyAfter": "benne",
+    "animations": [
+     {
+      "animationType": "visibility",
+      "variable": "vrac_total",
+      "clampMin": 1,
+      "clampMax": 9999
+     },
+     {
+      "animationType": "visibility",
+      "variable": "vrac_aspect",
+      "clampMin": 1,
+      "clampMax": 1
+     },
+     {
+      "animationType": "scaling",
+      "variable": "vrac_total",
+      "centerPoint": [
+       0,
+       1.25,
+       0
+      ],
+      "axis": [
+       0,
+       0.00390625,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "terre_2",
+    "applyAfter": "benne",
+    "animations": [
+     {
+      "animationType": "visibility",
+      "variable": "vrac_total",
+      "clampMin": 1,
+      "clampMax": 9999
+     },
+     {
+      "animationType": "visibility",
+      "variable": "vrac_aspect",
+      "clampMin": 2,
+      "clampMax": 2
+     },
+     {
+      "animationType": "scaling",
+      "variable": "vrac_total",
+      "centerPoint": [
+       0,
+       1.25,
+       0
+      ],
+      "axis": [
+       0,
+       0.00390625,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "terre_3",
+    "applyAfter": "benne",
+    "animations": [
+     {
+      "animationType": "visibility",
+      "variable": "vrac_total",
+      "clampMin": 1,
+      "clampMax": 9999
+     },
+     {
+      "animationType": "visibility",
+      "variable": "vrac_aspect",
+      "clampMin": 3,
+      "clampMax": 3
+     },
+     {
+      "animationType": "scaling",
+      "variable": "vrac_total",
+      "centerPoint": [
+       0,
+       1.25,
+       0
+      ],
+      "axis": [
+       0,
+       0.00390625,
+       0
+      ]
+     }
+    ]
+   }
+  ],
+  "lightObjects": [
+   {
+    "objectName": "feux_stop",
+    "emissive": true,
+    "color": "FA0000",
+    "brightnessAnimations": [
+     {
+      "animationType": "translation",
+      "variable": "running_light",
+      "axis": [
+       0,
+       0.6,
+       0
+      ]
+     },
+     {
+      "animationType": "translation",
+      "variable": "brake",
+      "axis": [
+       0,
+       1,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "feux_recul",
+    "emissive": true,
+    "color": "FFEFC9",
+    "brightnessAnimations": [
+     {
+      "animationType": "translation",
+      "variable": "engine_reversed_1",
+      "axis": [
+       0,
+       1,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "clignotant_g",
+    "emissive": true,
+    "color": "FF9700",
+    "brightnessAnimations": [
+     {
+      "animationType": "visibility",
+      "variable": "left_turn_signal",
+      "clampMin": 1,
+      "clampMax": 1
+     },
+     {
+      "animationType": "translation",
+      "variable": "0_8_8_cycle",
+      "axis": [
+       0,
+       1,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "clignotant_d",
+    "emissive": true,
+    "color": "FF9700",
+    "brightnessAnimations": [
+     {
+      "animationType": "visibility",
+      "variable": "right_turn_signal",
+      "clampMin": 1,
+      "clampMax": 1
+     },
+     {
+      "animationType": "translation",
+      "variable": "0_8_8_cycle",
+      "axis": [
+       0,
+       1,
+       0
+      ]
+     }
+    ]
+   }
+  ],
+  "sounds": [],
+  "modelType": "obj"
+ },
+ "general": {
+  "description": "Benne basculante",
+  "health": 800,
+  "materialLists": [
+   [
+    "minecraft:iron_block:0:16",
+    "minecraft:piston:0:4",
+    "minecraft:blue_dye:0:8"
+   ]
+  ]
+ }
+}

@@ -37,6 +37,8 @@ public final class Visee implements ClientModInitializer {
         Cible vise(Vue v);
     }
 
+    /** Texte pour ce qui est visé devant les blocs (points des véhicules) ; null : rien. */
+    public static java.util.function.Supplier<String> devant = () -> null;
     private static final List<Source> SOURCES = new ArrayList<>();
     private static HitResult vu;
     private static Cible cible;
@@ -80,11 +82,16 @@ public final class Visee implements ClientModInitializer {
         });
         HudRenderCallback.EVENT.register((g, pt) -> {
             Minecraft mc = Minecraft.getInstance();
-            Cible t = mc.screen != null || mc.options.hideGui || !mc.options.getCameraType().isFirstPerson() ? null : cible();
-            if (t == null || t.texte == null) return;
-            float w = width(t.texte, .9f) + 14, y = g.guiHeight() / 2f + 14;
+            if (mc.screen != null || mc.options.hideGui || !mc.options.getCameraType().isFirstPerson()) return;
+            String texte = devant.get();
+            if (texte == null) {
+                Cible t = cible();
+                texte = t == null ? null : t.texte;
+            }
+            if (texte == null) return;
+            float w = width(texte, .9f) + 14, y = g.guiHeight() / 2f + 14;
             plate(g, g.guiWidth() / 2f - w / 2, y, w, 14, 7, .85f);
-            text(g, t.texte, g.guiWidth() / 2f, y + 3.4f, .9f, 0xFFFFFFFF, .5f);
+            text(g, texte, g.guiWidth() / 2f, y + 3.4f, .9f, 0xFFFFFFFF, .5f);
         });
     }
 }

@@ -32,3 +32,20 @@ asset('item_pompe', pm + [box(2, 2, 4.05, 14, 30, 12, 'rouge_v', .3), box(1.5, 3
 # totem : tuiles assemblées par le moteur selon la taille choisie, autour de la case de gauche
 asset('totem', G('m_socle', box(-.02, 0, -.5, 16.02, 2.6, 16.5, 'pierre_c', 0), box(-.02, 2.5, 0, 16.02, 5.8, 16, 'beton', 0), box(0, 5.7, 1, 16, 6.1, 15, 'graphite', 0)) + G('m_corps', box(0, 0, .96, 16, 16, 15.04, 'coque_m', 0)) + G('m_montant', box(-.1, 0, .16, 1.7, 16, 15.84, 'alu', 0), box(.55, 0, .08, 1.05, 16, 15.92, 'graphite', 0))
       + G('m_corniche', box(-.02, -3.2, -.16, 16.02, -2.5, 16.16, 'coque', 0), box(0, -2.7, -.2, 16, -2.45, 16.2, 'led_b', 0)) + G('m_chapeau', box(-.02, -2.5, -.48, 16.02, -.5, 16.48, 'peint', 0), box(0, -.55, 0, 16, 0, 16, 'peint', 0)), 256, (), False, suite=[(-1, 0, 0), (1, 0, 0)])
+
+# borne d'incendie : bouche à l'avant (raccord en z = 1,3, voir BorneBlock.raccord), deux prises sur les côtés
+bi = [slab(3.5, 3.5, 12.5, 12.5, 0, .9, 'beton', .7, .2), tour((8, .8, 8), [(3.6, 0), (3.6, .8), (2.6, 1), (2.45, 1.6), (2.45, 9.6), (3.0, 9.9), (3.0, 10.9), (2.7, 11.2), (2.5, 12.2), (1.9, 13.3), (.9, 13.9), (0, 14)], 'rouge_v', seg=28), tour((8, 14.6, 8), [(.75, 0), (.75, .9), (0, .9)], 'laiton', seg=5, smooth=20)]
+bi += [vis(8 + 3.1 * math.cos(a), 1.6, 8 + 3.1 * math.sin(a), UP) for a in (.4, 1.45, 2.5, 3.55, 4.6, 5.65)]
+bi += [tour((8, 9.9 - .2, 5.8), [(2.1, 0), (2.1, 2.4), (2.35, 2.5), (2.35, 3.4), (1.9, 3.5)], 'rouge_v', FRONT, 24), tour((8, 9.7, 2.4), [(1.75, 0), (1.75, 1.1), (1.3, 1.15), (1.3, .4), (0, .4)], 'laiton', FRONT, 24)]
+for d, x in ((EST, 10.2), (OUEST, 5.8)):
+    bi += [tour((x, 8.6, 8), [(1.5, 0), (1.5, 1), (1.7, 1.1), (1.7, 1.7), (1.4, 1.9), (.5, 1.95), (.5, 2.4), (0, 2.4)], 'jaune_s', d, 20)]
+bi += [box(5.4, 4.4, 5.45, 10.6, 6.2, 5.9, 'blanc', .1)]
+asset('borne_incendie', bi, 256, ('sol',), neutre((8, 7.5, 8), 22))
+# tuyau roulé et lance, tenus en main (l'avant de la lance est au nord)
+sp = [(8 + (1.7 + k * .062) * math.cos(k * .3), 8, 8 + (1.7 + k * .062) * math.sin(k * .3)) for k in range(72)]   # spires jointives : 1,3 px par tour
+tp = [tube([(x, 2.4, z) for x, y, z in sp], .64, 'jaune_s', 6), tube([(x, 3.7, z) for x, y, z in sp[4:66]], .64, 'jaune_s', 6)]
+tp += [cyl((sp[71][0], 2.4, sp[71][2]), .85, 2.2, 'alu', (0, 0, 1), 18), cyl((8, 2, 8), .95, 3, 'alu', UP, 18), box(7.2, 1.9, 1.2, 8.8, 4.6, 1.5, 'coque', .1), box(7.2, 1.9, 14.5, 8.8, 4.6, 14.8, 'coque', .1)]
+asset('item_tuyau_pompier', tp, 256, (), neutre((8, 3, 8), 17))
+li = [tour((8, 8, 9), [(.9, 0), (.95, 4.6), (1.25, 5), (1.45, 6.4), (1.45, 7.6), (1.15, 7.7), (1.0, 6.8), (0, 6.6)], 'coque', FRONT, 24), tour((8, 8, 3.6), [(1.5, 0), (1.55, .1), (1.55, .8), (1.5, .9)], 'rouge_v', FRONT, 24), tour((8, 8, 8.6), [(1.15, 0), (1.15, 2.2), (1.35, 2.3), (1.35, 3), (0, 3)], 'alu', BACK, 20)]
+li += [tube(bezier((8, 7.2, 8.6), (8, 5.6, 8.8), (8, 4.6, 9.6), (8, 3.6, 9.8), 8), .72, 'coque', 12), box(7.6, 9, 7.2, 8.4, 11, 7.9, 'rouge_v', .15), box(7.5, 10.6, 7.1, 8.5, 11.3, 9.4, 'rouge_v', .2), tube([(8, 8, 11.4), (8, 7.7, 13), (8, 6.8, 15)], .85, 'rouge_v', 14)]
+asset('item_lance_incendie', li, 256, (), neutre((8, 8, 9), 14))

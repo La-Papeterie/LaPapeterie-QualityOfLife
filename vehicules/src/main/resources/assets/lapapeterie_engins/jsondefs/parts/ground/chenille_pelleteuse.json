@@ -1,0 +1,40 @@
+{
+ "generic": {
+  "type": "ground_chenille"
+ },
+ "ground": {
+  "isTread": true,
+  "width": 0.55,
+  "height": 0.8,
+  "climbHeight": 1.25,
+  "motiveFriction": 1.6,
+  "lateralFriction": 1.6,
+  "spacing": 0.19,
+  "frictionModifiers": {
+   "snow": -0.1,
+   "ice": -0.2
+  }
+ },
+ "definitions": [
+  {
+   "subName": "",
+   "name": "Chenille de pelleteuse",
+   "description": "",
+   "extraMaterialLists": [
+    []
+   ]
+  }
+ ],
+ "rendering": {
+  "modelType": "obj"
+ },
+ "general": {
+  "health": 400,
+  "materialLists": [
+   [
+    "minecraft:iron_ingot:0:16",
+    "minecraft:chain:0:4"
+   ]
+  ]
+ }
+}

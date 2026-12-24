@@ -54,6 +54,13 @@ public final class ModNetwork {
         // Régulateur / limiteur de vitesse
         add(SpeedActionPacket.class, "speed_action", false, SpeedActionPacket::encode, SpeedActionPacket::new, SpeedActionPacket::handle);
         add(SpeedStatePacket.class, "speed_state", true, SpeedStatePacket::encode, SpeedStatePacket::new, SpeedStatePacket::handle);
+
+        // Engins de chantier
+        add(EnginPacket.class, "engin", false, EnginPacket::encode, EnginPacket::new, EnginPacket::handle);
+
+        // Pompiers
+        add(TuyauxPacket.class, "tuyaux", true, TuyauxPacket::encode, TuyauxPacket::new, TuyauxPacket::handle);
+        add(EauVuePacket.class, "eau_vue", false, EauVuePacket::encode, EauVuePacket::new, EauVuePacket::handle);
     }
 
     /** Récepteurs serveur (client → serveur). */

@@ -35,6 +35,8 @@ public final class ServerEvents {
             if (++ticks % 1200 == 0) {
                 FineService.processDeadlines(server);
             }
+            fr.lapapeterie.vehicules.chantier.Engins.tick(server);
+            fr.lapapeterie.vehicules.pompiers.Pompiers.tick(server);
             VehicleTracker.onServerTick(new TickEvent.ServerTickEvent(TickEvent.Phase.END));
             fr.lapapeterie.vehicules.mts.SpeedControl.onServerTick(new TickEvent.ServerTickEvent(TickEvent.Phase.END));
         });
@@ -63,6 +65,8 @@ public final class ServerEvents {
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             PhotoStore.clear();
+            fr.lapapeterie.vehicules.chantier.Engins.arret();
+            fr.lapapeterie.vehicules.pompiers.Pompiers.arret();
             fr.lapapeterie.vehicules.station.StationRegistry.clear();
             fr.lapapeterie.vehicules.station.StationNetworks.clear();
             VehicleTracker.onServerStopped(new ServerStoppedEvent());

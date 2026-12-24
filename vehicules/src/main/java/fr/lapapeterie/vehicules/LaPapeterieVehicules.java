@@ -36,6 +36,8 @@ public class LaPapeterieVehicules implements ModInitializer {
         ServerLifecycleEvents.SERVER_STARTING.register(s -> server = s);
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> server = null);
         ServerEvents.register();
+        ServerLifecycleEvents.SERVER_STARTING.register(x -> fr.lapapeterie.vehicules.pompiers.Citerne.retireFumee());
+        fr.lapapeterie.vehicules.pompiers.Pompiers.enregistre();
         fr.lapapeterie.vehicules.mts.PhoneBluetooth.init();
     }
 }

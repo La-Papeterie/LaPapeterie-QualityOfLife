@@ -1,0 +1,571 @@
+{
+ "motorized": {
+  "isTrailer": true,
+  "emptyMass": 7000,
+  "axleRatio": 3.7,
+  "overSteer": 8.0,
+  "overSteerAccel": 0.5,
+  "overSteerDecel": -0.2,
+  "dragCoefficient": 0.2,
+  "litVariable": "running_light",
+  "brakingFactor": 3.8,
+  "panel": "mts:default_car",
+  "hookupVariables": [
+   "right_turn_signal",
+   "running_light",
+   "left_turn_signal",
+   "engine_reversed_1",
+   "electric_power",
+   "headlight",
+   "engines_on"
+  ]
+ },
+ "parts": [
+  {
+   "pos": [
+    0.86,
+    0,
+    -1.25
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "maxValue": 1.2,
+   "defaultPart": "lapapeterie_engins:roue_benne",
+   "types": [
+    "ground_benne"
+   ]
+  },
+  {
+   "pos": [
+    -0.86,
+    0,
+    -1.25
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "maxValue": 1.2,
+   "defaultPart": "lapapeterie_engins:roue_benne",
+   "types": [
+    "ground_benne"
+   ],
+   "isMirrored": true
+  },
+  {
+   "pos": [
+    0.86,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "maxValue": 1.2,
+   "defaultPart": "lapapeterie_engins:roue_benne",
+   "types": [
+    "ground_benne"
+   ]
+  },
+  {
+   "pos": [
+    -0.86,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "maxValue": 1.2,
+   "defaultPart": "lapapeterie_engins:roue_benne",
+   "types": [
+    "ground_benne"
+   ],
+   "isMirrored": true
+  },
+  {
+   "pos": [
+    0.86,
+    0,
+    1.25
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "maxValue": 1.2,
+   "defaultPart": "lapapeterie_engins:roue_benne",
+   "types": [
+    "ground_benne"
+   ]
+  },
+  {
+   "pos": [
+    -0.86,
+    0,
+    1.25
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "maxValue": 1.2,
+   "defaultPart": "lapapeterie_engins:roue_benne",
+   "types": [
+    "ground_benne"
+   ],
+   "isMirrored": true
+  },
+  {
+   "pos": [
+    0.62,
+    0.4,
+    3.91
+   ],
+   "maxValue": 1.2,
+   "isPermanent": true,
+   "applyAfter": "bequilles",
+   "defaultPart": "mts:invisible_wheel",
+   "types": [
+    "ground_wheel"
+   ]
+  },
+  {
+   "pos": [
+    -0.62,
+    0.4,
+    3.91
+   ],
+   "maxValue": 1.2,
+   "isPermanent": true,
+   "applyAfter": "bequilles",
+   "defaultPart": "mts:invisible_wheel",
+   "types": [
+    "ground_wheel"
+   ]
+  }
+ ],
+ "collisionGroups": [
+  {
+   "collisionTypes": [
+    "block",
+    "entity",
+    "click",
+    "attack",
+    "vehicle"
+   ],
+   "collisions": [
+    {
+     "pos": [
+      0,
+      0.88,
+      -1.8
+     ],
+     "width": 1.1,
+     "height": 0.3
+    },
+    {
+     "pos": [
+      0,
+      0.88,
+      -0.7
+     ],
+     "width": 1.1,
+     "height": 0.3
+    },
+    {
+     "pos": [
+      0,
+      0.88,
+      0.4
+     ],
+     "width": 1.1,
+     "height": 0.3
+    },
+    {
+     "pos": [
+      0,
+      0.88,
+      1.5
+     ],
+     "width": 1.1,
+     "height": 0.3
+    },
+    {
+     "pos": [
+      0,
+      0.88,
+      2.6
+     ],
+     "width": 1.1,
+     "height": 0.3
+    },
+    {
+     "pos": [
+      0,
+      0.88,
+      3.7
+     ],
+     "width": 1.1,
+     "height": 0.3
+    },
+    {
+     "pos": [
+      0,
+      0.88,
+      4.8
+     ],
+     "width": 1.1,
+     "height": 0.3
+    }
+   ]
+  },
+  {
+   "collisionTypes": [
+    "entity",
+    "click",
+    "attack"
+   ],
+   "collisions": [
+    {
+     "pos": [
+      -0.55,
+      2.0,
+      -1.6
+     ],
+     "width": 1.1,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      -0.55,
+      2.0,
+      -0.5
+     ],
+     "width": 1.1,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      -0.55,
+      2.0,
+      0.6
+     ],
+     "width": 1.1,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      -0.55,
+      2.0,
+      1.7
+     ],
+     "width": 1.1,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      -0.55,
+      2.0,
+      2.8
+     ],
+     "width": 1.1,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      -0.55,
+      2.0,
+      3.9
+     ],
+     "width": 1.1,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      -0.55,
+      2.0,
+      5.0
+     ],
+     "width": 1.1,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      -0.55,
+      2.0,
+      5.4
+     ],
+     "width": 1.1,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      0.55,
+      2.0,
+      -1.6
+     ],
+     "width": 1.1,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      0.55,
+      2.0,
+      -0.5
+     ],
+     "width": 1.1,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      0.55,
+      2.0,
+      0.6
+     ],
+     "width": 1.1,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      0.55,
+      2.0,
+      1.7
+     ],
+     "width": 1.1,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      0.55,
+      2.0,
+      2.8
+     ],
+     "width": 1.1,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      0.55,
+      2.0,
+      3.9
+     ],
+     "width": 1.1,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      0.55,
+      2.0,
+      5.0
+     ],
+     "width": 1.1,
+     "height": 1.5
+    },
+    {
+     "pos": [
+      0.55,
+      2.0,
+      5.4
+     ],
+     "width": 1.1,
+     "height": 1.5
+    }
+   ]
+  }
+ ],
+ "connectionGroups": [
+  {
+   "groupName": "ATTELAGE",
+   "isHookup": true,
+   "connections": [
+    {
+     "type": "trailer_fifthwheel",
+     "pos": [
+      0,
+      0.7,
+      5.0
+     ],
+     "distance": 2.0
+    }
+   ]
+  }
+ ],
+ "definitions": [
+  {
+   "subName": "",
+   "name": "Semi-remorque citerne",
+   "description": "64 seaux d'eau. Se remplit au seau ou au tuyau ; alimente les lances.",
+   "extraMaterialLists": [
+    []
+   ]
+  }
+ ],
+ "rendering": {
+  "animatedObjects": [
+   {
+    "objectName": "chassis",
+    "animations": []
+   },
+   {
+    "objectName": "bequilles",
+    "animations": [
+     {
+      "animationType": "translation",
+      "variable": "!connection_1_1_connected",
+      "axis": [
+       0,
+       -0.0,
+       0
+      ]
+     },
+     {
+      "animationType": "translation",
+      "variable": "connection_1_1_connected",
+      "axis": [
+       0,
+       0.42,
+       0
+      ],
+      "duration": 30
+     }
+    ]
+   },
+   {
+    "objectName": "niveau",
+    "animations": [
+     {
+      "animationType": "visibility",
+      "variable": "eau_citerne",
+      "clampMin": 1,
+      "clampMax": 1000000000.0
+     },
+     {
+      "animationType": "scaling",
+      "variable": "eau_citerne",
+      "centerPoint": [
+       0,
+       1.27,
+       0
+      ],
+      "axis": [
+       0,
+       1.5625e-05,
+       0
+      ]
+     }
+    ]
+   }
+  ],
+  "lightObjects": [
+   {
+    "objectName": "feux_stop",
+    "emissive": true,
+    "color": "FA0000",
+    "brightnessAnimations": [
+     {
+      "animationType": "translation",
+      "variable": "running_light",
+      "axis": [
+       0,
+       0.6,
+       0
+      ]
+     },
+     {
+      "animationType": "translation",
+      "variable": "brake",
+      "axis": [
+       0,
+       1,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "feux_recul",
+    "emissive": true,
+    "color": "FFEFC9",
+    "brightnessAnimations": [
+     {
+      "animationType": "translation",
+      "variable": "engine_reversed_1",
+      "axis": [
+       0,
+       1,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "clignotant_g",
+    "emissive": true,
+    "color": "FF9700",
+    "brightnessAnimations": [
+     {
+      "animationType": "visibility",
+      "variable": "left_turn_signal",
+      "clampMin": 1,
+      "clampMax": 1
+     },
+     {
+      "animationType": "translation",
+      "variable": "0_8_8_cycle",
+      "axis": [
+       0,
+       1,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "clignotant_d",
+    "emissive": true,
+    "color": "FF9700",
+    "brightnessAnimations": [
+     {
+      "animationType": "visibility",
+      "variable": "right_turn_signal",
+      "clampMin": 1,
+      "clampMax": 1
+     },
+     {
+      "animationType": "translation",
+      "variable": "0_8_8_cycle",
+      "axis": [
+       0,
+       1,
+       0
+      ]
+     }
+    ]
+   }
+  ],
+  "sounds": [],
+  "modelType": "obj"
+ },
+ "general": {
+  "description": "Citerne à eau",
+  "health": 800,
+  "materialLists": [
+   [
+    "minecraft:iron_block:0:16",
+    "minecraft:bucket:0:4",
+    "minecraft:white_dye:0:8"
+   ]
+  ]
+ }
+}

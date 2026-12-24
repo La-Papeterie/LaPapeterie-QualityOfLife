@@ -48,6 +48,11 @@ public final class MtsBridge {
 
     /** Tous les véhicules MTS chargés dans ce monde. */
     public static List<EntityVehicleF_Physics> vehicles(ServerLevel level) {
+        return vehiclesClient(level);
+    }
+
+    /** Pareil, pour n'importe quel monde (y compris côté client). */
+    public static List<EntityVehicleF_Physics> vehiclesClient(net.minecraft.world.level.Level level) {
         AWrapperWorld world = WrapperWorld.getWrapperFor(level);
         List<EntityVehicleF_Physics> result = new ArrayList<>();
         for (EntityVehicleF_Physics vehicle : world.getEntitiesOfType(EntityVehicleF_Physics.class)) {

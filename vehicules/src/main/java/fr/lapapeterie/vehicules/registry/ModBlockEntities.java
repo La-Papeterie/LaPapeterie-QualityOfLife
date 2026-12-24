@@ -28,6 +28,10 @@ public final class ModBlockEntities {
     public static final Supplier<BlockEntityType<PedagoRadarBlockEntity>> PEDAGO = register("radar_pedagogique",
             BlockEntityType.Builder.of(PedagoRadarBlockEntity::new, ModBlocks.RADAR_PEDAGO.get()).build(null));
 
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<fr.lapapeterie.vehicules.chantier.TasBlockEntity>> TAS = register("tas_vrac",
+            BlockEntityType.Builder.of(fr.lapapeterie.vehicules.chantier.TasBlockEntity::new, ModBlocks.TAS.get()).build(null));
+
     private static <T extends net.minecraft.world.level.block.entity.BlockEntity> Supplier<BlockEntityType<T>> register(String id, BlockEntityType<T> type) {
         BlockEntityType<T> registered = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, new ResourceLocation(LaPapeterieVehicules.MODID, id), type);
         return () -> registered;

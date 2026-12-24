@@ -46,6 +46,22 @@
 - **Écran de paiement à bulles** : une bulle par carburant compatible avec le véhicule ; en bas de la pompe, un pistolet de couleur par carburant (E85, E10, 98, B7, électrique).
 - **Espace gérant** (accroupi + clic droit sur une pompe, ou clic droit sur son totem) : prix de la station, **nom de la station** (totem) et **chiffre d'affaires**. Chaque vente est **créditée sur le compte du gérant**.
 
+### 👁️ Aide à la visée
+- Sur **tous les véhicules** des packs : un **cadre doré** autour de la poignée, du coffre, du capot, du siège ou du bouton visé, et sous le viseur ce que fera le clic (« Ouvrir la porte », « Fermer le coffre », « Prendre le volant », « Demander l'arrêt »...). De petits repères signalent les autres points à portée de main, plus besoin de F3 + B.
+- Le texte suit l'état (ouvert ou fermé, place occupée, véhicule verrouillé) et l'objet tenu (clé, seau, pièce à monter, outil).
+
+### 🚜 Engins de chantier
+- **Pelleteuse** à chenilles, conduite comme une voiture d'Immersive Vehicles. Le bras se commande au **pavé numérique** : 4 / 6 tourner, 8 / 2 lever et baisser la flèche, 9 / 3 tendre et ramener le bras, 1 creuser (fermer le godet), 7 vider. Tout se change dans les commandes, l'aide est à l'écran.
+- Le godet **creuse de vrais blocs** (terre, sable, gravier, argile, boue) : 8 blocs au plus. La roche l'arrête. Les zones protégées (WorldGuard) sont respectées, comme pour un bloc cassé à la main.
+- **Semi-remorque benne** de 256 blocs, qui s'attelle aux tracteurs à sellette. On la charge en vidant le godet au-dessus. Depuis le camion, 8 lève la benne et 2 la baisse ; elle se vide par l'arrière.
+- Vidé au sol, le chargement forme un **tas** qui contient le nombre exact de blocs. Un **clic droit** en rend un ; le tas baisse jusqu'à disparaître. Le casser fait tomber tout ce qu'il contient, et la pelleteuse peut le reprendre.
+
+### 🚒 Pompiers
+- **Citerne** : 32 seaux dans le camion de pompiers Hyundai Megatruck, 64 dans la **semi-remorque citerne**. Elle se remplit au **seau** (clic droit sur le camion) ou au **tuyau de remplissage** : clic sur une borne, une cuve (Create, boîte de jonction...) ou de l'eau, puis clic sur le camion. Recliquer arrête le remplissage.
+- **Borne d'incendie** : elle ne donne de l'eau que reliée à un réseau de tuyaux **Flowcraft** alimenté.
+- **Lance à incendie** : clic sur une borne ou un camion pour la brancher, clic maintenu pour arroser, 32 blocs de tuyau. L'eau est celle de Flowcraft ; elle éteint le feu, les feux de camp et les joueurs en flammes.
+- **Canon** du Megatruck : même eau, prise dans la citerne. À vide, il ne tire plus.
+
 ### 📸 Radars automatiques
 - **Radar fixe** à poser au bord de la route, réglable par son propriétaire ou un admin : **limitation** (30 à 130 km/h, ou au pas de 5) et **portée** de détection.
 - Ne flashe que les véhicules **devant sa face avant** (faisceau de 60° de part et d'autre de son axe), jamais ceux qui sont derrière ou sur le côté.
@@ -174,6 +190,8 @@ Les cartes grises sont sauvegardées dans `<monde>/data/lapapeterie_immatriculat
 ## 🔧 Fonctionnement technique
 
 - Toutes les interactions avec Immersive Vehicles passent par une seule classe, [`MtsBridge`](src/main/java/fr/lapapeterie/vehicules/mts/MtsBridge.java) : lister les véhicules, lire la vitesse et le conducteur, remplir le réservoir, écrire la plaque. Si l'API d'Immersive Vehicles évolue, c'est le seul fichier à adapter.
+- Le pack Immersive Vehicles des engins (`assets/lapapeterie_engins`) est dans ce jar. Ses fichiers sont écrits par `tools/chantier/pack.py` et ses modèles par `tools/chantier/engins.py` (Blender) : modifier les scripts, pas les fichiers. Les pivots du bras sont aussi dans `chantier/Bras.java`, ceux de la benne dans `chantier/Engins.java`.
+- Angles, chargement et eau sont des variables de véhicule MTS, changées par le serveur seul. L'eau versée de Flowcraft n'existe que chez les joueurs : celui qui tient le tuyau l'annonce au serveur (`pompiers/Reseau`).
 - Le remplissage passe par le réservoir officiel du véhicule, donc la synchronisation client est gérée par Immersive Vehicles lui-même.
 - Toute la logique (paiements, amendes, immatriculations) s'exécute côté serveur ; les écrans ne font qu'envoyer des demandes qui sont revérifiées par le serveur (distance, droits, solde).
 
