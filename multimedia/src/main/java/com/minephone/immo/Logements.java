@@ -62,8 +62,9 @@ public final class Logements {
     }
 
     public static final int COTE = 96;
-    /** Sonnette, panneau et boîte aux lettres peuvent être un peu en dehors de la zone. */
-    private static final double MARGE = 8 * 8;
+    /** Sonnette et panneau peuvent être un peu en dehors de la zone ; la boîte aux lettres, à peine, sinon on prendrait celle du voisin. */
+    static final double MARGE = 8 * 8;
+    public static final double BOITE = 2 * 2;
     private static final double SUR_PLACE = 48 * 48;
     private static final boolean REGIONS = com.minephone.Plat.loaded("lapapeterie_worldguard"), PORTES = com.minephone.Plat.loaded("malisisdoors");
 
@@ -126,10 +127,15 @@ public final class Logements {
         return p.getUUID().equals(uuid(l, "proprio")) || p.hasPermissions(2) || l.getString("proprio").isEmpty() && ServerBusiness.canModerate(p);
     }
 
-    /** Logement dont fait partie un bloc : dedans, sinon le plus proche à moins de 8 blocs. */
-    static CompoundTag autour(ServerLevel w, BlockPos p) {
+    /** Seuls la mairie et celui qui l'a enregistré, s'il l'a encore, suppriment un logement : un acheteur perdrait sa maison sans pouvoir la refaire. */
+    private static boolean retirable(ServerPlayer p, CompoundTag l) {
+        return ServerBusiness.canModerate(p) || p.getUUID().equals(uuid(l, "proprio")) && p.getUUID().equals(uuid(l, "createur"));
+    }
+
+    /** Logement dont fait partie un bloc : dedans, sinon le plus proche dans la marge (carré de la distance). */
+    static CompoundTag autour(ServerLevel w, BlockPos p, double marge) {
         CompoundTag r = null;
-        double min = MARGE + 1;
+        double min = marge + 1;
         String dim = w.dimension().location().toString();
         for (CompoundTag l : liste(w.getServer())) {
             double d = l.getString("dim").equals(dim) ? zone(l).distance(p) : 1e9;
@@ -144,7 +150,7 @@ public final class Logements {
     /** Boîte aux lettres de quelqu'un d'autre : on y dépose, on ne l'ouvre pas. */
     public static boolean visiteur(Player p, BlockPos pos) {
         if (!(p instanceof ServerPlayer s)) return visiteurClient.test(pos);
-        CompoundTag l = autour(s.serverLevel(), pos);
+        CompoundTag l = autour(s.serverLevel(), pos, BOITE);
         return l != null && !occupants(l).isEmpty() && !occupants(l).contains(p.getUUID());
     }
 
@@ -180,7 +186,7 @@ public final class Logements {
         Set<UUID> membres = occupants(l);
         boolean libre = membres.isEmpty();
         if (libre && uuid(l, "proprio") != null) membres.add(uuid(l, "proprio")); // il prépare son logement et garde ses affaires
-        if (REGIONS && w != null) Regions.pose(w, l.getLong("id"), zone(l), membres, libre);
+        if (REGIONS && w != null) Regions.pose(w, l.getLong("id"), zone(l), membres, libre, membres.isEmpty());
     }
 
     /** Nouvelles serrures pour l'occupant ; le logement libre n'en a plus, pour les visites. */
@@ -320,7 +326,7 @@ public final class Logements {
         long now = System.currentTimeMillis();
         if (p.distanceToSqr(pos.getCenter()) > 64 || now - SONNE.getOrDefault(p.getUUID(), 0L) < 4000) return;
         SONNE.put(p.getUUID(), now);
-        CompoundTag l = autour(p.serverLevel(), pos);
+        CompoundTag l = autour(p.serverLevel(), pos, MARGE);
         if (l == null || occupants(l).contains(p.getUUID())) return;
         for (UUID u : occupants(l)) dit(p.server, u, "On sonne : " + com.minephone.compat.Names.of(p) + " est devant " + l.getString("nom"));
     }
@@ -340,7 +346,7 @@ public final class Logements {
             c.setChanged();
             p.level().playSound(null, pos, net.minecraft.sounds.SoundEvents.BOOK_PUT, net.minecraft.sounds.SoundSource.BLOCKS, .8f, 1);
             p.displayClientMessage(net.minecraft.network.chat.Component.literal("Déposé dans la boîte aux lettres"), true);
-            CompoundTag l = autour(p.serverLevel(), pos);
+            CompoundTag l = autour(p.serverLevel(), pos, BOITE);
             for (UUID u : occupants(l)) dit(p.server, u, "Tu as du courrier : " + l.getString("nom"));
             return;
         }
@@ -390,6 +396,7 @@ public final class Logements {
         l.putInt("px", p.getBlockX());
         l.putInt("py", p.getBlockY());
         l.putInt("pz", p.getBlockZ());
+        l.putString("createur", p.getUUID().toString());
         l.putString("proprio", mairie && t.getBoolean("ville") ? "" : p.getUUID().toString());
         l.putString("locataire", "");
         l.put("colocs", new ListTag());
@@ -485,7 +492,10 @@ public final class Logements {
             }
             case "immo_part" -> {
                 if (moi.equals(loc)) libere(s, l, "le locataire est parti");
-                else if (l.getList("colocs", Tag.TAG_STRING).remove(StringTag.valueOf(moi.toString()))) protege(s, l);
+                else if (l.getList("colocs", Tag.TAG_STRING).remove(StringTag.valueOf(moi.toString()))) {
+                    protege(s, l);
+                    dit(s, chef(l), com.minephone.compat.Names.of(p) + " a quitté " + nom + ". Il garde sa clé : change les serrures si besoin");
+                }
             }
             case "immo_conge" -> {
                 if (!gere || loc == null || l.contains("preavis")) return;
@@ -501,7 +511,10 @@ public final class Logements {
                 UUID u = t.getUUID("joueur");
                 ListTag c = l.getList("colocs", Tag.TAG_STRING);
                 l.put("colocs", c);
-                if (c.remove(StringTag.valueOf(u.toString()))) dit(s, u, "Tu n'habites plus à " + nom);
+                if (c.remove(StringTag.valueOf(u.toString()))) {
+                    dit(s, u, "Tu n'habites plus à " + nom);
+                    dit(p, "Retiré. Il garde sa clé : change les serrures si besoin");
+                }
                 else {
                     ServerPlayer o = s.getPlayerList().getPlayer(u);
                     if (o == null || u.equals(moi) || o.level() != p.level() || o.distanceToSqr(p) > 400 || c.size() >= 8) return;
@@ -523,7 +536,7 @@ public final class Logements {
                 dit(p, n == 0 ? "Aucune porte trouvée dans le logement" : n + " porte(s) : serrures changées, les anciennes clés n'ouvrent plus");
             }
             case "immo_supprime" -> {
-                if (!gere || loc != null) return;
+                if (!retirable(p, l) || loc != null) return;
                 ServerLevel w = monde(s, l);
                 if (w != null) {
                     if (PORTES) Serrures.change(w, zone(l), null);
@@ -557,6 +570,7 @@ public final class Logements {
             o.putBoolean("occupe", chef(l) != null);
             o.putBoolean("loue", uuid(l, "locataire") != null);
             o.putBoolean("gere", gere);
+            o.putBoolean("retirable", retirable(p, l));
             o.putBoolean("habite", habite);
             o.putBoolean("chef", p.getUUID().equals(chef(l)));
             o.putBoolean("proprio", p.getUUID().equals(uuid(l, "proprio")));

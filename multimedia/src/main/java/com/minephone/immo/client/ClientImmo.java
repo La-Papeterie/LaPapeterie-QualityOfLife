@@ -73,10 +73,10 @@ public final class ClientImmo {
         return w != null && w.dimension().location().toString().equals(l.getString("dim"));
     }
 
-    /** Même règle que le serveur : dedans, sinon le plus proche à moins de 8 blocs. */
+    /** Même règle que le serveur : dedans, sinon le plus proche à moins de 2 blocs. */
     private static CompoundTag autour(BlockPos p) {
         CompoundTag r = null;
-        double min = 65;
+        double min = com.minephone.immo.Logements.BOITE + 1;
         for (CompoundTag l : logements) {
             double d = ici(l) ? com.minephone.immo.Logements.zone(l).distance(p) : 1e9;
             if (d < min) {

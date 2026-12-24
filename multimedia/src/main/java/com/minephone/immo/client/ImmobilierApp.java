@@ -205,7 +205,7 @@ public class ImmobilierApp extends App {
             cy += ROW + 8;
             if (loue && l.getInt("retard") >= Bail.RETARD) cy = confirme(g, "conge", "Expulser pour impayé", cy, Ui.RED, () -> ClientImmo.action("immo_conge", i));
             else if (loue && l.getInt("preavis") == 0) cy = confirme(g, "conge", "Donner congé (" + Bail.PREAVIS + " jours)", cy, Ui.RED, () -> ClientImmo.action("immo_conge", i));
-            if (!loue) cy = confirme(g, "supprime", "Retirer ce logement", cy, Ui.RED, () -> ClientImmo.action("immo_supprime", i));
+            if (!loue && l.getBoolean("retirable")) cy = confirme(g, "supprime", "Retirer ce logement", cy, Ui.RED, () -> ClientImmo.action("immo_supprime", i));
         }
         return cy;
     }

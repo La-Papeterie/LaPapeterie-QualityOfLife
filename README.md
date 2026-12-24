@@ -260,7 +260,7 @@ Pour récupérer le projet : `git clone https://github.com/La-Papeterie/LaPapete
 
 Il faut un JDK 17, puis `gradlew build`. Le jar est créé dans `build/libs/`. Deux choses ne sont pas dans Git :
 
-- **Quatre mods avec lesquels le code communique.** Ils servent à compiler et ne sont pas mis dans notre jar. Ils sont cherchés dans `../../Modpacks/Fabric/Client`. Pour un autre dossier : `gradlew build -Ptiers=chemin`.
+- **Les mods avec lesquels le code communique** (dont MalisisDoors et WorldGuard). Ils servent à compiler et ne sont pas mis dans notre jar. Ils sont cherchés dans `../../Modpacks/Fabric/Client`. Pour un autre dossier : `gradlew build -Ptiers=chemin`.
   - `Immersive Vehicles Fabric-1.20.1-25.0.0.jar`
   - `player-animation-lib-fabric-1.0.2-rc1+1.20.jar`
   - `emotecraft-for-MC1.20.1-2.2.7-b.build.50-fabric.jar`

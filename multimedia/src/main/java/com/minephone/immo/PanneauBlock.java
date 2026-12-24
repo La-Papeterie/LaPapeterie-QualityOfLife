@@ -92,7 +92,7 @@ public class PanneauBlock extends HorizontalDirectionalBlock implements EntityBl
         }
 
         private void lit(ServerLevel w) {
-            CompoundTag l = Logements.autour(w, worldPosition);
+            CompoundTag l = Logements.autour(w, worldPosition, Logements.MARGE);
             long i = l == null ? 0 : l.getLong("id"), vente = l == null ? 0 : l.getLong("prix"), loyer = l == null ? 0 : l.getLong("loyer");
             boolean loue = l != null && !l.getString("locataire").isEmpty();
             String a = l == null ? "" : loue ? "LOUÉ" : vente > 0 ? "À VENDRE" : loyer > 0 ? "À LOUER" : Logements.chef(l) != null ? "OCCUPÉ" : "LIBRE",

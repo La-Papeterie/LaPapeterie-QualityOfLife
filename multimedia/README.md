@@ -175,7 +175,7 @@ Les enceintes de club (boomer et tweeter) ont leurs propres textures `speaker_co
 - **Clés** (avec MalisisDoors) : une serrure par logement, une clé à l'arrivée. L'occupant peut refaire une clé, changer les serrures et ajouter 8 colocataires. Un logement libre n'a plus de serrure, pour les visites.
 - **Protection** (avec WorldGuard) : une région `logement_<numéro>` par logement ; seuls les occupants y construisent et ouvrent les coffres. Dans une colonie, le chef doit aussi donner des droits au locataire dans MineColonies.
 - **Sonnette** (MalisisDoors) : les occupants connectés reçoivent une notification avec le nom du visiteur.
-- **Boîte aux lettres** (Mobilier) : un visiteur y dépose ce qu'il tient, sans pouvoir l'ouvrir ; les occupants sont prévenus.
+- **Boîte aux lettres** (Mobilier) : dans le logement ou à moins de 2 blocs, un visiteur y dépose ce qu'il tient, sans pouvoir l'ouvrir ; les occupants sont prévenus.
 - **Agence** : une entreprise MineBusiness dont le nom ou l'activité parle d'immobilier peut être choisie par le propriétaire ; elle touche 5 % des ventes et des loyers.
 - Vendre ou louer un bien de la ville ne crédite personne : l'argent sort de l'économie.
 
