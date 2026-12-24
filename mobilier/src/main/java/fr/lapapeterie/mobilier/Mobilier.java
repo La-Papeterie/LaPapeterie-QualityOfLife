@@ -88,6 +88,10 @@ public final class Mobilier implements ModInitializer {
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, id("goutte"), GOUTTE);
         Arrosoir.init();
         Reseau.init();
+        for (var s : net.minecraft.world.level.block.Blocks.CRAFTING_TABLE.getStateDefinition().getPossibleStates()) { // établi à jour entre les pieds : les blocs voisins doivent se dessiner
+            s.canOcclude = false;
+            s.initCache();
+        }
         if (DIEGESIS) fr.lapapeterie.mobilier.compat.Station.init();
     }
 
@@ -100,7 +104,7 @@ public final class Mobilier implements ModInitializer {
         o.accept(ROULEAU);
         FLEURS.forEach(o::accept);
         BLOCS.forEach((k, b) -> {
-            if (!k.equals("etabli_meubles")) o.accept(b);
+            if (!k.equals("etabli_meubles") && !k.equals("grand_etabli")) o.accept(b);
         });
     }
 }

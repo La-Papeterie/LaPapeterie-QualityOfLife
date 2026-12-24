@@ -37,6 +37,7 @@ public final class MobilierClient implements ClientModInitializer {
         fr.lapapeterie.qualityoflife.client.Visee.ajoute(JardinVue::vise);
         net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry.getInstance().register(Mobilier.GOUTTE, s -> (t, l, x, y, z, dx, dy, dz) -> new Goutte(l, x, y, z, dx, dy, dz, s));
         ArrosoirVue.init();
+        AtelierVue.init();
         MeubleVue.init();
         if (Mobilier.FLOWCRAFT) EauVue.init();
         if (Mobilier.DIEGESIS) fr.lapapeterie.mobilier.compat.StationVue.init();
@@ -48,6 +49,11 @@ public final class MobilierClient implements ClientModInitializer {
 
     public static void catalogue() {
         Minecraft.getInstance().setScreen(new CatalogueScreen(null));
+    }
+
+    /** Photo d'une pièce du catalogue, en pixels d'écran ; {@code sx}, {@code sy} : souris, de -1 à 1. */
+    public static void photo(String cat, float x, float y, float w, float h, float sx, float sy) {
+        Decor.TOUS.stream().filter(d -> d.cat.equals(cat)).findFirst().ifPresent(d -> d.dessine(x, y, w, h, sx, sy));
     }
 
     /** Se voir dans la glace : la caméra passe devant soi, et on revient d'un clic. */

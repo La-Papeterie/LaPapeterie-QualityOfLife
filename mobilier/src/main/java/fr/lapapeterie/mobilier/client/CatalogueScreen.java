@@ -1,18 +1,13 @@
 package fr.lapapeterie.mobilier.client;
 
-import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
 import fr.lapapeterie.mobilier.Def;
 import fr.lapapeterie.mobilier.Mobilier;
 import fr.lapapeterie.mobilier.Reseau;
+import fr.lapapeterie.qualityoflife.client.menu.Feuille;
 import fr.lapapeterie.qualityoflife.client.menu.Rendu;
 import fr.lapapeterie.qualityoflife.client.menu.ui.Toile;
 import fr.lapapeterie.qualityoflife.client.menu.ui.Ui;
@@ -23,7 +18,6 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -59,9 +53,7 @@ public class CatalogueScreen extends Screen {
     private Def fiche;
     private float ouvre;
     private boolean ouverte, arrete;
-    /** Les deux doubles pages qui se croisent sont dessinées une fois, au départ du mouvement. */
-    private boolean cuites;
-    private TextureTarget avant, apres;
+    private final Feuille feuille = new Feuille();
     /** Livre à l'écran, en unités de toile. */
     private float lx, ly, pw, ph;
     private final List<Runnable> dessus = new ArrayList<>();
@@ -90,7 +82,7 @@ public class CatalogueScreen extends Screen {
 
     /** Meubles du rayon, puis articles des mods présents. */
     private static List<Def> rayon(int c) {
-        List<Def> l = new ArrayList<>(Def.TOUS.stream().filter(x -> x.cat == c).toList());
+        List<Def> l = new ArrayList<>(Def.TOUS.stream().filter(x -> x.cat == c && !"craft".equals(x.atelier)).toList());
         for (Def d : Def.ARTICLES) if (d.cat == c && !d.article().isEmpty()) {
             d.nom = d.article().getHoverName().getString();
             l.add(d);
@@ -105,7 +97,7 @@ public class CatalogueScreen extends Screen {
         if (vers >= 0 || v == vue) return;
         fiche = null;
         vers = v;
-        cuites = false;
+        feuille.recommence();
         tourne = 0;
         minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, .92f + (float) Math.random() * .12f, 1));
     }
@@ -149,9 +141,7 @@ public class CatalogueScreen extends Screen {
     @Override
     public void removed() {
         derniere = vue;
-        if (avant != null) avant.destroyBuffers();
-        if (apres != null) apres.destroyBuffers();
-        avant = apres = null;
+        feuille.libere();
     }
 
     // ------------------------------------------------------------------ dessin
@@ -182,7 +172,7 @@ public class CatalogueScreen extends Screen {
                 }
             }
             if (vers < 0) double_(g, vue, true);
-            else feuille(g);
+            else feuille.dessine(g, t, lx, ly, pw, ph, vue, vers, tourne, v -> double_(g, v, false));
         } catch (Exception e) {
             arrete = true;
             Mobilier.LOG.error("Catalogue", e);
@@ -291,7 +281,7 @@ public class CatalogueScreen extends Screen {
         t.degrade(x, ly, pw, ph * .34f, 0xD0102A43, 0x00102A43, 0x00102A43, 0xD0102A43);
         t.texte("LA PAPETERIE", x + 34, ly + 52, 21, 600, SOLEIL);
         t.texte("Chez toi", x + 32, ly + 104, 66, 600, 0xFFFFFFFF);
-        t.texte(Def.TOUS.size() + " meubles, luminaires et objets", x + 34, ly + 156, 20, 400, 0xFFFFFFFF);
+        t.texte(Def.TOUS.size() - 1 + " meubles, luminaires et objets", x + 34, ly + 156, 20, 400, 0xFFFFFFFF);
         t.disque(x + pw - 84, ly + ph - 90, 58, SOLEIL);
         t.centre("Nouveau", x + pw - 84, ly + ph - 100, 21, 600, ENCRE);
         t.centre("catalogue", x + pw - 84, ly + ph - 77, 17, 400, ENCRE);
@@ -552,122 +542,5 @@ public class CatalogueScreen extends Screen {
             case "#minecraft:small_flowers" -> "Fleurs";
             default -> s.getHoverName().getString();
         };
-    }
-
-    // ------------------------------------------------------------------ page qui se tourne
-
-    private TextureTarget tampon(TextureTarget c, GuiGraphics g, int v) {
-        Window w = minecraft.getWindow();
-        if (c == null) c = new TextureTarget(w.getWidth(), w.getHeight(), true, Minecraft.ON_OSX);
-        else if (c.width != w.getWidth() || c.height != w.getHeight()) c.resize(w.getWidth(), w.getHeight(), Minecraft.ON_OSX);
-        c.setClearColor(0, 0, 0, 0);
-        c.clear(Minecraft.ON_OSX);
-        c.bindWrite(true);
-        double_(g, v, false);
-        g.flush();
-        // les voiles transparents ont troué l'opacité de l'image : elle redevient pleine
-        RenderSystem.colorMask(false, false, false, true);
-        RenderSystem.clearColor(0, 0, 0, 1);
-        RenderSystem.clear(GL11.GL_COLOR_BUFFER_BIT, Minecraft.ON_OSX);
-        RenderSystem.colorMask(true, true, true, true);
-        return c;
-    }
-
-    private void feuille(GuiGraphics g) {
-        g.flush();
-        Window f = minecraft.getWindow();
-        if (!cuites || avant.width != f.getWidth() || avant.height != f.getHeight()) {
-            avant = tampon(avant, g, vue);
-            apres = tampon(apres, g, vers);
-            minecraft.getMainRenderTarget().bindWrite(true);
-            cuites = true;
-        }
-        boolean av = vers > vue;
-        float p = doux(tourne), q = av ? p : 1 - p;
-        // Q = 0 : feuille à droite, 1 : à gauche. « Droite » montre le recto (ancienne page), « gauche » le verso (nouvelle).
-        TextureTarget recto = av ? avant : apres, verso = av ? apres : avant;
-        moitie(g, recto, -1);
-        moitie(g, verso, 1);
-        RenderSystem.enableDepthTest();
-        RenderSystem.disableCull();
-        RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
-        int n = 48;
-        float[] px = new float[n + 1], pz = new float[n + 1], an = new float[n + 1];
-        for (int i = 0; i <= n; i++) { // le bord extérieur part le premier : la feuille se courbe
-            float s = i / (float) n;
-            an[i] = (float) Math.PI * doux(Math.max(0, Math.min(1, q * 1.55f - .55f * (q < .5f ? 1 - s : s * .4f + .3f))));
-            if (i > 0) {
-                px[i] = px[i - 1] + (float) Math.cos(an[i]) / n;
-                pz[i] = pz[i - 1] + (float) Math.sin(an[i]) / n;
-            }
-        }
-        ombre(g, px[n], pz[n]);
-        RenderSystem.disableBlend();
-        RenderSystem.enableDepthTest();
-        RenderSystem.disableCull();
-        for (int i = 0; i < n; i++) {
-            float a = (an[i] + an[i + 1]) / 2;
-            boolean face = Math.cos(a) >= 0 && px[i + 1] >= px[i] - 1e-6;
-            RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-            RenderSystem.setShaderTexture(0, (face ? recto : verso).getColorTextureId());
-            BufferBuilder b = Tesselator.getInstance().getBuilder();
-            b.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-            int k = Math.round(255 * (.66f + .34f * (float) Math.abs(Math.cos(a)) - (face ? 0 : .05f * (float) Math.sin(a))));
-            bande(g, b, px[i], pz[i], i / (float) n, face, k, false);
-            bande(g, b, px[i + 1], pz[i + 1], (i + 1) / (float) n, face, k, true);
-            BufferUploader.drawWithShader(b.end());
-        }
-        RenderSystem.enableCull();
-        RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
-    }
-
-    private void bande(GuiGraphics g, BufferBuilder b, float px, float pz, float s, boolean face, int k, boolean retour) {
-        float z = 1 + .16f * pz, gs = (float) minecraft.getWindow().getGuiScale(), x = (lx + px * pw * z) * u() / gs, m = ly + ph / 2;
-        float tu = (lx + (face ? s : -s) * pw) / t.w, haut = (m - ph / 2 * z - pz * 16) * u() / gs, bas = (m + ph / 2 * z - pz * 16) * u() / gs;
-        Matrix4f mat = g.pose().last().pose();
-        float vh = 1 - ly / t.h, vb = 1 - (ly + ph) / t.h;
-        if (!retour) {
-            b.vertex(mat, x, haut, 100 + pz * 60).uv(tu, vh).color(k, k, k, 255).endVertex();
-            b.vertex(mat, x, bas, 100 + pz * 60).uv(tu, vb).color(k, k, k, 255).endVertex();
-        } else {
-            b.vertex(mat, x, bas, 100 + pz * 60).uv(tu, vb).color(k, k, k, 255).endVertex();
-            b.vertex(mat, x, haut, 100 + pz * 60).uv(tu, vh).color(k, k, k, 255).endVertex();
-        }
-    }
-
-    /** Page immobile, sous la feuille : à gauche ({@code -1}) ou à droite. */
-    private void moitie(GuiGraphics g, TextureTarget c, int cote) {
-        float gs = (float) minecraft.getWindow().getGuiScale(), x0 = cote < 0 ? lx - pw : lx, x1 = x0 + pw;
-        RenderSystem.disableDepthTest();
-        RenderSystem.disableBlend();
-        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-        RenderSystem.setShaderTexture(0, c.getColorTextureId());
-        BufferBuilder b = Tesselator.getInstance().getBuilder();
-        Matrix4f m = g.pose().last().pose();
-        b.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-        float k = u() / gs, vh = 1 - ly / t.h, vb = 1 - (ly + ph) / t.h;
-        b.vertex(m, x0 * k, ly * k, 0).uv(x0 / t.w, vh).color(255, 255, 255, 255).endVertex();
-        b.vertex(m, x0 * k, (ly + ph) * k, 0).uv(x0 / t.w, vb).color(255, 255, 255, 255).endVertex();
-        b.vertex(m, x1 * k, (ly + ph) * k, 0).uv(x1 / t.w, vb).color(255, 255, 255, 255).endVertex();
-        b.vertex(m, x1 * k, ly * k, 0).uv(x1 / t.w, vh).color(255, 255, 255, 255).endVertex();
-        BufferUploader.drawWithShader(b.end());
-    }
-
-    /** Ombre que la feuille levée jette sur la page d'en dessous. */
-    private void ombre(GuiGraphics g, float bord, float haut) {
-        nouveau();
-        int c = Math.round(110 * Math.min(1, haut * 1.4f)) << 24;
-        float x = lx + bord * pw, l = 60 + 160 * haut;
-        t.entre(lx - pw, ly, pw * 2, ph);
-        if (bord > 0) {
-            t.rect(lx, ly, x - lx, ph, c);
-            t.degrade(x, ly, l, ph, c, c, 0, 0);
-        } else {
-            t.rect(x, ly, lx - x, ph, c);
-            t.degrade(x - l, ly, l, ph, 0, 0, c, c);
-        }
-        t.sort();
-        Rendu.envoie(g, t);
-        nouveau();
     }
 }

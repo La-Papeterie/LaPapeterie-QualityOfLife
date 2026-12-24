@@ -223,6 +223,18 @@ public class MeubleBlock extends BaseEntityBlock {
             }
             return InteractionResult.sidedSuccess(l.isClientSide);
         }
+        if ("craft".equals(def.atelier)) {
+            if (!l.isClientSide) {
+                pl.openMenu(new net.minecraft.world.SimpleMenuProvider((i, inv, q) -> new net.minecraft.world.inventory.CraftingMenu(i, inv, net.minecraft.world.inventory.ContainerLevelAccess.create(l, p)) {
+                    @Override
+                    public boolean stillValid(Player q) {
+                        return l.getBlockState(p).is(MeubleBlock.this) && q.distanceToSqr(p.getX() + .5, p.getY() + .5, p.getZ() + .5) <= 64;
+                    }
+                }, Component.translatable("container.crafting")));
+                pl.awardStat(net.minecraft.stats.Stats.INTERACT_WITH_CRAFTING_TABLE);
+            }
+            return InteractionResult.sidedSuccess(l.isClientSide);
+        }
         if (def.atelier != null) {
             if (l.isClientSide) fr.lapapeterie.mobilier.client.MobilierClient.atelier(def.atelier, p);
             return InteractionResult.sidedSuccess(l.isClientSide);
@@ -420,6 +432,11 @@ public class MeubleBlock extends BaseEntityBlock {
     @Override
     public int getAnalogOutputSignal(BlockState s, Level l, BlockPos p) {
         return net.minecraft.world.inventory.AbstractContainerMenu.getRedstoneSignalFromBlockEntity(l.getBlockEntity(p));
+    }
+
+    @Override
+    public ItemStack getCloneItemStack(BlockGetter l, BlockPos p, BlockState s) {
+        return "craft".equals(def.atelier) ? new ItemStack(Items.CRAFTING_TABLE) : super.getCloneItemStack(l, p, s);
     }
 
     @Override

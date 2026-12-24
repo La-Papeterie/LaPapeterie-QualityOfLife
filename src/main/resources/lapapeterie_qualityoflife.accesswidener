@@ -19,3 +19,9 @@ accessible field net/minecraft/client/gui/screens/ConnectScreen status Lnet/mine
 accessible field net/minecraft/client/gui/screens/DisconnectedScreen reason Lnet/minecraft/network/chat/Component;
 accessible field net/minecraft/client/gui/components/AbstractSliderButton value D
 accessible method net/minecraft/client/gui/components/AbstractSliderButton setValue (D)V
+# Magasin : case survolée d'un coffre, onglet « inventaire » du créatif d'origine
+accessible field net/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen selectedTab Lnet/minecraft/world/item/CreativeModeTab;
+accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen hoveredSlot Lnet/minecraft/world/inventory/Slot;
+# Établi : la table de craft n'est plus un cube plein
+accessible field net/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase canOcclude Z
+mutable field net/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase canOcclude Z

@@ -64,7 +64,7 @@ public class PartieBlock extends BaseEntityBlock {
     @Override
     public ItemStack getCloneItemStack(BlockGetter l, BlockPos p, BlockState s) {
         BlockPos m = maitre(l, p);
-        return m == null ? ItemStack.EMPTY : new ItemStack(l.getBlockState(m).getBlock());
+        return m == null ? ItemStack.EMPTY : l.getBlockState(m).getBlock().getCloneItemStack(l, m, l.getBlockState(m));
     }
 
     @Override

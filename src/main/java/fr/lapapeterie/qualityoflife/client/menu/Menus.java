@@ -5,6 +5,7 @@ import com.mojang.logging.LogUtils;
 import fr.lapapeterie.qualityoflife.client.menu.ui.PageColonne;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.CoreShaderRegistrationCallback;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
@@ -25,6 +26,10 @@ import net.minecraft.client.gui.screens.ProgressScreen;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.CraftingScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.network.chat.ClickEvent;
@@ -57,6 +62,8 @@ public final class Menus implements ClientModInitializer {
         CoreShaderRegistrationCallback.EVENT.register(c -> c.register(new ResourceLocation("lapapeterie_qualityoflife", "menu"),
                 DefaultVertexFormat.POSITION_TEX_COLOR, s -> Rendu.nuanceur = s));
         ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
+            if (screen.getClass() == InventoryScreen.class) Courses.surInventaire(screen);
+            if (screen instanceof AbstractContainerScreen<?> c) ScreenKeyboardEvents.allowKeyPress(screen).register((x, code, scan, mods) -> !EcranMagasin.recette(c, code, scan));
             try {
                 if (casse) { if (screen instanceof TitleScreen) secours(mc, screen); return; }
                 if (screen != dernier) { surface = pour(mc, screen); dernier = screen; }
@@ -65,6 +72,9 @@ public final class Menus implements ClientModInitializer {
                 echec(e);
             }
         });
+        Courses.init();
+        KeyBindingHelper.registerKeyBinding(EcranMagasin.RECETTE);
+        KeyBindingHelper.registerKeyBinding(EcranMagasin.USAGE);
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (mc.screen instanceof TitleScreen) Liens.tick();
             if (mc.screen == null && mc.level != null) arrivee = false;
@@ -119,6 +129,7 @@ public final class Menus implements ClientModInitializer {
 
     /** Appelé à chaque changement d'écran (voir MenuMinecraftMixin). */
     public static Screen remplace(Screen s) {
+        if (s != null && (s.getClass() == CreativeModeInventoryScreen.class || s.getClass() == InventoryScreen.class || s.getClass() == CraftingScreen.class)) return EcranMagasin.pour(s);
         if (casse || s == null) return s;
         if (s.getClass() == PauseScreen.class && ((PauseScreen) s).showPauseMenu) return new EcranPause();
         if (s.getClass() == OptionsScreen.class) return new EcranOptions(((OptionsScreen) s).lastScreen);

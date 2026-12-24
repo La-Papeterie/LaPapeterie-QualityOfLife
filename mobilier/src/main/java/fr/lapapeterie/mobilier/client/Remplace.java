@@ -42,7 +42,7 @@ public final class Remplace {
     private static final Map<String, Map<String, Entree>> INDEX = new HashMap<>();
 
     static {
-        for (String ns : List.of("multimedia", "persomanager", "lapapeterie_economie", "lapapeterie_vehicules")) {
+        for (String ns : List.of("minecraft", "multimedia", "persomanager", "lapapeterie_economie", "lapapeterie_vehicules")) {
             var raw = Remplace.class.getResourceAsStream("/assets/" + ns + "/meshes/index.json");
             if (raw == null) continue;
             try (var in = new InputStreamReader(raw, StandardCharsets.UTF_8)) {

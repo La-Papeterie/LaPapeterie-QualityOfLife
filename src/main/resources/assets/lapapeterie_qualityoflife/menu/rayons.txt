@@ -1,0 +1,673 @@
+# Rangement de l'inventaire créatif, comme dans un grand magasin.
+#   == Rayon | objet du signet          -- Allée
+#   Une ligne = une règle : tous ses mots doivent convenir. La première règle qui convient range l'objet.
+#     mot simple : expression régulière sur « mod:objet » en entier   {a|b} : l'un de ces mots entre deux « _ »
+#     #étiquette du jeu      ~onglet d'origine      %mange, %bloc     ^mot : le contraire
+#   ! devant : règle lue avant les autres.   ? devant : après les autres (mods inconnus).
+#   + devant : l'objet est montré ici EN PLUS de sa vraie place.
+#   $NOM = texte : abréviation.
+# Les véhicules (mts) ont leurs allées à part : voir Garage. Vérifier avec tools/rayons (compte par allée, liste des non rangés).
+$C = (?:light_blue|light_gray|white|orange|magenta|yellow|lime|pink|gray|cyan|purple|blue|brown|green|red|black)
+$W = (?:dark_oak|oak|spruce|birch|jungle|acacia|mangrove|cherry|bamboo|crimson|warped)
+$K = (?:croptopia|croptopia_additions|farmersdelight|moredelight|amcdelight|turkish_delight|minecolonies|refurbished_furniture|adorablehamsterpets|minecraft|create|supplementaries|createaddition|alexsmobs)
+$R = (?:granite|diorite|andesite|calcite|dripstone|deepslate|tuff|asurine|crimsite|limestone|ochrum|scoria|scorchia|veridium)
+
+== Épicerie | minecraft:apple
+-- Fruits
+$K:(apple|melon_slice|chorus_fruit|apricot|avocado|banana|blackberry|blueberry|cantaloupe|cherry|coconut|cranberry|currant|date|dragonfruit|elderberry|fig|grape|grapefruit|honeydew|kiwi|kumquat|lemon|lime|mango|nectarine|orange|peach|pear|persimmon|pineapple|plum|raspberry|saguaro|starfruit|strawberry|raisins|sliced_banana)
+$K:(golden_apple|enchanted_golden_apple|glow_berries|sweet_berries|honeyed_apple|chocolate_glazed_berries)
+-- Légumes
+$K:(carrot|golden_carrot|potato|poisonous_potato|beetroot|pumpkin_slice|artichoke|asparagus|bellpepper|bell_pepper|broccoli|cabbage|cabbage_leaf|cauliflower|celery|chile_pepper|cucumber|sliced_cucumber|eggplant|garlic|ginger|greenbean|greenonion|kale|leek|lettuce|onion|radish|rhubarb|rutabaga|spinach|squash|sweetpotato|tomatillo|tomato|rotten_tomato|turnip|yam|zucchini|butternut_squash|nether_pepper|peas|mint|diced_potatoes|sea_lettuce|corn|corn_husk|blackbean|soybean|chickpea|olive|${C}_beans)
+-- Céréales, noix et épices
+$K:(barley|oat|rice|rice_panicle|durum|hops|basil|mustard|pepper|turmeric|vanilla|almond|cashew|nutmeg|peanut|pecan|walnut|cinnamon|coffee_beans|tea_leaves|paprika|salt|sea_salt|mountain_salt|curry_powder|cooked_rice|steamed_rice|rice_ball|roasted_nuts|candied_nuts|trail_mix|roasted_(pumpkin|sunflower)_seeds)
+-- Viandes
+$K:(beef|porkchop|mutton|chicken|rabbit|cooked_(beef|porkchop|mutton|chicken|rabbit)|rotten_flesh|minced_beef|beef_patty|ground_pork|pepperoni|sausage|bratwurst|weiner|frog_legs|fried_frog_legs|beef_jerky|pork_jerky|tendon_jerky)
+$K:(cooked_|smoked_|raw_)?(chicken_cuts|bacon|mutton_chops|ham|ravager_meat|moose_ribs|kangaroo_meat|kangaroo_cuts|moose_cuts|game_cut|predator_cut|fowl_cut|reptile_cut|small_game_cut)
+amcdelight:(rendered_)?(blubber|animal_fat)
+-- Poissons et fruits de mer
+$K:(cooked_|raw_|grilled_|steamed_|deep_fried_|fried_|glowing_)?(cod|salmon|tropical_fish|pufferfish|anchovy|calamari|clam|clams|crab|crab_legs|oyster|oysters|roe|shrimp|tuna|cod_slice|salmon_slice|lobster_tail|lobster_meat|catfish|catfish_slice|shark_steak|fish_fillet|cosmic_cod_slice)
+alexsmobs:(blobfish|cosmic_cod|flying_fish|fish_oil|rainbow_jelly)
+minecraft:dried_kelp
+-- Œufs, lait et fromages
+$K:(cheese|cheddar_cheese|feta_cheese|creamcheese|butter|yoghurt|yogurt|tofu|milk_bottle|soy_milk|whipping_cream|crema|fried_egg|boiled_emu_egg|scrambled_eggs|sunny_side_eggs|omelette|dragon_egg_omelette|emu_omelette|eggdrop_soup|large_milk_bottle|large_soy_milk_bottle)
+-- Farines, pâtes et sauces
+$K:{flour|dough|batter|noodle|raw_pasta|pasta_plain|tortilla|tortillas|molasses|caramel|sauce|jam|jelly|frosting|pulp_food|cornmeal|soysauce|broth|salsa|ajvar|ketchup|crust|sugar_cube} ^.*:{toast|parfait|soup|and} ^create:cinder_flour
+$K:(olive_oil|peanut_butter|chocolate|bar_of_chocolate|ravioli|cheese_ravioli|meat_ravioli|veggie_ravioli|raw_pumpkin_pie|artichoke_dip|pepper_hummus|sauerkraut|kimchi|polenta|cake_base|cake_base_baked|honey_bottle|rice_noodle|sugar)
+-- Pain et sandwichs
+$K:{bread|toast|toastie|sandwich|burger|hamburger|cheeseburger|tofuburger|wrap|taco|tacos|burrito|quesadilla|dog_bun|pita|flatbread|blt|croque|bagel|kebab|doner|tostada|lembas|scone|scones} ^.*:(dog_food|banana_nut_bread|banana_bread)
+$K:(simple_hamburger|hot_dog|kraut_dog|kangaroo_burger|chimichanga|enchilada|fajitas|muffin|bread_slice|grilled_cheese|the_big_breakfast|transcendental_breakfast)
+-- Pizzas et tartes salées
+$K:{pizza|quiche|pasty|wellington}
+$K:(shepherds_pie|shepherds_pie_block|hand_pie|pierogi)
+-- Soupes et ragoûts
+$K:{soup|stew|bisque|gumbo|chowder|goulash|borscht|ramen|pottage|congee}
+-- Salades et accompagnements
+$K:{salad|roasted|steamed|buttered|baked_beans|refried_beans|chips|fries|mashed_potatoes|coleslaw|ratatouille|asparagus|artichoke|hashed|onion_rings|dauphine_potatoes|baked_potato|baked_yam} ^.*:(roasted_mutton_chops|steamed_crab|trail_mix|fish_and_chips)
+$K:(baked_sweet_potato|cabbage_rolls|cabbage_roll|stuffed_.*|kelp_roll|kelp_roll_slice|grilled_eggplant|gleaming_salad_block|chili_relleno|spicy_eggplant|eggplant_dolma|bug_skewer|popcorn|protein_bar)
+-- Gâteaux et desserts
+$K:{cake|cheesecake|pie|cookie|brownies|cupcake|doughnut|macaron|meringue|pudding|tart|trifle|crepes|churro|churros|custard|parfait|popsicle|sorbet|roll_sweet|nougat|candy|brittle|crisp|mess|cinnamon_roll|sweet_roll|muffin|cabochis} ^create:{blaze_cake|cake}
+$K:{ice_cream}
+$K:(banana_nut_bread|banana_bread|snicker_doodle|candied_kumquats|lemon_coconut_bar|pumpkin_bars|oatmeal|pancake|yogurt_with_berries|cotton_candy|hemolymph_jelly|${W}_fruit_bowl)
+multimedia:(popcorn_small|popcorn_large|nachos|hotdog|candy_bag|ice_cream_cup)
+-- Boissons
+$K:{juice|smoothie|milkshake|soda|cola|coffee|tea|lemonade|limeade|beer|wine|mead|rum|latte|cocoa|cider|horchata|ayran}
+$K:(water_bottle|large_water_bottle|builders_tea|lumisene_bottle)
+multimedia:(bottle_.*|cinema_soda|cocktails|drink_glass|champagne_flute)
+-- Plats cuisinés
+%mange $K:.* ^.*:(soap|spider_eye|hamster_food_mix|maggot|gongylidia)
+$K:{cooked_rice|fried_rice|medley|roast_chicken_block|honey_glazed_ham_block|stuffed_pumpkin_block} %bloc
+^.*:.*(potion|spider_eye|maggot|gongylidia|hamster_food_mix|soap) %mange
+-- Cagettes et sacs
+!cratedelight(croptopia)?:.*
+!farmersdelight:(.*_crate|rice_bale|rice_bag|straw_bale)
+!adorablehamsterpets:.*_crate
+
+== Jardin et paysage | minecraft:poppy
+-- Fleurs et massifs
+minecraft:(dandelion|poppy|blue_orchid|allium|azure_bluet|.*_tulip|oxeye_daisy|cornflower|lily_of_the_valley|torchflower|wither_rose|pink_petals|spore_blossom|sunflower|lilac|rose_bush|peony|pitcher_plant)
+lapapeterie_mobilier:(rose|tulipe|lavande|marguerite|hortensia|tournesol|lys|pensee)
+adorablehamsterpets:sunflower_block
+alexsmobs:.*_blossom
+#minecraft:flowers ^(farmersdelight|supplementaries):.*
+-- Arbres et pousses
+minecraft:(.*_sapling|mangrove_propagule|azalea|flowering_azalea|.*_leaves|bamboo|cactus)
+croptopia:(.*_sapling|.*_crop|.*_leaves) ^croptopia:tea_leaves
+!#minecraft:saplings
+!#minecraft:leaves
+-- Haies et treillis
+refurbished_furniture:.*_(hedge|lattice_fence|lattice_fence_gate)
+-- Herbes et plantes
+minecraft:(grass|fern|dead_bush|sugar_cane|vine|tall_grass|large_fern|big_dripleaf|small_dripleaf|glow_lichen|hanging_roots|moss_block|moss_carpet|mangrove_roots|muddy_mangrove_roots)
+supplementaries:(wild_flax|flax|flax_block)
+farmersdelight:(sandy_shrub|wild_.*)
+adorablehamsterpets:wild_.*
+minecolonies:mistletoe
+-- Graines et cultures
+minecraft:(wheat_seeds|cocoa_beans|pumpkin_seeds|melon_seeds|beetroot_seeds|torchflower_seeds|pitcher_pod|nether_wart|wheat|melon|pumpkin|carved_pumpkin|hay_block)
+!minecraft:cocoa_beans
+!.*:.*_seeds? ^croptopia:roasted_.*
+minecolonies:(floodedfarmland|farmland)
+justtobaccomod:tobacco_seeds
+-- Champignons
+minecraft:(brown_mushroom|red_mushroom|mushroom_stem|brown_mushroom_block|red_mushroom_block|crimson_fungus|warped_fungus)
+farmersdelight:.*_mushroom_colony
+alexsmobs:mungal_spores
+-- Terre, sable et gravier
+minecraft:(grass_block|podzol|mycelium|dirt_path|dirt|coarse_dirt|rooted_dirt|farmland|mud|clay|gravel|sand|red_sand|suspicious_sand|suspicious_gravel)
+supplementaries:raked_gravel
+farmersdelight:(rich_soil|rich_soil_farmland)
+-- Neige et glace
+minecraft:(ice|packed_ice|blue_ice|snow_block|snow)
+-- Mer et rivière
+minecraft:(frogspawn|lily_pad|seagrass|sea_pickle|kelp|dried_kelp_block|.*coral.*|sponge|wet_sponge)
+-- Grotte et géodes
+minecraft:(pointed_dripstone|dripstone_block|budding_amethyst|.*_amethyst_bud|amethyst_cluster|sculk|sculk_vein|sculk_catalyst|sculk_shrieker|sculk_sensor|cobweb|calcite|tuff|bone_block)
+-- Nether et End
+minecraft:(crimson_nylium|warped_nylium|soul_sand|soul_soil|magma_block|crimson_roots|warped_roots|nether_wart_block|warped_wart_block|shroomlight|nether_sprouts|weeping_vines|twisting_vines|chorus_plant|chorus_flower|obsidian|crying_obsidian|netherrack|end_stone)
+alexsmobs:(ender_residue|capsid)
+-- Pots et jardinières
+lapapeterie_mobilier:(jardiniere|bac_potager|pot_fleur|pot_jardin|grand_pot|pot_vide_plante)
+supplementaries:(flower_box|planter|urn)
+minecraft:(flower_pot|decorated_pot)
++lapapeterie_mobilier:(plante|cactus|grande_plante|plante_suspendue)
+-- Mobilier de jardin
+lapapeterie_mobilier:(table_jardin|chaise_jardin|transat|parasol|barbecue|jardin_.*|brasero|coffre_jardin|hamac|boite_lettres)
+refurbished_furniture:.*_(grill|cooler|trampoline|stepping_stones|mail_box)
+supplementaries:(fire_pit|statue|wind_vane|awning.*|bunting)
+-- Arrosage et engrais
+lapapeterie_mobilier:arrosoir
+minecraft:(bone_meal|composter)
++flowcraft:(hose|hose_reel|pressure_pump|water_tap)
+farmersdelight:organic_compost
+minecolonies:(compost|composted_dirt)
+create:tree_fertilizer
+
+== Matériaux | minecraft:bricks
+-- Bois et parquets
+minecraft:(stripped_)?${W}_(log|wood|stem|hyphae|planks|stairs|slab|block|mosaic|mosaic_stairs|mosaic_slab)
+croptopia:(stripped_)?cinnamon_(log|wood)
+interiors:seatwood_planks
+supplementaries:fine_wood.*
+multimedia:wood_slats.*
+-- Lambris et moulures
+casinodeco:.*_(paneling|baseboard|cornice|dado_rail|pilaster|diamond_panel)
+-- Pierre
+minecraft:(stone|cobblestone|mossy_cobblestone|smooth_stone|stone_brick|mossy_stone_brick|granite|polished_granite|diorite|polished_diorite|andesite|polished_andesite)(_stairs|_slab|_wall)?
+minecraft:(stone_bricks|cracked_stone_bricks|chiseled_stone_bricks|mossy_stone_bricks)
+supplementaries:(stone_tile|blackstone_tile).*
+domum_ornamentum:.*(cobblestone|stone_bricks).*
+minecraft:infested_.*
+-- Ardoise
+minecraft:.*deepslate.* ^minecraft:.*_ore
+-- Roches taillées
+create:(small_|cut_|polished_cut_|layered_)?${R}(_bricks|_brick|_pillar)?(_stairs|_slab|_wall)?
+-- Briques
+minecraft:(bricks|brick_stairs|brick_slab|brick_wall|packed_mud|mud_brick.*)
+createdeco:.*bricks?(_stairs|_slab|_wall)?
+domum_ornamentum:.*brick.*
+supplementaries:(gravel_bricks|suspicious_gravel_bricks|ash_bricks.*|lapis_bricks.*)
+-- Grès
+minecraft:.*sandstone.*
+-- Quartz et marbre
+minecraft:.*quartz.* ^minecraft:(quartz|nether_quartz_ore)
+casinodeco:(.*marble(_stairs|_slab)?|jade_inlay.*|ivory_.*checkers.*)
+supplementaries:checker.*
+-- Prismarine, Nether et End
+minecraft:(sea_lantern|.*prismarine.*|.*nether_brick.*|.*basalt|.*blackstone.*|end_stone_brick.*|purpur.*) ^minecraft:prismarine_(shard|crystals) ^minecraft:nether_brick
+vs_clockwork:(asteroid_block|.*nyx|wanderlite_block|chiseled_wanderlite|smooth_wanderlite.*|wanderlite_bricks)
+-- Béton et terre cuite
+minecraft:.*_(concrete|concrete_powder)
+minecraft:.*terracotta
+multimedia:polished_concrete.*
+-- Verre et fenêtres
+!#c:glass_panes
+minecraft:.*glass(_pane)? ^minecraft:spyglass
+create:.*(glass|window)(_pane)?
+createdeco:.*_window(_pane)?
+alexsmobs:rainbow_glass
+vs_clockwork:wanderglass
+-- Métal et cuivre
+minecraft:.*copper.* ^minecraft:(copper_ingot|raw_copper|copper_ore|deepslate_copper_ore|raw_copper_block)
+create:.*(shingle|tile).*
+create:(.*copper.*block|metal_girder|.*_casing)
+createdeco:.*(hull|support|support_wedge|facade|sheet_metal|catwalk.*|shipping_container)
+create:.*(_scaffolding|_block) ^create:(cardboard_block|bound_cardboard_block|experience_block)
+-- Laine et moquettes
+minecraft:.*_(wool|carpet)
+casinodeco:.*(trellis|stars|velvet)(_stairs|_slab)?
+domum_ornamentum:.*_floating_carpet
+multimedia:cinema_carpet
+alexsmobs:(bison_fur_block|bison_carpet)
+create:.*_sail
+-- Toits et colombages
+domum_ornamentum:(plain|.*framed.*|.*crossed.*|.*gated|horizontal_plain|dynamic_timberframe|shingle.*|panel|post|.*paperwall|.*pillar|architectscutter|.*_extra|vanilla_.*_compat)
+supplementaries:(daub.*|timber.*)
+-- Formes sur mesure
+architecturecraft:(shape|cladding)
+create:copycat.*
+lapapeterie_grille:.*
+!~lapapeterie_grille:copies
+-- Blocs précieux et insolites
+minecraft:(coal|iron|gold|redstone|emerald|lapis|diamond|netherite|raw_iron|raw_gold|raw_copper|amethyst|honeycomb|slime|honey)_block
+minecraft:(glowstone|.*froglight|jack_o_lantern|reinforced_deepslate|bedrock)
+supplementaries:(slidy_block|soap_block|flint_block|feather_block)
+create:(experience_block|cardboard_block|bound_cardboard_block)
+createaddition:.*_block
+alexsmobs:(.*slime_block|crystalized_banana_slug_mucus|straddlite_block)
+-- Autres blocs
+?%bloc
+
+== Portes et clôtures | minecraft:oak_door
+-- Portes
+!#minecraft:doors
+!malisisdoors:(jail_door|laboratory_door|factory_door|entrance_door|interior_door|glass_door|metal_door|chalet_door|security_door|service_door|fire_door|saloon_door|medieval_door|carriage_door|vertical_hatch)
+!domum_ornamentum:(fancy_door|vanilla_doors_compat)
+-- Portes automatiques
+!malisisdoors:(.*sliding_door|shoji_door|automatic_door|hitech_door|forcefield_controller)
+-- Grandes portes
+!malisisdoors:big_door_.*
+!minecolonies:gate_.*
+-- Portes de garage
+!malisisdoors:garage_door.*
+-- Trappes
+!#minecraft:trapdoors
+!malisisdoors:(sliding_trapdoor|rusty_.*)
+!domum_ornamentum:(fancy_trapdoors|vanilla_trapdoors_compat)
+-- Barrières et portails
+!#minecraft:fence_gates
+!#minecraft:fences
+!malisisdoors:camo_fence_gate
+!farmersdelight:(rope_fence|rope_fence_gate|safety_net)
+!domum_ornamentum:vanilla_fence.*
+!supplementaries:(wicker_fence|.*_gate)
+!supplementaries:.*_spikes.*
+!createaddition:barbed_wire
+-- Grilles et garde-corps
+!minecraft:(iron_bars|chain)
+!create:.*_bars
+!createdeco:.*(_bars|_bars_overlay|_mesh_fence|_railing)
+-- Échelles et échafaudages
+!minecraft:(ladder|scaffolding)
+!(create|createdeco):.*_(ladder|scaffolding)
+!malisisdoors:rusty_ladder
+-- Rideaux
+!malisisdoors:curtain.*
+!multimedia:cinema_curtain
++lapapeterie_mobilier:rideau
+-- Serrures et sonnettes
+!malisisdoors:(door_factory|door_key|doorbell)
+!refurbished_furniture:doorbell
+!supplementaries:(lock_block|key)
+
+== Maison | lapapeterie_mobilier:lit_double
+-- Cuisine
+lapapeterie_mobilier:(cuisine_.*|kitchen_sink|stove_hob|oven|range_hood|fridge|etagere_epices|ilot|coin_cuisine|micro_ondes|lave_vaisselle|gaziniere|cafetiere|grille_pain|bouilloire|bloc_couteaux|corbeille_fruits|vaisselle|desserte|poubelle|porte_bouteilles)
+refurbished_furniture:.*_(kitchen_.*|fridge|toaster|microwave|stove|range_hood|cutting_board|storage_jar)
+refurbished_furniture:(frying_pan|plate|spatula|knife|recycle_bin)
+electricity:electric_furnace
++flowcraft:(sink_.*|faucet)
+-- Batterie de cuisine
+farmersdelight:(stove|cooking_pot|skillet|cutting_board|.*basket|.*_cabinet|.*_knife)
+moredelight:.*_knife
+croptopia:(cooking_pot|food_press|frying_pan|knife|mortar_and_pestle)
+croptopia_additions:carbonation_machine
+turkish_delight:(bakrac|clay_pot)
+minecraft:bowl
+supplementaries:(goblet|jar|lunch_basket)
+-- Salle de bain
+lapapeterie_mobilier:(lavabo|baignoire|douche|miroir|armoire_toilette|porte_serviette|panier_linge|washing_machine|wc|double_vasque|colonne_bain|seche_serviettes|miroir_rond|tapis_bain|savon|derouleur|tabouret_bain)
+flowcraft:(sink_.*|bathtub.*|shower_.*|faucet)
+refurbished_furniture:.*_(toilet|basin|bath)
+multimedia:(toilettes|toilet|urinal|sink)
+supplementaries:(soap|bubble_blower)
+-- Chambre
+lapapeterie_mobilier:(lit_simple|lit_double|chevet|commode|armoire|lit_metal|lit_capitonne|commode_haute|coiffeuse|miroir_pied|portant|banc_lit|armoire_coulissante|coffre)
+minecraft:.*_bed
+persomanager:(armoire|dressing.*)
+travelersbackpack:.*_sleeping_bag
+-- Salon
+lapapeterie_mobilier:(fauteuil|canape.*|pouf|table_basse|meuble_tv.*|bibliotheque|tapis|meridienne|fauteuil_(scandi|oreilles|bascule)|scandi_.*|table_ronde_basse|table_marbre|tables_gigognes|table_appoint|mur_tv|vitrine|etagere_(cubes|cubes_haute|echelle|tubes)|cheminee|tapis_rond|tapis_raye)
+refurbished_furniture:.*_sofa
+interiors:.*
+-- Tables et chaises
+lapapeterie_mobilier:(table|chaise|table_ronde|table_longue|tabouret_bar|tabouret_velours|chaise_.*) ^lapapeterie_mobilier:chaise_(bureau|enfant|jardin)
+refurbished_furniture:.*_(chair|table|stool)
+create:.*_(seat|table_cloth)
+-- Bureau
+lapapeterie_mobilier:(bureau.*|chaise_bureau|classeur|etagere_murale|corbeille|caisson|fauteuil_direction|tableau_.*|imprimante|organiseur)
+refurbished_furniture:.*_(desk|drawer)
+supplementaries:(blackboard|notice_board)
+create:clipboard
+-- Entrée
+lapapeterie_mobilier:(porte_manteau|meuble_chaussures|banc|paillasson|console|pateres|arbre_manteaux|porte_parapluies|vestiaire)
+supplementaries:(hat_stand|doormat)
+refurbished_furniture:(door_mat|post_box)
+-- Enfants
+lapapeterie_mobilier:(lit_enfant|lit_bebe|coffre_jouets|table_enfant|chaise_enfant|ours|cubes_jeu|tipi|bibli_enfant|tapis_route|fusee)
+-- Garage
+lapapeterie_mobilier:(etabli_garage|servante|etagere_metal|pneus|compresseur|panneau_outils|caisse_outils|bidon_huile|cric|extincteur|cone|tabouret_atelier|pneus_mur)
+-- Coffres et rangement
+minecraft:(chest|barrel|ender_chest|.*shulker_box|bookshelf|chiseled_bookshelf)
+supplementaries:(safe|sack|item_shelf|present.*|trapped_present.*)
+refurbished_furniture:.*_(storage_cabinet|crate)
+create:.*_toolbox
+create:(item_vault|creative_crate|placard)
+multimedia:(bar_shelf|glass_shelf)
+minecolonies:barrel_block
+domum_ornamentum:blockbarreldeco.*
+-- Décoration
+lapapeterie_mobilier:(cadre.*|horloge|vase_.*|vide_poche|globe|plante|cactus|grande_plante|plante_suspendue|rideau)
+minecraft:(painting|item_frame|glow_item_frame|armor_stand|lectern|bell)
+supplementaries:(globe.*|hourglass|cage|pedestal|clock_block|crystal_display)
+create:(cuckoo_clock|desk_bell|peculiar_bell|haunted_bell)
+minecraft:.*_(skull|head)
+supplementaries:enderman_head
+farmersdelight:(tatami|full_tatami_mat|half_tatami_mat|canvas_rug)
+multimedia:(cadre_photo|album_photo)
+-- Enseignes et drapeaux
+minecraft:.*_(sign|hanging_sign|banner)
+#minecraft:signs
+supplementaries:(sign_post_.*|flag_.*|domum_ornamentum/sign_post.*)
+farmersdelight:.*canvas_sign
+create:.*_placard
+createdeco:(.*_placard|decal_.*)
+minecolonies:colony_banner
+-- Peinture et établis
+lapapeterie_mobilier:(catalogue|etabli_.*|pot_.*|rouleau|bac_peinture)
+
+== Luminaires | minecraft:lantern
+-- Lampes à poser
+lapapeterie_mobilier:(lampadaire_.*|lampe_.*)
+electricity:(floor_lamp|desk_lamp)
+refurbished_furniture:.*_lamp
+-- Plafonniers et suspensions
+lapapeterie_mobilier:(suspension_.*|lustre|plafonnier)
+electricity:(ceiling_light|ceiling_spot|track_spots|pendant_.*|chandelier)
+refurbished_furniture:.*(ceiling_fan|ceiling_light)
+casinodeco:casino_chandelier
+-- Appliques et bandeaux
+lapapeterie_mobilier:(applique|guirlande|neon)
+electricity:(led_bar|wall_.*|led_cornice|led_step)
+multimedia:(cinema_led_step|cinema_led_cornice|cinema_sconce|cinema_downlight|panneau_led_hexagonal|spot_led)
+casinodeco:chandelier_wall_sconce
+supplementaries:sconce.*
+createdeco:.*_lamp
+-- Extérieur
+lapapeterie_mobilier:(lanterne|borne_jardin)
+lapapeterie_parc:lampion
+-- Ampoules et interrupteurs
+electricity:(.*bulb.*|switch_.*)
+refurbished_furniture:.*_lightswitch
++electricity:outlet
+-- Torches, lanternes et bougies
+minecraft:(torch|soul_torch|lantern|soul_lantern|end_rod|campfire|soul_campfire|candle|.*_candle|redstone_lamp)
+lapapeterie_mobilier:bougies
+supplementaries:(candle_holder.*|.*_lamp|redstone_illuminator)
+domum_ornamentum:.*_light
+create:(rose_quartz_lamp|nixie_tube)
+
+== Eau et électricité | electricity:electric_panel
+-- Robinets et tuyaux
+flowcraft:(water_tap|pvc_pipe.*|waste_pipe|floor_drain|junction_box|water_recycler|drain)
+supplementaries:faucet
+-- Arrosage
+flowcraft:(hose|hose_reel|pressure_pump)
+-- Seaux et sources
+!.*:.*_bucket ^.*:.*(axolotl|cod|salmon|fish|tadpole|lobster|stradpole|platypus|shark|octopus|terrapin|jelly|pupfish|catfish|mudskipper|triops|champagne|blobfish)_bucket
+minecraft:(bucket|cauldron)
+-- Câbles et poteaux
+electricity:(cable_.*|pylon_.*|pole_.*|line_anchor|overhead_line)
+createaddition:(connector|.*_connector|spool|.*_spool|.*_wire|redstone_relay)
+-- Tableau, prises et mesures
+electricity:(electric_panel|outlet|multimeter)
+-- Production et batteries
+electricity:(dynamo|solar_panel|battery)
+refurbished_furniture:.*_electricity_generator
+createaddition:(electric_motor|alternator|creative_energy|tesla_coil|modular_accumulator|portable_energy_interface|capacitor)
+
+== Bricolage | minecraft:iron_pickaxe
+-- Établis et ateliers
+minecraft:(crafting_table|stonecutter|cartography_table|fletching_table|smithing_table|grindstone|loom|furnace|smoker|blast_furnace|anvil|chipped_anvil|damaged_anvil|enchanting_table|brewing_stand)
+refurbished_furniture:workbench
+alexsmobs:transmutation_table
+architecturecraft:(sawbench|large_pulley)
+-- Pelles, pioches, haches
+minecraft:.*_(shovel|pickaxe|axe|hoe)
+alexsmobs:ghostly_pickaxe
+-- Outils à main
+!.*:(wrench|pipe_wrench|screwdriver|chisel|hammer|sawblade|super_glue|.*sand_paper|.*sandpaper|crank)
+minecraft:(shears|brush|flint_and_steel|fishing_rod|lead|name_tag|clock|compass|recovery_compass|spyglass|map|writable_book|book|saddle_tool)
+electricity:tool_case
+supplementaries:(altimeter|slice_map|rope)
+farmersdelight:rope
+create:(extendo_grip|goggles|.*_backtank)
+-- Construire vite
+create:(wand_of_symmetry|handheld_worldshaper|schematicannon|schematic_table|empty_schematic|schematic_and_quill|crafting_blueprint)
+structurize:.*
+minecolonies:(build_goggles|scan_analyzer|assistanthammer_.*|blockconstructiontape)
+-- Chantier
+flenixroads:(pneumatic_drill|tarmac_cutter|impact_wrench)
+
+== Machines | minecraft:piston
+-- Redstone
+minecraft:(redstone|redstone_torch|repeater|comparator|target|lever|calibrated_sculk_sensor|tripwire_hook|daylight_detector|piston|sticky_piston|dispenser|dropper|hopper|trapped_chest|observer|tnt|note_block|lightning_rod)
+create:(redstone_link|linked_controller|analog_lever|pulse_.*|powered_.*latch|redstone_contact|content_observer|stockpile_switch|display_link|display_board|contraption_controls)
+supplementaries:(cog_block|turn_table|spring_launcher|relayer|bellows|pulley_block|speaker_block)
+-- Boutons et plaques
+!minecraft:.*_(button|pressure_plate)
+-- Engrenages et énergie
+create:(shaft|.*cogwheel|.*gearbox|clutch|gearshift|sequenced_gearshift|encased_chain_drive|adjustable_chain_gearshift|chain_conveyor|creative_motor|.*water_wheel|hand_crank|.*valve_handle|windmill_bearing|sail_frame|steam_engine|flywheel|rotation_speed_controller|speedometer|stressometer|.*_bracket|encased_fan|nozzle|turntable)
+-- Tapis roulants et tri
+create:(belt_connector|depot|weighted_ejector|chute|smart_chute|.*_funnel|.*_tunnel|mechanical_arm|filter|attribute_filter|package_filter|item_hatch)
+-- Colis et stocks
+create:(packager|repackager|package_frogport|.*_postbox|stock_link|stock_ticker|redstone_requester|factory_gauge|cardboard_package.*|cardboard|pulp)
+-- Fabrication
+create:(millstone|crushing_wheel|mechanical_press|mechanical_mixer|basin|.*blaze_burner|mechanical_crafter|crafter_slot_cover|mechanical_drill|mechanical_saw|deployer|spout|item_drain|blaze_cake|creative_blaze_cake)
+createaddition:rolling_mill
+-- Fluides
+create:(fluid_.*|mechanical_pump|smart_fluid_pipe|creative_fluid_tank|hose_pulley|portable_fluid_interface|steam_whistle)
+-- Mouvements et engins
+create:(.*mechanical_piston|piston_extension_pole|gantry_.*|mechanical_bearing|clockwork_bearing|rope_pulley|elevator_pulley|cart_assembler|controller_rail|.*chassis|sticker|portable_storage_interface|mechanical_harvester|mechanical_plough|mechanical_roller|minecart_coupling)
+-- Gaz et vol
+!vs_clockwork:(.*duct.*|coal_burner|air_compressor|gas_.*|creative_gas_generator|steam_generator|sterling_engine|exhaust|radiator|heat_exchanger|extendon.*|balloon_casing|.*propeller.*|.*_bearing|blade_controller|alt_meter|gyro|reactionwheel|wing|flap|physics_infuser|goo_block)
+vs_clockwork:.* ^vs_clockwork:(aeronaut_.*|music_disc_.*|.*_ore|sugar_rocket)
+-- Physique
+valkyrienskies:.*
+-- Pièces détachées
+create:(propeller|whisk|.*_hand|electron_tube|transmitter|precision_mechanism|sturdy_sheet)
+createaddition:(biomass|biomass_pellet|biomass_pellet_block|straw)
+
+== Véhicules | mts:lapapeterie_engins.clio5_rouge
+-- Barques et marine
+electricity:(ship_floater|ballast_pump|marine_battery|outboard_motor|shaft_motor|motor_bench|boat_.*|nav_light|dock_charger)
+vs_eureka:.*
+minecraft:.*_(boat|raft)
+alexsmobs:straddleboard
+-- Wagonnets et rails
+minecraft:(.*minecart|rail|powered_rail|detector_rail|activator_rail)
+supplementaries:dispenser_minecart
+-- Stations, radars et papiers
+lapapeterie_vehicules:(pompe_a_essence|totem_prix|radar_.*|borne_prefecture|outil_liaison|carte_grise)
+-- Pompiers
+lapapeterie_vehicules:(borne_incendie|tuyau_pompier|lance_incendie)
+
+== Trains et gares | mtr:rail_connector_80
+-- Rails
+(mtr|lapapeterie_mtr|mtrfranceaddon|renfe):.*(rail|rail_connector).* ^mtr:railway_sign.*
+create:(track|railway_casing|schedule|track_.*|controls)
+renfe:(end_electric_line|buffer_stop)
+mtrfranceaddon:sncf_buffer
+-- Tunnels et ponts
+mtr:(bridge_creator_.*|tunnel.*_creator_.*|dashboard.*|brush|.*driver_key.*|.*_node.*)
+(mtrsteamloco|mtr_ai_passengers):.*
+renfe:plat_number_changer
+-- Signaux
+mtr:signal_.*
+renfe:signal_.*
+-- Panneaux de voie
+mtrsignaddon:.*
+mtrfranceaddon:(sign_.*|pole|pole_connection_.*)
+-- Quais
+mtr:(platform.*|psd_.*|apg_.*|tactile_map)
+lapapeterie_mtr:(quai_.*|bande_eveil|garde_corps|barriere_quai)
+mtrfranceaddon:(.*platform.*|copycat_.*)
+renfe:(platform_.*)
+-- Panneaux et horaires
+mtr:(pids_.*|arrival_projector_.*|railway_sign.*|route_sign.*|clock.*|train_announcer|train_.*sensor|logo)
+lapapeterie_mtr:(panneau_(quai|sortie)|horloge_quai|ecran_(departs|arrivees)|detecteur_train|haut_parleur)
+mtrfranceaddon:(panneau_.*|pilier_.*|ratp_.*sign|ratp_tunnel_.*)
+renfe:(plat_.*)
+-- Noms et logos de station
+mtr:station_name.*
+mtrfranceaddon:(.*logo.*|idfm_(metro|rer|train|tram|cable|bus).*|sncf_sign_block)
+renfe:(station_.*|cercanias_totem)
+-- Billets et portillons
+mtr:(ticket_.*)
+lapapeterie_mtr:(composteur|distributeur)
+mtrfranceaddon:(ratp_ticket_.*|idfm_ticket_.*|vending_machine_.*)
+renfe:(barrier_.*|renfe_ticket_.*)
+-- Mobilier de gare
+lapapeterie_mtr:(banc_quai|poubelle_quai|pilier|abri_quai|potelet)
+mtr:(rubbish_bin_.*|station_pole|ceiling.*)
+mtrfranceaddon:(idfm_seat_.*|eclairage_.*|motte_.*)
+-- Ascenseurs et escalators
+mtr:(lift_.*|escalator)
+-- Aéroport
+lapapeterie_mtr:(comptoir_enregistrement|sieges_attente|tapis_bagages|panneau_porte|carrelage_aeroport|ecran_.*)
+-- Murs et sols de gare
+mtr:(station_color_.*|marble_.*|metal.*|mosaic_tile.*)
+mtrfranceaddon:.*_paving.*
+-- Vitres et clôtures de gare
+!mtr:glass_fence_.*
+
+== Routes et ville | flenixroads:sidewalk1
+-- Revêtements
+flenixroads:road_block_.*
+flenixroads:tarmac_fragments
+-- Revêtements façon Minecraft
+flenixroads:mc_.*
+-- Trottoirs et pavés
+flenixroads:(sidewalk.*|street_block_.*)
+-- Marquages au sol
+flenixroads:(line_block.*|double_line_block.*|icon_.*|marking_.*)
+-- Feux et panneaux
+mtr-traffic-addon:.*
+
+== Multimédia | multimedia:iphone_rose
+-- Téléphones et ordinateurs
+multimedia:(iphone_.*|sim_card|pc_.*|computer|monitor|box_internet|imprimante|airpods)
+refurbished_furniture:computer
+-- Télévisions et écrans
+multimedia:(tv.*|screen|remote|video_screen|imax_screen)
+refurbished_furniture:(television|television_remote)
+-- Son
+multimedia:(enceinte_bluetooth|speaker|line_array|stage_monitor|atmos_.*|microphone|mic_stand|headset|sound_tool|acoustic_panel)
+minecraft:jukebox
+-- Cinéma
+multimedia:(cinema_.*|ticket_.*|entry_ticket|subscription_card|popcorn_machine|snack_machine|exit_sign|camera)
+-- Réglages de la ville
+multimedia:(zone_meteo|outil_.*|config_tool)
+-- Instruments de musique
+immersive_melodies:.*
+minecraft:goat_horn
+supplementaries:flute
+alexsmobs:maraca
+adorablehamsterpets:acorn_flute.*
+-- Disques
+!.*:music_disc_.*
+
+== Loisirs | multimedia:disco_ball
+-- Bar
+multimedia:(bar_.*|bottles|champagne_.*|beer_tap|wine_rack|spirits|vip_.*|barman)
+casinodeco:(walnut_bar|.*marble_bar|casino_bottles|champagne_coupes|shot_glasses|bottle_display_shelf|serving_tray)
+-- Boîte de nuit
+multimedia:(truss.*|vent_duct|stage_light|moving_head|laser|strobe|disco_ball|led_floor|smoke_machine|confetti_cannon|dj_booth|neon_.*|flame_machine|pyro_fountain|co\d+_jet|uv_cannon|derby_light|ceiling_laser|mirror_panel|pole|dancer|rope_post)
+-- Casino : jeux
+(roulettecasino|lapapeterie_casino):.*
+-- Casino : salle
+casinodeco:.*
+casinosound:.*
+-- Parc d'attractions
+lapapeterie_parc:.*
+-- Sport
+multimedia:(tapis_de_course|sac_de_frappe|barre_de_traction|banc_de_musculation|halteres)
+-- École et livres
+multimedia:(pupitre|livre_.*)
+.*:(guide|guide_book|hamster_guide_book|animal_dictionary|casino_guide)
+-- Tabac
+justtobaccomod:.*
+-- Fêtes et jeux
+minecraft:(firework_rocket|firework_star)
+supplementaries:(confetti_popper|bomb.*|cannon.*|slingshot)
+vs_clockwork:sugar_rocket
+
+== Mode | persomanager:tshirt_bleu
+-- Chapeaux et casquettes
+persomanager:(casquette|bonnet|chapeau|bob|beret|bandana|casque).*
+.*:(santa_hat|pirate_hat|pirate_cap|sombrero|fedora|frontier_cap|novelty_hat|moose_headgear|acorn_hat)
+-- T-shirts, polos et chemises
+persomanager:(tshirt|debardeur|chemise|polo|crop).*
+-- Pulls et sweats
+persomanager:(pull|sweat|cardigan).*
+-- Vestes et manteaux
+persomanager:(veste|blazer|doudoune|manteau|parka|impermeable).*
+-- Robes et jupes
+persomanager:(robe|jupe).*
+-- Pantalons et shorts
+persomanager:(jean|chino|pantalon|jogging|cargo|short|legging)(_.*)?
+-- Chaussures
+persomanager:(baskets|chaussures|mocassins|bottes|rangers|sandales|bottines|tongs|talons|ballerines).*
+-- Sous-vêtements
+persomanager:.*
+-- Tenues et bijoux
+minecolonies:pirate_.*
+alexsmobs:(unsettling_kimono|pigshoes)
+adorablehamsterpets:acorn_ring
+createaddition:electrum_amulet
+-- Sacs à dos
+travelersbackpack:.* ^travelersbackpack:(.*_upgrade|hose|hose_nozzle|backpack_tank)
+-- Accessoires de sac à dos
+travelersbackpack:.*
+
+== Aventure | minecraft:diamond_sword
+-- Épées et armes
+minecraft:(.*_sword|trident)
+minecolonies:(.*scimitar|chiefsword|pharaoscepter|spear)
+alexsmobs:(skelewag_sword|tendon_whip|squid_grapple|blood_sprayer|hemolymph_blaster|stink_ray|pocket_sand|ancient_dart|gustmaker|vine_lasso|dimensional_carver|shattered_dimensional_carver|enderiophage_rocket)
+create:(cardboard_sword|potato_cannon)
+-- Arcs et flèches
+minecraft:(bow|crossbow|arrow|spectral_arrow|tipped_arrow|snowball|fire_charge)
+.*:.*_?arrow
+supplementaries:quiver
+amendments:dragon_charge
+-- Armures
+minecraft:.*_(helmet|chestplate|leggings|boots)
+.*:.*_(helmet|chestplate|leggings|boots|elytra)
+minecolonies:plate_armor_.*
+minecraft:shield
+alexsmobs:shield_of_the_deep
+vs_clockwork:aeronaut_.*
+-- Exploration
+minecraft:(elytra|ender_pearl|ender_eye|totem_of_undying|end_crystal|conduit|beacon|lodestone|respawn_anchor|experience_bottle|dragon_egg)
+alexsmobs:(echolocator|endolocator|pupfish_locator|void_worm_effigy|sculk_boomer)
+-- Potions
+minecraft:(potion|glass_bottle)
+-- Potions à lancer
+minecraft:(splash_potion|lingering_potion)
+alexsmobs:(poison_bottle|lava_bottle|stink_bottle|.*_mixture|mosquito_repellent_stew|komodo_spit_bottle)
+minecolonies:(magicpotion|scroll_.*)
+-- Livres enchantés
+minecraft:enchanted_book
+-- Modèles et ornements
+!.*:.*_smithing_template(_.*)?
+!.*:.*(banner_pattern).*
+minecraft:.*_pottery_sherd
+
+== Animaux | alexsmobs:spawn_egg_elephant
+-- Animalerie
+adorablehamsterpets:(hamster_food_mix|hamster_bedding|hamster_armor.*|hamster_bed_.*)
+minecraft:(saddle|.*_horse_armor|carrot_on_a_stick|warped_fungus_on_a_stick)
+farmersdelight:(dog_food|horse_feed)
+supplementaries:fodder
+alexsmobs:(falconry_.*|hummingbird_feeder|chorus_on_a_stick|straddle_saddle|potted_flutter)
+-- Ruches, nids et œufs
+minecraft:(beehive|bee_nest|egg|turtle_egg|sniffer_egg|honeycomb)
+alexsmobs:(.*_egg|triops_eggs|leafcutter_.*|cockroach_ootheca)
+-- Animaux en seau
+!.*:.*(axolotl|cod|salmon|fish|tadpole|lobster|stradpole|platypus|shark|octopus|terrapin|jelly|pupfish|catfish|mudskipper|triops)_bucket
+-- Œufs d'animaux
+!minecraft:(allay|axolotl|bat|bee|camel|cat|chicken|cod|cow|dolphin|donkey|fox|frog|glow_squid|goat|horse|iron_golem|llama|mooshroom|mule|ocelot|panda|parrot|pig|polar_bear|pufferfish|rabbit|salmon|sheep|sniffer|snow_golem|squid|strider|tadpole|trader_llama|tropical_fish|turtle|villager|wandering_trader|wolf)_spawn_egg
+!adorablehamsterpets:hamster_spawn_egg
+-- Œufs de monstres
+!minecraft:(.*_spawn_egg|spawner)
+-- Animaux du monde
+!alexsmobs:spawn_egg_.*
+-- Autres œufs
+!.*:.*_spawn_egg
+
+== Minerais et matières | minecraft:diamond
+-- Minerais
+!.*:.*_ore ^mtr:.*
+minecraft:ancient_debris
+create:raw_.*_block
+-- Lingots, pépites et gemmes
+minecraft:(coal|charcoal|raw_.*|emerald|lapis_lazuli|diamond|quartz|amethyst_shard|.*_nugget|.*_ingot|netherite_scrap|flint|glowstone_dust|prismarine_.*|echo_shard)
+.*:.*(_ingot|_nugget|_alloy)
+create:(raw_.*|crushed_.*|.*rose_quartz|powdered_obsidian|cinder_flour)
+createaddition:diamond_grit
+vs_clockwork:wanderlite_.*
+-- Plaques et tiges
+.*:.*(_sheet|_rod|_plate)
+-- Teintures
+!minecraft:.*_dye
+supplementaries:antique_ink
+-- Tissus, papiers et bâtons
+minecraft:(stick|string|feather|leather|rabbit_hide|paper|bowl|brick|nether_brick|clay_ball)
+farmersdelight:(straw|canvas|tree_bark)
+supplementaries:(ash_brick|ash)
+adorablehamsterpets:.*
+-- Butins de créatures
+minecraft:(bone|ink_sac|glow_ink_sac|scute|slime_ball|nautilus_shell|heart_of_the_sea|nether_star|shulker_shell|popped_chorus_fruit|disc_fragment_5|gunpowder|dragon_breath|fermented_spider_eye|spider_eye|blaze_powder|rabbit_foot|glistering_melon_slice|magma_cream|ghast_tear|phantom_membrane|blaze_rod)
+alexsmobs:.*
+
+== Magasins et argent | lapapeterie_economie:billet_50_euros
+-- Pièces et billets
+lapapeterie_economie:(piece_.*|billet_.*)
+-- Banque et caisses
+lapapeterie_economie:(carte_bancaire|distributeur|borne_dab|caisse.*|tpe|monnayeur|cle_gerant)
+-- Rayonnages
+lapapeterie_economie:.*
+-- Pièces de collection
+!createdeco:.*_(coin|coinstack)
+
+== Colonie | minecolonies:blockhuttownhall
+-- Bâtiments
+minecolonies:(blockhut.*|simplequarry|mediumquarry|supply.*)
+-- Équipement
+minecolonies:.*
+
+== Administration | minecraft:command_block
+-- Blocs de commande
+minecraft:(.*command_block.*|jigsaw|structure_block|structure_void|barrier|debug_stick|light|end_portal_frame)
+-- Divers
+?.*

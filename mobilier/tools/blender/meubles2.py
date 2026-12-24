@@ -263,3 +263,97 @@ asset('fusee', T(tour((8, 2, 8), [(0, 0), (2, 0), (2.8, 3), (2.6, 8), (1.4, 11),
 
 # ------------------------------------------------------------------ objet « catalogue »
 asset('catalogue', [box(3, 0, 1.6, 13, .9, 14.4, 'papier', .05), box(2.8, .85, 1.4, 13.2, 1.1, 14.6, 'emaille_bleu', .05), box(2.8, -.15, 1.4, 13.2, .1, 14.6, 'emaille_bleu', .05), box(2.7, -.1, 1.4, 3.1, 1.05, 14.6, 'emaille_bleu', .1), box(4.6, 1.08, 3, 11.8, 1.16, 6, 'jaune', .01), box(5, 1.08, 8.4, 11.4, 1.18, 11, 'terracotta', .01), box(5, 1.08, 11, 11.4, 1.18, 12.6, 'papier', .01)], 128, VS, {'c': (8, .5, 8), 'span': 17, 'pitch': 45})
+
+
+# ------------------------------------------------------------------ table de craft : un établi, vu de tous les côtés, et ses outils
+def _etabli():
+    o = [box(.0, 13.3, 4 * i + .04, 16, 15.55, 4 * i + 3.96, 'chene_h', .14) for i in range(4)]
+    o += [box(x, 0, z, x + 2, 13.3, z + 2, 'chene', .18) for x in (.7, 13.3) for z in (.7, 13.3)]
+    o += [box(2.7, 10.2, z, 13.3, 13.3, z + .8, 'noyer_h', .08) for z in (1.1, 14.1)] + [box(x, 10.2, 2.7, x + .8, 13.3, 13.3, 'noyer', .08) for x in (1.1, 14.1)]
+    # tiroirs devant et derrière, bouton en laiton
+    for z, s in ((1.1, -1), (14.9, 1)):
+        a, b = sorted((z, z + .45 * s))
+        o += [box(4, 10.7, a, 12, 12.8, b, 'chene_h', .12), lathe((8, 11.75, z + .45 * s), (0, 0, s), [(.22, 0), (.2, .35), (.5, .6), (.45, .95), (0, 1.05)], 'laiton', 14)]
+    # tablette du bas, avec ses caisses et ses planches
+    o += [box(1.2, 2.6, 1.2, 14.8, 3.4, 14.8, 'chene_h', .1)]
+    o += caisse(2.9, 3.4, 3.4, 7.6, 6.8, 12.6, 'noyer_h', .4, haut=False) + [tube([(4 + i * 1.1, 4, 4.2 + i), (4.3 + i, 8.4, 5 + i * 1.4)], .22, 'chrome' if i % 2 else 'fonte', 8) for i in range(3)]
+    o += [box(8.6, 3.4 + i * .75, 3 + i * .3, 13 - i * .4, 4.1 + i * .75, 13 - i * .5, m, .08) for i, m in enumerate(('chene_h', 'noyer_h', 'chene_h', 'noyer_h'))]
+    # marteau et scie pendus sur les côtés
+    o += [tube([(15.35, 11.6, 5.2), (15.35, 5.2, 5.2)], .32, 'chene', 10), tube([(15.35, 11.9, 3.9), (15.35, 11.9, 6.7)], .55, 'fonte', 12), tube([(14.8, 11.2, 5.7), (15.7, 11.2, 5.7)], .14, 'laiton', 8)]
+    o += [box(.45, 5, 5.2, .6, 8, 11.4, 'inox', .03), box(.25, 4.7, 10.6, .85, 8.3, 12.6, 'noyer', .2), tube([(1.1, 8.3, 11.6), (.2, 8.3, 11.6)], .14, 'laiton', 8)]
+    # étau au coin
+    o += [box(12.2, 11.6, -1.1, 15.6, 15.2, -.1, 'fonte', .2), box(12.2, 11.6, -.1, 15.6, 13.2, 1, 'fonte', .15), tube([(13.9, 12.6, 1), (13.9, 12.6, -2.6)], .36, 'inox', 12), tube([(12.4, 12.6, -2.5), (15.4, 12.6, -2.5)], .17, 'chrome', 8)]
+    # tapis de travail : neuf cases, filets de laiton
+    o += [slab(2.9, 2.9, 13.1, 13.1, 15.5, 15.72, 'cuir', .5, .06)]
+    for k in (6.3, 9.7):
+        o += [box(3.2, 15.7, k - .05, 12.8, 15.76, k + .05, 'laiton', 0), box(k - .05, 15.7, 3.2, k + .05, 15.76, 12.8, 'laiton', 0)]
+    return o
+
+
+asset('etabli_craft', _etabli(), 512, ('sol',), {'c': (8, 8, 8), 'span': 22})
+
+
+def _dents(x0, x1, y, h, n, ep):
+    """Dents de scie sous une lame."""
+    V, F, l = [], [], (x1 - x0) / n
+    for i in range(n):
+        k, a = len(V), x0 + i * l
+        V += [(a, y, 8 - ep), (a + l, y, 8 - ep), (a + l * .5, y - h, 8 - ep * .5), (a, y, 8 + ep), (a + l, y, 8 + ep), (a + l * .5, y - h, 8 + ep * .5)]
+        F += [(k, k + 1, k + 2), (k + 3, k + 5, k + 4), (k, k + 2, k + 5, k + 3), (k + 1, k + 4, k + 5, k + 2)]
+    return Part(V, F, 'inox', 20)
+
+
+# Outils : la main tient à droite (+x) ou en haut, ils travaillent vers le bas. Points utiles : voir AtelierVue.Outil.
+asset('outil_marteau', [tube([(15.6, 8, 8), (12, 8, 8), (9, 8, 8), (2, 8, 8)], .5, 'chene', 14, radii=[.62, .7, .5, .46]), tube([(2, 9.2, 8), (2, 6.4, 8)], .8, 'fonte', 18), tube([(2, 6.5, 8), (2, 5.9, 8), (2, 5.2, 8)], .8, 'inox', 20, radii=[.62, 1.05, 1.0]), tube(bezier((2, 9, 8), (2, 10.2, 8), (1.6, 11, 8), (.4, 11.2, 8), 8), .5, 'fonte', 12, radii=[.75, .72, .68, .6, .52, .44, .36, .28, .2])], 128, (), {'c': (8, 8, 8), 'span': 22})
+asset('outil_scie', [box(-1, 6.2, 7.9, 11.6, 9.6, 8.1, 'inox', .03), _dents(-1, 11.6, 6.21, .42, 21, .08), box(-1, 9.4, 7.75, 11.6, 9.9, 8.25, 'laiton', .06), box(11.2, 5.9, 7.5, 12.4, 10.4, 8.5, 'noyer', .3), box(14.4, 5.9, 7.5, 15.6, 10.4, 8.5, 'noyer', .35), box(11.6, 9.2, 7.5, 15.4, 10.5, 8.5, 'noyer', .35), box(11.6, 5.8, 7.5, 15.4, 7, 8.5, 'noyer', .35), tube([(11.8, 9.8, 7.4), (11.8, 9.8, 8.6)], .22, 'laiton', 10)], 128, (), {'c': (8, 8, 8), 'span': 22})
+asset('outil_burin', [box(7.35, 1, 7.8, 8.65, 6.4, 8.2, 'inox', .06), tube([(8, 6, 8), (8, 7.6, 8)], .5, 'laiton', 16, radii=[.42, .68]), tube([(8, 7.6, 8), (8, 9, 8), (8, 11.4, 8), (8, 12.6, 8)], .7, 'chene', 16, radii=[.66, .8, .9, .74]), tube([(8, 12.6, 8), (8, 13.1, 8)], .78, 'laiton', 16)], 128, (), {'c': (8, 8, 8), 'span': 22})
+asset('outil_tournevis', [tube([(8, .6, 8), (8, 1.4, 8), (8, 1.9, 8), (8, 7.6, 8)], .26, 'chrome', 12, radii=[.1, .34, .24, .24]), tube([(8, 7.4, 8), (8, 8, 8), (8, 9.2, 8), (8, 12, 8), (8, 12.8, 8)], .9, 'rouge', 10, radii=[.45, .9, .74, .95, .6])], 128, (), {'c': (8, 8, 8), 'span': 22})
+asset('outil_pinceau', [tube([(8, .8, 8), (8, 1.8, 8), (8, 3.6, 8)], .5, 'tissu', 14, radii=[.16, .62, .5]), tube([(8, 3.5, 8), (8, 5.2, 8)], .5, 'laiton', 14, radii=[.52, .44]), tube([(8, 5.2, 8), (8, 7, 8), (8, 13.4, 8)], .4, 'bleu', 12, radii=[.44, .5, .2])], 128, (), {'c': (8, 8, 8), 'span': 22})
+asset('outil_couteau', [Part([(-.5, 7.2, 8), (1.5, 6.1, 8), (10.6, 6, 8), (10.6, 8.6, 7.86), (2, 8.6, 7.86), (10.6, 8.6, 8.14), (2, 8.6, 8.14)], [(0, 4, 3, 2, 1), (0, 1, 2, 5, 6), (0, 6, 4), (4, 6, 5, 3), (2, 3, 5)], 'inox', 25), box(10.4, 6.4, 7.6, 11, 8.7, 8.4, 'laiton', .1), box(10.9, 6.6, 7.55, 16, 8.4, 8.45, 'noyer', .32)], 128, (), {'c': (8, 8, 8), 'span': 22})
+
+
+def _lame(s):
+    """Une moitié de ciseaux, pivot en (8, 8, 8), lames vers -x."""
+    z = 8 + .13 * s
+    a = [(8.6, 8 + .55 * s, z), (.6, 8, z), (8.6, 8 - .5 * s, z)]
+    w = .1
+    return [Part([(x, y, q + d) for d in (-w, w) for x, y, q in a], [(0, 1, 2), (3, 5, 4), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)] if s > 0 else [(0, 2, 1), (3, 4, 5), (0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5)], 'inox', 25), tube([(8.4, 8, z), (11.2, 8 - 1.1 * s, z)], .3, 'inox', 10), tube([(12.9 + 1.7 * math.cos(math.radians(t)), 8 - 1.75 * s + 1.15 * math.sin(math.radians(t)), z) for t in range(0, 361, 20)], .34, 'rouge', 10)]
+
+
+asset('outil_ciseaux', G('a', *_lame(1)) + G('b', *_lame(-1), tube([(8, 8, 7.6), (8, 8, 8.4)], .36, 'laiton', 12)), 128, (), {'c': (8, 8, 8), 'span': 22})
+
+
+def _grand_etabli():
+    """L'établi de deux blocs : avant au nord, x de 0 à 32. Devant lui, le tapis de travail est à gauche (x = 23)."""
+    o = [box(0, 13.2, 4 * i + .04 - (.6 if i == 0 else 0), 32, 15.55, 4 * i + 3.96, 'chene_h', .16) for i in range(4)]
+    o += [box(x, 0, z, x + 2.4, 13.2, z + 2.4, 'chene', .2) for x in (.8, 28.8) for z in (.8, 12.6)]
+    o += [box(3.2, 10, z, 28.8, 13.2, z + .8, 'noyer_h', .08) for z in (1.2, 13.8)] + [box(x, 10, 3.2, x + .8, 13.2, 12.6, 'noyer', .08) for x in (1.4, 29.8)]
+    for x0, x1 in ((5, 15.2), (16.8, 27)):
+        o += [box(x0, 10.3, .5, x1, 12.9, 1.3, 'chene_h', .16), tube([((x0 + x1) / 2 - 2, 11.6, .5), ((x0 + x1) / 2 - 1.8, 11.6, -.35), ((x0 + x1) / 2 + 1.8, 11.6, -.35), ((x0 + x1) / 2 + 2, 11.6, .5)], .24, 'laiton', 10)]
+    # tablette du bas : caisse d'outils, planches, pots
+    o += [box(1.4, 2.4, 1.4, 30.6, 3.3, 14.6, 'chene_h', .12)]
+    o += caisse(4.4, 3.3, 3.4, 12.4, 7.6, 12.8, 'noyer_h', .45, haut=False) + [tube([(5.4 + i * 1.3, 3.8, 4.4 + i * .9), (5.1 + i * 1.5, 9.2, 5 + i)], .25, ('chrome', 'fonte', 'chene', 'laiton')[i % 4], 8) for i in range(4)]
+    o += [box(14, 3.3 + i * .8, 2.6 + i * .35, 23.6 - i * .5, 4.05 + i * .8, 13.4 - i * .4, m, .08) for i, m in enumerate(('chene_h', 'noyer_h', 'chene_h', 'noyer_h', 'chene_h'))]
+    o += [lathe((26.6, 3.3, z), UP, [(0, 0), (1.5, 0), (1.5, 3.4), (1.62, 3.5), (1.62, 3.8), (0, 3.8)], m, 20) for z, m in ((5, 'emaille_vert'), (9.2, 'emaille_bleu'))]
+    # râtelier du fond, outils accrochés
+    o += [box(.8, 15.5, 15.1, 31.2, 22.6, 15.9, 'chene_h', .14), box(.4, 22.5, 14.7, 31.6, 23.2, 16, 'noyer_h', .12)]
+    cr = lambda x, y: [tube([(x, y, 15.1), (x, y, 14.3), (x, y + .35, 14.2)], .13, 'laiton', 8)]
+    z = 14.6
+    o += [box(16.6, 18.2, z - .06, 25, 20.8, z + .06, 'inox', .02), box(25, 17.4, z - .4, 28, 21.4, z + .4, 'noyer', .3)] + cr(26.4, 21.4)                      # scie
+    o += [tube([(13.2, 21.4, z), (13.2, 16.3, z)], .34, 'chene', 12), tube([(12, 21.2, z), (14.6, 21.2, z)], .58, 'fonte', 14)] + cr(13.2, 21.7)                 # marteau
+    for x, m in ((10.4, 'rouge'), (8.9, 'jaune')):                                                                                                                  # tournevis
+        o += [tube([(x, 21.6, z), (x, 19.4, z)], .42, m, 12), tube([(x, 19.4, z), (x, 16.8, z)], .13, 'chrome', 8)] + cr(x, 21.9)
+    for x in (6.9, 5.4):                                                                                                                                             # ciseaux à bois
+        o += [tube([(x, 21.6, z), (x, 19.2, z)], .4, 'chene', 12), box(x - .4, 16.8, z - .1, x + .4, 19.3, z + .1, 'inox', .03)] + cr(x, 21.9)
+    # sur le plateau, côté droit : pot à pinceaux, boîte de clous, étau
+    o += [lathe((3.4, 15.5, 11.6), UP, [(0, 0), (1.35, 0), (1.45, 3), (1.2, 3), (1.15, .4), (0, .4)], 'terracotta', 22)] + [tube([(3.4 + a * .3, 16, 11.6 + b * .3), (3.4 + a, 20.6 + a * .4, 11.6 + b)], .17, m, 8) for a, b, m in ((.8, .3, 'bleu'), (-.7, .5, 'rouge'), (.1, -.8, 'chene'))]
+    o += caisse(6.6, 15.55, 8.6, 11.2, 17.1, 13, 'noyer', .3, haut=False) + [tube([(7.4 + (i * 1.37) % 3, 15.95, 9.4 + (i * .83) % 2.8), (8.1 + (i * 1.37) % 2.6, 16.15, 9.2 + (i * 1.21) % 3)], .1, 'inox', 6) for i in range(9)]
+    o += [box(1.2, 11.4, -1.6, 5, 15.3, -.6, 'fonte', .22), box(1.2, 11.4, -.7, 5, 13.1, .9, 'fonte', .15), box(1.2, 12.4, -2.8, 5, 15.3, -1.9, 'fonte', .22), tube([(3.1, 12.6, 1), (3.1, 12.6, -4.2)], .4, 'inox', 12), tube([(1.4, 12.6, -4), (4.8, 12.6, -4)], .18, 'chrome', 8)]
+    # tapis de travail
+    o += [slab(17.4, 2, 28.6, 13.2, 15.5, 15.74, 'cuir', .5, .06)]
+    for k in (-1.7, 1.7):
+        o += [box(17.8, 15.72, 7.6 + k - .05, 28.2, 15.78, 7.6 + k + .05, 'laiton', 0), box(23 + k - .05, 15.72, 2.4, 23 + k + .05, 15.78, 12.8, 'laiton', 0)]
+    return o
+
+
+asset('etabli_grand', _grand_etabli(), 512, ('sol', 'mur'), {'c': (16, 11, 8), 'span': 38})

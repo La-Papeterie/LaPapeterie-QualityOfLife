@@ -34,7 +34,7 @@ final class MeubleVue {
         if (v.main().is(Mobilier.ROULEAU)) return Cible.de(d.bac ? "Tremper le rouleau" : d.teinte >= 0 ? "Peindre le meuble" : null);
         if (v.main().is(Mobilier.POT)) return Cible.de(d.bac ? "Verser la peinture" : null);
         if (v.main().getItem() instanceof DyeItem && d.teinte >= 0 && !d.bac) return Cible.de("Teindre");
-        if (d.atelier != null) return Cible.de(d.atelier.equals("couleur") ? "Mélanger une couleur" : "Fabriquer des meubles");
+        if (d.atelier != null) return Cible.de(d.atelier.equals("couleur") ? "Mélanger une couleur" : d.atelier.equals("craft") ? "Fabriquer" : "Fabriquer des meubles");
         if (d.geste != null && !(haut && bloc)) return Cible.de(eteint ? "Pas de courant" : geste(d.geste, s.getValue(MeubleBlock.LIT)));
         if (Mobilier.FLOWCRAFT && d.eau) {
             Cible c = EauVue.vise(v, p, s, l);

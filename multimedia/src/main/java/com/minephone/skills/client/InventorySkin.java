@@ -21,13 +21,11 @@ public final class InventorySkin {
     /** Cartes « tenue » et « sac » côte à côte ; le personnage est à gauche, en dehors, quand il y a la place. */
     public static final int WIDTH = 289, HEIGHT = 156;
     private static final int GAP = 4, GEAR = 101, BAG = GEAR + GAP;
-    /** Colonnes que JEI doit garder à droite de l'inventaire. */
-    private static final int JEI = 112;
     private static final String[] ROWS = {"Tête", "Torse", "Jambes", "Pieds", "Mains"};
 
-    /** Bord gauche : centré avec la carte du personnage, sans prendre la place de JEI. */
+    /** Bord gauche : centré avec la carte du personnage. */
     public static int left(int screen, int width) {
-        return Math.max(4, Math.min((screen - width + 100) / 2, screen - width - JEI));
+        return Math.max(4, Math.min((screen - width + 100) / 2, screen - width - 4));
     }
 
     /** Largeur de la carte du personnage, 0 s'il n'y a pas la place. */

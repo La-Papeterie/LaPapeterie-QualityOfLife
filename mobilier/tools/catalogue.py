@@ -96,6 +96,8 @@ P = 'Peinture'
 m('etabli_peinture', 'Établi de peinture', P, [[0, 0, 0, 16, 14, 16]], {FER: 3, '#minecraft:planks': 1}, atelier='couleur')
 m('bac_peinture', 'Bac à peinture', P, [[3, 0, 1, 13, 2.4, 15]], {FER: 1}, teinte=0x1C1D20, bac=True)
 m('etabli_meubles', "Établi d'aménagement", P, [[0, 0, 0, 16, 15, 16]], {BOIS: 6, FER: 1}, atelier='meubles')
+# La table de craft de Minecraft se pose ainsi, sur deux blocs (EtabliPoseMixin) ; ni catalogue ni onglet.
+m('grand_etabli', 'Établi', P, [[0, 0, 0, 32, 16, 16]], {BOIS: 4}, 'etabli_grand', atelier='craft', parties=[[1, 0, 0]])
 
 
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'plantes.py'), encoding='utf-8').read())
@@ -120,7 +122,7 @@ if __name__ == '__main__':
         on = mo + ('--on' if os.path.exists(R + A + 'textures/block/%s_on.png' % mo) else '')
         if d.get('geste') in ('rideau', 'parasol'): on = mo + '--plie'
         ecrit(A + 'blockstates/%s.json' % i, dict(variants={f'baisse={b},facing={f},lit={l}': dict(model=f'{NS}:meuble/{"vide" if b == "true" else on if l == "true" else mo}', y=y) for f, y in rot.items() for l in ('true', 'false') for b in ('true', 'false')}))
-        ecrit(D + 'loot_tables/blocks/%s.json' % i, dict(type='minecraft:block', pools=[dict(rolls=1, entries=[dict(type='minecraft:item', name=f'{NS}:{i}')])]))
+        ecrit(D + 'loot_tables/blocks/%s.json' % i, dict(type='minecraft:block', pools=[dict(rolls=1, entries=[dict(type='minecraft:item', name='minecraft:crafting_table' if d.get('atelier') == 'craft' else f'{NS}:{i}')])]))
         if d.get('pieces') or d.get('etal'):
             d.setdefault('pieces', [])
             haut = max(b[4] for b in d['boites'])

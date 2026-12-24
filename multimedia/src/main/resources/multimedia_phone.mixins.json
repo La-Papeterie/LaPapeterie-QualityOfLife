@@ -24,14 +24,6 @@
     "TooltipMixin",
     "TrinketSlotMixin",
     "TrinketWindowMixin",
-    "JeiPanelMixin",
-    "JeiSpriteMixin",
-    "JeiTitleMixin",
-    "JeiPagesMixin",
-    "JeiGridMixin",
-    "JeiStyleMixin",
-    "JeiArrowMixin",
-    "JeiAreaMixin",
     "TrueTypeGlyphMixin"
   ],
   "injectors": {

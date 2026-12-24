@@ -3,6 +3,7 @@ package com.minephone.mixin;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.minephone.skills.client.BoutonRetour;
 import com.minephone.skills.client.InventorySkin;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -22,7 +23,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Inventaire du joueur redessiné et redisposé (voir {@link InventorySkin}). JEI remplace le livre de recettes. */
+/** Inventaire du joueur redessiné et redisposé (voir {@link InventorySkin}). Le magasin « Quality » remplace le livre de recettes. */
 @Mixin(InventoryScreen.class)
 public abstract class InventoryScreenMixin extends EffectRenderingInventoryScreen<InventoryMenu> {
     @Shadow @Final private RecipeBookComponent recipeBookComponent;
@@ -43,6 +44,7 @@ public abstract class InventoryScreenMixin extends EffectRenderingInventoryScree
         if (minecraft.gameMode.hasInfiniteItems()) return; // Minecraft a ouvert l'inventaire créatif à la place
         if (recipeBookComponent.isVisible()) recipeBookComponent.toggleVisibility();
         leftPos = InventorySkin.left(width, imageWidth);
+        addRenderableWidget(new BoutonRetour(leftPos + (imageWidth - BoutonRetour.LARGE) / 2, topPos + imageHeight + 6, "Ouvrir le magasin"));
     }
 
     /** Bouton du livre de recettes : il n'est pas ajouté. */

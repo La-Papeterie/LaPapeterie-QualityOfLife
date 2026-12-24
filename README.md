@@ -104,7 +104,7 @@ Un seul mod, un seul jar. Il réunit six mods La Papeterie, qui n'existent plus 
 - **Préfecture** : immatriculation, plaques posées sur le véhicule, carte grise, duplicata et vente à un autre joueur.
 - **CarPlay** dans presque tous les véhicules : l'écran du tableau de bord se relie en Bluetooth au téléphone. On le vise, on clique, il s'ouvre sur le côté pendant qu'on conduit. Musique, 41 radios en direct, Plans, téléphone, messages, météo, volume.
 - **Grand écran arrière** de la Mercedes Classe V : CarPlay, et le clip YouTube du morceau en cours.
-- **Catégorie « Véhicules »** dans l'inventaire créatif, avec les voitures rangées par marque.
+- **Rayon « Véhicules »** dans l'inventaire créatif, avec les voitures rangées par marque.
 - **Rétroviseurs** qui montrent vraiment ce qu'il y a derrière.
 - **Nouveaux véhicules** : Renault Clio 2, 3, 4 et 5, deux motos, un scooter et trois vélos où l'on pédale vraiment.
 - **Conduite** : régulateur et limiteur de vitesse, autoradio relié au téléphone.
@@ -188,7 +188,7 @@ Les joueurs gèrent leur argent et leurs amendes depuis le téléphone : `/solde
 3. Mettez une carte SIM dans un téléphone, puis ouvrez-le avec **Y**.
 4. Conduisez votre véhicule jusqu'à la borne de la préfecture pour l'immatriculer.
 
-Les objets sont dans un seul onglet du mode créatif, « Quality of Life » : les catégories sont à gauche, et « Meubles » ouvre une page par pièce. « Électricité » et « Eau et liquides » ont les câbles, tuyaux, appareils et outils ; les lampes et les sanitaires sont dans « Meubles ». Flowcraft (Liquids+) n'a plus d'onglets à part. Les objets d'Économie et de Véhicules n'ont pas de recette : c'est l'admin qui les fournit.
+En mode créatif, l'inventaire est un grand magasin, **Quality** : un livre où tout est rangé par rayon et par allée, les objets de Minecraft comme ceux des mods. Signets à droite, allées à gauche, molette pour tourner les pages, recherche en haut (touche du chat). « Mon sac » montre l'inventaire, « Équipement » l'armure, les bijoux et les vêtements. L'inventaire de survie ne change pas. Le rangement est dans `src/main/resources/assets/lapapeterie_qualityoflife/menu/rayons.txt`. Les objets d'Économie et de Véhicules n'ont pas de recette : c'est l'admin qui les fournit.
 
 ## Touches
 
