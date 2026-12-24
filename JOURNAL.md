@@ -12,7 +12,10 @@ Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de c
 - **Nouveaux véhicules** : modèles faits pour le mod, rien de téléchargé. `vehicules/tools/routiers` : `coque.py` (carrosseries), `voitures.py`, `motos.py`, puis `pack_routiers.py`. Le pack `lapapeterie_engins` garde son identifiant, seul son nom affiché change.
 - **Vélos** (`client/DeuxRoues`) : l'angle du pédalier est une variable MTS (`velo_manivelle`) calculée par chaque client ; la pose vise les vraies places des pédales et du guidon (`deux_roues.json`). `ServerPermit` ne fait pas descendre les cyclistes.
 - Les sons des moteurs et des portes viennent du pack `gvp` : sans lui, les véhicules marchent mais sont muets.
-- Vérifié en jeu, avec et sans shaders : les dix véhicules (conduite, freinage, virage, ouvrants, feux de nuit), CarPlay (clic, conduite panneau ouvert, saisie, radio sans coupure), et serveur dédié local avec deux joueurs (écran et radio du passager, vélo et moto vus par l'autre). Huit Clio à l'écran : 105 images/s, contre 79 pour huit Civic du pack `gvp`. **Non testé** : appels et messages depuis CarPlay avec de vraies cartes SIM, clavier et souris tenus par un joueur.
+- Vérifié en jeu, avec Complementary : les dix véhicules (conduite, freinage, virage, ouvrants, feux de nuit), CarPlay (clic, conduite panneau ouvert, saisie, radio), vélo sans permis et moto refusée sans permis. Serveur dédié local, deux joueurs : le passager voit l'écran et entend la radio sans coupure, chacun voit l'autre pédaler. Pack complet : Clio 3 et 5, vélo de ville, images et conduite.
+- Images par seconde (Complementary) : 100 avec et sans rétroviseurs ; huit Clio 5 à l'écran 105, huit Civic du pack `gvp` 79. Pack complet sans shader : 57 sans voiture, 48 avec huit Clio 4.
+- **Non testé** : appels et messages depuis CarPlay avec de vraies cartes SIM, sons des moteurs à l'oreille, rendu avec MetalUpscaler (il a tourné sans erreur, mais ses images n'ont pas pu être capturées). Pas de rétroviseurs extérieurs sur quelques bus coréens.
+- Essais : deux clients sur le même PC se partagent le navigateur caché (`~/.minephone/web`) et se coupent la musique ; donner un `-Duser.home` différent au second.
 
 ## 24/12/2026 - Version 2.16.0 (Bready, avec Claude) : jardin, arrosoir animé, bateaux électriques
 

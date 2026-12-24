@@ -51,7 +51,7 @@ import java.util.List;
  * un petit rendu à part garde ses propres morceaux de terrain derrière la voiture, et y ajoute les véhicules et les êtres vivants.
  */
 public final class Retros {
-    private static final int PORTEE = 64, HAUT = 176, IMAGE_MS = 66, GARDE_S = 25;
+    private static final int PORTEE = 64, HAUT = 176, IMAGE_MS = 90, GARDE_S = 40, REPOS_MS = 200;
     /** Temps de préparation du terrain par image, en nanosecondes. */
     private static final long BUDGET = 1_500_000;
 
@@ -71,6 +71,8 @@ public final class Retros {
     private static final Vue[] VUES = {new Vue(), new Vue(), new Vue()};
     private static final BufferBuilder FABRIQUE = new BufferBuilder(1 << 18);
     private static ClientLevel monde;
+    /** Rien à préparer jusqu'à cette heure : inutile de tout reparcourir à chaque image. */
+    private static long repos;
     private static boolean panne;
     public static boolean actifs = true;
 
@@ -321,6 +323,7 @@ public final class Retros {
 
     /** Construit les morceaux manquants, les plus proches d'abord, et jette ceux qu'on a laissés loin. */
     private static void prepare(Minecraft mc, Vec3 c, Vec3 arriere, long now) {
+        if (now < repos) return;
         TERRAIN.values().removeIf(m -> {
             boolean loin = Math.abs(m.x + 8 - c.x) > PORTEE + 32 || Math.abs(m.z + 8 - c.z) > PORTEE + 32;
             if (loin && m.tampon != null) m.tampon.close();
@@ -355,7 +358,10 @@ public final class Retros {
                     }
                 }
             }
-            if (mieux == null) return;
+            if (mieux == null) {
+                repos = now + REPOS_MS;
+                return;
+            }
             TERRAIN.put(SectionPos.asLong(mieux.x >> 4, mieux.y >> 4, mieux.z >> 4), mieux);
             construit(mc, mieux);
             mieux.fait = now;
