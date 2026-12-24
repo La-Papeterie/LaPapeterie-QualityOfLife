@@ -1,0 +1,6 @@
+# Immobilier (Multimédia) : panneau d'annonce à potence et mètre laser. Le texte du panneau est écrit en jeu (PanneauRenderer).
+asset('panneau_immobilier', [box(1.4, 0, 7.2, 3, 25, 8.8, 'blanc', .2), lathe((2.2, 25, 8), UP, [(1.15, 0), (1.15, .5), (.2, 1.3), (0, 1.3)], 'blanc', 4), box(3, 22.6, 7.5, 15.4, 23.7, 8.5, 'blanc', .15), box(1, 0, 6.8, 3.4, .9, 9.2, 'anthracite', .15)]
+      + [tige((x, 22.7, 8), (x, 21, 8), .16, 'inox', 8) for x in (5, 13.6)] + [box(3.6, 8.4, 7.45, 15.2, 21.1, 8.55, 'blanc', .12), box(3.55, 17.3, 7.4, 15.25, 21.15, 8.6, 'bleu_p', .12), box(3.55, 8.35, 7.4, 15.25, 9.3, 8.6, 'jaune_s', .1)], 512, ('sol',), neutre((8, 13, 8), 32))
+asset('item_metre_laser', [box(4.6, 1.6, 6.4, 11.4, 14.4, 9.6, 'coque_m', .9), box(4.35, 1.4, 6.8, 5.4, 14.6, 9.2, 'jaune_s', .4), box(10.6, 1.4, 6.8, 11.65, 14.6, 9.2, 'jaune_s', .4), box(5.6, 8.4, 6.2, 10.4, 13, 6.6, 'dalle', .12)]
+      + [box(6 + i * .1, y, 6.08, 6 + w, y + .45, 6.24, 'led_v', .03) for i, (y, w) in enumerate(((11.6, 3.6), (10.5, 2.6), (9.4, 3.2)))] + [cyl((8, 6.4, 6.45), 1, .4, 'led_r', FRONT)] + [cyl((x, 4, 6.45), .7, .32, 'plastique_gris', FRONT) for x in (6.5, 9.5)]
+      + [cyl((8, 14.2, 8), 1, .8, 'coque'), cyl((8, 14.9, 8), .5, .2, 'led_r')], 256, (), neutre((8, 8, 8), 18), neutre=True)

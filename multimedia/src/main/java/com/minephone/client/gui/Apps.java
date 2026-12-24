@@ -53,6 +53,7 @@ public final class Apps {
         add("calendrier", "Calendrier", "Apple", "La date du monde, les mois et tes événements.", "Productivité", 0, true, CalendarApp::new);
         add("sante", "Santé", "Apple", "Tes muscles, ton cardio, tes compétences et ta limite du jour.", "Forme", 0, true, com.minephone.skills.client.HealthApp::new);
         add("urgences", "Urgences", "Apple", "SAMU, police et pompiers : appelle à l'aide, ta position part avec l'appel.", "Utilitaires", 0, true, UrgencesApp::new);
+        add("immobilier", "Immobilier", "Mairie", "Achète, loue ou mets en vente un logement ; clés, colocataires et loyers.", "Finance", 0, true, com.minephone.immo.client.ImmobilierApp::new);
         add("meteo", "Météo", "Apple", "La météo de ton monde Minecraft.", "Utilitaires", 6.3f, false, WeatherApp::new);
         add("gps", "GPS", "MineMaps", "Itinéraire jusqu'à des coordonnées : durée, distance, heure d'arrivée et guidage vocal.",
                 "Navigation", 54.7f, false, GpsApp::new);

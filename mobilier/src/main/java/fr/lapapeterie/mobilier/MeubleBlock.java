@@ -197,6 +197,7 @@ public class MeubleBlock extends BaseEntityBlock {
         if (!(s.getBlock() instanceof MeubleBlock b) || b.def.cases == 0) return false;
         ItemStack it = pl.getMainHandItem();
         if (Outils.outil(it) || it.getItem() instanceof DyeItem && b.def.teinte >= 0) return false;
+        if (b.def.id.equals("boite_lettres") && com.minephone.immo.Logements.visiteur(pl, p)) return false;
         if (!(pl.pick(6, 1, false) instanceof BlockHitResult h) || h.getType() == HitResult.Type.MISS) return true;
         boolean haut = h.getDirection() == Direction.UP;
         if (haut && it.getItem() instanceof BlockItem) return false; // on pose le bloc dessus
@@ -214,6 +215,10 @@ public class MeubleBlock extends BaseEntityBlock {
         if (hand != InteractionHand.MAIN_HAND || Outils.outil(it) || !(l.getBlockEntity(p) instanceof MeubleEntity e)) return InteractionResult.PASS;
         boolean haut = hit.getDirection() == Direction.UP;
         Vec3 v = local(s, p, hit.getLocation());
+        if (def.id.equals("boite_lettres") && com.minephone.immo.Logements.visiteur(pl, p)) { // chez quelqu'un d'autre : on poste
+            if (l.isClientSide) fr.lapapeterie.mobilier.client.MobilierClient.poste(p);
+            return InteractionResult.sidedSuccess(l.isClientSide);
+        }
         if (it.getItem() instanceof DyeItem dye && def.teinte >= 0 && !def.bac) {
             if (!l.isClientSide) {
                 float[] c = dye.getDyeColor().getTextureDiffuseColors();

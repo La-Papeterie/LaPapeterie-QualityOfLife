@@ -160,12 +160,24 @@ Les enceintes de club (boomer et tweeter) ont leurs propres textures `speaker_co
 ### 🚑 Santé et SAMU
 - **Inconscient au lieu de mourir** : un coup mortel fait tomber, 5 minutes au plus. Le joueur voit le temps restant, peut appeler le 15 s'il a son téléphone, ou abandonner après 30 secondes (il meurt alors normalement). Les monstres le laissent, il ne prend plus de dégâts, et se déconnecter n'y change rien. Le vide, `/kill` et un totem gardent leur effet.
 - **Blessures**, à partir de 3 cœurs perdus d'un coup : saignement (perd de la vie), fracture (ralentit), brûlure (affaiblit). Affichées à côté de la vie. Sans soin, elles guérissent seules en 3 à 10 minutes.
-- **Soins** : bandage, attelle, pommade. Clic droit pour soi ; touche **Secourir** (J) à côté de quelqu'un. Le SAMU va deux fois plus vite.
+- **Soins** : bandage, attelle, pommade. Clic droit pour soi ; touche **Secourir** (G) à côté de quelqu'un. Le SAMU va deux fois plus vite.
 - **Ranimer** : défibrillateur (30 utilisations), réservé au SAMU et aux pompiers s'il y en a en service, à tous sinon. En attendant, le massage cardiaque arrête le compte à rebours et rend une minute.
 - **Transporter** : porter le blessé dans ses bras, l'installer à une place passager libre d'un véhicule Immersive Vehicles non verrouillé, puis l'allonger sur un lit.
 - **Lit d'hôpital** (module Mobilier) : réveille un inconscient en 20 secondes et soigne les blessures, même sans personnel. Marche partout, aussi dans une colonie.
 - **Pharmacie** : les objets de soin se fabriquent et se vendent dans les rayons et caisses du module Économie.
 - Administrateurs : `/multimedia soigner <joueur>`.
+
+### 🏠 Immobilier
+- **Enregistrer un logement** : **mètre laser** en main, clic sur deux coins opposés, puis clic en l'air devant l'entrée. Nom, description, prix de vente, loyer par semaine. La mairie et les administrateurs le font partout ; un joueur, seulement dans la colonie MineColonies qu'il dirige ou dans une région WorldGuard qui lui appartient.
+- **Appli Immobilier** sur tous les téléphones : annonces, itinéraire, achat, location, « Chez moi ». On signe sur place.
+- **Panneau immobilier** : posé à moins de 8 blocs du logement, il affiche « À vendre » ou « À louer », le prix et le nom. Un clic ouvre l'annonce.
+- **Location** : un loyer et une caution à la signature, puis le loyer tous les 7 jours où un occupant a joué. Après 3 jours d'impayé, le propriétaire peut expulser et garde la caution ; sinon il donne congé avec 7 jours de préavis.
+- **Clés** (avec MalisisDoors) : une serrure par logement, une clé à l'arrivée. L'occupant peut refaire une clé, changer les serrures et ajouter 8 colocataires. Un logement libre n'a plus de serrure, pour les visites.
+- **Protection** (avec WorldGuard) : une région `logement_<numéro>` par logement ; seuls les occupants y construisent et ouvrent les coffres. Dans une colonie, le chef doit aussi donner des droits au locataire dans MineColonies.
+- **Sonnette** (MalisisDoors) : les occupants connectés reçoivent une notification avec le nom du visiteur.
+- **Boîte aux lettres** (Mobilier) : un visiteur y dépose ce qu'il tient, sans pouvoir l'ouvrir ; les occupants sont prévenus.
+- **Agence** : une entreprise MineBusiness dont le nom ou l'activité parle d'immobilier peut être choisie par le propriétaire ; elle touche 5 % des ventes et des loyers.
+- Vendre ou louer un bien de la ville ne crédite personne : l'argent sort de l'économie.
 
 ### 💼 MineTravail (emplois)
 - Offres d'emploi, candidatures et suivi, depuis l'appli MineTravail (Store) ou le site de l'ordinateur ; les administrateurs publient les offres, embauchent et licencient depuis le même site.

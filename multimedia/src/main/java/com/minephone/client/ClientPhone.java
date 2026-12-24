@@ -294,7 +294,10 @@ public final class ClientPhone {
                 gallery = t.getLongArray("gallery");
                 if (unlocked) send("sync");
                 if (mc.screen instanceof PhoneScreen ps) ps.refresh();
-                else mc.setScreen(new PhoneScreen());
+                else {
+                    String immo = com.minephone.immo.client.ClientImmo.demande();
+                    mc.setScreen(immo == null ? new PhoneScreen() : PhoneScreen.openApp("immobilier", immo));
+                }
             }
             case "unlock" -> {
                 String res = t.getString("res");
@@ -485,6 +488,7 @@ public final class ClientPhone {
             case "urg_go" -> ClientUrgences.itineraire(t.getCompound("alerte"));
             case "skills", "muscles", "gym_states" -> com.minephone.skills.client.ClientSkills.receive(a, t);
             case "sante", "sante_vue", "sante_acte" -> com.minephone.sante.client.ClientSante.receive(a, t);
+            case "immo" -> com.minephone.immo.client.ClientImmo.update(t);
             case "stats_open" -> com.minephone.skills.client.StatsScreen.receive(t);
             case "job_tags" -> {
                 com.minephone.JobTags.CLIENT.clear();

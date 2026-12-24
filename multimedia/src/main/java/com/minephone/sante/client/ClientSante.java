@@ -24,7 +24,7 @@ import java.util.UUID;
 public final class ClientSante {
     private ClientSante() {}
 
-    public static final KeyMapping SECOURIR = new KeyMapping("key.multimedia.secourir", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, "key.categories.minephone");
+    public static final KeyMapping SECOURIR = new KeyMapping("key.multimedia.secourir", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.minephone");
 
     /** Ticks restants et attente avant de pouvoir abandonner ; décomptés ici entre deux messages. */
     public static int ko, abandon;

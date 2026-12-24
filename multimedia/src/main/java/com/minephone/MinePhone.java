@@ -142,6 +142,7 @@ public class MinePhone implements net.fabricmc.api.ModInitializer {
     public void onInitialize() {
         com.minephone.skills.Skills.init(); // blocs et objets des compétences, avant l'enregistrement
         com.minephone.sante.Sante.init();
+        com.minephone.immo.Immo.init();
         BLOCKS.register();
         BLOCK_ENTITIES.register();
         ITEMS.register();
@@ -158,6 +159,7 @@ public class MinePhone implements net.fabricmc.api.ModInitializer {
             com.minephone.server.ServerJobs.tick(s);
             com.minephone.skills.ServerSkills.tick(s);
             com.minephone.sante.ServerSante.tick(s);
+            com.minephone.immo.Logements.tick(s);
         });
         net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((d, ctx, env) -> commands(d));
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(s -> {
@@ -176,6 +178,7 @@ public class MinePhone implements net.fabricmc.api.ModInitializer {
             com.minephone.compat.Names.of(p);
             com.minephone.server.ServerJobs.join(p);
             com.minephone.skills.ServerSkills.join(p);
+            com.minephone.immo.Logements.envoie(p);
         });
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((h, server) -> logout(h.player));
     }

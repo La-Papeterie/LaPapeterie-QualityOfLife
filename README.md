@@ -18,12 +18,12 @@ Un seul mod, un seul jar. Il réunit six mods La Papeterie, qui n'existent plus 
 
 | Module | En bref | Version | Guide complet |
 |---|---|---|---|
-| 📱 **Multimédia and More** | Téléphones, ordinateurs, télévisions, cinéma, boîte de nuit, métiers, compétences, sport, urgences et santé | 1.17.0 | [multimedia](multimedia/README.md) |
+| 📱 **Multimédia and More** | Téléphones, ordinateurs, télévisions, cinéma, boîte de nuit, métiers, compétences, sport, urgences, santé et immobilier | 1.18.0 | [multimedia](multimedia/README.md) |
 | 🧍 **PersoManager** | Création du personnage, coiffures, vêtements, armoire et boutiques | 1.17.3 | [persomanager](persomanager/README.md) |
 | 💶 **Économie** | Euros, comptes, cartes bancaires, distributeurs et magasins | 1.7.1 | [economie](economie/README.md) |
 | 🚗 **Véhicules** | CarPlay, Clio, motos et vélos, stations-service, radars, amendes, cartes grises, engins de chantier et pompiers pour Immersive Vehicles | 1.12.2 | [vehicules](vehicules/README.md) |
 | 🕰️ **Temps** | Durée des journées, saisons, météo et calendrier | 1.0.4 | [temps](temps/README.md) |
-| 🛋️ **Mobilier** | 197 meubles et luminaires, jardin à planter et à arroser, catalogue à feuilleter, établi animé et peinture des murs | 1.5.0 | [mobilier](mobilier/README.md) |
+| 🛋️ **Mobilier** | 197 meubles et luminaires, jardin à planter et à arroser, catalogue à feuilleter, établi animé et peinture des murs | 1.5.1 | [mobilier](mobilier/README.md) |
 | ⚡ **Electricity** | Production, câbles, tableau, prises, éclairage, lignes aériennes et bateaux électriques | 1.5.0 | [electricity](electricity/README.md) |
 
 ## Sommaire
@@ -200,7 +200,7 @@ En survie, **E** ouvre le même livre : on n'y prend rien, mais un clic montre l
 |---|---|
 | `Y` | Ouvrir le téléphone |
 | `N` | Zoom de la mini-carte du GPS |
-| `J` | Secourir un blessé, ou se soigner |
+| `G` | Secourir un blessé, ou se soigner |
 | `H` | Capuche |
 | `F8` | Mettre ou enlever le couvre-chef |
 | `Fin` | Régulateur de vitesse |

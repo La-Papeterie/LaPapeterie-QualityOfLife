@@ -2,6 +2,15 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 24/12/2026 - Version 2.23.0, pas encore publiée (Bready, avec Claude) : logement et agence immobilière
+
+- **Multimédia 1.18.0, Mobilier 1.5.1. Serveur et joueurs en même temps** (bloc `multimedia:panneau_immobilier`, objet `multimedia:metre_laser`, paquets `immo*`).
+- **`immo/Logements`** : tout le serveur, données dans `PhoneData.eco.immo`. `Bail` : règles d'argent et de durée, testées par `BailTest`.
+- **Compatibilités** (`immo/compat`) : `Regions` (WorldGuard) et `Serrures` (MalisisDoors) ne sont chargées qu'avec leur mod ; `Colonies` passe par réflexion. **Deux jars de plus pour compiler** : `lapapeterie_malisisdoors-fabric-*` et `lapapeterie_worldguard-fabric-*`, déjà dans le pack.
+- Panneau, sonnette et boîte aux lettres : le clic d'un visiteur part du client dans notre paquet, car WorldGuard le refuserait au serveur.
+- La touche « Secourir » de la 2.22.0 est `G` : `J` est la touche de verrouillage de MalisisDoors.
+- Vérifié : compilation et tests hors jeu. **Rien n'a été essayé en jeu.**
+
 ## 24/12/2026 - Version 2.22.0, pas encore publiée (Bready, avec Claude) : santé et SAMU
 
 - **Multimédia 1.17.0, Mobilier 1.5.0, PersoManager 1.17.3, Véhicules 1.12.2. Serveur et joueurs en même temps** (objets `multimedia:bandage`, `attelle`, `pommade`, `defibrillateur`, bloc `lapapeterie_mobilier:lit_hopital`, paquets `sante*`).

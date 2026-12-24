@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "pattern": ["SSS", "SPB", "S  "], "key": {"S": {"item": "minecraft:stick"}, "P": {"item": "minecraft:paper"}, "B": {"item": "minecraft:blue_dye"}}, "result": {"item": "multimedia:panneau_immobilier", "count": 1}}

@@ -22,7 +22,7 @@ public final class ServerPhone {
     private static final Map<UUID, Integer> SPAM = new HashMap<>();
 
     public static final List<String> DEFAULT_APPS = List.of("messages", "phone", "internet", "camera", "photos",
-            "settings", "store", "calculator", "notes", "mail", "calendrier", "torch", "lumi", "sante", "urgences");
+            "settings", "store", "calculator", "notes", "mail", "calendrier", "torch", "lumi", "sante", "urgences", "immobilier");
 
     private ServerPhone() {}
 
@@ -83,6 +83,13 @@ public final class ServerPhone {
             if (!apps.contains(StringTag.valueOf("urgences"))) apps.add(StringTag.valueOf("urgences"));
             t.put("apps", apps);
             t.putBoolean("urgApp", true);
+        }
+        // Immobilier ajouté aux téléphones existants (une seule fois)
+        if (!t.getBoolean("immoApp")) {
+            ListTag apps = t.getList("apps", Tag.TAG_STRING);
+            if (!apps.contains(StringTag.valueOf("immobilier"))) apps.add(StringTag.valueOf("immobilier"));
+            t.put("apps", apps);
+            t.putBoolean("immoApp", true);
         }
         return t.getUUID("pid");
     }
@@ -221,6 +228,10 @@ public final class ServerPhone {
         if (com.minephone.sante.ServerSante.bloque(p, a)) return;
         if (a.startsWith("sante_")) {
             com.minephone.sante.ServerSante.handle(p, t);
+            return;
+        }
+        if (a.startsWith("immo_")) {
+            com.minephone.immo.Logements.handle(p, t);
             return;
         }
         if (a.equals("frame_size")) { // cadre photo (pas besoin d'un téléphone)

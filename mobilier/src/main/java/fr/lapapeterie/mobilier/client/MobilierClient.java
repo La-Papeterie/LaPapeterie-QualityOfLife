@@ -58,6 +58,10 @@ public final class MobilierClient implements ClientModInitializer {
     }
 
     /** Se voir dans la glace : la caméra passe devant soi, et on revient d'un clic. */
+    public static void poste(net.minecraft.core.BlockPos p) {
+        com.minephone.immo.client.ClientImmo.poste(p);
+    }
+
     public static void miroir() {
         Minecraft.getInstance().setScreen(new MiroirScreen());
     }

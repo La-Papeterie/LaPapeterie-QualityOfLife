@@ -531,6 +531,10 @@ casinosound:.*
 lapapeterie_parc:.*
 -- Sport
 multimedia:(tapis_de_course|sac_de_frappe|barre_de_traction|banc_de_musculation|halteres)
+-- Immobilier
+multimedia:(panneau_immobilier|metre_laser)
++malisisdoors:(door_key|doorbell)
++lapapeterie_mobilier:boite_lettres
 -- Santé et secours
 multimedia:(bandage|attelle|pommade|defibrillateur)
 +lapapeterie_mobilier:lit_hopital

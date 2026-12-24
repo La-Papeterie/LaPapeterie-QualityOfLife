@@ -57,6 +57,8 @@ public final class ClientSetup implements ClientModInitializer {
         });
         net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(com.minephone.skills.Skills.GYM_BE.get(), com.minephone.skills.client.GymRenderer::new);
         com.minephone.network.NetClient.register();
+        com.minephone.immo.client.ClientImmo.init();
+        net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(com.minephone.immo.Immo.PANNEAU_BE.get(), com.minephone.immo.client.PanneauRenderer::new);
         net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(com.minephone.MinePhone.FRAME_BE.get(), PhotoFrameRenderer::new);
         net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(com.minephone.MinePhone.PRINTER_BE.get(), PrinterRenderer::new);
         AirPods.init();
@@ -71,6 +73,7 @@ public final class ClientSetup implements ClientModInitializer {
             CameraMode.render(g, w, h);
         });
         WorldRenderEvents.AFTER_TRANSLUCENT.register(RoadOverlay::render);
+        WorldRenderEvents.AFTER_TRANSLUCENT.register(com.minephone.immo.client.ClientImmo::zones);
         // iPhone en main : modèle enveloppé (rendu spécial) pour poser l'écran vivant sur le modèle
         net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin.register(plugin -> {
             HeldPhoneScreen.clearWrapped();
@@ -203,6 +206,7 @@ public final class ClientSetup implements ClientModInitializer {
         BackgroundMedia.stopAll();
         ClientBt.reset();
         com.minephone.sante.client.ClientSante.reset();
+        com.minephone.immo.client.ClientImmo.reset();
         AirPods.reset();
         GameNet.reset();
         CameraMode.active = false;
