@@ -19,6 +19,6 @@
 - Jardin : `tools/plantes.py` (ce qui se plante, couleurs), `tools/blender/plantes.py` (modèles par famille), `Culture` (règles), `client/PlantesVue` (dans le maillage du tronçon ; demande Indium avec Sodium). L'identifiant d'une plante est celui de l'objet récolté.
 - Arrosoir : le serveur mène le geste (`Arrosoir.avance`), `client/ArrosoirVue` le montre. L'eau est dans `BlockEntityTag.Litres`, la même clé posé ou en main.
 - Un bac ou une jardinière sans donnée `Humide` date d'avant : il reçoit ses anciennes plantes (`MeubleEntity.garni`).
-- Cinématique d'accueil : `Accueil` (borne, zone), `client/AccueilVue` (déclenchement, réglage), `client/Cinematique` (chapitres). Narration générée et mélangée à la musique par `tools/accueil/voix.py`, à la racine (voix de synthèse, une phrase par chapitre) : les durées des chapitres doivent être les mêmes des deux côtés.
+- Cinématique d'accueil : `Accueil` (borne, zone), `client/AccueilVue` (déclenchement, réglage), `client/Cinematique` (chapitres). Narration découpée et mélangée à la musique par `tools/accueil/voix.py`, à la racine (voix de synthèse, une phrase par chapitre) : les durées des chapitres doivent être les mêmes des deux côtés.
 - **Ne jamais changer** : l'espace de noms `lapapeterie_mobilier`, les noms des meubles, et la sauvegarde `lapapeterie_peinture`.
 - `client/Remplace` affiche aussi les modèles Blender des autres modules (voir `tools/modeles/README.md`).
