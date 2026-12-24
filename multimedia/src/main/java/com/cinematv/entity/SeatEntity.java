@@ -111,6 +111,8 @@ public class SeatEntity extends Entity {
     }
 
     public void porteur(Player p) {
+        Player avant = porteur();
+        if (p == null && avant != null) setPos(avant.position()); // aux pieds du porteur, jamais dans le mur devant lui
         entityData.set(PORTEUR, p == null ? 0 : p.getId());
         noPhysics = false;
     }

@@ -121,11 +121,18 @@ public final class MtsBridge {
         return r;
     }
 
+    /** Fait descendre un joueur, d'un véhicule ou d'un siège. Prévenir MTS tout de suite : un tick plus tard, il le ferait aussi descendre de sa nouvelle place. */
+    public static void descend(ServerPlayer joueur) {
+        var place = WrapperPlayer.getWrapperFor(joueur).getEntityRiding();
+        if (place != null && place.rider != null) place.removeRider();
+        joueur.stopRiding();
+    }
+
     /** Assoit un joueur (un blessé, par exemple) à la place passager la plus proche. */
     public static boolean installe(ServerPlayer joueur, Vec3 pres, double rayon) {
         PartSeat s = place(joueur.serverLevel(), pres, rayon);
         if (s == null) return false;
-        joueur.stopRiding();
+        descend(joueur);
         return s.setRider(WrapperPlayer.getWrapperFor(joueur), true);
     }
 

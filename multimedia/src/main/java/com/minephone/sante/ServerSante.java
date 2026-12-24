@@ -149,6 +149,7 @@ public final class ServerSante {
     private static void tombe(ServerPlayer p, DamageSource src) {
         note(p, src, VIE.getOrDefault(p.getUUID(), p.getMaxHealth()));
         etat(p).putInt("ko", KO);
+        etat(p).putInt("depuis", 0);
         COUPS.put(p.getUUID(), src);
         ACTES.remove(p.getUUID());
         depose(p);
@@ -158,7 +159,7 @@ public final class ServerSante {
         p.server.execute(() -> { // pas pendant le coup lui-même : un véhicule peut être en train de le donner
             if (!inconscient(p)) return;
             if (p.isSleeping()) p.stopSleeping();
-            p.stopRiding();
+            MtsBridge.descend(p);
             envoie(p);
         });
         for (ServerPlayer o : p.server.getPlayerList().getPlayers())
@@ -185,6 +186,7 @@ public final class ServerSante {
         CompoundTag e = etat(p);
         boolean ko = e.getInt("ko") > 0;
         e.remove("ko");
+        e.remove("depuis");
         if (!p.isAlive()) e.remove("b");
         FEU.remove(p.getUUID());
         COUPS.remove(p.getUUID());
@@ -197,6 +199,7 @@ public final class ServerSante {
 
     private static void meurt(ServerPlayer p) {
         DamageSource src = COUPS.getOrDefault(p.getUUID(), p.damageSources().generic());
+        if (p.getVehicle() instanceof SeatEntity s && s.style() == SeatEntity.INCONSCIENT) p.stopRiding(); // couché, il est sous le sol : ses affaires y tomberaient
         p.setHealth(0);
         p.die(src);
     }
@@ -227,6 +230,7 @@ public final class ServerSante {
             if (ko) {
                 CompoundTag e = etat(p);
                 if (!p.isPassenger()) SeatEntity.tombe(p);
+                e.putInt("depuis", e.getInt("depuis") + 1); // compte aussi pendant un massage : on peut toujours abandonner
                 p.setHealth(1);
                 p.setAirSupply(p.getMaxAirSupply());
                 boolean masse = ACTES.values().stream().anyMatch(a -> a.patient.equals(id) && a.quoi.equals("massage"));
@@ -445,7 +449,7 @@ public final class ServerSante {
             return;
         }
         if (!(o.getVehicle() instanceof SeatEntity s) || s.style() != SeatEntity.INCONSCIENT) { // dans un véhicule
-            o.stopRiding();
+            MtsBridge.descend(o);
             SeatEntity.tombe(o);
         }
         if (o.getVehicle() instanceof SeatEntity s) {
@@ -475,7 +479,7 @@ public final class ServerSante {
             return;
         }
         net.minecraft.world.entity.Entity avant = o.getVehicle();
-        o.stopRiding();
+        MtsBridge.descend(o);
         if (avant instanceof SeatEntity) avant.discard(); // sinon elle prendrait encore la place
         if (MeubleBlock.allonge(p.level().getBlockState(q), p.level(), q, o, q) && o.getVehicle() instanceof SeatEntity s) {
             s.style(SeatEntity.INCONSCIENT);
@@ -497,8 +501,7 @@ public final class ServerSante {
             return;
         }
         if (a.equals("sante_abandon")) {
-            int ko = etat(p).getInt("ko");
-            if (ko > 0 && KO - ko >= ABANDON) meurt(p);
+            if (inconscient(p) && etat(p).getInt("depuis") >= ABANDON) meurt(p);
             return;
         }
         if (a.equals("sante_stop")) {
@@ -528,7 +531,7 @@ public final class ServerSante {
         CompoundTag t = new CompoundTag();
         int ko = etat(p).getInt("ko");
         t.putInt("ko", ko);
-        t.putInt("abandon", Math.max(0, ABANDON - (KO - ko)));
+        t.putInt("abandon", ko == 0 ? 0 : Math.max(0, ABANDON - etat(p).getInt("depuis")));
         t.put("b", blessures(p).copy());
         return t;
     }

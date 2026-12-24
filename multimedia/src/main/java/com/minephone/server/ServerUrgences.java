@@ -54,7 +54,7 @@ public final class ServerUrgences {
     }
 
     private static boolean repond(ServerPlayer p, String num) {
-        return !HORS_SERVICE.contains(p.getUUID()) && services(p).contains(num);
+        return !HORS_SERVICE.contains(p.getUUID()) && !com.minephone.sante.ServerSante.inconscient(p) && services(p).contains(num);
     }
 
     private static List<ServerPlayer> agents(MinecraftServer s, String num) {
