@@ -38,7 +38,7 @@ import org.joml.Vector3f;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Cinématique d'arrivée : deux minutes et demie pour montrer tout ce qu'on peut faire. Rien n'est filmé d'avance : la ville, le nom et les touches sont ceux du joueur.
+ * Cinématique d'arrivée : trois minutes pour montrer tout ce qu'on peut faire. Rien n'est filmé d'avance : la ville, le nom et les touches sont ceux du joueur.
  * Une voix raconte chaque chapitre (tools/accueil/voix.py) : changer une durée ici, c'est la changer là-bas.
  */
 final class Cinematique extends Screen {
@@ -55,14 +55,17 @@ final class Cinematique extends Screen {
             new Chapitre(9.6f, "Toi", "Deviens quelqu'un", false, List.of("Un prénom, un nom, une carte d'identité", "Ton visage, ta coiffure, ta taille", "Des centaines de vêtements à assortir", "[key.persomanager.hood] Mets ta capuche"), this::personnage),
             new Chapitre(9.6f, "Ton téléphone", "Tout est dans ta poche", true, List.of("[key.multimedia.open] Ouvre ton téléphone", "Appels, messages, photos et vidéos", "GPS, banque, météo, réseaux sociaux", "Il te faut une carte SIM"), this::telephone),
             new Chapitre(7.2f, "Ton argent", "Chaque euro compte", false, List.of("Un compte en banque à ton nom", "Une carte et son code secret", "Des distributeurs, des magasins, des caisses"), this::argent),
-            new Chapitre(7.2f, "Ton métier", "Travaille, ou deviens patron", true, List.of("Les offres sont dans l'appli MineTravail", "Forme-toi à l'école avec les livres de métier", "Un salaire pour chaque jour travaillé", "Ou crée ton entreprise avec MineBusiness"), this::metier),
-            new Chapitre(9.6f, "La route", "Prends le volant", false, List.of("Voitures, motos, vélos, camions", "Immatricule-les à la préfecture", "Fais le plein, gare aux radars", "Ta musique passe sur le CarPlay"), this::route),
+            new Chapitre(9.6f, "Ton métier", "Travaille, ou deviens patron", true, List.of("Les offres sont dans l'appli MineTravail", "Forme-toi à l'école avec les livres de métier", "Taxi, livraison, soins, dépannage…", "Ou crée ton entreprise avec MineBusiness"), this::metier),
+            new Chapitre(9.6f, "La route", "Prends le volant", false, List.of("Voitures, motos, vélos, camions", "Carte grise, assurance, contrôle technique", "Fais le plein, gare aux radars", "Ta musique passe sur le CarPlay"), this::route),
+            new Chapitre(9.6f, "Ton logement", "Achète ou loue", false, List.of("Visite, signe, reçois tes clés", "Tes portes et tes coffres sont protégés", "Une sonnette et une boîte aux lettres", "Vends ou loue à ton tour"), this::logement),
             new Chapitre(9.6f, "Ton chez-toi", "Fais-en ta maison", true, List.of("Près de 200 meubles qui servent vraiment", "Portes et tiroirs s'ouvrent à la main", "Peins tes murs, choisis tes lumières"), this::maison),
             new Chapitre(7.2f, "Eau et courant", "Branche, raccorde, allume", false, List.of("Production, câbles, tableau, prises", "Robinets, tuyaux, évacuations", "Sans courant ni eau, rien ne marche"), this::reseaux),
             new Chapitre(9.6f, "Fabriquer", "De tes mains", true, List.of("[key.inventory] Ouvre le livre des objets", "Un établi, de vrais outils", "Ta liste de courses reste à l'écran"), this::etabli),
             new Chapitre(7.2f, "Au fil des saisons", "Plante, arrose, récolte", false, List.of("Quatre saisons et une vraie météo", "Des fleurs, des légumes, des vergers", "Et de quoi cuisiner tout ça"), this::saisons),
             new Chapitre(9.6f, "Sortir", "La ville ne dort jamais", true, List.of("Cinéma, boîte de nuit, bar, casino", "Salle de sport, parc d'attractions", "Trains, métros et bateaux"), this::sorties),
             new Chapitre(7.2f, "Ta santé", "Prends soin de toi", false, List.of("Mange, bois, dors, passe aux toilettes", "Garde le moral : sors, vois du monde", "Muscle-toi, apprends, progresse"), this::sante),
+            new Chapitre(9.6f, "Urgences", "Les secours arrivent", true, List.of("Le 15, le 17, le 18 ou le 112", "Ta position part avec l'appel", "[key.multimedia.secourir] Secours un blessé", "Bandage, attelle, défibrillateur"), this::secours),
+            new Chapitre(9.6f, "Police", "La loi, c'est la loi", false, List.of("Porte plainte depuis ton téléphone", "Contrôles, fouilles, amendes", "Casier judiciaire et garde à vue"), this::police),
             new Chapitre(9.6f, "", "", false, List.of(), this::choix),
             new Chapitre(14.4f, "Ta colonie", "Fonde ta propre ville", true, List.of("Pose ton camp ou ton bateau de ravitaillement", "Puis l'hôtel de ville : le terrain est à toi", "Des colons arrivent : loge-les, nourris-les", "Donne à chacun un métier", "Le bâtisseur construit, tu fournis les blocs", "Des pillards attaquent : forme des gardes"), this::colonie),
             new Chapitre(9.6f, "Tes premiers pas", "On commence ?", true, List.of(), this::debut),
@@ -149,7 +152,7 @@ final class Cinematique extends Screen {
                 sort();
                 return;
             }
-            if (temps > 1.5f + prepare * .7f && prepare < 8) PersoClientApi.figurant(null, prepare < 6 ? 101 + prepare : 201 + prepare - 6, prepare < 6 ? prepare % 2 == 0 : prepare == 7, prepare++ < 6 ? null : tenue(prepare - 7), 0, 0, 0, 0, 0);
+            if (temps > 1.5f + prepare * .7f && prepare < 12) PersoClientApi.figurant(null, prepare < 6 ? 101 + prepare : 201 + prepare - 6, prepare < 6 ? prepare % 2 == 0 : prepare == 7 || prepare == 8, prepare++ < 6 ? null : tenue(prepare - 7), 0, 0, 0, 0, 0);
             nouveau();
             int i = chapitre();
             Chapitre c = chapitres.get(i);
@@ -314,7 +317,12 @@ final class Cinematique extends Screen {
     }
 
     private static String[] tenue(int i) {
-        return i == 0 ? new String[]{"casque_chantier", "tshirt_orange", null, "rangers"} : new String[]{"", null, null, null};
+        return switch (i) {
+            case 0 -> new String[]{"casque_chantier", "tshirt_orange", null, "rangers"};
+            case 2 -> new String[]{"", "veste_tech_orange", "jean_noir", "rangers"}; // secouriste
+            case 4 -> new String[]{"casquette_noire", "veste_tech_bleu", "jean_noir", "rangers"}; // policier
+            default -> new String[]{"", null, null, null};
+        };
     }
 
     private void decor(GuiGraphics g, Decor d, Vector3f oeil, Vector3f but, float focale, float ouvert, java.util.function.BiConsumer<PoseStack, MultiBufferSource.BufferSource> plus) {
@@ -443,6 +451,10 @@ final class Cinematique extends Screen {
         t.image(APPLIS, false, x, y, s, s, (i % 6 + .01f) / 6f, (i / 6 + .01f) / 6f, (i % 6 + .99f) / 6f, (i / 6 + .99f) / 6f, BLANC);
     }
 
+    private void appli(String nom, float x, float y, float s) {
+        t.image(new ResourceLocation("multimedia", "textures/gui/app_" + nom + ".png"), false, x, y, s, s, 0, 0, 1, 1, BLANC);
+    }
+
     private void telephone(GuiGraphics g, float u, float d) {
         fond(0xFF2A1F55, 0xFF0D1024);
         t.ombre(t.w * .12f, t.h * .2f, 700, 500, 240, 260, 0x406E8BFF);
@@ -553,7 +565,7 @@ final class Cinematique extends Screen {
         float a = rebond(u, .2f, .8f);
         figurant(g, 201, false, tenue(0), t.w * .11f, t.h * .9f + (1 - Math.min(1, a)) * 500, 330, 18 + (float) Math.sin(u) * 14, 0);
         figurant(g, 202, true, tenue(1), t.w * .215f, t.h * .9f + (1 - Math.min(1, rebond(u, .4f, .8f))) * 500, 300, -14 + (float) Math.sin(u + 2) * 14, 0);
-        String[][] o = {{"Électricien", "Mairie", "Raccorder les nouvelles maisons"}, {"Pompier", "Mairie", "Intervenir en ville, de jour comme de nuit"}, {"Barman", "Entreprise d'un joueur", "Servir au comptoir le week-end"}, {"Chauffeur", "Entreprise d'un joueur", "Livrer les magasins"}};
+        String[][] o = {{"Électricien", "Mairie", "Raccorder les nouvelles maisons", ""}, {"Médecin", "Mairie", "Soigner et sauver des vies", "urgences"}, {"Chauffeur de taxi", "Entreprise d'un joueur", "Conduire les clients, au compteur", "taxi"}, {"Livreur", "Entreprise d'un joueur", "Déposer les colis à temps", "livraison"}};
         for (int i = 0; i < o.length; i++) {
             float b = rebond(u, .9f + i * .35f, .6f);
             if (b <= 0) break;
@@ -561,7 +573,8 @@ final class Cinematique extends Screen {
             t.alpha = Math.min(1, b);
             t.ombre(x, y + 8, w, 128, 20, 22, 0x80000000);
             t.rond(x, y, w, 128, 20, 0xFFFDF8F0);
-            appli(17, x + 20, y + 30, 68);
+            if (o[i][3].isEmpty()) appli(17, x + 20, y + 30, 68);
+            else appli(o[i][3], x + 20, y + 30, 68);
             t.texte(o[i][0], x + 108, y + 34, 26, 600, 0xFF1C2230);
             t.texte(o[i][1], x + 108, y + 64, 17, 600, 0xFFC4701E);
             t.texte(t.coupe(o[i][2], 17, 400, w - 126), x + 108, y + 92, 17, 400, 0xFF5A6A80);
@@ -804,6 +817,132 @@ final class Cinematique extends Screen {
             t.rond(px + 22, py + 48, w - 44, 9, 4.5f, 0x30FFFFFF);
             t.rond(px + 22, py + 48, Math.max(9, (w - 44) * v), 9, 4.5f, (int) b[i][1]);
         }
+    }
+
+    // ---- logement, secours, police
+
+    /** Fiche blanche qui monte ; rend faux tant qu'elle n'est pas arrivée. */
+    private boolean fiche(String icone, String titre, String texte, float x, float y, float w, float a) {
+        if (a <= .01f) return false;
+        y += (1 - a) * 260;
+        t.alpha = Math.min(1, a);
+        t.ombre(x, y + 8, w, 112, 22, 24, 0x80000000);
+        t.rond(x, y, w, 112, 22, 0xFFFDF8F0);
+        appli(icone, x + 20, y + 22, 68);
+        t.texte(titre, x + 108, y + 38, 25, 600, 0xFF1C2230);
+        t.texte(texte, x + 108, y + 74, 19, 400, 0xFF5A6A80);
+        t.alpha = 1;
+        return true;
+    }
+
+    private void logement(GuiGraphics g, float u, float d) {
+        t.degrade(0, 0, t.w + 1, t.h + 1, 0xFF6FA8D6, 0xFFFFDDB0, 0xFFFFDDB0, 0xFF6FA8D6);
+        colline(t.w * .75f, t.h * .5f, 1100, 0xFF8DB87C);
+        t.degrade(0, t.h * .74f, t.w + 1, t.h * .27f, 0xFF6FA25D, 0xFF477A40, 0xFF477A40, 0xFF6FA25D);
+        // la maison : toit, façade, porte, fenêtres qui s'allument une fois les clés reçues
+        float a = rebond(u, .2f, .9f), x = t.w * .62f, sol = t.h * .8f, haut = 330 * a;
+        for (int i = 0; i < 170; i++) t.rect(x + 280 - 2 * (i + 1), sol - haut - (170 - i) * a, 4 * (i + 1), 1.6f * a, i % 17 < 14 ? 0xFFA6523C : 0xFF8C402A);
+        t.rect(x, sol - haut, 560, haut, 0xFFF3E6D0);
+        t.rect(x, sol - 26 * a, 560, 26 * a, 0xFFB9A68C);
+        boolean cle = u > 5.4f;
+        for (int i = 0; i < 2; i++) {
+            float fx = x + 50 + i * 330;
+            t.rect(fx, sol - 262 * a, 130, 130 * a, 0xFF7A5237);
+            t.rect(fx + 9, sol - 253 * a, 112, 112 * a, cle ? 0xFFFFD98A : 0xFF5C7C94);
+            t.rect(fx + 61, sol - 253 * a, 8, 112 * a, 0xFF7A5237);
+        }
+        t.rect(x + 222, sol - 214 * a, 116, 214 * a, 0xFF5E3D28);
+        t.rect(x + 231, sol - 205 * a, 98, 205 * a, 0xFF2F6B5B);
+        t.disque(x + 312, sol - 96 * a, 7, SOLEIL);
+        envoie(g);
+        objet(g, objet("lapapeterie_mobilier:boite_lettres"), x + 640, sol - 60, 190 * Math.max(0, rebond(u, 6.2f, .6f)), 0);
+        objet(g, objet("multimedia:panneau_immobilier"), x - 90, sol - 90, 290 * Math.max(0, rebond(u, .9f, .7f)) * (1 - k(u, 5.2f, .4f)), (float) Math.sin(u * 1.4f) * 2);
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 300); // devant la maison
+        fiche("immobilier", "Maison, 3 pièces", cle ? "Vendue : bienvenue chez toi" : "À vendre : 85 000 €", x - 60, t.h * .13f, 500, rebond(u, 1.8f, .6f));
+        envoie(g);
+        float c = rebond(u, 4.4f, .7f);
+        if (c > 0) objet(g, objet("malisisdoors:door_key"), x + 280, sol - 130 - (1 - c) * 600, 260 * (1 - .55f * k(u, 5.6f, .8f)), (float) Math.sin(u * 3) * 14);
+        g.pose().popPose();
+        voile(false);
+    }
+
+    /** Personnage couché, la tête vers la gauche. */
+    private void couche(GuiGraphics g, long numero, boolean femme, String[] tenue, float x, float y, float taille) {
+        float e = t.u / (float) minecraft.getWindow().getGuiScale();
+        g.pose().pushPose();
+        g.pose().translate(x * e, y * e, 0);
+        g.pose().mulPose(Axis.ZP.rotationDegrees(-90));
+        figurant(g, numero, femme, tenue, 0, 0, taille, 0, 0);
+        g.pose().popPose();
+    }
+
+    private static float pic(float p, float ou, float large) {
+        return Math.max(0, 1 - Math.abs(p - ou) / large);
+    }
+
+    private void secours(GuiGraphics g, float u, float d) {
+        fond(0xFF4A1620, 0xFF14090E);
+        float feu = (float) Math.sin(u * 7);
+        t.ombre(t.w * .02f, t.h * .1f, 420, 420, 200, 260, Toile.voile(0xFF3D7BFF, .3f * Math.max(0, feu)));
+        t.ombre(t.w * .36f, t.h * .1f, 420, 420, 200, 260, Toile.voile(0xFFFF4D4D, .3f * Math.max(0, -feu)));
+        float sol = t.h * .84f;
+        t.ombre(t.w * .06f, sol - 10, 900, 30, 15, 50, 0x90000000);
+        // battements : plats, puis réguliers après le défibrillateur
+        float lx = t.w * .19f, ly = t.h * .3f, reprise = 5.2f, avant = 0;
+        t.rond(lx, ly - 90, 540, 180, 24, 0xB0081418);
+        for (int i = 0; i < 250; i++) {
+            float q = u - (250 - i) * .012f, h = 0;
+            if (q > reprise) {
+                float p = (q - reprise) % 1;
+                h = p < .3f ? -58 * pic(p, .1f, .035f) + 30 * pic(p, .15f, .03f) - 14 * pic(p, .24f, .05f) : 0;
+            } else if (q > reprise - .25f) h = -66 * (float) Math.sin((q - reprise + .25f) * 38);
+            if (q > .3f) t.rond(lx + 20 + i * 2, ly + Math.min(avant, h) - 2.5f, 5, Math.abs(h - avant) + 5, 2.5f, u > reprise ? VERT : 0xFFFF6B6B);
+            avant = h;
+        }
+        envoie(g);
+        boolean lit = u > 6.9f;
+        if (!lit) {
+            couche(g, 204, false, tenue(3), t.w * .4f, sol - 40, 250);
+            float a = Math.min(1, rebond(u, 1.5f, .7f));
+            figurant(g, 203, true, tenue(2), t.w * .1f - (1 - a) * 500, sol + 20, 270, 48, a < 1 ? 1 : 0);
+            String[] o = {"bandage", "attelle", "pommade", "defibrillateur"};
+            for (int i = 0; i < 4; i++) {
+                float b = Math.max(0, rebond(u, 2.4f + i * .5f, .5f)), v = i == 3 ? k(u, 4.5f, .4f) : 0;
+                objet(g, objet("multimedia:" + o[i]), Mth.lerp(v, t.w * (.2f + i * .065f), t.w * .28f), Mth.lerp(v, t.h * .52f, t.h * .68f) + (float) Math.sin(u * 2 + i) * 7, (110 + 50 * v) * b, 0);
+            }
+        } else {
+            float a = Math.max(0, rebond(u, 6.9f, .6f));
+            objet(g, objet("lapapeterie_mobilier:lit_hopital"), t.w * .33f, sol - 190, 680 * a, 0);
+            figurant(g, 203, true, tenue(2), t.w * .1f, sol + 20, 270, 30, 0);
+        }
+        fiche("urgences", u < 2 ? "15 : appel en cours…" : lit ? "Hors de danger" : "Secours en route", lit ? "Repos à l'hôpital" : "Position envoyée", t.w * .19f, t.h * .07f + 20, 460, lit ? 1 : rebond(u, .5f, .5f));
+        if (u > reprise - .25f && u < reprise + .15f) t.rect(0, 0, t.w + 1, t.h + 1, Toile.voile(BLANC, .5f * (1 - Math.abs(u - reprise + .05f) / .2f)));
+    }
+
+    private void police(GuiGraphics g, float u, float d) {
+        fond(0xFF15234A, 0xFF070B18);
+        float feu = (float) Math.sin(u * 8), sol = t.h * .88f, cx = t.w * .74f;
+        t.ombre(cx - 480, t.h * .08f, 420, 420, 200, 280, Toile.voile(0xFF3D7BFF, .45f * Math.max(0, feu)));
+        t.ombre(cx + 60, t.h * .08f, 420, 420, 200, 280, Toile.voile(0xFF3D7BFF, .45f * Math.max(0, -feu)));
+        t.ombre(cx - 380, sol - 12, 760, 30, 15, 50, 0x90000000);
+        envoie(g);
+        boolean pris = u > 2.6f;
+        float cellule = k(u, 5.6f, .7f), fuite = pris ? 0 : (1 - vague(u / 2.6f)) * 700;
+        figurant(g, 206, false, tenue(5), cx - 150 + fuite, sol, 290, pris ? 18 : -70, pris ? -1 : 1);
+        figurant(g, 205, false, tenue(4), cx + 160 + fuite * 1.25f + cellule * 90, sol, 305, pris ? -24 : -70, pris ? 0 : 1); // il arrive par la droite, loin du texte
+        float m = Math.max(0, rebond(u, 2.5f, .5f)) * (1 - k(u, 4.6f, .4f));
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 400); // devant les personnages
+        objet(g, objet("multimedia:menottes"), cx, t.h * .4f, 260 * m, (float) Math.sin(u * 5) * 12);
+        if (cellule > 0) { // la grille descend
+            float h = sol + 20 - t.h * .2f, y = t.h * .2f - (1 - cellule) * (h + t.h * .2f);
+            for (int i = 0; i < 8; i++) t.degrade(cx - 350 + i * 54, y, 16, h, 0xFF8792A3, 0xFF8792A3, 0xFF4A5362, 0xFF4A5362);
+            for (int i = 0; i < 3; i++) t.rond(cx - 364, y + i * (h - 20) / 2, 420, 20, 6, 0xFF6C7788);
+        }
+        fiche("police", cellule > 0 ? "Garde à vue" : pris ? "Interpellé" : "Plainte enregistrée", cellule > 0 ? "Fin dans " + Math.max(0, 5 - (int) ((u - 5.6f) * 1.3f)) + " min" : pris ? "Fouille en cours" : "Une patrouille arrive", cx - 260, t.h * .07f + 20, 460, rebond(u, .4f, .5f));
+        envoie(g);
+        g.pose().popPose();
     }
 
     // ---- rester ou partir

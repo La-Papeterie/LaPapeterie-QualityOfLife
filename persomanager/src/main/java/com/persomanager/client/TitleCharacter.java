@@ -151,7 +151,7 @@ final class TitleCharacter {
         return new Loaded(d, muscles, shape, new ClothingLayer.Look(Layers.of(top), ids, false, false, false), model, new ClothingLayer<>(null, set, female));
     }
 
-    /** @param walk amplitude des pas, 0 : sur place */
+    /** @param walk amplitude des pas, 0 : sur place ; négatif : mains dans le dos */
     private static void draw(GuiGraphics g, Loaded c, UUID id, float cx, float feet, float size, float yaw, float pitch, float turn, float walk) {
         CharacterData d = c.data;
         float fog = RenderSystem.getShaderFogStart();
@@ -161,6 +161,13 @@ final class TitleCharacter {
             ResourceLocation skin = SkinTinter.get(id, DefaultPlayerSkin.getDefaultSkin(), d, d.female(), c.muscles, true);
             if (skin == null) return;
             pose(c.model, d, yaw, pitch);
+            if (walk < 0) {
+                c.model.rightArm.xRot = c.model.leftArm.xRot = .62f;
+                c.model.rightArm.yRot = c.model.leftArm.zRot = -.38f;
+                c.model.leftArm.yRot = c.model.rightArm.zRot = .38f;
+                c.model.rightSleeve.copyFrom(c.model.rightArm);
+                c.model.leftSleeve.copyFrom(c.model.leftArm);
+            }
             if (walk > 0) {
                 float s = (float) Math.sin(System.currentTimeMillis() % 100_000L / 130f) * walk;
                 c.model.rightLeg.xRot = s;
@@ -208,6 +215,7 @@ final class TitleCharacter {
         float t = (System.currentTimeMillis() % 100_000L) / 50f;
         m.head.yRot = yaw * 0.45f;
         m.head.xRot = pitch * 0.35f;
+        m.rightArm.yRot = m.leftArm.yRot = m.rightLeg.xRot = m.leftLeg.xRot = 0; // le même modèle a pu marcher juste avant
         m.rightArm.zRot = (float) Math.cos(t * 0.09f) * 0.05f + 0.05f;
         m.leftArm.zRot = -m.rightArm.zRot;
         m.rightArm.xRot = (float) Math.sin(t * 0.067f) * 0.05f;

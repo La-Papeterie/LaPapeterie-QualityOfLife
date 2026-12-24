@@ -1,4 +1,4 @@
-"""Bande son de la cinématique d'accueil : narration (ElevenLabs, voix « Hugo - Deep French Storyteller ») sur la musique. Usage : python tools/accueil/voix.py   (numpy, soundfile)
+"""Bande son de la cinématique d'accueil : narration (ElevenLabs, voix « Hugo - Punchy French Creator ») sur la musique. Usage : python tools/accueil/voix.py   (numpy, soundfile)
 Un paragraphe par chapitre de Cinematique.java, posé au début du chapitre. CHAP doit rester égal aux durées de Cinematique.java.
 Les deux MP3 ne sont pas dans Git : narration.mp3 est l'enregistrement de Bready, funin-and-sunin.mp3 vient de https://incompetech.com (Kevin MacLeod, CC BY 4.0)."""
 import pathlib
@@ -6,11 +6,11 @@ import numpy as np, soundfile as sf
 
 ICI, SR = pathlib.Path(__file__).parent, 44100
 AVANT, APRES = .6, .5  # silence en début et en fin de chapitre : le rideau passe
-CHAP = [9.6, 9.6, 9.6, 7.2, 7.2, 9.6, 9.6, 7.2, 9.6, 7.2, 9.6, 7.2, 9.6, 14.4, 9.6, 7.2]
-# fin de chaque paragraphe dans narration.mp3, au milieu du silence ; le texte est celui de la 2.20.0
-COUPES = [0, 6.84, 13.4, 18.78, 23.06, 27.53, 33.57, 39.05, 42.74, 48.52, 52.53, 58.64, 62.87, 68.61, 80.1, 86.53, 1e9]
-# Bonjour, je suis Claude... | qui allez-vous devenir | téléphone | banque | métier | voiture | maison | eau et courant | établi | saisons
-# | la ville ne dort jamais | prenez soin de vous | le grand choix | MineColonies | banque, mairie, explorer, choisir | belle vie à vous
+CHAP = [9.6, 9.6, 9.6, 7.2, 9.6, 9.6, 9.6, 9.6, 7.2, 9.6, 7.2, 9.6, 7.2, 9.6, 9.6, 9.6, 14.4, 9.6, 7.2]
+# fin de chaque paragraphe dans narration.mp3, au milieu du silence ; paragraphes dans l'ordre des chapitres
+COUPES = [0, 6.33, 12.35, 17.54, 21.71, 29.25, 35.32, 41.33, 46.61, 50.02, 55.56, 59.35, 65.32, 69.35, 74.73, 79.62, 85.24, 96.1, 102.34, 1e9]
+# Bonjour, je suis Claude... | qui allez-vous devenir | téléphone | banque | métier | voiture | logement | maison | eau et courant | établi | saisons
+# | la ville ne dort jamais | prenez soin de vous | un accident | la police | le grand choix | MineColonies | banque, mairie, explorer, choisir | belle vie à vous
 
 voix, sr = sf.read(ICI / "narration.mp3")
 assert sr == SR and len(COUPES) == len(CHAP) + 1
