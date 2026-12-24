@@ -91,7 +91,7 @@ for i, (p, q, sur) in enumerate(V):
     anims += [obj(k + '_corps', [rot(f'vue_{k}_angle', (0, *p), (-1, 0, 0))], sur), obj(k + '_tige', [tra(f'vue_{k}_sortie', u(p, q))], k + '_corps')]
 for i in range(4):
     anims.append(obj(f'terre_{i}', [vis('vrac_total', 1, 99), vis('vrac_aspect', i, i), {"animationType": "scaling", "variable": "vrac_total", "centerPoint": [0, AY + .5, 0], "axis": [0, .125, 0]}], 'godet'))
-chenille = lambda s: {"pos": [s * 1.09, .4, -1.2], "maxValue": 1.0, "extraCollisionBoxOffset": 2.4, "defaultPart": P + ":chenille_pelleteuse", "types": ["ground_chenille"], "treadPath": ["g_avant", "g_arriere"], **({"isMirrored": True} if s < 0 else {})}
+chenille = lambda s: {"pos": [s * 1.09, .4, -1.2], "maxValue": 1.0, "extraCollisionBoxOffset": 2.4, "defaultPart": P + ":chenille_pelleteuse", "types": ["ground_chenille"], "turnsWithSteer": True, "treadPath": ["g_avant", "g_arriere"], **({"isMirrored": True} if s < 0 else {})}
 objet('vehicles/engins', 'pelleteuse', {
     "motorized": {"hasSkidSteer": True, "hasRunningLights": True, "hasHeadlights": True, "emptyMass": 9000, "fuelCapacity": 20000, "defaultFuelQty": 10000, "batteryCapacity": 14, "axleRatio": 3.0, "brakingFactor": 6.0,
                   "overSteer": 1.0, "dragCoefficient": 2.0, "climbSpeed": .1, "steeringForceIgnoresSpeed": True, "steeringForceFactor": 1.0, "litVariable": "running_light", "panel": "mts:default_car"},

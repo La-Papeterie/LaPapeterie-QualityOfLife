@@ -66,6 +66,7 @@
    "types": [
     "ground_chenille"
    ],
+   "turnsWithSteer": true,
    "treadPath": [
     "g_avant",
     "g_arriere"
@@ -83,6 +84,7 @@
    "types": [
     "ground_chenille"
    ],
+   "turnsWithSteer": true,
    "treadPath": [
     "g_avant",
     "g_arriere"
