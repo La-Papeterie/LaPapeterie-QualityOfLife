@@ -456,6 +456,7 @@ public final class ClientPhone {
             case "ft_states" -> FaceTime.states(t);
             case "look" -> Faces.receive(t);
             case "held_screen" -> HeldPhoneScreen.remote(t.getUUID("p"), t.getByteArray("img"));
+            case "car_screen" -> CarPlay.recoit(t.getString("car"), t.getByteArray("img"));
             case "store_reviews" -> {
                 storeAvgs = t.getCompound("avgs");
                 storeReviews.put(t.getString("app"), t);

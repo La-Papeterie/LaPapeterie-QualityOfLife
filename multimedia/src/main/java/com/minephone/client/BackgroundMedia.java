@@ -118,9 +118,10 @@ public final class BackgroundMedia {
         if (p.length < 5) return;
         Entry e = ENTRIES.get(p[1]);
         if (e == null) return;
+        e.paused = !p[4].equals("1");
+        if (e.app.equals(Radios.CLE)) return; // le flux ne dit pas ce qu'il joue : on garde le nom de la station
         e.title = p[2].trim();
         e.artist = p[3].trim();
-        e.paused = !p[4].equals("1");
         if (!e.paused) Lumi.Music.started();
     }
 

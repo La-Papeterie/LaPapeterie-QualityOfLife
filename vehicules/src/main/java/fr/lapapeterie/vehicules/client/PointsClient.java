@@ -35,6 +35,15 @@ public final class PointsClient {
 
     private PointsClient() {}
 
+    static RenderType lignes() {
+        return Traits.LIGNES;
+    }
+
+    /** L'écran CarPlay est visé : le point derrière lui n'est plus cliquable. */
+    static void efface() {
+        vise = null;
+    }
+
     /** Une fois par tick : la visée de MTS parcourt toutes les zones de tous les véhicules. */
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();

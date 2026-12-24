@@ -3,7 +3,7 @@
   "package": "fr.lapapeterie.qualityoflife.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": ["OngletsFlowcraftMixin", "ClicCiterneMixin"],
-  "client": ["MenuMinecraftMixin"],
+  "client": ["MenuMinecraftMixin", "ClicCarPlayMixin", "SaisieCarPlayMixin", "RenduMtsAccess"],
   "injectors": { "defaultRequire": 0 },
   "refmap": "lapapeterie_qualityoflife.refmap.json"
 }

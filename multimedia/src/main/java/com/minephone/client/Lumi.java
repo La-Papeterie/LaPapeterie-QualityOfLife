@@ -1852,6 +1852,7 @@ public final class Lumi {
 
         static void play(String q) {
             String url = "https://music.youtube.com/search?q=" + java.net.URLEncoder.encode(q, StandardCharsets.UTF_8);
+            BackgroundMedia.stop(Radios.CLE);
             var e = BackgroundMedia.get("ytmusic");
             if (e != null) e.browser.loadURL(url);
             else {

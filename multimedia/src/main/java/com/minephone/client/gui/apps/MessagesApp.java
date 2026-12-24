@@ -230,7 +230,7 @@ public class MessagesApp extends App {
         }
     }
 
-    static String preview(CompoundTag m) {
+    public static String preview(CompoundTag m) {
         String p = switch (m.getString("ty")) {
             case "photo" -> "Photo";
             case "contact" -> "Fiche contact : " + m.getString("tx").replaceFirst("^\\d+\\|", "");
@@ -247,7 +247,7 @@ public class MessagesApp extends App {
     }
 
     /** Avatar d'un contact, coins masqués avec la couleur du fond {@code mask}. */
-    static void contactAvatar(GuiGraphics g, String num, String name, int ax, int ay, int s, int mask) {
+    public static void contactAvatar(GuiGraphics g, String num, String name, int ax, int ay, int s, int mask) {
         long pid = ClientPhone.contactPics.getLong(num);
         var ph = pid > 0 ? com.minephone.client.PhotoCache.get(pid) : null;
         if (ph == null) {

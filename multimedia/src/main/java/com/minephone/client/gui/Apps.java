@@ -73,12 +73,17 @@ public final class Apps {
 
     public static String name(String id) {
         Info i = ALL.get(id);
-        return i == null ? id : i.name();
+        return i != null ? i.name() : id.equals("radio") ? "Radio" : id;
     }
 
     // ---------- Icônes dessinées ----------
 
     public static void drawIcon(GuiGraphics g, String id, int x, int y, int s) {
+        if (id.equals("radio")) {
+            Ui.roundRectV(g, x, y, s, s, s * 23 / 100, 0xFFFF8A3C, 0xFFE0402A);
+            Icons.draw(g, "signal", x + s / 2f, y + s / 2f, s * .62f, 0xFFFFFFFF);
+            return;
+        }
         String art = switch (id) {
             case "bank" -> "creditcraft";
             case "torch" -> com.minephone.client.ClientPhone.torch ? "torch_on" : "torch";

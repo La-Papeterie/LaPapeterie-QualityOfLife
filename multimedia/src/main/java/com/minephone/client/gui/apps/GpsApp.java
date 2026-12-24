@@ -449,9 +449,9 @@ public class GpsApp extends App {
     }
 
     /** Destination de la liste : titre, sous-titre, pastille (couleur, symbole) et coordonnées. */
-    private record Dest(String title, String sub, int color, String glyph, int tx, int ty, int tz, double dist) {}
+    public record Dest(String title, String sub, int color, String glyph, int tx, int ty, int tz, double dist) {}
 
-    private List<Dest> destinations(String q) {
+    public static List<Dest> destinations(String q) {
         var mc = Minecraft.getInstance();
         String dim = mc.level == null ? "" : mc.level.dimension().location().toString();
         double px = mc.player.getX(), pz = mc.player.getZ();

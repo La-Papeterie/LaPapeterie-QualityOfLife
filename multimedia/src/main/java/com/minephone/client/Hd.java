@@ -57,10 +57,17 @@ public final class Hd {
     private static Font font;
     private static boolean failed;
 
+    /** Vrai pendant le dessin de CarPlay : la police lisse, quel que soit le réglage du téléphone. */
+    static boolean force;
+
+    public static boolean lisse() {
+        return force || ClientPhone.flag("hdFont");
+    }
+
     @SuppressWarnings("unchecked")
     public static Font font() {
         Minecraft mc = Minecraft.getInstance();
-        if (!ClientPhone.flag("hdFont")) return mc.font; // police lisse : option (Réglages › Police lisse)
+        if (!lisse()) return mc.font; // police lisse : option (Réglages › Police lisse)
         return smooth();
     }
 

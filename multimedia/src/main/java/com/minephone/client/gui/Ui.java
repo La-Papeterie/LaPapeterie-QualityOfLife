@@ -87,7 +87,7 @@ public final class Ui {
      * garde des traits réguliers. Trop loin de la taille voulue, on garde celle-ci.
      */
     public static float snap(GuiGraphics g, float k) {
-        if (ClientPhone.flag("hdFont")) return k;
+        if (com.minephone.client.Hd.lisse()) return k;
         float d = density(g), s = Math.max(1, Math.round(k * d)) / d;
         // Petite fenêtre (échelle 1) : sous un pixel par trait, un petit texte devient illisible. On le garde entier.
         if (d < 1.5f && k >= 0.65f && k * d < 1) return 1 / d;
@@ -277,7 +277,7 @@ public final class Ui {
         float k = snap(g, scale);
         if (tw * k > maxW && tw > 0) {
             float d = density(g), want = Math.max(0.4f, maxW / (float) tw), down = (float) Math.floor(want * d + 0.01f) / d;
-            k = !ClientPhone.flag("hdFont") && down >= 0.6f ? down : want;
+            k = !com.minephone.client.Hd.lisse() && down >= 0.6f ? down : want;
         }
         exact(g, s, x, y, scale, k, color, center);
     }

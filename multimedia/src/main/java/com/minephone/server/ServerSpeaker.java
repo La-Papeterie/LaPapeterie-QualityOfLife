@@ -336,6 +336,22 @@ public final class ServerSpeaker {
 
     // ------------------------------------------------------------ appareils externes
 
+    private static final Map<UUID, Long> ECRANS = new ConcurrentHashMap<>();
+
+    /** CarPlay vu par les autres joueurs à bord : image relayée si ce téléphone est bien relié à cette voiture. */
+    public static void ecran(ServerPlayer p, CompoundTag t) {
+        String id = t.getString("car");
+        byte[] img = t.getByteArray("img");
+        Ext x = EXT.get(id);
+        long now = System.currentTimeMillis();
+        if (x == null || !x.ss.owner.equals(p.getUUID()) || img.length == 0 || img.length > 60_000 || now - ECRANS.getOrDefault(p.getUUID(), 0L) < 500) return;
+        ECRANS.put(p.getUUID(), now);
+        CompoundTag r = new CompoundTag();
+        r.putString("car", id);
+        r.putByteArray("img", img);
+        for (ServerPlayer o : p.serverLevel().players()) if (o != p && o.distanceToSqr(p) < 12 * 12) ServerPhone.send(o, "car_screen", r.copy());
+    }
+
     private static void connectExt(ServerPlayer p, String id) {
         MinecraftServer s = p.server;
         if (id.startsWith("phone:") && !id.equals("phone:" + p.getUUID())) return; // seulement son propre téléphone

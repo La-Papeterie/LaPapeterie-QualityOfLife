@@ -15,6 +15,8 @@ public class GameRendererMixin {
     private void minephone$end(float pt, long nanos, boolean render, CallbackInfo ci) {
         com.minephone.client.ClientSetup.frameEnd();
         com.minephone.client.HeldPhoneScreen.refresh(pt);
+        com.minephone.client.CarPlay.refresh();
+        fr.lapapeterie.vehicules.client.Retros.refresh(pt);
         com.minephone.client.Faces.refresh();
     }
 

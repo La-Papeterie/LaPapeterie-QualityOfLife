@@ -199,6 +199,7 @@ public final class ClientBt {
                 connectedId = connected == null ? "" : t.getString("id");
                 connectedHear = hearOf(t);
                 connectedGain = gainOf(t);
+                if (connected != null) CarPlay.jumelle(connectedId);
                 lastUrl = "";
                 lastSent = 0;
                 String name = t.contains("name") ? t.getString("name") : "l'enceinte";
@@ -271,6 +272,7 @@ public final class ClientBt {
     public static void reset() {
         for (Listener l : LISTEN.values()) close(l);
         LISTEN.clear();
+        CarPlay.oublie();
         connected = null;
         connectedId = "";
         airpods = false;
@@ -419,7 +421,7 @@ public final class ClientBt {
             float vol = (float) ((l.vol >= 0 ? l.vol : base) * l.gain * Math.max(0, 1 - d / l.hear));
             l.browser.executeJavaScript(BackgroundMedia.volumeJs(vol), "", 0);
             l.browser.executeJavaScript("(function(){var m=document.querySelectorAll('video,audio');for(var i=0;i<m.length;i++){var v=m[i];"
-                    + "if(Math.abs(v.currentTime-" + target + ")>3)v.currentTime=" + target + ";"
+                    + "if(isFinite(v.duration)&&Math.abs(v.currentTime-" + target + ")>3)v.currentTime=" + target + ";" // une radio en direct ne se cale pas
                     + (l.paused || own ? "v.pause();" : "if(v.paused)v.play();") + "}})();", "", 0);
         }
     }

@@ -270,6 +270,10 @@ public final class ServerPhone {
             ServerHeldScreen.relay(p, t.getByteArray("img"));
             return;
         }
+        if (a.equals("car_screen")) {
+            ServerSpeaker.ecran(p, t);
+            return;
+        }
         if (a.equals("call_speaker")) {
             com.minephone.compat.PhoneVoice.speaker(p.getUUID(), t.getBoolean("on"));
             return;

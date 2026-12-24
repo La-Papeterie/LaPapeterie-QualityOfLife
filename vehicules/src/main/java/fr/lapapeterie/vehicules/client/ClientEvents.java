@@ -43,12 +43,16 @@ public final class ClientEvents implements ClientModInitializer {
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STARTED.register(mc -> fr.lapapeterie.vehicules.pompiers.Citerne.retireFumee());
         net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(PompiersClient::dessine);
         net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(PointsClient::dessine);
-        fr.lapapeterie.qualityoflife.client.Visee.devant = PointsClient::texte;
+        CarPlayVue.init();
+        net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(CarPlayVue::dessine);
+        net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(Retros::dessine);
+        fr.lapapeterie.qualityoflife.client.Visee.devant = () -> CarPlayVue.texte() != null ? CarPlayVue.texte() : PointsClient.texte();
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             EnginsClient.tick();
             PompiersClient.tick();
             PointsClient.tick();
+            CarPlayVue.tick();
             SpeedHud.tick();
             FlashOverlay.ForgeEvents.onClientTick(new TickEvent.ClientTickEvent(TickEvent.Phase.END));
             // shortcut: Forge prend la photo au début de l'image (RenderTickEvent START) ; ici en fin de tick client, hors rendu.
@@ -58,6 +62,8 @@ public final class ClientEvents implements ClientModInitializer {
             FinesClient.clear();
             SpeedHud.clear();
             PompiersClient.oublie();
+            CarPlayVue.oublie();
+            Retros.vide();
         });
     }
 }
