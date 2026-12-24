@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "electricity:mesh/dock_charger"
+  },
+  "facing=east": {
+   "model": "electricity:mesh/dock_charger",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "electricity:mesh/dock_charger",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "electricity:mesh/dock_charger",
+   "y": 270
+  }
+ }
+}

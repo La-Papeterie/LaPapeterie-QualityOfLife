@@ -1,0 +1,26 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "FTF",
+  "BCB",
+  "F F"
+ ],
+ "key": {
+  "F": {
+   "item": "minecraft:iron_ingot"
+  },
+  "T": {
+   "item": "create:precision_mechanism"
+  },
+  "B": {
+   "item": "minecraft:iron_block"
+  },
+  "C": {
+   "item": "minecraft:crafting_table"
+  }
+ },
+ "result": {
+  "item": "electricity:motor_bench",
+  "count": 1
+ }
+}

@@ -424,9 +424,10 @@ def save(img, name, size):
     img.save()
 
 
-def asset(name, parts, size=256, walls=('mur',), view=None, glass=None, lit=None, derive=None, suite=False):
+def asset(name, parts, size=256, walls=('mur',), view=None, glass=None, lit=None, derive=None, suite=False, sculpte=None):
     """Tout le trajet d'un modèle. lit : force des sources, pour une deuxième texture <nom>_on.
     derive : {groupe: [(suffixe, fonction)]} : poses d'une pièce mobile, faites après la cuisson.
+    sculpte : retouche de l'objet assemblé, avant la cuisson.
     suite : ce bloc se prolonge des deux côtés ; ses voisins comptent dans l'éclairage cuit, pour des raccords invisibles."""
     if ONLY and name not in ONLY:
         return
@@ -435,6 +436,8 @@ def asset(name, parts, size=256, walls=('mur',), view=None, glass=None, lit=None
         size //= 2
     img = bpy.data.images.new(name, size, size, alpha=False)
     o = build(parts, name, img)
+    if sculpte:
+        sculpte(o)
     w = surround(walls)
     for dx in (-1, 1) if suite else ():
         c = bpy.data.objects.new(f'voisin{dx}', o.data)
@@ -501,3 +504,4 @@ def add_glass(quads):
 
 
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'catalogue.py'), encoding='utf-8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bord.py'), encoding='utf-8').read())

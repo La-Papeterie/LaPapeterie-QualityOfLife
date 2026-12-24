@@ -1,0 +1,27 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "electricity:mesh/shaft_motor"
+  },
+  "facing=south": {
+   "model": "electricity:mesh/shaft_motor",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "electricity:mesh/shaft_motor",
+   "y": 90
+  },
+  "facing=west": {
+   "model": "electricity:mesh/shaft_motor",
+   "y": 270
+  },
+  "facing=up": {
+   "model": "electricity:mesh/shaft_motor",
+   "x": 270
+  },
+  "facing=down": {
+   "model": "electricity:mesh/shaft_motor",
+   "x": 90
+  }
+ }
+}

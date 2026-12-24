@@ -377,6 +377,7 @@ public final class Grid extends SavedData implements Solver.Events {
             t.putByte("f", (byte) n.faces);
             t.putDouble("w", n.watts);
             if (n.energy != 0) t.putDouble("e", n.energy);
+            if (n.capacity != Solver.BATTERY_WH) t.putDouble("m", n.capacity);
             if (n.sky) t.putBoolean("s", true);
             if (n.panel != Node.NONE) {
                 t.putLong("t", n.panel);
@@ -438,6 +439,7 @@ public final class Grid extends SavedData implements Solver.Events {
             }
             n.watts = t.getDouble("w");
             n.energy = t.getDouble("e");
+            if (t.contains("m")) n.capacity = t.getDouble("m");
             n.sky = t.getBoolean("s");
             if (t.contains("t")) {
                 n.panel = t.getLong("t");

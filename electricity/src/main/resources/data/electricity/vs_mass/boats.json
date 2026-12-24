@@ -1,0 +1,46 @@
+[
+ {
+  "block": "electricity:marine_battery",
+  "mass": 260.0
+ },
+ {
+  "block": "electricity:outboard_motor",
+  "mass": 180.0
+ },
+ {
+  "block": "electricity:shaft_motor",
+  "mass": 240.0
+ },
+ {
+  "block": "electricity:motor_bench",
+  "mass": 300.0
+ },
+ {
+  "block": "electricity:dock_charger",
+  "mass": 120.0
+ },
+ {
+  "block": "electricity:boat_desk",
+  "mass": 120.0
+ },
+ {
+  "block": "electricity:boat_wheel",
+  "mass": 40.0
+ },
+ {
+  "block": "electricity:boat_throttle",
+  "mass": 25.0
+ },
+ {
+  "block": "electricity:boat_display",
+  "mass": 20.0
+ },
+ {
+  "block": "electricity:boat_console",
+  "mass": 35.0
+ },
+ {
+  "block": "electricity:nav_light",
+  "mass": 8.0
+ }
+]

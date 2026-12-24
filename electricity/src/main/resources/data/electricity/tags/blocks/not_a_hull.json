@@ -1,0 +1,32 @@
+{
+ "replace": false,
+ "values": [
+  "minecraft:kelp",
+  "minecraft:kelp_plant",
+  "minecraft:seagrass",
+  "minecraft:tall_seagrass",
+  "minecraft:sea_pickle",
+  "minecraft:bubble_column",
+  "minecraft:gravel",
+  "minecraft:clay",
+  "minecraft:bedrock",
+  "minecraft:snow",
+  "minecraft:snow_block",
+  "minecraft:powder_snow",
+  "minecraft:grass",
+  "minecraft:tall_grass",
+  "minecraft:fern",
+  "minecraft:large_fern",
+  "minecraft:dead_bush",
+  "minecraft:sugar_cane",
+  "minecraft:lily_pad",
+  "minecraft:sandstone",
+  "minecraft:red_sandstone",
+  "minecraft:netherrack",
+  "minecraft:fire",
+  "#minecraft:coral_blocks",
+  "#minecraft:small_flowers",
+  "#minecraft:tall_flowers",
+  "electricity:dock_charger"
+ ]
+}

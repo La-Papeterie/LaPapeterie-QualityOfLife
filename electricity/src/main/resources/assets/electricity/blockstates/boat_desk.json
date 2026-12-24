@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "electricity:mesh/boat_desk"
+  },
+  "facing=east": {
+   "model": "electricity:mesh/boat_desk",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "electricity:mesh/boat_desk",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "electricity:mesh/boat_desk",
+   "y": 270
+  }
+ }
+}

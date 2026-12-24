@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "LFL",
+  "FCF",
+  " F "
+ ],
+ "key": {
+  "L": {
+   "item": "minecraft:leather"
+  },
+  "F": {
+   "item": "minecraft:iron_ingot"
+  },
+  "C": {
+   "item": "minecraft:copper_ingot"
+  }
+ },
+ "result": {
+  "item": "electricity:boat_wheel",
+  "count": 1
+ }
+}

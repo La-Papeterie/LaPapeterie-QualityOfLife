@@ -53,7 +53,8 @@
     "lapapeterie_menu.mixins.json",
     { "config": "electricity.client.mixins.json", "environment": "client" },
     { "config": "electricity.phone.mixins.json", "environment": "client" },
-    "electricity.cinema.mixins.json"
+    "electricity.cinema.mixins.json",
+    "electricity.eureka.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=0.15.0",

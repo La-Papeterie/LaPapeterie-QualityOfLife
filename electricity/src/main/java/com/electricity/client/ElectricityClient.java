@@ -24,6 +24,7 @@ public class ElectricityClient implements ClientModInitializer {
         Models.init();
         DeviceHints.init();
         CreateClient.init();
+        com.electricity.client.bord.BordClient.init();
         BlockEntityRenderers.register(ElectricityMod.OUTLET_ENTITY, ctx -> new OutletRenderer());
         BlockEntityRenderers.register(ElectricityMod.PYLON_ENTITY, ctx -> new PylonRenderer());
         MenuScreens.register(ElectricityMod.FURNACE_MENU, FurnaceScreen::new);
@@ -51,6 +52,7 @@ public class ElectricityClient implements ClientModInitializer {
                 else if (t.getBoolean("open")) mc.setScreen(new PanelScreen(t));
             }
             case "lamp" -> mc.setScreen(new LampScreen(BlockPos.of(t.getLong("pos"))));
+            case "bord" -> com.electricity.client.bord.BordClient.receive(t);
             case "hue" -> { if (com.electricity.compat.Phone.LOADED) com.electricity.compat.PhoneClient.receive(t); }
             default -> {}
         }

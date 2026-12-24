@@ -1,0 +1,26 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "FCF",
+  "BRB",
+  "FFF"
+ ],
+ "key": {
+  "F": {
+   "item": "minecraft:iron_ingot"
+  },
+  "C": {
+   "item": "electricity:cable_25"
+  },
+  "B": {
+   "item": "minecraft:copper_block"
+  },
+  "R": {
+   "item": "minecraft:redstone_block"
+  }
+ },
+ "result": {
+  "item": "electricity:marine_battery",
+  "count": 1
+ }
+}

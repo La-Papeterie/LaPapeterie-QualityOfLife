@@ -61,6 +61,8 @@ public final class Net {
                     default -> lamp.apply(t);
                 }
             }
+            case "bord" -> com.electricity.bord.Flotte.handle(p, t);
+            case "etabli" -> com.electricity.bord.EtabliEntity.handle(p, t);
             case "hue" -> Phone.handle(p, t);
             default -> {}
         }

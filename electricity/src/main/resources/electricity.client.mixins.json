@@ -3,6 +3,11 @@
   "package": "com.electricity.client.mixin",
   "compatibilityLevel": "JAVA_17",
   "client": [
+    "BarreMixin",
+    "CameraMixin",
+    "MainsMixin",
+    "PosePiloteMixin",
+    "ViseeBarreMixin",
     "ClientLevelMixin",
     "GameRendererMixin"
   ],

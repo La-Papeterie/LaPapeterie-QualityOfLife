@@ -1,0 +1,26 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "FVF",
+  "VRV",
+  "FCF"
+ ],
+ "key": {
+  "F": {
+   "item": "minecraft:iron_ingot"
+  },
+  "V": {
+   "item": "minecraft:glass"
+  },
+  "R": {
+   "item": "minecraft:compass"
+  },
+  "C": {
+   "item": "minecraft:copper_ingot"
+  }
+ },
+ "result": {
+  "item": "electricity:boat_display",
+  "count": 1
+ }
+}

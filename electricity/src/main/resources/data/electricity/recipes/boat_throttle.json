@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  " L ",
+  " F ",
+  "FRF"
+ ],
+ "key": {
+  "L": {
+   "item": "minecraft:leather"
+  },
+  "F": {
+   "item": "minecraft:iron_ingot"
+  },
+  "R": {
+   "item": "minecraft:redstone"
+  }
+ },
+ "result": {
+  "item": "electricity:boat_throttle",
+  "count": 1
+ }
+}

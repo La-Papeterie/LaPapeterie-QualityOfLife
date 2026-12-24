@@ -87,6 +87,17 @@ b = np.minimum.reduce([xx, yy, V - 1 - xx, V - 1 - yy])
 al += 60 * np.clip(1 - b / 3, 0, 1)
 Image.fromarray(np.dstack([np.full((V, V), 226), np.full((V, V), 240), np.full((V, V), 246), np.clip(al, 0, 255)]).astype(np.uint8), 'RGBA').save(A + 'textures/block/glass.png')
 
+# Bateaux : voyants teintés par le jeu, feux de navigation, écume du sillage
+for nom, c in (('voyant', (255, 255, 255)), ('led_blanc', (255, 250, 236)), ('led_rouge', (255, 58, 44))):
+    Image.new('RGB', (16, 16), c).save(A + 'textures/block/' + nom + '.png')
+V = 128
+yy, xx = (np.mgrid[0:V, 0:V] + 0.5) / V * 2 - 1
+d = np.hypot(xx, yy)
+al = np.clip(1 - d, 0, 1) ** 0.8 * np.clip((lisse(V, 21, 10, 10) - 0.30) * 2.4, 0, 1) * np.clip((lisse(V, 22, 4, 4) - 0.12) * 1.6, 0, 1) * 255
+os.makedirs(A + 'textures/particle', exist_ok=True)
+Image.fromarray(np.dstack([np.full((V, V), 244), np.full((V, V), 250), np.full((V, V), 252), al]).astype(np.uint8), 'RGBA').save(A + 'textures/particle/wake.png')
+save(A + 'particles/wake.json', {'textures': [ID + 'wake']})
+
 # ================================================================ sons : déclics synthétiques, courts et mats
 import soundfile
 SR = 44100
@@ -109,7 +120,29 @@ os.makedirs(A + 'sounds', exist_ok=True)
 clic('click1', [(0.002, 0.35, [(2900, .5, 420), (1250, .4, 300)], .05), (0.020, 1, [(2100, .7, 260), (820, .6, 170), (4300, .3, 600)], .09)], 1)
 clic('click2', [(0.002, 0.30, [(3100, .5, 420), (1320, .4, 300)], .05), (0.017, 1, [(2250, .7, 260), (860, .6, 180), (4500, .3, 600)], .09)], 2)
 clic('breaker1', [(0.002, 0.5, [(1700, .5, 240), (620, .5, 150)], .08), (0.026, 1, [(950, .8, 90), (380, .8, 60), (2700, .4, 300), (160, .5, 45)], .22)], 3)
-save(A + 'sounds.json', {'click': {'subtitle': 'subtitles.electricity.click', 'sounds': [ID + 'click1', ID + 'click2']}, 'breaker': {'subtitle': 'subtitles.electricity.breaker', 'sounds': [ID + 'breaker1']}})
+
+
+def ecrit(nom, x, force=0.7):
+    soundfile.write(A + 'sounds/' + nom + '.ogg', x / np.abs(x).max() * force, SR, format='OGG', subtype='VORBIS')
+
+
+# Moteur électrique : boucle de deux secondes sans raccord (fréquences entières, souffle périodique)
+t = np.arange(SR * 2) / SR
+x = sum(a * np.sin(2 * np.pi * f * t + k) for k, (f, a) in enumerate(((92, .5), (184, .42), (276, .2), (552, .26), (1104, .16), (1656, .07), (2208, .045), (3312, .02)))) * (1 + 0.06 * np.sin(2 * np.pi * 7 * t))
+f = np.fft.rfft(np.random.default_rng(31).normal(size=len(t)))
+q = np.fft.rfftfreq(len(t), 1 / SR)
+x += np.fft.irfft(f * np.exp(-((q - 420) / 330) ** 2), len(t)) * 1.6
+ecrit('motor', x, 0.55)
+# Corne : deux trompes désaccordées, attaque et relâche douces
+t = np.arange(int(SR * 1.6)) / SR
+x = sum(np.sin(2 * np.pi * f0 * h * t + h) / h ** 1.15 * (1 if h % 2 else .7) for f0 in (147, 185.5) for h in range(1, 14))
+ecrit('horn', np.tanh(x * 0.8) * np.clip(t / 0.05, 0, 1) * np.clip((1.6 - t) / 0.32, 0, 1) ** 1.5, 0.8)
+# Mise sous tension : montée d'un onduleur ; coupure : descente
+for nom, a, b, dur in (('power_on', 160, 620, 1.1), ('power_off', 520, 90, 0.8)):
+    t = np.arange(int(SR * dur)) / SR
+    p = 2 * np.pi * np.cumsum(a + (b - a) * (t / dur) ** 0.6) / SR
+    ecrit(nom, (np.sin(p) + .35 * np.sin(2 * p) + .12 * np.sin(5 * p)) * np.clip(t / 0.06, 0, 1) * np.clip((dur - t) / (dur * 0.6), 0, 1) ** 1.6, 0.4)
+save(A + 'sounds.json', {'motor': {'subtitle': 'subtitles.electricity.motor', 'sounds': [ID + 'motor']}, 'horn': {'subtitle': 'subtitles.electricity.horn', 'sounds': [ID + 'horn']}, 'power_on': {'subtitle': 'subtitles.electricity.power', 'sounds': [ID + 'power_on']}, 'power_off': {'subtitle': 'subtitles.electricity.power', 'sounds': [ID + 'power_off']}, 'click': {'subtitle': 'subtitles.electricity.click', 'sounds': [ID + 'click1', ID + 'click2']}, 'breaker': {'subtitle': 'subtitles.electricity.breaker', 'sounds': [ID + 'breaker1']}})
 
 # ================================================================ blockstates
 Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
@@ -147,12 +180,21 @@ morceaux('battery', [({}, 'mesh/battery'), ({}, 'mesh/battery_seg--battery')] + 
 morceaux('electric_furnace', [({}, 'mesh/electric_furnace'), ({'lit': 'false'}, 'mesh/electric_furnace_vitre--electric_furnace'), ({'lit': 'true'}, 'glow/electric_furnace_chaud--four_chaud')])
 etat('dynamo', {'variants': {'facing=north': ap('mesh/dynamo'), 'facing=south': ap('mesh/dynamo', 180), 'facing=east': ap('mesh/dynamo', 90), 'facing=west': ap('mesh/dynamo', 270), 'facing=up': ap('mesh/dynamo', 0, 270), 'facing=down': ap('mesh/dynamo', 0, 90)}})
 
+# Bateaux
+SIMPLES = ['outboard_motor', 'motor_bench', 'boat_wheel', 'boat_throttle', 'boat_display', 'boat_console', 'boat_desk', 'dock_charger']
+BATEAU = ['motor_bench', 'outboard_motor', 'shaft_motor', 'marine_battery', 'dock_charger', 'boat_desk', 'boat_wheel', 'boat_throttle', 'boat_display', 'boat_console', 'nav_light']
+for n in SIMPLES: etat(n, {'variants': {f'facing={f}': ap('mesh/' + n, y) for f, y in Y.items()}})
+etat('shaft_motor', {'variants': {'facing=north': ap('mesh/shaft_motor'), 'facing=south': ap('mesh/shaft_motor', 180), 'facing=east': ap('mesh/shaft_motor', 90), 'facing=west': ap('mesh/shaft_motor', 270), 'facing=up': ap('mesh/shaft_motor', 0, 270), 'facing=down': ap('mesh/shaft_motor', 0, 90)}})
+morceaux('marine_battery', [({}, 'mesh/marine_battery'), ({}, 'mesh/marine_battery_seg--marine_battery')] + [({'charge': '|'.join(map(str, range(k, 6)))}, f'glow/marine_battery_seg{k}--led_vert') for k in range(1, 6)])
+etat('nav_light', {'multipart': [{'apply': ap('mesh/nav_light')}, {'when': {'lit': 'false'}, 'apply': ap('mesh/nav_light_lens--nav_light')}]
+     + [{'when': {'lit': 'true', 'tint': str(i)}, 'apply': ap('glow/nav_light_lens--led_' + c)} for i, c in enumerate(('blanc', 'rouge', 'vert'))]})
+
 # Supports de ligne (tools/pylones.py) : le modèle « pylon » prend la bonne tranche tout seul (PylonModel)
 PYLONES = ['pylon_giant', 'pylon_lattice', 'pylon_tube', 'pole_concrete', 'pole_wood', 'line_anchor']
 for n in PYLONES + ['pylon_part']: save(A + f'blockstates/{n}.json', {'variants': {'': {'model': ID + 'pylon'}}})
 
 # ================================================================ objets
-BLOCS = ['dynamo', 'solar_panel', 'battery'] + CABLES + ['electric_panel', 'outlet', 'switch_single', 'switch_double'] + LAMPES + RUBANS + ['electric_furnace'] + PYLONES
+BLOCS = ['dynamo', 'solar_panel', 'battery'] + CABLES + ['electric_panel', 'outlet', 'switch_single', 'switch_double'] + LAMPES + RUBANS + ['electric_furnace'] + PYLONES + BATEAU
 MAIN = ['led_bulb', 'halogen_bulb_warm', 'halogen_bulb_cool', 'multimeter', 'tool_case', 'overhead_line']
 for n in BLOCS:
     save(A + f'models/item/{n}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': ID + 'item/' + n}})
@@ -162,6 +204,11 @@ for n in MAIN:
 # ================================================================ butin, étiquettes, recettes
 for n in BLOCS:
     save(D + f'electricity/loot_tables/blocks/{n}.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': ID + n}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
+for n, cles in (('marine_battery', ['Wh']), ('outboard_motor', ['Ch', 'Vmax']), ('shaft_motor', ['Ch', 'Vmax'])):
+    # La charge et le réglage restent dans l'objet.
+    save(D + f'electricity/loot_tables/blocks/{n}.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': ID + n, 'functions': [{'function': 'minecraft:copy_nbt', 'source': 'block_entity', 'ops': [{'source': k, 'target': 'BlockEntityTag.' + k, 'op': 'replace'} for k in cles]}]}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
+save(D + 'electricity/vs_mass/boats.json', [{'block': ID + n, 'mass': float(m)} for n, m in (('marine_battery', 260), ('outboard_motor', 180), ('shaft_motor', 240), ('motor_bench', 300), ('dock_charger', 120), ('boat_desk', 120), ('boat_wheel', 40), ('boat_throttle', 25), ('boat_display', 20), ('boat_console', 35), ('nav_light', 8))])
+save(D + 'electricity/tags/blocks/not_a_hull.json', {'replace': False, 'values': ['minecraft:' + n for n in ('kelp', 'kelp_plant', 'seagrass', 'tall_seagrass', 'sea_pickle', 'bubble_column', 'gravel', 'clay', 'bedrock', 'snow', 'snow_block', 'powder_snow', 'grass', 'tall_grass', 'fern', 'large_fern', 'dead_bush', 'sugar_cane', 'lily_pad', 'sandstone', 'red_sandstone', 'netherrack', 'fire')] + ['#minecraft:coral_blocks', '#minecraft:small_flowers', '#minecraft:tall_flowers', ID + 'dock_charger']})
 # mineable/pickaxe : un seul fichier pour tout le mod, dans src/main/resources à la racine. Y ajouter à la main un nouveau bloc.
 save(D + 'create/tags/blocks/wrench_pickup.json', {'replace': False, 'values': [ID + n for n in CABLES]})
 
@@ -219,6 +266,15 @@ forme('pole_concrete', ['ICI', ' P ', ' P '], {'C': ID + 'cable_25', 'P': 'smoot
 forme('pole_wood', ['BCB', ' B ', ' B '], {'C': ID + 'cable_25', 'B': '#minecraft:logs'}, 4)
 forme('line_anchor', ['VVV', 'III', ' I '], {'V': V_, 'I': FER}, 2)
 forme('overhead_line', ['PCP', 'CBC', 'PCP'], {'P': '#minecraft:planks', 'C': CU, 'B': FER}, 4)
+forme('marine_battery', ['FCF', 'BRB', 'FFF'], {'F': FER, 'C': ID + 'cable_25', 'B': 'copper_block', 'R': 'redstone_block'})
+forme('motor_bench', ['FTF', 'BCB', 'F F'], {'F': FER, 'T': 'create:precision_mechanism', 'B': 'iron_block', 'C': 'crafting_table'})
+forme('dock_charger', ['FQF', 'CRC', 'FPF'], {'F': FER, 'Q': Q, 'C': CU, 'R': RS, 'P': ID + 'outlet'})
+forme('boat_desk', ['PPP', 'BCB', 'BBB'], {'P': '#minecraft:planks', 'B': FER, 'C': 'chest'})
+forme('boat_wheel', ['LFL', 'FCF', ' F '], {'L': 'leather', 'F': FER, 'C': CU})
+forme('boat_throttle', [' L ', ' F ', 'FRF'], {'L': 'leather', 'F': FER, 'R': RS})
+forme('boat_display', ['FVF', 'VRV', 'FCF'], {'F': FER, 'V': V_, 'R': 'compass', 'C': CU})
+forme('boat_console', ['BBB', 'FRF', 'FCF'], {'B': 'stone_button', 'F': FER, 'R': RS, 'C': CU})
+forme('nav_light', ['F', 'V', 'F'], {'F': FER, 'V': 'glowstone'}, 3)
 forme('tool_case', [' F ', 'JCJ', 'FCF'], {'F': FER, 'J': 'yellow_dye', 'C': CU})
 
 # ================================================================ textes
@@ -266,6 +322,14 @@ T = {
     'msg.electricity.link.appliance.off': ('Device unplugged', 'Appareil débranché'),
     'goggles.electricity.dynamo': ('Dynamo:', 'Dynamo :'), 'goggles.electricity.output': ('%s W supplied, %s W available', '%s W fournis, %s W disponibles'),
     'subtitles.electricity.click': ('Switch clicks', 'Interrupteur'), 'subtitles.electricity.breaker': ('Breaker snaps', 'Disjoncteur'),
+    'block.electricity.motor_bench': ('Motor Workbench', 'Établi à moteurs'), 'block.electricity.outboard_motor': ('Electric Outboard Motor', 'Moteur hors-bord électrique'), 'block.electricity.shaft_motor': ('Electric Shaft Motor', 'Moteur électrique à arbre'),
+    'block.electricity.marine_battery': ('Marine Battery (20 kWh)', 'Batterie marine (20 kWh)'), 'block.electricity.dock_charger': ('Dock Charger', 'Borne de quai'), 'block.electricity.boat_desk': ('Helm Desk', 'Pupitre de barre'), 'block.electricity.boat_wheel': ('Boat Wheel', 'Volant de bateau'),
+    'block.electricity.boat_throttle': ('Throttle Lever', 'Manette des gaz'), 'block.electricity.boat_display': ('Radar Display', 'Écran radar'), 'block.electricity.boat_console': ('Switch Console', 'Console de commande'), 'block.electricity.nav_light': ('Navigation Light', 'Feu de navigation'),
+    'msg.electricity.marine_battery': ('Marine battery: %s %% (%s kWh)', 'Batterie marine : %s %% (%s kWh)'), 'msg.electricity.outboard': ('%s hp, %s km/h at most, propeller %s', '%s ch, %s km/h au plus, hélice %s'),
+    'msg.electricity.outboard.wet': ('in the water', "dans l'eau"), 'msg.electricity.outboard.dry': ('out of the water', "hors de l'eau"),
+    'tooltip.electricity.marine_battery': ('Charge: %s %% (%s kWh)', 'Charge : %s %% (%s kWh)'),
+    'tooltip.electricity.outboard_motor': ('%s hp, %s km/h at most', '%s ch, %s km/h au plus'), 'tooltip.electricity.shaft_motor': ('%s hp, %s RPM at most, %s SU', '%s ch, %s tr/min au plus, %s SU'),
+    'subtitles.electricity.motor': ('Electric motor whirs', 'Moteur électrique'), 'subtitles.electricity.horn': ('Fog horn', 'Corne de brume'), 'subtitles.electricity.power': ('Dashboard powers up or down', 'Tableau de bord'),
     'gui.electricity.oven': ('%s V   %s W', '%s V   %s W'),
 }
 T.update({k: v for k, v in json.load(open('tools/textes_ecrans.json', encoding='utf-8')).items()} if os.path.exists('tools/textes_ecrans.json') else {})

@@ -16,6 +16,11 @@ public final class CreateClient {
 
     public static void init() {
         SimpleBlockEntityVisualizer.builder(ElectricityMod.DYNAMO_ENTITY).factory(OrientedRotatingVisual.<DynamoBlockEntity>of(AllPartialModels.SHAFT_HALF)::create).skipVanillaRender(be -> true).apply();
+        SimpleBlockEntityVisualizer.builder(ElectricityMod.ARBRE_ENTITY).factory(OrientedRotatingVisual.<com.electricity.bord.ArbreEntity>of(AllPartialModels.SHAFT_HALF)::create).skipVanillaRender(be -> true).apply();
+        BlockEntityRenderers.register(ElectricityMod.ARBRE_ENTITY, ctx -> new KineticBlockEntityRenderer<com.electricity.bord.ArbreEntity>(ctx) {
+            @Override
+            protected SuperByteBuffer getRotatedModel(com.electricity.bord.ArbreEntity be, BlockState s) { return CachedBuffers.partialFacing(AllPartialModels.SHAFT_HALF, s); }
+        });
         BlockEntityRenderers.register(ElectricityMod.DYNAMO_ENTITY, ctx -> new KineticBlockEntityRenderer<DynamoBlockEntity>(ctx) {
             @Override
             protected SuperByteBuffer getRotatedModel(DynamoBlockEntity be, BlockState s) { return CachedBuffers.partialFacing(AllPartialModels.SHAFT_HALF, s); }

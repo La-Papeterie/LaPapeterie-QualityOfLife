@@ -165,10 +165,10 @@ public final class Solver {
             if (fromBattery > 0 && b.energy > 1) {
                 b.output = fromBattery * BATTERY_WATTS / reserve;
                 b.energy = Math.max(0, b.energy - b.output * hours);
-            } else if (surplus - charging > 1 && b.energy < BATTERY_WH - 0.5) {
-                double w = Math.min(BATTERY_WATTS, Math.min(surplus - charging, (BATTERY_WH - b.energy) / Math.max(hours, 1e-9)));
+            } else if (surplus - charging > 1 && b.energy < b.capacity - 0.5) {
+                double w = Math.min(BATTERY_WATTS, Math.min(surplus - charging, (b.capacity - b.energy) / Math.max(hours, 1e-9)));
                 b.output = -w;
-                b.energy = Math.min(BATTERY_WH, b.energy + w * BATTERY_YIELD * hours);
+                b.energy = Math.min(b.capacity, b.energy + w * BATTERY_YIELD * hours);
                 charging += w;
             }
         }

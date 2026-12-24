@@ -1,4 +1,28 @@
 {
+ "motor": {
+  "subtitle": "subtitles.electricity.motor",
+  "sounds": [
+   "electricity:motor"
+  ]
+ },
+ "horn": {
+  "subtitle": "subtitles.electricity.horn",
+  "sounds": [
+   "electricity:horn"
+  ]
+ },
+ "power_on": {
+  "subtitle": "subtitles.electricity.power",
+  "sounds": [
+   "electricity:power_on"
+  ]
+ },
+ "power_off": {
+  "subtitle": "subtitles.electricity.power",
+  "sounds": [
+   "electricity:power_off"
+  ]
+ },
  "click": {
   "subtitle": "subtitles.electricity.click",
   "sounds": [

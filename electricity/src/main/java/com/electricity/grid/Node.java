@@ -34,6 +34,8 @@ public final class Node {
     public double watts;
     /** Batterie : énergie stockée (Wh). Tableau : énergie comptée (Wh). */
     public double energy;
+    /** Batterie : énergie maximale (Wh). */
+    public double capacity = Solver.BATTERY_WH;
     /** Panneau solaire : voit-il le ciel ? */
     public boolean sky;
     /** Tableau et circuit de cet appareil. */

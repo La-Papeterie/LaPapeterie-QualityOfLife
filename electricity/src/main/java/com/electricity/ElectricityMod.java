@@ -1,6 +1,7 @@
 package com.electricity;
 
 import com.electricity.block.*;
+import com.electricity.bord.*;
 import com.electricity.compat.Furniture;
 import com.electricity.create.DynamoBlock;
 import com.electricity.create.DynamoBlockEntity;
@@ -76,6 +77,17 @@ public class ElectricityMod implements ModInitializer {
     }
     public static final Block PYLON_PART = Registry.register(BuiltInRegistries.BLOCK, id("pylon_part"), new PylonPartBlock(Properties.of().strength(2.5F, 6).sound(SoundType.METAL).noOcclusion().noLootTable()
             .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false)));
+    // Bateaux (paquet bord)
+    public static final Block BATTERIE = block("marine_battery", new BatterieBlock(metal()));
+    public static final Block HORS_BORD = block("outboard_motor", new HorsBordBlock(metal()));
+    public static final Block ARBRE = block("shaft_motor", new ArbreBlock(metal().forceSolidOn()));
+    public static final Block ETABLI = block("motor_bench", new EtabliBlock(metal()));
+    public static final Map<Element, CommandeBlock> COMMANDES = new EnumMap<>(Element.class);
+    static {
+        for (Element e : Element.values()) COMMANDES.put(e, block(e.id, new CommandeBlock(e == Element.PUPITRE ? Properties.of().mapColor(MapColor.WOOD).strength(2).sound(SoundType.WOOD).noOcclusion() : metal(), e)));
+    }
+    public static final Block FEU = block("nav_light", new FeuBlock(plastic().lightLevel(b -> b.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT) ? 9 : 0)));
+    public static final Block BORNE = block("dock_charger", new BorneBlock(metal()));
     public static final Item LINE = item("overhead_line", new com.electricity.item.LineItem(new Item.Properties()));
     public static final Item MULTIMETER = item("multimeter", new MultimeterItem(new Item.Properties().stacksTo(1)));
     public static final Item TOOL_CASE = item("tool_case", new ToolCaseItem(new Item.Properties().stacksTo(1)));
@@ -89,9 +101,19 @@ public class ElectricityMod implements ModInitializer {
     public static final BlockEntityType<DynamoBlockEntity> DYNAMO_ENTITY = entity("dynamo", DynamoBlockEntity::new, DYNAMO);
     public static final BlockEntityType<PylonBlockEntity> PYLON_ENTITY = entity("pylon", PylonBlockEntity::new, PYLONS.values().toArray(Block[]::new));
     public static final BlockEntityType<PylonPartBlock.Entity> PYLON_PART_ENTITY = entity("pylon_part", PylonPartBlock.Entity::new, PYLON_PART);
+    public static final BlockEntityType<BatterieEntity> BATTERIE_ENTITY = entity("marine_battery", BatterieEntity::new, BATTERIE);
+    public static final BlockEntityType<HorsBordEntity> HORS_BORD_ENTITY = entity("outboard_motor", HorsBordEntity::new, HORS_BORD);
+    public static final BlockEntityType<ArbreEntity> ARBRE_ENTITY = entity("shaft_motor", ArbreEntity::new, ARBRE);
+    public static final BlockEntityType<EtabliEntity> ETABLI_ENTITY = entity("motor_bench", EtabliEntity::new, ETABLI);
+    public static final BlockEntityType<CommandeEntity> COMMANDE_ENTITY = entity("boat_control", CommandeEntity::new, COMMANDES.values().toArray(Block[]::new));
+    public static final BlockEntityType<FeuEntity> FEU_ENTITY = entity("nav_light", FeuEntity::new, FEU);
+    public static final BlockEntityType<BorneEntity> BORNE_ENTITY = entity("dock_charger", BorneEntity::new, BORNE);
     public static final MenuType<FurnaceMenu> FURNACE_MENU = Registry.register(BuiltInRegistries.MENU, id("furnace"), new MenuType<>(FurnaceMenu::new, FeatureFlags.VANILLA_SET));
 
-    public static final SoundEvent CLICK = sound("click"), BREAKER = sound("breaker");
+    public static final SoundEvent CLICK = sound("click"), BREAKER = sound("breaker"), CORNE = sound("horn"), CONTACT_ON = sound("power_on"), CONTACT_OFF = sound("power_off"), MOTEUR = sound("motor");
+
+    /** Écume du sillage. */
+    public static final net.minecraft.core.particles.SimpleParticleType ECUME = Registry.register(BuiltInRegistries.PARTICLE_TYPE, id("wake"), net.fabricmc.fabric.api.particle.v1.FabricParticleTypes.simple(true));
 
     public static ResourceLocation id(String path) { return new ResourceLocation(ID, path); }
 
@@ -128,6 +150,7 @@ public class ElectricityMod implements ModInitializer {
         fr.lapapeterie.qualityoflife.Onglet.ajoute(out -> ITEMS.values().forEach(out::accept));
         BlockStressValues.IMPACTS.register(DYNAMO, () -> DynamoBlockEntity.STRESS);
         Net.init();
+        Flotte.init();
         ServerTickEvents.END_WORLD_TICK.register(level -> {
             Grid.of(level).tick();
             LampBlockEntity.tick(level);

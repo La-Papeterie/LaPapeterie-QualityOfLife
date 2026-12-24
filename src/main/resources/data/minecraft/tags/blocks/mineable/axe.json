@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "electricity:boat_desk",
     "persomanager:armoire",
     "persomanager:dressing_hauts",
     "persomanager:dressing_bas",

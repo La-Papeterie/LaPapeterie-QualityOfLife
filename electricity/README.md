@@ -63,8 +63,24 @@ La couleur teinte vraiment les murs, sans les traverser. Elle est calculée sur 
 - Le courant y passe comme dans un câble ; un câble ordinaire se raccorde au pied. Les lignes sont enregistrées dans le réseau (`Node.lines`), le bloc n'en garde qu'une copie pour l'affichage.
 - Le support est dans le maillage des chunks, une tranche par bloc du mât (`PylonModel`) ; seuls les fils sont dessinés à chaque image.
 
+## Bateaux
+
+Demande Valkyrien Skies pour naviguer. Marche sur tout vaisseau, qu'il soit assemblé par notre console, par Eureka ou par Clockwork.
+
+1. **Établi à moteurs** : choisir la sorte (hors-bord ou à arbre), les chevaux (5 à 400) et la vitesse maximale (10 à 120 km/h, ou 16 à 256 tr/min). Le moteur se monte sur l'établi, un clic le prend. Reposé dessus, il se règle de nouveau : seule la différence de matériaux est demandée.
+2. **Hors-bord** : à accrocher derrière la coque, l'hélice un bloc plus bas, dans l'eau. **Moteur à arbre** : à l'intérieur, il entraîne Create, donc aussi les hélices et les paliers de Clockwork (1 SU = 3 W).
+3. **Batterie marine** : 20 kWh et 100 kW chacune. Toutes celles du bateau s'additionnent, en autonomie et en puissance. La charge reste dans l'objet cassé.
+4. **Commandes**, chacune à poser où l'on veut : volant, manette des gaz, écran (radar, carte, moteurs), console, pupitre avec rangement, feux de navigation. Rien à relier : tout ce qui est sur le même bateau va ensemble. À terre, les éléments à moins de 6 blocs aussi.
+5. **Mettre à l'eau** : bouton « À l'eau » de la console. Il prend tous les blocs qui se touchent, sauf le terrain (étiquette `electricity:not_a_hull`). Le même bouton remet à sec (demande Eureka).
+6. **Piloter** : clic sur le volant. La caméra se place, la main gauche prend le volant et la droite la manette ; avancer et reculer règlent les gaz, gauche et droite le volant, « s'accroupir » lâche la barre. Une manette posée à gauche du volant va dans la main gauche. Sans prendre la barre, on peut maintenir le clic sur le volant ou la manette et les bouger du regard. Un siège de Valkyrien Skies, la barre d'Eureka et le siège de commande de Clockwork pilotent aussi nos moteurs.
+7. **Recharger** : borne de quai, câblée comme une prise ; un clic branche le bateau (12 blocs au plus), Maj + clic passe de 3,2 à 7 kW. À terre, une batterie marine se recharge aussi au solaire ou à la dynamo par un câble.
+
+- La consommation suit le cube des gaz : à mi-régime, huit fois moins. Les moteurs se vident en temps réel, la recharge suit l'heure du monde.
+- Manette et volant donnent un signal de comparateur (0 à 15 ; volant au centre : 8).
+
 ## Développer
 
 - Ne jamais changer : l'espace de noms `electricity`, le nom de sauvegarde `electricity_grid`, et les classes de blocs `lampe` du module Mobilier (`compat/MeubleLampe`).
+- Bateaux : paquet `bord/`. `NavireVs` est la seule classe qui touche à Valkyrien Skies ; le calcul physique tourne sur un autre fil et ne lit que `Navire.Pousse`. Les pivots de `tools/blender/bord.py`, d'`Element` et des classes de `client/bord` doivent rester égaux.
 - `grid/` : `Solver`, `Net`, `Node`, `Panel` n'utilisent aucune classe de Minecraft et sont testés par `./gradlew test`.
-- Depuis `electricity/`. Supports de ligne : `python tools/pylones.py`. Autres modèles : `python tools/blender/etiquettes.py`, `bash tools/blender/go.sh [--vite] [noms]`, puis `python tools/gen_assets.py`. Modifier les scripts, pas les fichiers produits. `python tools/planche.py sortie.png` pour tout voir d'un coup.
+- Depuis `electricity/`. Supports de ligne : `python tools/pylones.py`. Autres modèles : `python tools/blender/etiquettes.py`, `bash tools/blender/go.sh [--vite] [noms]`, puis `python tools/gen_assets.py` (étiquettes des bateaux : `python tools/blender/etiquettes_bord.py`). Modifier les scripts, pas les fichiers produits. `python tools/planche.py sortie.png` pour tout voir d'un coup.

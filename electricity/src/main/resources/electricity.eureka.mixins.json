@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "package": "com.electricity.compat.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "EurekaControleMixin",
+    "EurekaStabiliseMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  },
+  "refmap": "lapapeterie_qualityoflife.refmap.json"
+}

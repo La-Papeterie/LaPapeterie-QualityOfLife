@@ -1,0 +1,44 @@
+{
+ "multipart": [
+  {
+   "apply": {
+    "model": "electricity:mesh/nav_light"
+   }
+  },
+  {
+   "when": {
+    "lit": "false"
+   },
+   "apply": {
+    "model": "electricity:mesh/nav_light_lens--nav_light"
+   }
+  },
+  {
+   "when": {
+    "lit": "true",
+    "tint": "0"
+   },
+   "apply": {
+    "model": "electricity:glow/nav_light_lens--led_blanc"
+   }
+  },
+  {
+   "when": {
+    "lit": "true",
+    "tint": "1"
+   },
+   "apply": {
+    "model": "electricity:glow/nav_light_lens--led_rouge"
+   }
+  },
+  {
+   "when": {
+    "lit": "true",
+    "tint": "2"
+   },
+   "apply": {
+    "model": "electricity:glow/nav_light_lens--led_vert"
+   }
+  }
+ ]
+}

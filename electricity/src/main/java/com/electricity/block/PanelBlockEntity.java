@@ -79,7 +79,7 @@ public class PanelBlockEntity extends BlockEntity {
                 devices.add(d);
             }
             for (Node o : n.net.sources) sources.add(source(o, o.watts));
-            for (Node o : n.net.batteries) sources.add(source(o, o.energy));
+            for (Node o : n.net.batteries) sources.add(source(o, o.energy * com.electricity.grid.Solver.BATTERY_WH / o.capacity));
         }
         t.put("devices", devices);
         t.put("sources", sources);

@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "F",
+  "V",
+  "F"
+ ],
+ "key": {
+  "F": {
+   "item": "minecraft:iron_ingot"
+  },
+  "V": {
+   "item": "minecraft:glowstone"
+  }
+ },
+ "result": {
+  "item": "electricity:nav_light",
+  "count": 3
+ }
+}
