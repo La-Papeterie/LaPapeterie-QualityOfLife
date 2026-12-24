@@ -58,6 +58,7 @@ public final class ClientSetup implements ClientModInitializer {
         net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(com.minephone.skills.Skills.GYM_BE.get(), com.minephone.skills.client.GymRenderer::new);
         com.minephone.network.NetClient.register();
         com.minephone.immo.client.ClientImmo.init();
+        com.minephone.justice.client.ClientJustice.init();
         net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(com.minephone.immo.Immo.PANNEAU_BE.get(), com.minephone.immo.client.PanneauRenderer::new);
         net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(com.minephone.MinePhone.FRAME_BE.get(), PhotoFrameRenderer::new);
         net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(com.minephone.MinePhone.PRINTER_BE.get(), PrinterRenderer::new);
@@ -207,6 +208,7 @@ public final class ClientSetup implements ClientModInitializer {
         ClientBt.reset();
         com.minephone.sante.client.ClientSante.reset();
         com.minephone.immo.client.ClientImmo.reset();
+        com.minephone.justice.client.ClientJustice.reset();
         AirPods.reset();
         GameNet.reset();
         CameraMode.active = false;

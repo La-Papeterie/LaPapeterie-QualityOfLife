@@ -15,7 +15,7 @@ public final class Icons {
     private static final Map<String, Integer> GLYPH = index("clock person people keypad phone hangup video message camera photo search plus close check right left down up trash compose pencil gear wifi bluetooth plane signal bell bell_off moon sun wallpaper access lock unlock sim bag game grid star heart heart_fill comment send bookmark bookmark_fill home pin nav car walk mic mic_off speaker speaker_off flip bolt play pause next prev music mail doc link coin card transfer refresh info globe text calendar list flame ghost hourglass smile eye eye_off key reply download upload more flag briefcase building backspace keyboard vibrate contrast expand torch arrow_out arrow_in minus qr trophy cart gift alert droplet filter stop record pinned cloud rain snow storm fuel stop_sign "), APP = index("messages phone internet camera photos settings store calculator lumi torch torch_on notes minechats minegram ytmusic mail creditcraft minetravail minebusiness youtube serpent aligne4 ultimo croixronds fusion envol calendrier chrome sante meteo gps boussole ants tiktok default minecine ");
 
     /** Applis dont l'icône a sa propre image (planche pleine) : app_&lt;nom&gt;.png et app_&lt;nom&gt;_small.png. */
-    private static final java.util.Set<String> SEULES = java.util.Set.of("urgences", "immobilier");
+    private static final java.util.Set<String> SEULES = java.util.Set.of("urgences", "immobilier", "police");
 
     private Icons() {}
 

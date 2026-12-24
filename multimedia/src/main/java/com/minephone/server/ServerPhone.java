@@ -22,7 +22,7 @@ public final class ServerPhone {
     private static final Map<UUID, Integer> SPAM = new HashMap<>();
 
     public static final List<String> DEFAULT_APPS = List.of("messages", "phone", "internet", "camera", "photos",
-            "settings", "store", "calculator", "notes", "mail", "calendrier", "torch", "lumi", "sante", "urgences", "immobilier");
+            "settings", "store", "calculator", "notes", "mail", "calendrier", "torch", "lumi", "sante", "urgences", "immobilier", "police");
 
     private ServerPhone() {}
 
@@ -91,7 +91,17 @@ public final class ServerPhone {
             t.put("apps", apps);
             t.putBoolean("immoApp", true);
         }
+        nouvelle(t, "police");
         return t.getUUID("pid");
+    }
+
+    /** Ajoute une appli du système aux téléphones déjà en jeu, une seule fois : le joueur peut ensuite la ranger. */
+    private static void nouvelle(CompoundTag t, String app) {
+        if (t.getBoolean("app_" + app)) return;
+        ListTag apps = t.getList("apps", Tag.TAG_STRING);
+        if (!apps.contains(StringTag.valueOf(app))) apps.add(StringTag.valueOf(app));
+        t.put("apps", apps);
+        t.putBoolean("app_" + app, true);
     }
 
     public static ItemStack findPhone(ServerPlayer p, UUID id) {
@@ -225,9 +235,13 @@ public final class ServerPhone {
 
     public static void handle(ServerPlayer p, CompoundTag t) {
         String a = t.getString("a");
-        if (com.minephone.sante.ServerSante.bloque(p, a)) return;
+        if (com.minephone.sante.ServerSante.bloque(p, a) || com.minephone.justice.ServerJustice.bloque(p, a)) return;
         if (a.startsWith("sante_")) {
             com.minephone.sante.ServerSante.handle(p, t);
+            return;
+        }
+        if (a.startsWith("justice_")) {
+            com.minephone.justice.ServerJustice.handle(p, t);
             return;
         }
         if (a.startsWith("immo_")) {

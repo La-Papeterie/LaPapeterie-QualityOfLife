@@ -536,7 +536,7 @@ multimedia:(panneau_immobilier|metre_laser)
 +malisisdoors:(door_key|doorbell)
 +lapapeterie_mobilier:boite_lettres
 -- Santé et secours
-multimedia:(bandage|attelle|pommade|defibrillateur)
+multimedia:(bandage|attelle|pommade|defibrillateur|menottes)
 +lapapeterie_mobilier:lit_hopital
 -- École et livres
 multimedia:(pupitre|formation_.*|livre_.*)

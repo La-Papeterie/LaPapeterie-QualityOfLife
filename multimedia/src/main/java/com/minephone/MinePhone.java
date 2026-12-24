@@ -143,12 +143,14 @@ public class MinePhone implements net.fabricmc.api.ModInitializer {
         com.minephone.skills.Skills.init(); // blocs et objets des compétences, avant l'enregistrement
         com.minephone.sante.Sante.init();
         com.minephone.immo.Immo.init();
+        com.minephone.justice.ServerJustice.init();
         BLOCKS.register();
         BLOCK_ENTITIES.register();
         ITEMS.register();
         Net.register();
         com.minephone.skills.ServerSkills.register();
         com.minephone.sante.ServerSante.register();
+        com.minephone.justice.ServerJustice.register();
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> {
             CallManager.tick(s);
             com.minephone.server.ServerPermit.tick(s);
@@ -160,12 +162,14 @@ public class MinePhone implements net.fabricmc.api.ModInitializer {
             com.minephone.skills.ServerSkills.tick(s);
             com.minephone.sante.ServerSante.tick(s);
             com.minephone.immo.Logements.tick(s);
+            com.minephone.justice.ServerJustice.tick(s);
         });
         net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((d, ctx, env) -> commands(d));
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(s -> {
             com.minephone.server.ServerTorch.stopAll();
             com.minephone.server.ServerUrgences.vide();
             com.minephone.sante.ServerSante.vide();
+            com.minephone.justice.ServerJustice.vide();
         });
         net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register(MinePhone::prefecture);
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((h, sender, server) -> {
@@ -179,6 +183,7 @@ public class MinePhone implements net.fabricmc.api.ModInitializer {
             com.minephone.server.ServerJobs.join(p);
             com.minephone.skills.ServerSkills.join(p);
             com.minephone.immo.Logements.envoie(p);
+            com.minephone.justice.ServerJustice.join(p);
         });
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((h, server) -> logout(h.player));
     }
@@ -242,6 +247,15 @@ public class MinePhone implements net.fabricmc.api.ModInitializer {
                                     var target = net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "joueur");
                                     com.minephone.sante.ServerSante.soigne(target);
                                     c.getSource().sendSuccess(() -> Component.literal(target.getGameProfile().getName() + " est guéri"), true);
+                                    return 1;
+                                })))
+                // /multimedia liberer <joueur> : retire les menottes et termine la garde à vue.
+                .then(net.minecraft.commands.Commands.literal("liberer")
+                        .then(net.minecraft.commands.Commands.argument("joueur", net.minecraft.commands.arguments.EntityArgument.player())
+                                .executes(c -> {
+                                    var target = net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "joueur");
+                                    com.minephone.justice.ServerJustice.liberer(target);
+                                    c.getSource().sendSuccess(() -> Component.literal(target.getGameProfile().getName() + " est libre"), true);
                                     return 1;
                                 })))
                 // /minephone sim <numéro> [joueur] : redonne une carte SIM déjà attribuée (téléphone perdu…).

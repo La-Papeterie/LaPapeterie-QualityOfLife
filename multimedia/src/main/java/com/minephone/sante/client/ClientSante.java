@@ -114,7 +114,7 @@ public final class ClientSante {
         while (SECOURIR.consumeClick()) {
             if (ko > 0 || mc.screen != null || p.isSpectator()) continue;
             Player o = proche() != null ? proche : mc.hitResult instanceof EntityHitResult h && h.getEntity() instanceof Player q ? q : assis(p);
-            mc.setScreen(new SoinsScreen(o.getUUID()));
+            if (!com.minephone.justice.client.ClientJustice.interpelle(o)) mc.setScreen(new SoinsScreen(o.getUUID()));
         }
     }
 
