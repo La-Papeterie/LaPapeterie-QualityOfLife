@@ -1,0 +1,36 @@
+# Éboueur | lapapeterie_mobilier:poubelle | 3F7A3A
+> Une ville propre, ça ne se voit pas. Une ville sale, si.
+== Poser les poubelles
+Elles ne servent que si elles sont sous la main.
+@ lapapeterie_mobilier:poubelle | lapapeterie_mobilier:corbeille | lapapeterie_mtr:poubelle_quai | mtr:rubbish_bin_1
+1. lapapeterie_mobilier:poubelle | Poubelle à pédale : ce qu'on y met disparaît quand on la referme.
+2. lapapeterie_mobilier:corbeille | Une corbeille dans chaque bureau et chaque salle d'attente.
+3. lapapeterie_mtr:poubelle_quai | Une poubelle sur chaque quai de gare.
+! Refermée, la poubelle à pédale ne rend rien. Regarde avant de fermer.
+== Faire sa tournée
+Le métier se joue avec un camion et des coffres : à vous de tenir le rythme.
+@ minecraft:barrel | mts:mts.seatbench | lapapeterie_mobilier:cone
+1. minecraft:barrel | Convenez avec chaque rue d'un tonneau où déposer les déchets.
+2. mts:mts.seatbench | Équipe un camion d'un rangement, fait à l'établi de sièges et chargement.
+3. Suis le même trajet à la même heure : enregistre tes rues en favoris dans le GPS.
+4. lapapeterie_mobilier:cone | Arrêt long ? Un cône derrière le camion.
+5. Vide chaque tonneau dans le camion, et ramasse ce qui traîne au sol.
+== Trier
+Presque tout ressert. Trie au dépôt, pas dans la rue.
+@ minecraft:composter | minecraft:iron_ingot | minecraft:glass | minecraft:paper
+1. minecraft:composter | Restes et plantes : au composteur, ils font de la poudre d'os pour les agriculteurs.
+2. minecraft:iron_ingot | Métal : au garagiste, un lingot rend 10 % de carrosserie.
+3. minecraft:glass | Verre, bois et pierre : aux chantiers.
+4. lapapeterie_mobilier:poubelle | Le reste seulement va à la poubelle.
+? Le tri rapporte : vends ce que tu récupères.
+== Gros volumes
+Gravats et terre partent à la benne, avec le conducteur d'engins.
+@ mts:lapapeterie_engins.semi_benne | mts:lapapeterie_engins.pelleteuse
+1. mts:lapapeterie_engins.pelleteuse | La pelleteuse ramasse terre, sable et gravier, 8 blocs à la fois.
+2. mts:lapapeterie_engins.semi_benne | Elle vide son godet au-dessus de la benne : 256 blocs.
+3. Vidée au sol, la benne fait un tas. Un clic droit en rend un bloc.
+== À retenir
+* Le même trajet, à la même heure
+* Je trie avant de jeter
+* Une poubelle fermée ne rend rien
+* Les gravats : à la benne

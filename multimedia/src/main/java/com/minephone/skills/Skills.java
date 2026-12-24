@@ -67,7 +67,11 @@ public final class Skills {
             {"livre_informatique", "Informatique", "Ordinateurs, réseaux et programmation."},
             {"livre_medecine", "Médecine", "Le corps humain et les premiers secours."}};
 
+    /** Un livre de formation par métier (assets/multimedia/formations). */
+    public static final String[] FORMATIONS = {"electricien", "plombier", "garagiste", "pompier", "policier", "transport", "mairie", "eboueur", "commercant", "barman", "dj", "agriculteur", "engins"};
+
     static {
+        for (String m : FORMATIONS) item("formation_" + m, SKILL_TAB, () -> new FormationItem(new Item.Properties().stacksTo(1), m));
         for (String[] b : BOOKS) item(b[0], SKILL_TAB, () -> new KnowledgeBookItem(new Item.Properties().stacksTo(1), b[1], b[2]));
     }
 

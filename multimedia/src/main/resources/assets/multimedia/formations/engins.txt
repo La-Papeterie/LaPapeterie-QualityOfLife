@@ -1,0 +1,36 @@
+# Conducteur d'engins | mts:lapapeterie_engins.pelleteuse | C77A12
+> Huit blocs au godet, et rien à côté.
+== Prendre la pelleteuse
+Elle se conduit comme une voiture. Le bras se commande au pavé numérique.
+@ mts:lapapeterie_engins.pelleteuse | mts:lapapeterie_engins.chenille_pelleteuse
+1. 4 et 6 : tourner la cabine.
+2. 8 et 2 : lever et baisser la flèche.
+3. 9 et 3 : tendre et ramener le bras.
+4. 1 : fermer le godet, donc creuser. 7 : vider.
+? L'aide reste à l'écran, et tout se change dans les commandes du jeu.
+== Creuser
+Le godet prend de vrais blocs.
+@ minecraft:dirt | minecraft:sand | minecraft:gravel | minecraft:clay
+1. Terre, sable, gravier, argile et boue : 8 blocs au plus par godet.
+2. minecraft:stone | La roche l'arrête. Il faudra la casser autrement.
+3. Baisse la flèche, tends le bras, puis ferme en ramenant vers toi.
+! Une zone protégée refuse le godet, comme à la main. Demande l'accord avant d'ouvrir un trou.
+== Charger et livrer
+Le camion à benne fait la navette.
+@ mts:lapapeterie_engins.semi_benne | mts:lapapeterie_engins.semi_citerne
+1. mts:lapapeterie_engins.semi_benne | Attelle la benne à un tracteur : 256 blocs, soit 32 godets.
+2. Lève le bras au-dessus de la benne, puis vide le godet.
+3. À l'arrivée, depuis le camion : 8 lève la benne, 2 la baisse. Elle se vide par l'arrière.
+4. Au sol, le chargement fait un tas. Un clic droit en rend un bloc, et la pelleteuse peut le reprendre.
+! Benne baissée avant de rouler.
+== Tenir son chantier
+Un chantier propre se voit de la route.
+@ lapapeterie_mobilier:cone | mts:mts.jerrycan | mts:mts.wrench
+1. lapapeterie_mobilier:cone | Des cônes autour du trou, avant le premier godet.
+2. mts:mts.jerrycan | Un jerrican d'avance : la station est loin.
+3. mts:mts.wrench | Une casse ? Appelle le garagiste.
+== À retenir
+* Cônes d'abord, godet ensuite
+* 8 blocs au godet, 256 à la benne
+* La roche arrête la pelleteuse
+* Benne baissée avant de rouler

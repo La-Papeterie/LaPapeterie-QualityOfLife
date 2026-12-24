@@ -1,0 +1,56 @@
+# Électricien | electricity:tool_case | 1F4E79
+> Du soleil à l'ampoule, sans court-circuit.
+== Produire le courant
+Sans source, rien ne marche. Il y en a deux : le soleil et la rotation.
+@ electricity:solar_panel | electricity:dynamo | electricity:battery
+1. electricity:solar_panel | Pose un panneau solaire dehors : 220 W en plein soleil, moins le matin, le soir et sous la pluie.
+2. electricity:dynamo | Ou une dynamo, entraînée par Create : 24 W par tour/minute, de 8 à 256 tr/min.
+3. electricity:battery | Ajoute une batterie murale pour la nuit : elle garde 10 kWh et en rend 5 kW.
+4. Colle les batteries entre elles, et les panneaux entre eux : ils se raccordent tout seuls.
+? Un four demande beaucoup plus qu'une lampe. Additionne les puissances avant de choisir tes sources.
+== Choisir le bon câble
+Un câble trop fin chauffe. Il fume à 95 °C et fond à 160 °C. La couleur dit à quoi il sert.
+@ electricity:cable_1_5 | electricity:cable_2_5 | electricity:cable_6 | electricity:cable_25
+1. electricity:cable_1_5 | 1,5 mm², jaune, 16 A : l'éclairage.
+2. electricity:cable_2_5 | 2,5 mm², rouge, 24 A : les prises.
+3. electricity:cable_6 | 6 mm², marron, 40 A : le four.
+4. electricity:cable_25 | 25 mm², 100 A : l'arrivée, entre les sources et le tableau.
+5. Clique sur un câble avec un bloc plein : le mur le cache, il marche toujours.
+! La tension baisse avec la longueur. Sous 160 V, les appareils s'arrêtent.
+== Poser le tableau
+Un tableau par logement, n'importe où sur le réseau. Il trouve les appareils tout seul.
+@ electricity:electric_panel | electricity:cable_25
+1. electricity:cable_25 | Amène le câble d'arrivée des sources jusqu'au tableau.
+2. electricity:electric_panel | Ouvre le tableau : chaque circuit a son disjoncteur de 10, 16, 20 ou 32 A.
+3. Pour changer un appareil de circuit, clique sur « » » puis sur le disjoncteur voulu.
+4. Garde le calibre sous ce que le câble supporte : 16 A au plus pour du 1,5 mm².
+! Un disjoncteur trop gros ne protège plus rien : c'est le câble qui fond.
+? Ça saute aussitôt ? Court-circuit ou très forte surcharge. Ça saute après quelques secondes ? Trop d'appareils sur ce circuit.
+== Éclairer et brancher
+Les appareils muraux se raccordent par leur dos, les plafonniers par le dessus.
+@ electricity:led_bulb | electricity:switch_single | electricity:outlet | electricity:ceiling_light
+1. electricity:led_bulb | Visse une ampoule dans chaque luminaire. La LED connectée ne prend que 9 W et change de couleur.
+2. electricity:tool_case | Mallette en main, clique sur l'interrupteur, puis sur chaque lampe qu'il commande.
+3. electricity:outlet | Pour une lampe à poser, une télé ou l'électroménager : clique sur la prise, puis sur l'appareil, à 6 blocs au plus.
+4. electricity:multimeter | Multimètre en main, tu vois le réseau à travers les murs et le sens du courant.
+== Raccorder un quartier
+Entre deux bâtiments, le courant passe par une ligne aérienne.
+@ electricity:pole_wood | electricity:pole_concrete | electricity:pylon_lattice | electricity:overhead_line
+1. electricity:pole_wood | Pose un poteau ou un pylône à chaque bout. La ferrure murale évite le poteau contre une façade.
+2. electricity:overhead_line | Bobine en main, clique sur un support, puis sur le suivant : 96 blocs au plus.
+3. Compte une bobine tous les 16 blocs, et 8 lignes au plus par support.
+4. electricity:cable_25 | Raccorde un câble ordinaire au pied de chaque support.
+? Refais les deux mêmes clics pour retirer une ligne.
+== Bateaux électriques
+Le client en veut un ? C'est aussi ton métier.
+@ electricity:motor_bench | electricity:outboard_motor | electricity:marine_battery | electricity:dock_charger
+1. electricity:motor_bench | Règle le moteur à l'établi : hors-bord ou à arbre, de 5 à 400 chevaux.
+2. electricity:outboard_motor | Accroche le hors-bord derrière la coque, l'hélice dans l'eau.
+3. electricity:marine_battery | Ajoute des batteries marines : 20 kWh chacune.
+4. electricity:boat_console | Pose volant, manette et console, puis bouton « À l'eau » de la console.
+5. electricity:dock_charger | Câble une borne de quai comme une prise. Un clic branche le bateau, à 12 blocs au plus.
+== À retenir
+* Je produis avant de brancher
+* Jaune pour la lumière, rouge pour les prises, marron pour le four
+* Un tableau par logement, un disjoncteur adapté au câble
+* Au multimètre, je trouve la panne sans casser le mur

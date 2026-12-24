@@ -113,24 +113,71 @@ final class TitleCharacter {
             return;
         }
         if (c == null) return;
+        // taille d'un bloc à l'écran : le plus grand personnage (avec chapeau) tient dans la moitié droite
+        float size = Math.min(height * 0.72f / 2.6f, width * 0.5f / 2.2f), cx = width * 0.75f, feet = height * 0.5f + size * 1.2f;
+        float yaw = (float) Math.atan((cx - mouseX) / 120f), pitch = (float) Math.atan((mouseY - (feet - size * 1.7f)) / 120f);
+        draw(g, c, ID, cx, feet, size, yaw, pitch, yaw * 18, 0);
+    }
+
+    // figurants : personnages inventés, pour les scènes hors du monde
+
+    private static final java.util.Map<Long, Loaded> EXTRAS = new java.util.HashMap<>();
+
+    /** Le même numéro donne toujours le même personnage. {@code outfit} : vêtements imposés (tête, haut, bas, chaussures ; null : au hasard). */
+    static void extra(GuiGraphics g, long seed, boolean female, String[] outfit, float cx, float feet, float size, float turn, float walk) {
+        if (broken) return;
+        try {
+            Loaded c = EXTRAS.computeIfAbsent(seed, k -> invent(k, female, outfit));
+            if (g != null) draw(g, c, new UUID(0x5045_5253_4646_4947L, seed), cx, feet, size, 0, 0, turn, walk);
+            else SkinTinter.get(new UUID(0x5045_5253_4646_4947L, seed), DefaultPlayerSkin.getDefaultSkin(), c.data, female, c.muscles, true); // préparé d'avance
+        } catch (Throwable e) {
+            fail(e);
+        }
+    }
+
+    private static Loaded invent(long seed, boolean female, String[] outfit) {
+        CharacterData d = CharacterData.load(com.persomanager.api.PersoApi.randomLook(female, seed));
+        String[] worn = com.persomanager.clothing.Clothes.random(new java.util.Random(seed), d.sex);
+        if (outfit != null) for (int i = 0; i < 4; i++) if (outfit[i] != null) worn[i] = outfit[i];
+        var top = worn[1].isEmpty() ? net.minecraft.world.item.ItemStack.EMPTY : new net.minecraft.world.item.ItemStack(com.persomanager.clothing.Clothes.BY_ID.get(worn[1]).get());
+        String[] ids = worn.clone();
+        ids[ClothingSlot.TOP.ordinal()] = "";
+        BodyShape muscles = new BodyShape(0, 0, 0, 0, 0, 0, d.bust, female, 0);
+        BodyShape shape = null;
+        for (int z = BodyShape.BODY; z <= BodyShape.LEFT_LEG; z++) if (!muscles.flat(z)) shape = muscles;
+        var set = Minecraft.getInstance().getEntityModels();
+        PlayerModel<LivingEntity> model = new PlayerModel<>(set.bakeLayer(female ? ModelLayers.PLAYER_SLIM : ModelLayers.PLAYER), female);
+        model.young = false;
+        return new Loaded(d, muscles, shape, new ClothingLayer.Look(Layers.of(top), ids, false, false, false), model, new ClothingLayer<>(null, set, female));
+    }
+
+    /** @param walk amplitude des pas, 0 : sur place */
+    private static void draw(GuiGraphics g, Loaded c, UUID id, float cx, float feet, float size, float yaw, float pitch, float turn, float walk) {
         CharacterData d = c.data;
         float fog = RenderSystem.getShaderFogStart();
         boolean morph = false;
         try {
             g.flush();
-            ResourceLocation skin = SkinTinter.get(ID, DefaultPlayerSkin.getDefaultSkin(), d, d.female(), c.muscles, true);
+            ResourceLocation skin = SkinTinter.get(id, DefaultPlayerSkin.getDefaultSkin(), d, d.female(), c.muscles, true);
             if (skin == null) return;
-            // taille d'un bloc à l'écran : le plus grand personnage (avec chapeau) tient dans la moitié droite
-            float size = Math.min(height * 0.72f / 2.6f, width * 0.5f / 2.2f);
-            float cx = width * 0.75f, feet = height * 0.5f + size * 1.2f;
-            float yaw = (float) Math.atan((cx - mouseX) / 120f), pitch = (float) Math.atan((mouseY - (feet - size * 1.7f)) / 120f);
             pose(c.model, d, yaw, pitch);
+            if (walk > 0) {
+                float s = (float) Math.sin(System.currentTimeMillis() % 100_000L / 130f) * walk;
+                c.model.rightLeg.xRot = s;
+                c.model.leftLeg.xRot = -s;
+                c.model.rightArm.xRot = -s * .8f;
+                c.model.leftArm.xRot = s * .8f;
+                c.model.rightPants.copyFrom(c.model.rightLeg);
+                c.model.leftPants.copyFrom(c.model.leftLeg);
+                c.model.rightSleeve.copyFrom(c.model.rightArm);
+                c.model.leftSleeve.copyFrom(c.model.leftArm);
+            }
 
             PoseStack ps = new PoseStack(); // copie : rien à dépiler sur celui de l'écran si le dessin échoue
             ps.mulPoseMatrix(g.pose().last().pose());
             ps.translate(cx, feet, 200);
             ps.mulPoseMatrix(new Matrix4f().scaling(size, size, -size)); // sans toucher aux normales (éclairage), comme InventoryScreen
-            ps.mulPose(Axis.YP.rotationDegrees(yaw * 18));
+            ps.mulPose(Axis.YP.rotationDegrees(turn));
             ps.scale(d.width, d.height, d.width);
             ps.translate(0, -1.5f, 0);                  // les pieds du modèle sont à 1,5 bloc sous l'origine
 

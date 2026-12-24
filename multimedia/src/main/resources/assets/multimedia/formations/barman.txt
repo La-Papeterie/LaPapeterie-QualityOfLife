@@ -1,0 +1,34 @@
+# Barman | multimedia:drink_glass | 6A2C70
+> Servir vite, servir juste, savoir dire non.
+== Monter le bar
+Le comptoir se raccorde tout seul dans les angles.
+@ multimedia:bar_counter | multimedia:bar_shelf | multimedia:glass_shelf | multimedia:bar_stool
+1. multimedia:bar_counter | Pose le comptoir, puis les tabourets devant.
+2. multimedia:bar_shelf | Étagère à bouteilles et étagère à verres : 10 places chacune, objet en main pour ranger, main vide pour reprendre.
+3. lapapeterie_economie:caisse | Pose une caisse. Dans ses réglages, active « Boîte de nuit », puis « Prix du bar… ».
+== Préparer un verre
+On sert à la dose. Un verre en contient quatre.
+@ multimedia:drink_glass | multimedia:bottle_vodka | multimedia:bottle_jus_orange | multimedia:champagne_flute
+1. multimedia:drink_glass | Pose le verre sur le comptoir : quatre au plus par bloc, un par coin.
+2. multimedia:bottle_vodka | Bouteille en main, clic droit sur le verre : une dose.
+3. multimedia:bottle_jus_orange | Allonge : 1 dose d'alcool, 3 de jus ou de soda. Pur, c'est 2 doses.
+4. multimedia:champagne_flute | Le champagne se sert en flûte.
+5. Clic droit sur un verre posé pour le reprendre.
+== Encaisser
+Le client commande à la caisse, en espèces ou par carte.
+@ lapapeterie_economie:caisse | multimedia:barman
+1. Un alcool pur ou allongé coûte le même prix.
+2. La recette va au gérant de la caisse.
+3. multimedia:barman | Personne au comptoir ? Le barman PNJ sert à tes prix.
+== Veiller sur les clients
+L'ivresse suit le degré et la quantité. Elle baisse d'un cran toutes les 2 minutes.
+@ multimedia:bottle_biere | multimedia:bottle_whisky | multimedia:bottle_limonade | multimedia:toilettes
+1. Bière 5°, champagne 12°, vodka, whisky et rhum 40°, pastis 45°.
+2. Il marche en zigzag ? C'est fini pour l'alcool, propose une limonade.
+3. multimedia:toilettes | Chaque verre remplit la vessie : indique les toilettes.
+! On ne laisse jamais un client ivre reprendre le volant. Appelle-lui un chauffeur.
+== À retenir
+* Quatre doses par verre, une seule d'alcool si on allonge
+* Le prix se règle à la caisse
+* Je sais dire non
+* Personne ne repart ivre au volant

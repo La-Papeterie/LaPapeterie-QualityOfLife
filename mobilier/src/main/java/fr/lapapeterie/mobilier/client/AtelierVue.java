@@ -63,6 +63,8 @@ public final class AtelierVue {
     private static final ItemStack[] POSES = new ItemStack[9];
     private static final float[] ARRIVE = new float[9];
     private static Travail travail;
+    /** Démonstration de la cinématique : pas de bruit d'établi. */
+    private static boolean muet;
     private static final List<Eclat> ECLATS = new ArrayList<>();
 
     static {
@@ -237,6 +239,33 @@ public final class AtelierVue {
         r.run();
     }
 
+    /** Joue une fabrication hors du monde, sur l'établi d'un décor ; {@code pose} est au centre du tapis. */
+    static void demonstration(PoseStack pose, MultiBufferSource buf, float dt, ItemStack[] avec, ItemStack objet, float t) {
+        Travail garde = travail;
+        muet = true;
+        try {
+            if (demo == null || !ItemStack.isSameItem(demo.objet, objet)) {
+                demo = new Travail(avec, objet, () -> {});
+                ECLATS.clear();
+            }
+            demo.t = Math.max(0, t - dt);
+            if (demo.t >= RASSEMBLE + demo.oeuvre + FINAL) return;
+            travail = demo;
+            travaille(pose, buf, 0xF000F0, dt);
+            eclats(pose, buf, 0xF000F0, dt, new Quaternionf().rotateX(-.6f));
+        } finally {
+            travail = garde;
+            muet = false;
+        }
+    }
+
+    static void finDemonstration() {
+        demo = null;
+        ECLATS.clear();
+    }
+
+    private static Travail demo;
+
     // ------------------------------------------------------------------ caméra
 
     private static float doux(float t) {
@@ -384,8 +413,8 @@ public final class AtelierVue {
             case PINCEAU -> SoundEvents.BRUSH_GENERIC;
             default -> w.metier.son;
         };
-        l.playLocalSound(centre.x, centre.y, centre.z, son, SoundSource.BLOCKS, w.metier == Metier.METAL ? .35f : .7f, (scie ? 1.25f : 1) * (.92f + r.nextFloat() * .16f), false);
-        if (fini) l.playLocalSound(centre.x, centre.y, centre.z, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, .45f, .8f, false);
+        if (!muet) l.playLocalSound(centre.x, centre.y, centre.z, son, SoundSource.BLOCKS, w.metier == Metier.METAL ? .35f : .7f, (scie ? 1.25f : 1) * (.92f + r.nextFloat() * .16f), false);
+        if (fini && !muet) l.playLocalSound(centre.x, centre.y, centre.z, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, .45f, .8f, false);
         for (int i = fini ? 26 : 11; i > 0; i--) {
             Eclat e = new Eclat();
             float a = r.nextFloat() * Mth.TWO_PI, v = .25f + r.nextFloat() * (fini ? .9f : .6f);

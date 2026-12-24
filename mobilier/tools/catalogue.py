@@ -113,7 +113,7 @@ def ecrit(p, o):
 
 if __name__ == '__main__':
     ecrit('mobilier/catalogue.json', dict(categories=CATS, meubles=L))
-    lang = {'itemGroup.' + NS: 'La Papeterie - Mobilier', 'block.%s.partie' % NS: 'Meuble', 'item.%s.pot_peinture' % NS: 'Pot de peinture', 'item.%s.pot_vide' % NS: 'Pot vide', 'item.%s.rouleau' % NS: 'Rouleau à peinture', 'item.%s.catalogue' % NS: "Catalogue d'aménagement"}
+    lang = {'itemGroup.' + NS: 'La Papeterie - Mobilier', 'block.%s.partie' % NS: 'Meuble', 'item.%s.pot_peinture' % NS: 'Pot de peinture', 'item.%s.pot_vide' % NS: 'Pot vide', 'item.%s.rouleau' % NS: 'Rouleau à peinture', 'block.%s.borne_accueil' % NS: "Borne d'accueil", 'item.%s.catalogue' % NS: "Catalogue d'aménagement"}
     A, D = 'assets/%s/' % NS, 'data/%s/' % NS
     rot = dict(north=0, east=90, south=180, west=270)
     for d in L:

@@ -1,0 +1,46 @@
+# Garagiste | mts:lapapeterie_engins.moteur_clio | 5A5F66
+> Monter, réparer, faire le plein. Et rendre la clé.
+== Aménager l'atelier
+Deux meubles travaillent vraiment avec les véhicules. Gare la voiture à moins de 9 blocs.
+@ lapapeterie_mobilier:etabli_garage | lapapeterie_mobilier:compresseur | lapapeterie_mobilier:servante
+1. lapapeterie_mobilier:etabli_garage | Un clic sur l'établi de garage répare le véhicule le plus proche : 1 lingot de fer rend 10 % de carrosserie.
+2. lapapeterie_mobilier:compresseur | Un clic sur le compresseur regonfle tous les pneus crevés. Il lui faut du courant.
+3. electricity:outlet | Relie le compresseur à une prise, à la mallette d'électricien.
+4. lapapeterie_mobilier:pneus | Range le reste : servante, étagère, pneus et panneau d'outils.
+== Monter et démonter
+Moteur, roues, sièges : chaque pièce se pose sur le véhicule et s'en retire.
+@ mts:mts.partscanner | mts:mts.wrench | mts:mts.screwdriver | mts:lapapeterie_engins.moteur_clio
+1. mts:mts.partscanner | Scanner en main, regarde un emplacement : il montre les pièces qui y vont.
+2. mts:lapapeterie_engins.moteur_clio | Pièce en main, clic droit sur l'emplacement pour la poser.
+3. mts:mts.wrench | Frappe une pièce avec la clé pour la retirer. Commence par ce qui est monté dessus.
+4. mts:mts.screwdriver | Certaines pièces ne cèdent qu'au tournevis.
+5. mts:mts.wrench | Clic droit de clé sur le véhicule : tu changes les compteurs.
+! Accroupi, un coup de clé retire le véhicule entier.
+== Fabriquer un véhicule
+Les établis d'Immersive Vehicles fabriquent tout, pièce par pièce.
+@ mts:mts.vehiclebench | mts:mts.enginebench | mts:mts.wheelbench | mts:mts.seatbench
+1. mts:mts.vehiclebench | La caisse, à l'établi de véhicules.
+2. mts:mts.enginebench | Le moteur, à l'établi de moteurs.
+3. mts:mts.wheelbench | Les roues, à l'établi de roues.
+4. mts:mts.seatbench | Les sièges et les rangements.
+5. mts:mts.paintgun | Le pistolet à peinture change la couleur, quand le modèle en a plusieurs.
+== Démarrer et dépanner
+Un véhicule qui ne part pas : essence, batterie ou clé.
+@ mts:mts.jerrycan | mts:mts.jumperpack | mts:mts.jumpercable | mts:mts.fuelhose
+1. mts:mts.jerrycan | Réservoir vide : un jerrican dépanne sur place. Il faut le bon carburant.
+2. mts:mts.jumperpack | Batterie à plat : le pack de démarrage la recharge à fond.
+3. mts:mts.jumpercable | Ou les câbles : un clic sur chaque moteur, à 16 blocs au plus.
+4. mts:mts.fuelhose | Mauvais carburant : transfère-le vers une autre cuve au tuyau, ou vidange à la pompe.
+! Sans moteur, pas de plein : retirer le moteur vide le réservoir.
+== Rendre la voiture
+Le client repart avec une voiture en règle.
+@ mts:mts.key | lapapeterie_vehicules:borne_prefecture | lapapeterie_vehicules:carte_grise
+1. mts:mts.key | Clé en main, accroupi + clic sur la voiture : elle devient la sienne. Ensuite, un clic verrouille ou déverrouille.
+2. lapapeterie_vehicules:borne_prefecture | À la borne de la préfecture, le client immatricule : plaques et carte grise d'un coup.
+3. lapapeterie_vehicules:carte_grise | À la vente, le vendeur cède le véhicule à la même borne.
+? Fais-le conduire la voiture d'abord : sans l'avoir conduite, il ne peut pas l'immatriculer.
+== À retenir
+* À moins de 9 blocs de l'établi et du compresseur
+* Clé pour la plupart des pièces, tournevis pour les autres
+* Essence, batterie, clé : dans cet ordre
+* Une voiture vendue est une voiture immatriculée

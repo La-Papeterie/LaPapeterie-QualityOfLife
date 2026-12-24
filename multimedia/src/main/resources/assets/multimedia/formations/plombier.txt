@@ -1,0 +1,39 @@
+# Plombier | flowcraft:pipe_wrench | 1E7A8C
+> L'eau arrive, l'eau repart. Tout le reste, c'est toi.
+== Amener l'eau
+Le réseau vit dès qu'un tuyau touche de l'eau.
+@ flowcraft:pvc_pipe | flowcraft:pvc_pipe_small | flowcraft:junction_box
+1. flowcraft:pvc_pipe | Pars d'un point d'eau avec du tuyau de cuivre.
+2. flowcraft:pvc_pipe_small | Le tuyau PER bleu fait le même travail, en plus fin.
+3. flowcraft:junction_box | Pas d'eau à côté ? Une boîte de jonction garde 4 seaux, remplie par des tuyaux Create, et alimente ton cuivre.
+4. flowcraft:pipe_wrench | Un clic avec un bloc plein cache le tuyau. Clé à tuyaux en main, tu revois ce qui est caché.
+? Un clic de clé sur un tuyau caché le dévoile.
+== Robinets et douches
+Un robinet se pose dos contre un tuyau alimenté.
+@ flowcraft:faucet | flowcraft:sink_ceramic | flowcraft:shower_cabin | flowcraft:shower_column
+1. flowcraft:faucet | Pose le robinet contre le tuyau, clic droit pour ouvrir ou fermer.
+2. flowcraft:sink_ceramic | Un évier se pose dans un bloc plein, même s'il cache un tuyau.
+3. flowcraft:shower_column | Colonne, douchette ou ciel de pluie : même règle, dos au tuyau.
+4. flowcraft:shower_cabin | Cabine de douche : la porte s'ouvre de l'extérieur, l'eau se lance de l'intérieur.
+! Rien ne coule ? Suis le tuyau à la clé : il manque souvent un raccord dans le mur.
+== Évacuer l'eau
+Ici l'eau est vraie : sans évacuation, elle inonde la pièce.
+@ flowcraft:floor_drain | flowcraft:waste_pipe | flowcraft:bathtub_long | flowcraft:water_recycler
+1. flowcraft:floor_drain | Mets une grille de sol au point bas.
+2. flowcraft:waste_pipe | Dessous, un tuyau d'évacuation gris. L'eau ressort à son bout.
+3. flowcraft:bathtub_long | La baignoire se vide aussi dedans : ôte la bonde au clic droit.
+4. flowcraft:water_recycler | En ville, finis dans une centrale de récupération : elle rend 90 % de l'eau aux réservoirs voisins.
+! Ne laisse jamais un tuyau gris finir dans une cave ou chez le voisin.
+== Jardin et piscine
+Pour arroser ou remplir un bassin, il faut du débit.
+@ flowcraft:pressure_pump | flowcraft:hose_reel | flowcraft:hose | lapapeterie_mobilier:arrosoir
+1. flowcraft:pressure_pump | Pose la pompe à moins de 3 blocs d'un robinet ou d'un tuyau de cuivre : elle se relie seule.
+2. Clic pour monter la pression, accroupi pour la baisser : 5 niveaux, de 0,3 à 5 blocs d'eau par seconde.
+3. flowcraft:hose_reel | Pose l'enrouleur à moins de 3 blocs de la pompe. Main vide, tire la lance.
+4. flowcraft:hose | Clic droit gardé pour arroser, jusqu'à 32 blocs. Trop loin, le tuyau se réenroule.
+? L'eau irrigue la terre labourée à 4 blocs autour d'elle.
+== À retenir
+* Cuivre ou PER pour l'arrivée, gris pour l'évacuation
+* Pas de robinet sans grille de sol ou évier
+* Je cache les tuyaux en dernier, une fois que tout coule
+* Clé à tuyaux en main, je vois à travers les murs

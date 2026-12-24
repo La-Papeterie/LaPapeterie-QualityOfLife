@@ -42,6 +42,7 @@ public final class ClientSetup implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        com.minephone.skills.FormationItem.ouvre = m -> Minecraft.getInstance().setScreen(new com.minephone.skills.client.FormationScreen(m));
         KeyBindingHelper.registerKeyBinding(OPEN);
         KeyBindingHelper.registerKeyBinding(MINIMAP_ZOOM);
         KeyBindingHelper.registerKeyBinding(SIT);

@@ -31,6 +31,11 @@ public final class PersoClientApi {
         return HeadPreview.draw(g, cx, cy, width * 2, d, tex, 0, false, 4); // la tête mesure un demi-bloc
     }
 
+    /** Personnage inventé, en pied, hors du monde ; {@code g} null : seulement préparé. Voir {@link TitleCharacter#extra}. */
+    public static void figurant(net.minecraft.client.gui.GuiGraphics g, long numero, boolean femme, String[] tenue, float cx, float pieds, float taille, float tour, float marche) {
+        TitleCharacter.extra(g, numero, femme, tenue, cx, pieds, taille, tour, marche);
+    }
+
     /** Skin PersoManager d'un joueur, au format d'un skin Minecraft (coiffure 3D non comprise) ; null si son apparence n'est pas connue du client. */
     public static ResourceLocation skin(java.util.UUID owner) {
         CharacterData d = com.persomanager.CharacterStore.getClient(owner);

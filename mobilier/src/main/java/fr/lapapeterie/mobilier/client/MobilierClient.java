@@ -38,6 +38,7 @@ public final class MobilierClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry.getInstance().register(Mobilier.GOUTTE, s -> (t, l, x, y, z, dx, dy, dz) -> new Goutte(l, x, y, z, dx, dy, dz, s));
         ArrosoirVue.init();
         AtelierVue.init();
+        AccueilVue.init();
         MeubleVue.init();
         if (Mobilier.FLOWCRAFT) EauVue.init();
         if (Mobilier.DIEGESIS) fr.lapapeterie.mobilier.compat.StationVue.init();

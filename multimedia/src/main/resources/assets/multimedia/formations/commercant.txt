@@ -1,0 +1,34 @@
+# Commerçant | lapapeterie_economie:caisse | 9A3B5A
+> Un bon rayon, un prix juste, une caisse qui tourne.
+== Ouvrir son magasin
+Crée ton entreprise dans MineBusiness. La mairie l'accepte, et elle apparaît dans le GPS.
+@ lapapeterie_economie:caisse | lapapeterie_economie:cle_gerant | lapapeterie_economie:etiqueteuse
+1. lapapeterie_economie:caisse | Pose la caisse : tu en deviens le gérant.
+2. lapapeterie_economie:cle_gerant | Clé de gérant en main, clique sur la caisse, puis sur chaque étagère, frigo, TPE ou portique pour le relier.
+3. Accroupi + clic dans le vide change de mode. En mode taille, un clic allonge l'étagère, jusqu'à 8 blocs.
+== Remplir les rayons
+Chaque présentoir a son usage.
+@ lapapeterie_economie:gondole | lapapeterie_economie:frigo | lapapeterie_economie:etal | lapapeterie_economie:portant
+1. lapapeterie_economie:etiqueteuse | Étiqueteuse : accroupi + clic sur la caisse pour la relier, accroupi + clic dans le vide pour le prix.
+2. Un clic sur un coffre étiquette tout son contenu.
+3. lapapeterie_economie:etal | L'étal n'accepte que ce qui se mange. Le portant est fait pour les vêtements.
+4. lapapeterie_economie:frigo | Le frigo s'ouvre d'un clic, avant de prendre l'article visé.
+? Un prix à 0 € retire l'étiquette.
+== Encaisser
+Avec ou sans vendeur : le client peut se servir seul.
+@ lapapeterie_economie:caisse_tpe | lapapeterie_economie:tpe | lapapeterie_economie:monnayeur | lapapeterie_economie:caisse_auto
+1. lapapeterie_economie:caisse | Scanne le client le plus proche, ou tape un montant.
+2. lapapeterie_economie:tpe | Carte : le TPE demande le code. Il se relie seul à la caisse, à 10 blocs.
+3. lapapeterie_economie:monnayeur | Espèces : le monnayeur rend la monnaie.
+4. lapapeterie_economie:caisse_auto | Caisse automatique : le client scanne et paie par carte.
+== Éviter les vols
+Un article étiqueté et non payé fait sonner le portique.
+@ lapapeterie_economie:portique_antivol | multimedia:camera | multimedia:monitor
+1. lapapeterie_economie:portique_antivol | Pose le portique à la sortie, relie-le à la caisse avec la clé.
+2. multimedia:camera | Ajoute une caméra, et un moniteur en réserve.
+3. Ça sonne ? Reste poli : souvent, un article a été oublié.
+== À retenir
+* La caisse d'abord, la clé ensuite
+* Tout ce qui se vend est étiqueté
+* Une caisse, un TPE, un monnayeur
+* Le portique à la sortie

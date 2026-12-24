@@ -287,6 +287,13 @@ arrosoir 4 0 1.5 30
 pot_jardin 4 0 3 0
 jardiniere 3.4 0 4 0
 jardiniere 0.4 0 4.2 0''', p=5, dehors=True)
+# hors du catalogue (la catégorie n'existe pas) : cinématique d'accueil
+d('Atelier', "L'établi", '', 0xB9A88C, 'spruce_planks', '''
+grand_etabli 1.4 0 3 0
+etagere_metal 0 0 3 0
+panneau_outils 1.6 1.45 3 0
+panneau_outils 2.6 1.45 3 0
+grande_plante 4 0 3 0''')
 open('src/main/resources/mobilier/decors.json', 'w', encoding='utf8', newline='\n').write(json.dumps(D, ensure_ascii=False))
 ids = {m['id'] for m in json.load(open('src/main/resources/mobilier/catalogue.json', encoding='utf8'))['meubles']} | {m['id'] for m in json.load(open('src/main/resources/mobilier/articles.json', encoding='utf8'))}
 print(len(D), 'décors', {o['id'] for x in D for o in x['objets']} - ids)

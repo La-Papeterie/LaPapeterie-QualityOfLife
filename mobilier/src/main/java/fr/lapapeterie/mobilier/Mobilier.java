@@ -87,6 +87,7 @@ public final class Mobilier implements ModInitializer {
         Peinture.init();
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, id("goutte"), GOUTTE);
         Arrosoir.init();
+        Accueil.init();
         Reseau.init();
         for (var s : net.minecraft.world.level.block.Blocks.CRAFTING_TABLE.getStateDefinition().getPossibleStates()) { // établi à jour entre les pieds : les blocs voisins doivent se dessiner
             s.canOcclude = false;
@@ -96,6 +97,7 @@ public final class Mobilier implements ModInitializer {
     }
 
     private static void onglet(CreativeModeTab.Output o) {
+        o.accept(Accueil.BLOC);
         o.accept(Outils.CATALOGUE);
         o.accept(BLOCS.get("etabli_meubles"));
         o.accept(POT_VIDE);

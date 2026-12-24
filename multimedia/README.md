@@ -161,6 +161,7 @@ Les enceintes de club (boomer et tweeter) ont leurs propres textures `speaker_co
 - **Muscles** : bras, épaules, pectoraux, dos, jambes et fessiers partent de 0. Chaque exercice ne développe que ses zones (banc : pectoraux et bras ; tractions : dos et bras ; haltères : bras et épaules ; sac : épaules et bras ; tapis et course : jambes et fessiers). 2,5 % par zone et par jour du calendrier au plus, donc 40 jours pour le maximum. Les jambes donnent jusqu'à 10 % de vitesse, 15 % au total avec l'Agilité.
 - **Appli Santé**, présente sur tous les téléphones : activité du jour et ce qu'il reste avant la limite, muscles par zone, cardio et compétences.
 - **Salle de sport** (onglet Sport) : tapis de course, sac de frappe, banc de musculation, barre de traction et haltères, avec animations du personnage. Les touches s'affichent à l'écran.
+- **Livres de formation** (13 métiers) : clic droit pour lire, partout. Le bouton de la dernière page valide la formation, une seule fois, près d'un pupitre ou d'une bibliothèque : +Intelligence. Textes : `assets/multimedia/formations/<métier>.txt` (format en tête de `FormationScreen`) ; couvertures : `tools/formations/couvertures.py`.
 - **Livres de savoir**, pupitre et toilettes (onglet Compétence). **Soif** et **envie pressante** s'ajoutent à la faim.
 - **HUD** : portrait du personnage PersoManager, vie, armure, faim, soif et envie pressante. La barre d'inventaire, l'inventaire du joueur (grand aperçu du skin) et le chat sont au même style.
 

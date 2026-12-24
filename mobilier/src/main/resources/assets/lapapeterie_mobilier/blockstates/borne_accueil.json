@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "lapapeterie_mobilier:meuble/borne_accueil", "y": 0}, "facing=east": {"model": "lapapeterie_mobilier:meuble/borne_accueil", "y": 90}, "facing=south": {"model": "lapapeterie_mobilier:meuble/borne_accueil", "y": 180}, "facing=west": {"model": "lapapeterie_mobilier:meuble/borne_accueil", "y": 270}}}

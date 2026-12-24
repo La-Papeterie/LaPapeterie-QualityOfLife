@@ -1,0 +1,34 @@
+# Agriculteur | lapapeterie_mobilier:arrosoir | 6B7A1E
+> De l'eau, de la patience, et un œil sur la météo.
+== Lire le ciel
+Quatre saisons, une vraie météo prévue 5 jours à l'avance.
+@ minecraft:clock | minecraft:sunflower | minecraft:snowball
+1. /meteo te donne les prochaines pluies et éclaircies. L'appli Météo aussi.
+2. L'été, les jours sont longs et les orages fréquents.
+3. L'automne et l'hiver, les pluies durent. L'hiver, il neige, mais rien ne reste au sol.
+? La pluie arrose à ta place : garde l'arrosoir pour les jours secs.
+== Planter en bac
+Bac potager, jardinière et pots se cultivent à la main.
+@ lapapeterie_mobilier:bac_potager | lapapeterie_mobilier:jardiniere | lapapeterie_mobilier:pot_jardin | lapapeterie_mobilier:pot_fleur
+1. minecraft:wheat_seeds | Graine, légume ou fleur en main, clic sur la terre.
+2. Trois places dans le bac, la jardinière et le grand pot. Une dans le petit pot.
+3. Clic pour récolter.
+4. Accroupi, main vide, clic pour arracher.
+== Arroser
+La terre sèche arrête la pousse. Une plante fanée ne meurt pas : elle attend.
+@ lapapeterie_mobilier:arrosoir | flowcraft:hose | flowcraft:pressure_pump
+1. lapapeterie_mobilier:arrosoir | Remplis l'arrosoir sur un robinet, un chaudron ou un point d'eau : 4 litres.
+2. Clic sur la plante ou sur le champ pour arroser.
+3. flowcraft:hose | Pour un grand champ, prends le tuyau d'arrosage, jusqu'à 32 blocs.
+4. L'eau irrigue la terre labourée à 4 blocs autour d'elle.
+== Vendre sa récolte
+Un étal et une caisse suffisent.
+@ lapapeterie_economie:etal | lapapeterie_economie:etiqueteuse | lapapeterie_economie:monnayeur
+1. lapapeterie_economie:etal | Pose un étal à paniers : il prend tout ce qui se mange.
+2. lapapeterie_economie:etiqueteuse | Étiquette, relie à la caisse avec la clé de gérant.
+3. Restaurants et boulangeries achètent en gros : passe-leur un message.
+== À retenir
+* Terre humide, plante qui pousse
+* Je regarde la météo avant d'arroser
+* Fanée n'est pas morte
+* Je vends frais, sur l'étal

@@ -1,0 +1,38 @@
+# Policier | lapapeterie_vehicules:radar_mobile | 1B2A4A
+> Voir, prouver, rester calme.
+== Prendre son service
+Un administrateur te nomme policier. Les commandes de police s'ouvrent alors pour toi.
+@ lapapeterie_vehicules:radar_mobile | mts:blue_seoul_vehicles.hyundai_sonata_the_edge_police
+1. L'administrateur tape /amendes police ajouter, suivi de ton pseudo.
+2. /amendes impayees te montre les avis non réglés : qui, combien, depuis quand.
+3. /amendes voir et un numéro : le détail d'un avis, avec le vrai conducteur.
+? L'appli Amendes du téléphone montre la même chose.
+== Contrôler la vitesse
+Un radar mobile à la main, ou des radars posés au bord de la route.
+@ lapapeterie_vehicules:radar_mobile | lapapeterie_vehicules:radar_fixe | lapapeterie_vehicules:radar_tourelle | lapapeterie_vehicules:radar_pedagogique
+1. lapapeterie_vehicules:radar_mobile | Vise un véhicule, clic droit : vitesse, distance et plaque.
+2. lapapeterie_vehicules:radar_fixe | Pose un radar au bord de la route, face aux voitures. Il ne flashe que devant lui.
+3. Clic droit dessus pour régler la limite et la portée.
+4. lapapeterie_vehicules:radar_pedagogique | Le radar pédagogique affiche la vitesse, sans amende.
+? La marge est de 5 km/h jusqu'à 100, puis de 5 %.
+== Les avis de contravention
+Chaque flash fait une photo et un avis au titulaire de la carte grise.
+@ lapapeterie_vehicules:radar_double | lapapeterie_vehicules:carte_grise
+1. Le conducteur a 7 jours pour payer ou désigner quelqu'un. Après, l'amende est majorée, puis prélevée.
+2. Voiture sans carte grise : l'avis est « à identifier ». Regarde la photo.
+3. Reconnu ? /amendes attribuer, le numéro, puis le joueur.
+4. Les points du permis ne partent qu'une fois l'amende payée ou prélevée.
+! N'attribue un avis que si la photo est claire. En cas de doute, demande.
+== Contrôler un conducteur
+Trois choses à voir : le permis, la carte grise, la plaque.
+@ lapapeterie_vehicules:carte_grise | mts:gvp.eu_plate
+1. Fais signe, laisse-lui le temps de se garer, présente-toi.
+2. Demande le permis : clic droit dessus, il s'ouvre en grand avec ses points.
+3. lapapeterie_vehicules:carte_grise | Compare la carte grise à la plaque.
+4. Pour consulter le fichier des plaques, passe par un administrateur : lui seul a /immat.
+! Dis toujours pourquoi tu contrôles.
+== À retenir
+* La photo est la preuve
+* Permis, carte grise, plaque
+* Je règle un radar à la limite affichée sur la route
+* Annuler un avis revient à l'administrateur

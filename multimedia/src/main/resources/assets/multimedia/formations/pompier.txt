@@ -1,0 +1,30 @@
+# Pompier | lapapeterie_vehicules:lance_incendie | B3261E
+> Arriver vite, avec de l'eau.
+== Le camion
+Le Megatruck porte 32 seaux d'eau et un canon. La semi-remorque citerne en porte 64.
+@ mts:blue_seoul_vehicles.hyundai_megatruck_119_new | mts:lapapeterie_engins.semi_citerne
+1. minecraft:water_bucket | Un seau d'eau, clic droit sur le camion : c'est un seau de plus.
+2. lapapeterie_vehicules:tuyau_pompier | Plus rapide, le tuyau de remplissage : clic sur une borne, une cuve ou de l'eau, puis clic sur le camion.
+3. Reclique pour arrêter le remplissage.
+! Vérifie la citerne avant de partir. À vide, ni lance ni canon.
+== La borne d'incendie
+Elle ne donne de l'eau que reliée à un réseau de tuyaux alimenté. Vois ça avec le plombier de la ville.
+@ lapapeterie_vehicules:borne_incendie | flowcraft:pvc_pipe
+1. flowcraft:pvc_pipe | Amène un tuyau de cuivre qui touche de l'eau.
+2. lapapeterie_vehicules:borne_incendie | Pose la borne sur ce réseau.
+3. lapapeterie_vehicules:lance_incendie | Teste-la avec une lance, avant d'en avoir besoin.
+? Une borne tous les 60 blocs environ : ta lance en couvre 32.
+== Éteindre
+L'eau de la lance éteint le feu, les feux de camp et les personnes en flammes.
+@ lapapeterie_vehicules:lance_incendie | mts:blue_seoul_vehicles.hyundai_megatruck_119_new
+1. Gare le camion à distance, sortie dégagée.
+2. lapapeterie_vehicules:lance_incendie | Lance en main, clique sur le camion ou sur une borne pour la brancher.
+3. Garde le clic enfoncé pour arroser. Le tuyau fait 32 blocs.
+4. Vise la base des flammes, puis ce qui est autour : le feu repart par les côtés.
+5. Le canon du camion porte plus loin, et boit la même citerne.
+! D'abord les personnes, ensuite les murs.
+== À retenir
+* Citerne pleine avant chaque départ
+* Je connais les bornes de mon quartier, et je les ai essayées
+* Les personnes en flammes d'abord
+* Au retour : remplir, ranger, noter

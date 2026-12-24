@@ -18,12 +18,12 @@ Un seul mod, un seul jar. Il réunit six mods La Papeterie, qui n'existent plus 
 
 | Module | En bref | Version | Guide complet |
 |---|---|---|---|
-| 📱 **Multimédia and More** | Téléphones, ordinateurs, télévisions, cinéma, boîte de nuit, métiers, compétences et sport | 1.14.0 | [multimedia](multimedia/README.md) |
-| 🧍 **PersoManager** | Création du personnage, coiffures, vêtements, armoire et boutiques | 1.17.1 | [persomanager](persomanager/README.md) |
+| 📱 **Multimédia and More** | Téléphones, ordinateurs, télévisions, cinéma, boîte de nuit, métiers, compétences et sport | 1.15.0 | [multimedia](multimedia/README.md) |
+| 🧍 **PersoManager** | Création du personnage, coiffures, vêtements, armoire et boutiques | 1.17.2 | [persomanager](persomanager/README.md) |
 | 💶 **Économie** | Euros, comptes, cartes bancaires, distributeurs et magasins | 1.7.1 | [economie](economie/README.md) |
 | 🚗 **Véhicules** | CarPlay, Clio, motos et vélos, stations-service, radars, amendes, cartes grises, engins de chantier et pompiers pour Immersive Vehicles | 1.12.1 | [vehicules](vehicules/README.md) |
 | 🕰️ **Temps** | Durée des journées, saisons, météo et calendrier | 1.0.4 | [temps](temps/README.md) |
-| 🛋️ **Mobilier** | 196 meubles et luminaires, jardin à planter et à arroser, catalogue à feuilleter, établi animé et peinture des murs | 1.3.0 | [mobilier](mobilier/README.md) |
+| 🛋️ **Mobilier** | 196 meubles et luminaires, jardin à planter et à arroser, catalogue à feuilleter, établi animé et peinture des murs | 1.4.0 | [mobilier](mobilier/README.md) |
 | ⚡ **Electricity** | Production, câbles, tableau, prises, éclairage, lignes aériennes et bateaux électriques | 1.5.0 | [electricity](electricity/README.md) |
 
 ## Sommaire
@@ -63,6 +63,7 @@ Un seul mod, un seul jar. Il réunit six mods La Papeterie, qui n'existent plus 
 - Six zones musculaires qui se développent selon l'exercice, avec une limite par jour. Tout se suit dans l'appli **Santé** du téléphone.
 - Salle de sport : tapis de course, sac de frappe, banc de musculation, barre de traction, haltères.
 - **État psychologique** : il baisse sous terre et dans le noir, remonte dehors, au cinéma ou à la sieste. Frapper et voler le font basculer.
+- **13 livres de formation**, un par métier (électricien, plombier, garagiste, pompier, policier, transport, mairie, éboueur…) : illustrés, lisibles partout, à terminer à l'école.
 - Livres de savoir, pupitre, soif et envie pressante. Barres de vie, inventaire et chat redessinés.
 
 **Télévision, cinéma et boîte de nuit**
@@ -127,6 +128,7 @@ Un seul mod, un seul jar. Il réunit six mods La Papeterie, qui n'existent plus 
 - **Eau de Flowcraft** : éviers, douches et baignoires demandent une arrivée et une évacuation ; chaque bac d'un évier double a son robinet.
 - **Courant d'Electricity** : lampes avec ampoule, électroménager branché sur une prise.
 - **Jardin** : bacs, jardinières et pots où l'on plante 67 légumes, céréales et fruits au choix, et 8 fleurs à modèle 3D (aussi en pleine terre). L'arrosoir se pose sous le robinet et se remplit à vue, puis arrose ; sans eau, rien ne pousse et tout se fane, mais rien ne meurt.
+- **Borne d'accueil** : à poser au spawn, elle joue une cinématique de deux minutes et demie à chaque joueur qui entre dans sa zone. Un clic droit d'administrateur règle le rayon et la hauteur.
 - Relié à Farmer's Delight, à Croptopia et à Immersive Vehicles.
 
 ### ⚡ Electricity

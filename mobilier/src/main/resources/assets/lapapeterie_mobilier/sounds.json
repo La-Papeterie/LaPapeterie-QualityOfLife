@@ -1,0 +1,10 @@
+{
+ "accueil": {
+  "sounds": [
+   {
+    "name": "lapapeterie_mobilier:accueil",
+    "stream": true
+   }
+  ]
+ }
+}

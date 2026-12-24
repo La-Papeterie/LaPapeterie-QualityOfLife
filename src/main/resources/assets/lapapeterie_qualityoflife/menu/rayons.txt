@@ -532,7 +532,7 @@ lapapeterie_parc:.*
 -- Sport
 multimedia:(tapis_de_course|sac_de_frappe|barre_de_traction|banc_de_musculation|halteres)
 -- École et livres
-multimedia:(pupitre|livre_.*)
+multimedia:(pupitre|formation_.*|livre_.*)
 .*:(guide|guide_book|hamster_guide_book|animal_dictionary|casino_guide)
 -- Tabac
 justtobaccomod:.*
@@ -668,6 +668,7 @@ minecolonies:.*
 
 == Administration | minecraft:command_block
 -- Blocs de commande
+lapapeterie_mobilier:borne_accueil
 minecraft:(.*command_block.*|jigsaw|structure_block|structure_void|barrier|debug_stick|light|end_portal_frame)
 -- Divers
 ?.*

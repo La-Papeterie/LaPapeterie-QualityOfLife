@@ -437,6 +437,17 @@ public final class ServerSkills {
         return shelves >= 10;
     }
 
+    /** Dernière page d'une formation. Elle ne se valide qu'une fois, livre en main, à l'école : le client peut répéter la demande. */
+    public static void formation(ServerPlayer p) {
+        if (!(p.getMainHandItem().getItem() instanceof FormationItem) && !(p.getOffhandItem().getItem() instanceof FormationItem)) return;
+        FormationItem livre = (FormationItem) (p.getMainHandItem().getItem() instanceof FormationItem ? p.getMainHandItem() : p.getOffhandItem()).getItem();
+        String id = "formation_" + livre.metier;
+        if (SkillData.get(p.server).of(p.getUUID()).getList("books", 8).stream().anyMatch(x -> x.getAsString().equals(id)))
+            p.displayClientMessage(Component.literal("Tu as déjà validé cette formation").withStyle(ChatFormatting.AQUA), true);
+        else if (!placeToStudy(p)) p.displayClientMessage(Component.literal("Pour valider ta formation, termine le livre à l'école (pupitre) ou à la bibliothèque"), true);
+        else bookRead(p, id);
+    }
+
     /** Livre fini : beaucoup d'XP la première fois, un peu ensuite. */
     public static void bookRead(ServerPlayer p, String book) {
         CompoundTag data = SkillData.get(p.server).of(p.getUUID());

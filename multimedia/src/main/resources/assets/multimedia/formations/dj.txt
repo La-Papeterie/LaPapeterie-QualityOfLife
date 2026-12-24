@@ -1,0 +1,43 @@
+# DJ et régisseur | multimedia:dj_booth | 2A1F55
+> Le son, la lumière, et le bon moment.
+== Le son
+La platine envoie le son aux enceintes de la salle.
+@ multimedia:dj_booth | multimedia:speaker | multimedia:line_array | multimedia:stage_monitor
+1. multimedia:dj_booth | Pose la platine, face à la piste.
+2. multimedia:speaker | Enceintes de chaque côté, line arrays en hauteur, retours vers le DJ.
+3. multimedia:sound_tool | L'outil son règle le volume et les zones.
+4. multimedia:microphone | Relie un micro à la table : accroupi + clic droit sur elle, micro en main.
+== Mixer
+Deux platines, un crossfader. Le but : que personne n'entende le changement.
+@ multimedia:dj_booth
+1. Charge un morceau sur chaque platine.
+2. Écoute le second au casque : la salle ne l'entend pas.
+3. SYNC cale les deux tempos. TAP ou la molette corrigent.
+4. Baisse les graves de l'un, monte le crossfader, rends les graves à l'autre.
+5. Besoin de temps ? LOOP IN répète de 1/4 à 32 temps.
+? Pose tes repères sur le début du refrain : quatre par platine.
+== La lumière
+Chaque appareil se nomme et se règle à l'outil de réglage.
+@ multimedia:moving_head | multimedia:laser | multimedia:strobe | multimedia:disco_ball
+1. multimedia:truss | Accroche tout à un treillis alu, avec ses jonctions.
+2. multimedia:config_tool | Outil de réglage : un nom, une couleur, un programme par appareil.
+3. multimedia:led_floor | Au sol, des dalles LED : seules les cases allumées brillent.
+4. multimedia:uv_cannon | Lumière noire et boule à facettes pour les moments calmes.
+== Les effets
+Un effet vaut par sa rareté.
+@ multimedia:smoke_machine | multimedia:co2_jet | multimedia:confetti_cannon | multimedia:flame_machine
+1. multimedia:smoke_machine | Un peu de fumée : elle fait voir les lasers.
+2. multimedia:co2_jet | Jet de CO2 ou confettis : au refrain, une fois.
+3. multimedia:flame_machine | Flammes : loin du public, et préviens les pompiers.
+! Stroboscope : par petites touches, certains le supportent mal.
+== La porte
+Pas de salle pleine sans billetterie.
+@ multimedia:ticket_machine | multimedia:ticket_scanner | multimedia:computer
+1. multimedia:ticket_machine | Distributeur : ticket journée, semaine ou abonnement du mois.
+2. multimedia:computer | Prix et durées : ordinateur de gestion, appli BILLETTERIE.
+3. multimedia:ticket_scanner | Le scanner d'entrée envoie un signal de 3 secondes : relie-le à la porte.
+== À retenir
+* J'écoute au casque avant d'envoyer
+* Un effet par refrain, pas dix
+* Tous les appareils ont un nom
+* Je teste la salle avant l'ouverture

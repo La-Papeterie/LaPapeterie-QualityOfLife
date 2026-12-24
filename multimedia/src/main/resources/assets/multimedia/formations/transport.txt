@@ -1,0 +1,40 @@
+# Agent de transport | mts:blue_seoul_vehicles.hyundai_nsac_low_gbus_new | 0B6E4F
+> Bus, tram, métro : à l'heure, et tout le monde à bord.
+== Conduire le bus
+Au volant, tu gères aussi les portes et la montée.
+@ mts:blue_seoul_vehicles.hyundai_nsac_low_gbus_new | mts:blue_seoul_vehicles.bus_stop | mts:blue_seoul_vehicles.bus_card_tagger
+1. Passe ton permis sur le site ants.gouv.fr, depuis un ordinateur.
+2. Le cadre doré montre ce que fera ton clic : ouvrir une porte, baisser le bus, sortir la marche.
+3. Un passager peut demander l'arrêt en cliquant sur le bouton.
+4. [key.lapapeterie_vehicules.limit] Limiteur de vitesse : utile en ville.
+5. mts:mts.ticket | Billet en main, un clic fait monter ou descendre quelqu'un.
+! Portes fermées avant de repartir.
+== Poser une ligne
+Une ligne, c'est des nœuds, des rails, deux quais et un dépôt.
+@ mtr:rail | mtr:rail_connector_80 | mtr:rail_connector_platform | mtr:rail_connector_siding
+1. mtr:rail | Pose un nœud de rail à chaque bout et dans les virages.
+2. mtr:rail_connector_80 | Connecteur en main, clique sur un nœud puis sur le suivant. Il fixe la vitesse : 80 km/h ici.
+3. mtr:rail_connector_platform | Le long du quai, prends des rails de quai.
+4. mtr:rail_connector_siding | Au dépôt, des rails de dépôt : les rames partent de là.
+5. mtr:brush | Pinceau sur un rail : « Tout droit », inclinaison et style de voie.
+== Ouvrir la ligne
+Le tableau de bord donne un nom aux gares et fait rouler les rames.
+@ mtr:dashboard | lapapeterie_mtr:quai_beton | lapapeterie_mtr:quai_bordure
+1. mtr:dashboard | Trace la zone de chaque gare sur la carte, et nomme-la.
+2. Crée une ligne, et ajoute ses quais dans l'ordre.
+3. Trace la zone du dépôt, choisis les lignes et les rames. Cherche « Papeterie » pour les nôtres.
+4. Actualise le trajet du dépôt : les rames sortent.
+5. lapapeterie_mtr:quai_bordure | Quai en béton, bordure et bande d'éveil ouvrent les portes des rames.
+? Une ligne ne démarre pas ? Suis les rails du dépôt au premier quai : il manque une liaison.
+== Équiper la gare
+Un voyageur doit savoir où aller sans demander.
+@ lapapeterie_mtr:ecran_departs | lapapeterie_mtr:distributeur | lapapeterie_mtr:haut_parleur | lapapeterie_mtr:detecteur_train
+1. lapapeterie_mtr:ecran_departs | Écrans des départs et des arrivées contre un mur : ils lisent les vrais horaires.
+2. lapapeterie_mtr:detecteur_train | Détecteur sous un rail : à chaque passage, il lance une annonce.
+3. lapapeterie_mtr:haut_parleur | L'annonce sort des haut-parleurs de la gare. Tout se règle au pinceau, clic droit sur le détecteur.
+4. lapapeterie_mtr:distributeur | Au distributeur de billets, 1 € donne 1 de solde : carte, ou espèces.
+== À retenir
+* Nœuds, rails, quais, dépôt, puis tableau de bord
+* Un rail de quai le long du quai, un rail de dépôt au dépôt
+* Annonces et écrans avant l'ouverture au public
+* Un voyageur bien informé ne court pas

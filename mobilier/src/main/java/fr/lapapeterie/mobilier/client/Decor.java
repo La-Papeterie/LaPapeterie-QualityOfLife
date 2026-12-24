@@ -2,10 +2,8 @@ package fr.lapapeterie.mobilier.client;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexSorting;
 import com.mojang.math.Axis;
 import fr.lapapeterie.mobilier.Def;
 import fr.lapapeterie.mobilier.Mobilier;
@@ -19,8 +17,8 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 import org.joml.Vector4f;
-import org.lwjgl.opengl.GL11;
 
 /** Pièce mise en scène du catalogue : murs peints, sol, meubles en place, comme dans un magasin. */
 final class Decor {
@@ -57,46 +55,32 @@ final class Decor {
 
     /** Dessine la pièce dans le rectangle donné (pixels de fenêtre). La caméra glisse un peu avec la souris. */
     void dessine(float x, float y, float w, float h, float sx, float sy) {
-        var win = Minecraft.getInstance().getWindow();
+        dessine(x, y, w, h, new Vector3f(l * .5f - 1.4f + sx * .5f, 1.6f - sy * .25f, -5.1f), new Vector3f(l * .5f + .12f, 1.22f, p * .7f), 41, 0, null);
+    }
+
+    /** Même pièce, caméra au choix. {@code ouvert} : portes et tiroirs, de 0 à 1 ; {@code plus} : ce qu'on ajoute dans la scène. */
+    void dessine(float x, float y, float w, float h, Vector3f oeil, Vector3f but, float focale, float ouvert, java.util.function.BiConsumer<PoseStack, MultiBufferSource.BufferSource> plus) {
         cadre = new float[]{x, y, w, h};
-        float cx = l * .5f;
-        proj = new Matrix4f().perspective((float) Math.toRadians(41), w / h, .1f, 60);
-        vue = new Matrix4f().lookAt(cx - 1.4f + sx * .5f, 1.6f - sy * .25f, -5.1f, cx + .12f, 1.22f, p * .7f, 0, 1, 0);
-        PoseStack pose = new PoseStack();
-        pose.mulPoseMatrix(vue);
-        RenderSystem.backupProjectionMatrix();
-        RenderSystem.setProjectionMatrix(proj, VertexSorting.DISTANCE_TO_ORIGIN);
-        PoseStack mv = RenderSystem.getModelViewStack();
-        mv.pushPose();
-        mv.setIdentity();
-        RenderSystem.applyModelViewMatrix();
-        float brume = RenderSystem.getShaderFogStart();
-        RenderSystem.setShaderFogStart(Float.MAX_VALUE);
-        int vx = Math.round(x), vy = win.getHeight() - Math.round(y + h);
-        RenderSystem.viewport(vx, vy, Math.round(w), Math.round(h));
-        RenderSystem.enableScissor(vx, vy, Math.round(w), Math.round(h));
-        RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
-        RenderSystem.enableDepthTest();
-        MultiBufferSource.BufferSource buf = Minecraft.getInstance().renderBuffers().bufferSource();
-        pieceVide(pose, buf);
-        for (Objet o : objets) {
-            Def d = o.def();
-            if (d == null) continue;
-            pose.pushPose();
-            pose.translate(o.x + .5, o.y, o.z + .5);
-            pose.mulPose(Axis.YP.rotationDegrees(o.r));
-            pose.translate(-.5, 0, -.5);
-            MeubleRenderer.entier(d, true, 0, o.c >= 0 ? o.c : MobilierClient.teinte(d), pose, buf, 0xF000F0);
-            pose.popPose();
-        }
-        buf.endBatch();
-        RenderSystem.disableScissor();
-        RenderSystem.viewport(0, 0, win.getWidth(), win.getHeight());
-        RenderSystem.setShaderFogStart(brume);
-        mv.popPose();
-        RenderSystem.applyModelViewMatrix();
-        RenderSystem.restoreProjectionMatrix();
-        RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
+        proj = new Matrix4f().perspective((float) Math.toRadians(focale), w / h, .1f, 60);
+        vue = new Matrix4f().lookAt(oeil, but, new Vector3f(0, 1, 0));
+        Vue3D.dans(x, y, w, h, proj, vue, (pose, buf) -> {
+            pieceVide(pose, buf);
+            for (Objet o : objets) {
+                Def d = o.def();
+                if (d == null) continue;
+                pose.pushPose();
+                pose.translate(o.x + .5, o.y, o.z + .5);
+                pose.mulPose(Axis.YP.rotationDegrees(o.r));
+                pose.translate(-.5, 0, -.5);
+                MeubleRenderer.entier(d, true, ouvert, o.c >= 0 ? o.c : MobilierClient.teinte(d), pose, buf, 0xF000F0);
+                pose.popPose();
+            }
+            if (plus != null) plus.accept(pose, buf);
+        });
+    }
+
+    static Decor de(String titre) {
+        return TOUS.stream().filter(d -> d.titre.equals(titre)).findFirst().orElse(TOUS.get(0));
     }
 
     /** Position à l'écran (pixels) d'un objet, ou null s'il est hors cadre. */

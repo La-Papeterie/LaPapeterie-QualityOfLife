@@ -1,0 +1,36 @@
+# Agent de mairie | multimedia:pc_laptop | 7A4B1E
+> Accueillir, décider, ranger la ville.
+== Prendre son poste
+Un administrateur te donne le rôle mairie. Il ouvre un onglet de plus dans ton téléphone.
+@ multimedia:pc_laptop | multimedia:pupitre
+1. L'administrateur tape /minebusiness mairie ajouter, suivi de ton pseudo.
+2. [key.multimedia.open] Ouvre ton téléphone et installe MineBusiness depuis le Store.
+3. multimedia:pc_laptop | Au guichet, un ordinateur portable et du Wi-Fi donnent accès aux sites de l'État.
+== Traiter une entreprise
+Chaque patron passe par toi. Sa demande porte un nom, une activité et une adresse.
+@ multimedia:pc_laptop | lapapeterie_economie:caisse
+1. Dans MineBusiness, ouvre « Demandes à traiter ».
+2. Lis l'activité et l'adresse. Va voir sur place si tu hésites.
+3. Écris un motif, puis accepte ou refuse.
+4. Acceptée, l'entreprise reçoit son compte bancaire et apparaît dans le GPS de tous.
+! Un refus sans motif, c'est un habitant qui revient au guichet. Explique toujours.
+== Guider les habitants
+Beaucoup de démarches se font sans toi. Encore faut-il le savoir.
+@ lapapeterie_vehicules:borne_prefecture | lapapeterie_economie:borne_dab | multimedia:sim_card
+1. Permis de conduire : site ants.gouv.fr, sur ordinateur.
+2. lapapeterie_vehicules:borne_prefecture | Carte grise, duplicata, vente : à la borne de la préfecture.
+3. lapapeterie_economie:borne_dab | Carte bancaire et code : à un distributeur.
+4. Emploi : appli MineTravail. Les postes de la ville y sont publiés par les administrateurs.
+5. multimedia:sim_card | Téléphone sans réseau : il manque souvent la carte SIM.
+== Rues et adresses
+Le GPS ne connaît que les rues tracées. Ces outils sont réservés aux administrateurs : prépare le travail, ils posent.
+@ multimedia:outil_voirie | multimedia:outil_adresse
+1. multimedia:outil_voirie | Outil Voirie : clic droit sur la route pour chaque point, clic droit dans le vide pour la fiche de la rue.
+2. La fiche dit tout : nom, sens unique, vitesse, péage, pont ou tunnel.
+3. multimedia:outil_adresse | Outil Adresses : clic droit sur une porte, il propose le numéro selon le côté.
+? Relève les noms et les vitesses avant d'appeler l'administrateur. Il ira deux fois plus vite.
+== À retenir
+* Une demande, une réponse, un motif
+* Permis sur ordinateur, carte grise à la borne
+* Pas de rue tracée, pas de GPS
+* Un habitant bien guidé ne revient pas trois fois
