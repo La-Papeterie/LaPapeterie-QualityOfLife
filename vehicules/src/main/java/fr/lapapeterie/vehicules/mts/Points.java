@@ -18,7 +18,6 @@ import minecrafttransportsimulator.items.components.AItemBase;
 import minecrafttransportsimulator.items.components.AItemPart;
 import minecrafttransportsimulator.items.instances.ItemBullet;
 import minecrafttransportsimulator.items.instances.ItemItem;
-import minecrafttransportsimulator.jsondefs.JSONCollisionGroup.CollisionType;
 import minecrafttransportsimulator.jsondefs.JSONPartDefinition;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -26,8 +25,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Locale;
 
 /**
@@ -49,35 +46,6 @@ public final class Points {
         if (r == null) return null;
         String t = texte(j, r.entity, r.box);
         return t == null ? null : new Point(t, boite(r.box), a.distanceTo(new Vec3(r.position.x, r.position.y, r.position.z)), vehicule(r.entity));
-    }
-
-    /** Points qu'on toucherait en visant leur centre, à portée de main : ce qui s'ouvre, s'actionne ou s'occupe. Ceux que cache une autre zone n'y sont pas. */
-    public static List<AABB> proches(Player j) {
-        List<BoundingBox> l = new ArrayList<>();
-        Vec3 a = j.getEyePosition();
-        for (EntityVehicleF_Physics v : MtsBridge.vehiclesClient(j.level())) {
-            if (MtsBridge.position(v).distanceToSqr(a) > 24 * 24 || v.lockedVar.isActive && !dedans(j, v)) continue;
-            points(l, j, v, a);
-            for (APart p : v.allParts) if (p.canBeClicked()) points(l, j, p, a);
-        }
-        List<AABB> r = new ArrayList<>();
-        WrapperWorld w = WrapperWorld.getWrapperFor(j.level());
-        Point3D oeil = new Point3D(a.x, a.y, a.z);
-        for (BoundingBox b : l) {
-            if (r.size() >= 24) break;
-            EntityInteractResult x = w.getMultipartEntityIntersect(oeil, b.globalCenter);
-            if (x == null || x.box == b) r.add(boite(b)); // null : l'œil est dans la zone
-        }
-        return r;
-    }
-
-    private static void points(List<BoundingBox> l, Player j, AEntityE_Interactable<?> e, Vec3 a) {
-        for (BoundingBox b : e.collisionBoxes) {
-            if (!b.collisionTypes.contains(CollisionType.CLICK)) continue;
-            double dx = b.globalCenter.x - a.x, dy = b.globalCenter.y - a.y, dz = b.globalCenter.z - a.z;
-            if (dx * dx + dy * dy + dz * dz > PORTEE * PORTEE) continue;
-            if (action(b) != null || propre(j, e) != null) l.add(b);
-        }
     }
 
     private static AABB boite(BoundingBox b) {

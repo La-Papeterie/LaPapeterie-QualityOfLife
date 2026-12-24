@@ -9,18 +9,12 @@ import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.List;
-
-/** Aide à la visée des véhicules : cadre doré et texte sur le point visé, petits repères sur les autres points à portée. */
+/** Aide à la visée des véhicules : cadre doré et texte sur le point visé, rien sur les autres. */
 public final class PointsClient {
     private static Points.Point vise;
-    private static List<AABB> proches = List.of();
-
-    private static int t;
 
     /** Lignes dessinées par-dessus la carrosserie : la zone cliquable est souvent dedans. */
     private static final class Traits extends RenderType {
@@ -48,13 +42,9 @@ public final class PointsClient {
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
         vise = null;
-        if (mc.player == null || mc.level == null || mc.player.isSpectator() || mc.screen != null || mc.options.hideGui || !mc.options.getCameraType().isFirstPerson()) {
-            proches = List.of();
-            return;
-        }
+        if (mc.player == null || mc.level == null || mc.player.isSpectator() || mc.screen != null || mc.options.hideGui || !mc.options.getCameraType().isFirstPerson()) return;
         Points.Point p = Points.vise(mc.player);
         if (p != null && (mc.player.isPassenger() || mc.hitResult == null || mc.hitResult.getType() != HitResult.Type.BLOCK || mc.hitResult.getLocation().distanceTo(mc.player.getEyePosition()) > p.distance())) vise = p;
-        if (++t % 4 == 0 || mc.player.isPassenger()) proches = Points.proches(mc.player);
     }
 
     /** Texte du viseur, prioritaire sur celui du bloc derrière. */
@@ -63,7 +53,7 @@ public final class PointsClient {
     }
 
     public static void dessine(WorldRenderContext c) {
-        if (vise == null && proches.isEmpty() || fr.lapapeterie.qualityoflife.client.Champ.ombre() || c.consumers() == null) return;
+        if (vise == null || fr.lapapeterie.qualityoflife.client.Champ.ombre() || c.consumers() == null) return;
         Vec3 cam = c.camera().getPosition();
         // À bord, tout bouge avec le véhicule : on rattrape l'avance de l'image sur le tick.
         Minecraft mc = Minecraft.getInstance();
@@ -72,11 +62,7 @@ public final class PointsClient {
         m.pushPose();
         m.translate(d.x - cam.x, d.y - cam.y, d.z - cam.z);
         VertexConsumer v = c.consumers().getBuffer(Traits.LIGNES);
-        for (AABB b : proches) {
-            if (vise != null && b.equals(vise.boite())) continue;
-            LevelRenderer.renderLineBox(m, v, AABB.ofSize(b.getCenter(), .05, .05, .05), .93f, .73f, .38f, .55f);
-        }
-        if (vise != null) LevelRenderer.renderLineBox(m, v, vise.boite(), .93f, .73f, .38f, .9f);
+        LevelRenderer.renderLineBox(m, v, vise.boite(), .93f, .73f, .38f, .9f);
         m.popPose();
     }
 }

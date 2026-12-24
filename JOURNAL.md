@@ -2,6 +2,12 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 24/12/2026 - Version 2.18.1 (Bready, avec Claude) : repères des véhicules
+
+- **Véhicules 1.12.1. Joueurs seulement** : rien ne change côté serveur.
+- **Aide à la visée** : le cadre doré n'apparaît plus que sur le point visé. Les petits cubes posés sur tous les points à portée sont retirés (`Points.proches`, `PointsClient`).
+- **Non testé** en jeu.
+
 ## 24/12/2026 - Version 2.18.0 (Bready, avec Claude) : flottaison des bateaux, flotteur réglable, ballast
 
 - **Electricity 1.5.0. Serveur et joueurs en même temps** (nouveaux blocs `ship_floater` et `ballast_pump`). Liquids+ reste en 1.11.0.

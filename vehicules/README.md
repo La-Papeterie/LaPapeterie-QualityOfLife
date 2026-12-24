@@ -47,7 +47,7 @@
 - **Espace gérant** (accroupi + clic droit sur une pompe, ou clic droit sur son totem) : prix de la station, **nom de la station** (totem) et **chiffre d'affaires**. Chaque vente est **créditée sur le compte du gérant**.
 
 ### 👁️ Aide à la visée
-- Sur **tous les véhicules** des packs : un **cadre doré** autour de la poignée, du coffre, du capot, du siège ou du bouton visé, et sous le viseur ce que fera le clic (« Ouvrir la porte », « Fermer le coffre », « Prendre le volant », « Demander l'arrêt »...). De petits repères signalent les autres points à portée de main, plus besoin de F3 + B.
+- Sur **tous les véhicules** des packs : un **cadre doré** autour de la poignée, du coffre, du capot, du siège ou du bouton visé, et sous le viseur ce que fera le clic (« Ouvrir la porte », « Fermer le coffre », « Prendre le volant », « Demander l'arrêt »...). Rien ne s'affiche sur ce qu'on ne vise pas.
 - Le texte suit l'état (ouvert ou fermé, place occupée, véhicule verrouillé) et l'objet tenu (clé, seau, pièce à monter, outil).
 
 ### 📱 CarPlay
