@@ -282,3 +282,5 @@ Tous les mods de la suite sont présentés sur la [page de La Papeterie](https:/
 Mods de **Bready** (Multimédia and More, PersoManager) et de **Yahiito** (Économie, Véhicules, Temps). Tous droits réservés.
 
 Immersive Vehicles est la propriété de don_bruce et n'est pas inclus dans ce mod. Lumi utilise [Vosk](https://alphacephei.com/vosk/) et [Piper](https://github.com/rhasspy/piper). Les images WebP sont lues par [TwelveMonkeys ImageIO](https://github.com/haraldk/TwelveMonkeys) (© Harald Kuhr, licence BSD 3 clauses).
+
+Musique de la cinématique d'accueil : « Funin and Sunin », Kevin MacLeod ([incompetech.com](https://incompetech.com)), licence [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/), raccourcie et mélangée à la narration.

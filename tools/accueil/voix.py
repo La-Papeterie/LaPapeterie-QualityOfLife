@@ -1,12 +1,13 @@
 """Voix qui raconte la cinématique d'accueil. Usage : python tools/accueil/voix.py [voix] [sortie.ogg]   (edge-tts, numpy, soundfile ; Internet nécessaire)
-Une phrase par chapitre de Cinematique.java, posée au début du chapitre, sur la musique de musique.py. CHAP (dans musique.py) doit rester égal aux durées de Cinematique.java."""
-import asyncio, io, pathlib, runpy, sys
+Une phrase par chapitre de Cinematique.java, posée au début du chapitre, sur la musique. CHAP doit rester égal aux durées de Cinematique.java."""
+import asyncio, io, pathlib, sys
 import edge_tts, numpy as np, soundfile as sf
 
 VOIX = sys.argv[1] if len(sys.argv) > 1 else "en-US-BrianMultilingualNeural"  # parle français
 DEBIT, HAUTEUR = "+6%", "+5Hz"  # un peu plus vif et plus haut : plus joyeux
-MUSIQUE = runpy.run_path(str(pathlib.Path(__file__).with_name("musique.py")))
-CHAP, SR = MUSIQUE["CHAP"], MUSIQUE["SR"]
+MUSIQUE = pathlib.Path(__file__).with_name("funin-and-sunin.mp3")  # hors de Git : https://incompetech.com, Kevin MacLeod, CC BY 4.0
+SR = 44100
+CHAP = [9.6, 9.6, 9.6, 7.2, 7.2, 9.6, 9.6, 7.2, 9.6, 7.2, 9.6, 7.2, 9.6, 14.4, 9.6, 7.2]
 AVANT, APRES = .6, .5  # silence en début et en fin de chapitre : le rideau passe
 TEXTE = [
     "Bonjour ! Je suis Claude, et je vais vous expliquer votre potentiel dans votre nouvelle vie ! Bienvenue à Los Peritos !",
@@ -23,7 +24,7 @@ TEXTE = [
     "Mais prenez soin de vous ! Mangez bien, dormez bien, et voyez du monde !",
     "Et maintenant, le grand choix ! Rester vivre à Los Peritos, ou partir fonder votre propre ville !",
     "Si l'aventure vous tente, MineColonies est là pour ça ! Posez votre hôtel de ville, et des colons vous rejoindront ! Offrez-leur un toit et un métier, et ils feront grandir la ville avec vous ! Et prévoyez quelques gardes !",
-    "Pour bien démarrer, passez à la banque, prenez une carte SIM, et trouvez-vous un travail !",
+    "Pour bien démarrer, allez à la banque, puis à la mairie pour faire vos papiers ! Ensuite, explorez le monde, et faites votre choix !",
     "Voilà, vous savez tout ! Amusez-vous bien, et très belle vie à vous !",
 ]
 
@@ -64,13 +65,10 @@ assert not trop, f"voix trop longue pour les chapitres {trop} : allonger CHAP ic
 k = int(.35 * SR)
 somme = np.cumsum(np.pad((np.abs(piste) > .01).astype(float), (k, k)))
 parle = np.clip((somme[k + k // 2:-(k - k // 2)] - somme[k // 2:-(k + k - k // 2)]) / k * 1.6, 0, 1)
-S = np.zeros((len(piste), 2))
-m = MUSIQUE["S"][:len(piste)]
-S[:len(m)] = m / np.sqrt((m ** 2).mean()) * (.034 - .02 * parle[:len(m), None])
-S[-int(.4 * SR):] *= np.linspace(1, 0, int(.4 * SR))[:, None]
-S += piste[:, None]
-print("musique sous la voix : %.0f dB" % (20 * np.log10(.014 / .1)))
-S *= .9 / np.abs(S).max()
+S = sf.read(MUSIQUE, frames=len(piste))[0] * (.2 - .11 * parle[:, None])
+S *= np.clip((len(S) - np.arange(len(S))) / (3 * SR), 0, 1)[:, None]  # s'éteint avec l'image
+S += piste[:, None] * .9 / np.abs(piste).max()
+S *= min(1, .95 / np.abs(S).max())
 sortie = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else pathlib.Path(__file__).parents[2] / "mobilier/src/main/resources/assets/lapapeterie_mobilier/sounds/accueil.ogg"
 with sf.SoundFile(sortie, "w", SR, 2, format="OGG", subtype="VORBIS") as f:
     for i in range(0, len(S), SR): f.write(S[i:i + SR])  # d'un seul bloc, libsndfile plante sous Windows

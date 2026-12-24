@@ -39,7 +39,7 @@ import org.lwjgl.glfw.GLFW;
 
 /**
  * Cinématique d'arrivée : deux minutes et demie pour montrer tout ce qu'on peut faire. Rien n'est filmé d'avance : la ville, le nom et les touches sont ceux du joueur.
- * Une voix raconte chaque chapitre (tools/accueil/voix.py) : changer une durée ici, c'est la changer dans musique.py.
+ * Une voix raconte chaque chapitre (tools/accueil/voix.py) : changer une durée ici, c'est la changer là-bas.
  */
 final class Cinematique extends Screen {
     private static final int NUIT = 0xFF0B1220, BLEU = 0xFF1F4E79, SOLEIL = 0xFFF0B429, BLANC = 0xFFFFFFFF, CLAIR = 0xFFC9D3E0, GRIS = 0xFF8C98AB, VERT = 0xFF5FD08A;
@@ -398,6 +398,7 @@ final class Cinematique extends Screen {
         lettres("À toi de jouer.", cx - w / 2, cy - 10, 118, BLANC, u - .6f);
         t.alpha = k(u, 1.8f, .7f);
         t.centre("Bonne vie, " + nom()[0] + ".", cx, cy + 82, 34, 400, SOLEIL);
+        t.centre("Musique : Funin and Sunin, Kevin MacLeod (incompetech.com), licence CC BY 4.0", cx, t.h * .87f, 19, 400, CLAIR);
         t.alpha = 1;
     }
 
@@ -918,7 +919,7 @@ final class Cinematique extends Screen {
         fond(0xFF16334F, 0xFF0B1220);
         decor(g, Decor.de("Bienvenue chez toi."), entre(new Vector3f(-1.4f, 1.7f, -4.8f), new Vector3f(.6f, 1.6f, -3.6f), u / d), new Vector3f(2.2f, 1.1f, 3), 48, 0, null);
         t.rect(0, 0, t.w + 1, t.h + 1, 0xC80B1220);
-        String[][] e = {{"1", "Va à un distributeur", "Choisis ton code secret et commande ta carte bancaire"}, {"2", "Mets une carte SIM", "Puis ouvre ton téléphone avec [key.multimedia.open]"}, {"3", "Trouve un travail", "Dans l'appli MineTravail de ton téléphone"}, {"4", "Mets ta voiture en règle", "À la borne de la préfecture, avant de prendre la route"}};
+        String[][] e = {{"1", "Va à la banque", "Choisis ton code secret et commande ta carte bancaire"}, {"2", "Va à la mairie", "Pour faire tes papiers"}, {"3", "Explore le monde", "La ville d'abord, puis les terres autour"}, {"4", "Fais ton choix", "Rester à Los Peritos, ou fonder ta propre ville"}};
         for (int i = 0; i < 4; i++) {
             float a = rebond(u, .8f + i * 1.1f, .7f);
             if (a <= 0) break;
@@ -928,10 +929,7 @@ final class Cinematique extends Screen {
             t.disque(x + 72, y + 69, 40, SOLEIL);
             t.centre(e[i][0], x + 72, y + 69, 42, 600, 0xFF1C2230);
             t.texte(e[i][1], x + 140, y + 48, 32, 600, BLANC);
-            String s = e[i][2];
-            int c = s.indexOf('[');
-            if (c >= 0) touche(s.substring(c + 1, s.length() - 1), t.texte(s.substring(0, c), x + 140, y + 94, 22, 400, CLAIR) + 8, y + 94);
-            else t.texte(t.coupe(s, 22, 400, w - 170), x + 140, y + 94, 22, 400, CLAIR);
+            t.texte(t.coupe(e[i][2], 22, 400, w - 170), x + 140, y + 94, 22, 400, CLAIR);
             t.alpha = 1;
         }
     }

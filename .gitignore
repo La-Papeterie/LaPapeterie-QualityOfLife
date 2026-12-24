@@ -10,4 +10,5 @@ libs/
 *.iml
 lumi_assets/
 lumi_dl/
+tools/accueil/*.mp3
 __pycache__/
