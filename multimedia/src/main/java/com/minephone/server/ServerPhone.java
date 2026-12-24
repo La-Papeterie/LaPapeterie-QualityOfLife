@@ -218,6 +218,11 @@ public final class ServerPhone {
 
     public static void handle(ServerPlayer p, CompoundTag t) {
         String a = t.getString("a");
+        if (com.minephone.sante.ServerSante.bloque(p, a)) return;
+        if (a.startsWith("sante_")) {
+            com.minephone.sante.ServerSante.handle(p, t);
+            return;
+        }
         if (a.equals("frame_size")) { // cadre photo (pas besoin d'un téléphone)
             com.minephone.block.PhotoFrameBlock.size(p, t);
             return;

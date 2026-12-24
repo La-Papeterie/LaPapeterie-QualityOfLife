@@ -261,7 +261,7 @@ refurbished_furniture:.*_(toilet|basin|bath)
 multimedia:(toilettes|toilet|urinal|sink)
 supplementaries:(soap|bubble_blower)
 -- Chambre
-lapapeterie_mobilier:(lit_simple|lit_double|chevet|commode|armoire|lit_metal|lit_capitonne|commode_haute|coiffeuse|miroir_pied|portant|banc_lit|armoire_coulissante|coffre)
+lapapeterie_mobilier:(lit_simple|lit_double|chevet|commode|armoire|lit_metal|lit_capitonne|lit_hopital|commode_haute|coiffeuse|miroir_pied|portant|banc_lit|armoire_coulissante|coffre)
 minecraft:.*_bed
 persomanager:(armoire|dressing.*)
 travelersbackpack:.*_sleeping_bag
@@ -531,6 +531,9 @@ casinosound:.*
 lapapeterie_parc:.*
 -- Sport
 multimedia:(tapis_de_course|sac_de_frappe|barre_de_traction|banc_de_musculation|halteres)
+-- Santé et secours
+multimedia:(bandage|attelle|pommade|defibrillateur)
++lapapeterie_mobilier:lit_hopital
 -- École et livres
 multimedia:(pupitre|formation_.*|livre_.*)
 .*:(guide|guide_book|hamster_guide_book|animal_dictionary|casino_guide)

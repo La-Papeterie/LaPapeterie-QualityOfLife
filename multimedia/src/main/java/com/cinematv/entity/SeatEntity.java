@@ -30,12 +30,17 @@ public class SeatEntity extends Entity {
     public static final int BACK = 6, SIDE = 7, BELLY = 8;
     /** Dans la baignoire : hanches au fond, dos incliné, nuque sur le rebord. L'entité est sous les hanches, les pieds vers son avant. */
     public static final int BATH = 9;
+    /** Inconscient (voir {@code ServerSante}) : allongé n'importe où, tombe s'il n'y a rien dessous, peut être porté. */
+    public static final int INCONSCIENT = 10;
     /** Durée d'un pet (ticks), animation comprise. */
     public static final int PUSH = 26;
 
     private static final EntityDataAccessor<Integer> STYLE = SynchedEntityData.defineId(SeatEntity.class, EntityDataSerializers.INT);
     /** Compte les pets : chaque changement lance l'animation. */
     private static final EntityDataAccessor<Integer> PUSHES = SynchedEntityData.defineId(SeatEntity.class, EntityDataSerializers.INT);
+
+    /** Celui qui porte l'inconscient dans ses bras (numéro d'entité), 0 : personne. */
+    private static final EntityDataAccessor<Integer> PORTEUR = SynchedEntityData.defineId(SeatEntity.class, EntityDataSerializers.INT);
 
     private int pushedAt = -1000;
     private Component hint;
@@ -77,7 +82,7 @@ public class SeatEntity extends Entity {
         seat.setYRot(yaw);
         seat.entityData.set(STYLE, style);
         level.addFreshEntity(seat);
-        return player.startRiding(seat);
+        return player.startRiding(seat, player instanceof net.minecraft.server.level.ServerPlayer p && com.minephone.sante.ServerSante.inconscient(p)); // un inconscient remonte sans délai
     }
 
     /** Allonge le joueur, la tête en {@code at} (dessus du matelas). */
@@ -86,6 +91,41 @@ public class SeatEntity extends Entity {
         player.setYRot(yaw);
         player.setYHeadRot(yaw);
         return put(level, at, player, yaw, BACK);
+    }
+
+    /** Couche un joueur inconscient là où il est, les pieds du côté le plus dégagé. */
+    public static void tombe(Player player) {
+        float yaw = player.getYRot() + 180;
+        for (int i = 0; i < 4; i++) {
+            Vec3 pieds = player.position().add(Vec3.directionFromRotation(0, yaw + i * 90).scale(1.3));
+            if (player.level().noCollision(new AABB(pieds, pieds).inflate(0.3, 0, 0.3).expandTowards(0, 0.4, 0).move(0, 0.1, 0))) {
+                yaw += i * 90;
+                break;
+            }
+        }
+        put(player.level(), player.position(), player, yaw, INCONSCIENT);
+    }
+
+    public Player porteur() {
+        return level().getEntity(entityData.get(PORTEUR)) instanceof Player p ? p : null;
+    }
+
+    public void porteur(Player p) {
+        entityData.set(PORTEUR, p == null ? 0 : p.getId());
+        noPhysics = false;
+    }
+
+    /** En travers des bras du porteur : la tête à sa droite, les pieds à sa gauche. Calculé aussi chez chaque client, sans attendre le serveur. */
+    private void suit(Player p) {
+        Vec3 devant = Vec3.directionFromRotation(0, p.yBodyRot), pieds = Vec3.directionFromRotation(0, p.yBodyRot - 90);
+        setYRot(p.yBodyRot - 90);
+        setPos(p.position().add(devant.scale(0.45)).subtract(pieds.scale(0.85)).add(0, 0.95 * p.getBbHeight() / 1.8, 0));
+        fallDistance = 0;
+    }
+
+    @Override
+    public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps, boolean teleport) {
+        if (porteur() == null) super.lerpTo(x, y, z, yaw, pitch, steps, teleport);
     }
 
     /** Installe le joueur dans une baignoire, les hanches en {@code at}. */
@@ -97,7 +137,7 @@ public class SeatEntity extends Entity {
     }
 
     public boolean lying() {
-        return style() >= BACK && style() <= BELLY;
+        return style() >= BACK && style() <= BELLY || style() == INCONSCIENT;
     }
 
     /** Client : passage de la position debout à allongée, 0 à 1. */
@@ -154,10 +194,20 @@ public class SeatEntity extends Entity {
     @Override
     public void tick() {
         super.tick();
+        if (style() == INCONSCIENT) {
+            Player p = porteur();
+            if (p != null) suit(p);
+            else if (!level().isClientSide) {
+                noPhysics = false;
+                setDeltaMovement(0, Math.max(getDeltaMovement().y - 0.06, -1.5), 0);
+                move(net.minecraft.world.entity.MoverType.SELF, getDeltaMovement());
+                if (onGround()) setDeltaMovement(Vec3.ZERO);
+            }
+        }
         // Minecraft affiche son propre message quand on monte : le nôtre passe juste après
         if (hint != null && tickCount == 4 && getFirstPassenger() instanceof Player p) p.displayClientMessage(hint, true);
         if (style() == BATH && !level().isClientSide && getFirstPassenger() instanceof Player p) p.setAirSupply(p.getMaxAirSupply()); // la tête est hors de l'eau, même baignoire pleine
-        if (!level().isClientSide && (getPassengers().isEmpty() || !held())) {
+        if (!level().isClientSide && (getPassengers().isEmpty() || style() != INCONSCIENT && !held())) {
             ejectPassengers();
             discard();
         }
@@ -192,13 +242,14 @@ public class SeatEntity extends Entity {
 
     @Override
     public Vec3 getDismountLocationForPassenger(LivingEntity e) {
-        return onGroundSeat() ? position() : super.getDismountLocationForPassenger(e);
+        return onGroundSeat() || style() == INCONSCIENT ? position() : super.getDismountLocationForPassenger(e);
     }
 
     @Override
     protected void defineSynchedData() {
         entityData.define(STYLE, CHAIR);
         entityData.define(PUSHES, 0);
+        entityData.define(PORTEUR, 0);
     }
 
     @Override

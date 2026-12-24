@@ -148,6 +148,17 @@ public final class SkillHud {
         var etat = com.minephone.skills.Mental.etat(ClientSkills.moral, ClientSkills.violence, ClientSkills.delits);
         gauge(g, rx + 63, ry, MENTAL, moral, etat.couleur, moral <= 0.1f || etat == com.minephone.skills.Mental.Etat.PSYCHOPATHE, pulse);
         if (dive) gauge(g, rx + 84, ry, AIR, air, 0xFF86E3DC, air <= 0.3f, pulse);
+
+        // blessures à soigner
+        float px = x + bw + 4;
+        for (var b : com.minephone.sante.Blessure.values()) {
+            if (!com.minephone.sante.client.ClientSante.blessures.contains(b.name())) continue;
+            float pw = width(b.nom, 0.75f) + 14;
+            round(g, px, y, pw, bh, bh / 2, PANEL);
+            disc(g, px + 6, y + bh / 2, 2.2f + 0.6f * pulse, b.couleur);
+            text(g, b.nom, px + 11, y + 3.1f, 0.75f, WHITE, 0);
+            px += pw + 3;
+        }
     }
 
     /** Jauge ronde : icône au centre, anneau = niveau ; en alerte elle passe au rouge et bat. */
@@ -178,14 +189,23 @@ public final class SkillHud {
             hints(g, w, new Object[]{mc.options.keyUse, "Continuer à lire"});
             return;
         }
+        var blesse = com.minephone.sante.client.ClientSante.proche();
+        if (mc.screen == null && blesse != null) {
+            invite(g, com.minephone.sante.client.ClientSante.SECOURIR, com.minephone.sante.client.ClientSante.porte(p) ? "Poser ou installer le blessé" : "Secourir", w, h);
+            return;
+        }
         if (mc.screen == null && mc.level != null && mc.hitResult instanceof BlockHitResult hit
                 && mc.level.getBlockState(hit.getBlockPos()).getBlock() instanceof GymBlock b) {
-            String name = b.getName().getString();
-            float tw = width(name, 0.85f), bw = tw + 26, x = (w - bw) / 2, y = h / 2 + 14;
-            plate(g, x, y, bw, 15, 7.5f, 0.85f);
-            key(g, mc.options.keyUse, x + 10, y + 7.5f, 1);
-            text(g, name, x + 19, y + 4, 0.85f, WHITE, 0);
+            invite(g, mc.options.keyUse, b.getName().getString(), w, h);
         }
+    }
+
+    /** Touche et action, sous le viseur. */
+    private static void invite(GuiGraphics g, KeyMapping k, String name, float w, float h) {
+        float tw = width(name, 0.85f), bw = tw + 26, x = (w - bw) / 2, y = h / 2 + 14;
+        plate(g, x, y, bw, 15, 7.5f, 0.85f);
+        key(g, k, x + 10, y + 7.5f, 1);
+        text(g, name, x + 19, y + 4, 0.85f, WHITE, 0);
     }
 
     private static void gym(GuiGraphics g, Minecraft mc, ClientSkills.Gym gym, float w, long now) {

@@ -26,7 +26,7 @@ public final class Def {
     public String id, nom, modele, son, atelier, geste, bouton = "";
     public int cat, teinte = -1, cases, lumiere;
     public float assise, couche;
-    public boolean dort, canape, courant, chaleur, four, eau, bain, douche, verre, laver, coffre, jette, repare, gonfle, bac, passe, toilettes, cafe, etal, petit;
+    public boolean dort, canape, courant, chaleur, four, eau, bain, douche, verre, laver, coffre, jette, repare, gonfle, bac, passe, toilettes, cafe, etal, petit, soin;
     public double[][] boites;
     public double[][] etageres = {};
     public int[][] parties = {};

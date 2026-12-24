@@ -33,14 +33,14 @@ public final class PlayerAnim {
         /** Assise ({@link com.cinematv.entity.SeatEntity}) : 0 = aucune ou simple chaise. {@code push} : avancement du pet, 0 à 1. */
         int seat;
         float push;
-        boolean sprint, crouch, air, climb, ride, boat, fly, attackLeft, back, eat, drink, useLeft, off;
+        boolean sprint, crouch, air, climb, ride, boat, fly, attackLeft, back, eat, drink, useLeft, off, porte;
         int id;
     }
 
     /** État lissé d'un joueur, d'une image à l'autre. */
     static final class State {
         long at;
-        float run, air, crouch, climb, ride, boat, fly, fall, use, turn, step, own = 1, land, amount;
+        float run, air, crouch, climb, ride, boat, fly, fall, use, turn, step, own = 1, land, amount, porte;
         float yaw = Float.NaN;
         boolean wasAir;
         float fastest;
@@ -140,6 +140,7 @@ public final class PlayerAnim {
             in.seat = seat.style();
             in.push = seat.push(Minecraft.getInstance().getFrameTime());
         }
+        in.porte = com.minephone.sante.client.ClientSante.porte(e);
         if (menu) {
             in.amount = in.bodyYaw = in.vy = 0;
             in.pace = -1;
@@ -173,6 +174,7 @@ public final class PlayerAnim {
         s.fly = follow(s.fly, in.fly ? 1 : 0, dt, 6);
         s.air = follow(s.air, in.air ? 1 : 0, dt, in.air ? 9 : 16);
         s.fall = follow(s.fall, in.air ? Mth.clamp(-in.vy / 0.7f, -0.6f, 1) : 0, dt, 8);
+        s.porte = follow(s.porte, in.porte ? 1 : 0, dt, 9);
         s.use = follow(s.use, in.eat || in.drink ? 1 : 0, dt, 12);
         if (in.air) s.fastest = Math.min(s.fastest, in.vy);
         else {
@@ -263,6 +265,11 @@ public final class PlayerAnim {
             ay[i] = Mth.lerp(s.ride, ay[i], side * -0.1f);
             az[i] = Mth.lerp(s.ride, az[i], side * 0.06f);
             el[i] = Mth.lerp(s.ride, el[i], -0.72f);
+            // un blessé dans les bras
+            ax[i] = Mth.lerp(s.porte, ax[i], -0.62f + 0.03f * breath);
+            ay[i] = Mth.lerp(s.porte, ay[i], side * 0.12f);
+            az[i] = Mth.lerp(s.porte, az[i], side * 0.12f);
+            el[i] = Mth.lerp(s.porte, el[i], -1.0f);
         }
 
         // ---- repas : la main va à la bouche et y revient

@@ -2,12 +2,12 @@
 
 # 🛋️ La Papeterie — Mobilier
 
-**196 meubles, luminaires et objets, un jardin, un catalogue à feuilleter et la peinture des murs.**
+**197 meubles, luminaires et objets, un jardin, un catalogue à feuilleter et la peinture des murs.**
 
 - **Meubles** : cuisine, salle de bain, chambre, salon, bureau, garage, entrée, jardin, enfants, luminaires, décoration. Chacun a son usage. Avec Diegesis, les rangements s'ouvrent à la main ; sans lui, par un menu.
 - **Catalogue** : des pages qui se tournent et 20 pièces décorées. Ouvert depuis l'établi d'aménagement, il fabrique les meubles.
 - **Peinture** : mélange à l'établi de peinture, pot, bac, rouleau. Accroupi, le rouleau enlève la peinture. Un bloc posé devant le mur ne gêne pas.
-- **Lits et canapés** : nuit, sieste, et position allongée avec la touche « S'asseoir / s'allonger ».
+- **Lits et canapés** : nuit, sieste, et position allongée avec la touche « S'asseoir / s'allonger ». Le **lit d'hôpital** soigne (voir Santé, module Multimédia).
 - **Jardin** : clic avec une graine, un légume ou une fleur pour planter (3 places dans le bac, la jardinière et le grand pot, 1 dans le petit pot) ; clic pour récolter ; accroupi, main vide, pour arracher. Les fleurs se plantent aussi en pleine terre et dans le pot en terre cuite du jeu.
 - **Arrosoir** (4 L) : clic sur un robinet, un chaudron ou un point d'eau pour le remplir, clic sur une plante ou un champ pour arroser, accroupi pour le poser. La pluie arrose aussi.
 - **Liens** : courant (module Electricity), eau (Flowcraft), Farmer's Delight, Croptopia, Immersive Vehicles.

@@ -19,7 +19,7 @@ public class LivingRendererGymMixin {
         if (e.getVehicle() instanceof com.cinematv.entity.SeatEntity s && s.lying()) { // lit, canapé : l'entité est sous la tête
             float k = s.lying(pt);
             boolean side = s.style() == com.cinematv.entity.SeatEntity.SIDE;
-            pose.mulPose(Axis.YP.rotationDegrees(bodyYaw - s.getYRot()));
+            pose.mulPose(Axis.YP.rotationDegrees(bodyYaw - net.minecraft.util.Mth.rotLerp(pt, s.yRotO, s.getYRot())));
             pose.translate(0, 0.75 + (0.625 + (side ? 0.24 : 0.13)) * k, -1.5 * k);
             pose.mulPose(Axis.XP.rotationDegrees(90 * k));
             pose.mulPose(Axis.YP.rotationDegrees(side ? 90 * k : s.style() == com.cinematv.entity.SeatEntity.BELLY ? 180 * k : 0));

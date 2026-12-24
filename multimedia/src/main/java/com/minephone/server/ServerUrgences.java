@@ -136,6 +136,29 @@ public final class ServerUrgences {
         envoie(p.server);
     }
 
+    public static boolean enService(MinecraftServer s, String num) {
+        return !agents(s, num).isEmpty();
+    }
+
+    /** Un joueur inconscient appelle le SAMU, s'il a un téléphone sur lui. */
+    public static void malaise(ServerPlayer p) {
+        Tel tel = telephone(p);
+        if (tel == null) p.displayClientMessage(net.minecraft.network.chat.Component.literal("Tu n'as pas de téléphone sur toi"), true);
+        else alerte(p, "15", "Personne inconsciente", tel.numero());
+    }
+
+    /** Vrai si le SAMU a déjà un appel de ce joueur. */
+    public static boolean appele(ServerPlayer p) {
+        return ALERTES.stream().anyMatch(a -> a.joueur().equals(p.getUUID()) && a.num().equals("15"));
+    }
+
+    /** Le joueur n'a plus besoin du SAMU : son appel se ferme et les secours en route sont prévenus. */
+    public static void clot(ServerPlayer p, String texte) {
+        if (!appele(p)) return;
+        for (Alerte a : List.copyOf(ALERTES)) if (a.joueur().equals(p.getUUID()) && a.num().equals("15")) fin(p.server, a.id(), x -> true, texte, p);
+        envoie(p.server);
+    }
+
     private static Alerte trouve(long id) {
         return ALERTES.stream().filter(a -> a.id() == id).findFirst().orElse(null);
     }

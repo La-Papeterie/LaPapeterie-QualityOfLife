@@ -157,6 +157,16 @@ Les enceintes de club (boomer et tweeter) ont leurs propres textures `speaker_co
 - **Agents** : les métiers MineTravail **publiés par la ville** dont le nom ou le préfixe parle de police ou gendarmerie (17), de pompier (18), de SAMU, SMUR, médecin, infirmier, ambulancier, urgentiste ou chirurgien (15), et les policiers de `/amendes police`. Les postes d'entreprise ne reçoivent rien.
 - **Prise de service** dans l'onglet « Interventions ». Un appel non terminé disparaît au bout de 30 minutes ou au redémarrage du serveur.
 
+### 🚑 Santé et SAMU
+- **Inconscient au lieu de mourir** : un coup mortel fait tomber, 5 minutes au plus. Le joueur voit le temps restant, peut appeler le 15 s'il a son téléphone, ou abandonner après 30 secondes (il meurt alors normalement). Les monstres le laissent, il ne prend plus de dégâts, et se déconnecter n'y change rien. Le vide, `/kill` et un totem gardent leur effet.
+- **Blessures**, à partir de 3 cœurs perdus d'un coup : saignement (perd de la vie), fracture (ralentit), brûlure (affaiblit). Affichées à côté de la vie. Sans soin, elles guérissent seules en 3 à 10 minutes.
+- **Soins** : bandage, attelle, pommade. Clic droit pour soi ; touche **Secourir** (J) à côté de quelqu'un. Le SAMU va deux fois plus vite.
+- **Ranimer** : défibrillateur (30 utilisations), réservé au SAMU et aux pompiers s'il y en a en service, à tous sinon. En attendant, le massage cardiaque arrête le compte à rebours et rend une minute.
+- **Transporter** : porter le blessé dans ses bras, l'installer à une place passager libre d'un véhicule Immersive Vehicles non verrouillé, puis l'allonger sur un lit.
+- **Lit d'hôpital** (module Mobilier) : réveille un inconscient en 20 secondes et soigne les blessures, même sans personnel. Marche partout, aussi dans une colonie.
+- **Pharmacie** : les objets de soin se fabriquent et se vendent dans les rayons et caisses du module Économie.
+- Administrateurs : `/multimedia soigner <joueur>`.
+
 ### 💼 MineTravail (emplois)
 - Offres d'emploi, candidatures et suivi, depuis l'appli MineTravail (Store) ou le site de l'ordinateur ; les administrateurs publient les offres, embauchent et licencient depuis le même site.
 - **Entreprises des joueurs** : sur minetravail.fr (ordinateur), le patron retrouve ses entreprises MineBusiness, avec leur nom et leur adresse. Il publie ses postes, embauche et licencie. Les salaires sont payés par le compte de l'entreprise.

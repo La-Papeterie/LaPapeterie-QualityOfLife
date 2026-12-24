@@ -45,6 +45,7 @@ public final class Sit {
     }
 
     private static void handle(ServerPlayer p, int action) {
+        if (com.minephone.sante.ServerSante.inconscient(p)) return;
         if (p.getVehicle() instanceof SeatEntity seat) {
             if (action == KEY) {
                 if (seat.style() == SeatEntity.TOILET) fart(p, seat);

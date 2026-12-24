@@ -148,7 +148,7 @@ public final class Mental {
         if (p.getFoodData().getFoodLevel() < 6 || d.getFloat("thirst") < 20) v -= .04f;
         if (p.getHealth() < p.getMaxHealth() * .3f) v -= .04f;
         if (p.isSleeping()) v += .3f;
-        boolean couche = p.getVehicle() instanceof SeatEntity s && (s.lying() || s.style() == SeatEntity.BATH);
+        boolean couche = p.getVehicle() instanceof SeatEntity s && (s.lying() && s.style() != SeatEntity.INCONSCIENT || s.style() == SeatEntity.BATH);
         if (couche) {
             v += .12f;
             int n = COUCHE.merge(p.getUUID(), 1, Integer::sum);

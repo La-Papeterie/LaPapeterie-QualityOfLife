@@ -99,6 +99,7 @@ n('tabouret_bain', 'Tabouret de bain', S, 'b1', assise=8.6)
 H = 'Chambre'
 n('lit_metal', 'Lit en métal', H, 'f5l3', teinte=0xC2A78B, couche=9.4, dort=True)
 n('lit_capitonne', 'Grand lit capitonné', H, 'b4l9', teinte=0x3E5560, couche=9.6, dort=True, boites=[[1, 0, -16, 31, 9.4, 16], [1, 9.4, 13.6, 31, 22, 16]])
+n('lit_hopital', "Lit d'hôpital", H, 'f6l3', teinte=0x7FA9C4, couche=9.4, dort=True, soin=True, seul=True, parties=[[0, 0, -1]], boites=[[0, 0, -16, 16, 9.4, 16], [0, 9.4, 14.4, 16, 16.4, 16], [0, 9.4, -16, 16, 12, -14.4]])
 n('commode_haute', 'Commode haute', H, 'b7o3', teinte=BL, cases=54, pieces=[tir('tiroir', .2, 18.8, 15.8, 26.6, 1.6), tir('tiroir2', .2, 10.2, 15.8, 18.6, 1.6), tir('tiroir3', .2, 1.5, 15.8, 10, 1.6)], etageres=[et(19.8, 3, 12, h=5), et(11.2, 3, 12, h=5), et(2.5, 3, 12, h=5)], son='drawer')
 n('coiffeuse', 'Coiffeuse', H, 'b4v1o2', teinte=0xE6C9C4, cases=9, pieces=[tir('tiroir', .6, 7.7, 15.4, 10.9, 2.8, -7)], etageres=[et(8.7, 4, 11, 2, 14, 2)], son='drawer')
 n('miroir_pied', 'Miroir sur pied', H, 'b2v3')

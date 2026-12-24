@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "pattern": [" H ", " D ", " B "], "key": {"H": {"item": "minecraft:honey_bottle"}, "D": {"item": "minecraft:dandelion"}, "B": {"item": "minecraft:clay_ball"}}, "result": {"item": "multimedia:pommade", "count": 2}}

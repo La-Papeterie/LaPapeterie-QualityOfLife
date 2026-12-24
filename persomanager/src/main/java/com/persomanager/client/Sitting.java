@@ -33,7 +33,7 @@ final class Sitting {
         m.head.z = Mth.lerp(w, m.head.z, z);
         m.head.xRot += p[3] * w;
         m.head.zRot += p[4] * w;
-        if (in.seat >= SeatEntity.BACK && in.seat <= SeatEntity.BELLY) { // la tête repose : elle ne suit qu'un peu le regard
+        if (in.seat >= SeatEntity.BACK && in.seat <= SeatEntity.BELLY || in.seat == SeatEntity.INCONSCIENT) { // la tête repose : elle ne suit qu'un peu le regard
             m.head.xRot = Mth.lerp(w, m.head.xRot, p[3]);
             m.head.yRot = Mth.lerp(w, m.head.yRot, in.seat == SeatEntity.BELLY ? 1.15f : m.head.yRot * 0.4f); // sur le ventre, la joue sur les bras
         }
@@ -108,6 +108,15 @@ final class Sitting {
                 arm(p, 1, -0.5f + 0.03f * breath, 1.25f, 0.05f, -1.45f);
                 leg(p, 0, -0.06f, 1, -0.02f, 0, 0, 1, 0.05f);
                 leg(p, 1, 0.12f, 0.62f + 0.02f * slow, -0.78f, 0, 0.78f, 0.62f, 1.75f);
+            }
+            case SeatEntity.INCONSCIENT -> { // tout le corps relâché, la tête tombée sur le côté
+                p[0] = 0.008f * breath;
+                p[3] = -0.12f;
+                p[4] = 0.42f;
+                arm(p, 0, 0.05f, 0, 0.62f, -0.3f);
+                arm(p, 1, -0.1f, 0, -0.28f, -0.55f);
+                leg(p, 0, -0.16f, 1, 0, 0, 0, 1, 0.06f);
+                leg(p, 1, 0.24f, 0.95f, -0.1f, 0.4f, 0.1f, 0.9f, 0.45f);
             }
             case SeatEntity.SIDE -> { // sur le côté, genoux ramenés
                 p[0] = 0.16f + 0.012f * breath;

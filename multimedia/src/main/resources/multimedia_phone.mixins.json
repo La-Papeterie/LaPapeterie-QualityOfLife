@@ -32,6 +32,8 @@
   "refmap": "lapapeterie_qualityoflife.refmap.json",
   "mixins": [
     "PlayerJobNameMixin",
-    "ServerPlayerJobTabMixin"
+    "ServerPlayerJobTabMixin",
+    "InconscientMixin",
+    "InconscientPlayerMixin"
   ]
 }

@@ -244,7 +244,7 @@ public class CinemaTV implements net.fabricmc.api.ModInitializer {
     public static final RegistryObject<net.minecraft.world.entity.EntityType<com.cinematv.entity.SeatEntity>> SEAT =
             ENTITIES.register("seat", () -> net.minecraft.world.entity.EntityType.Builder
                     .<com.cinematv.entity.SeatEntity>of(com.cinematv.entity.SeatEntity::new, net.minecraft.world.entity.MobCategory.MISC)
-                    .sized(0.01f, 0.01f).noSummon().clientTrackingRange(10).build("seat"));
+                    .sized(0.01f, 0.01f).noSummon().clientTrackingRange(10).updateInterval(1).build("seat"));
 
     public static final RegistryObject<net.minecraft.world.entity.EntityType<com.cinematv.entity.ClubNpc>> CLUB_NPC =
             ENTITIES.register("club_npc", () -> net.minecraft.world.entity.EntityType.Builder

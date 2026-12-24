@@ -18,12 +18,12 @@ Un seul mod, un seul jar. Il réunit six mods La Papeterie, qui n'existent plus 
 
 | Module | En bref | Version | Guide complet |
 |---|---|---|---|
-| 📱 **Multimédia and More** | Téléphones, ordinateurs, télévisions, cinéma, boîte de nuit, métiers, compétences et sport | 1.16.0 | [multimedia](multimedia/README.md) |
-| 🧍 **PersoManager** | Création du personnage, coiffures, vêtements, armoire et boutiques | 1.17.2 | [persomanager](persomanager/README.md) |
+| 📱 **Multimédia and More** | Téléphones, ordinateurs, télévisions, cinéma, boîte de nuit, métiers, compétences, sport, urgences et santé | 1.17.0 | [multimedia](multimedia/README.md) |
+| 🧍 **PersoManager** | Création du personnage, coiffures, vêtements, armoire et boutiques | 1.17.3 | [persomanager](persomanager/README.md) |
 | 💶 **Économie** | Euros, comptes, cartes bancaires, distributeurs et magasins | 1.7.1 | [economie](economie/README.md) |
-| 🚗 **Véhicules** | CarPlay, Clio, motos et vélos, stations-service, radars, amendes, cartes grises, engins de chantier et pompiers pour Immersive Vehicles | 1.12.1 | [vehicules](vehicules/README.md) |
+| 🚗 **Véhicules** | CarPlay, Clio, motos et vélos, stations-service, radars, amendes, cartes grises, engins de chantier et pompiers pour Immersive Vehicles | 1.12.2 | [vehicules](vehicules/README.md) |
 | 🕰️ **Temps** | Durée des journées, saisons, météo et calendrier | 1.0.4 | [temps](temps/README.md) |
-| 🛋️ **Mobilier** | 196 meubles et luminaires, jardin à planter et à arroser, catalogue à feuilleter, établi animé et peinture des murs | 1.4.0 | [mobilier](mobilier/README.md) |
+| 🛋️ **Mobilier** | 197 meubles et luminaires, jardin à planter et à arroser, catalogue à feuilleter, établi animé et peinture des murs | 1.5.0 | [mobilier](mobilier/README.md) |
 | ⚡ **Electricity** | Production, câbles, tableau, prises, éclairage, lignes aériennes et bateaux électriques | 1.5.0 | [electricity](electricity/README.md) |
 
 ## Sommaire
@@ -120,7 +120,7 @@ Un seul mod, un seul jar. Il réunit six mods La Papeterie, qui n'existent plus 
 
 ### 🛋️ Mobilier
 
-- **196 meubles, luminaires et objets** pour toute la maison, le garage et le jardin. Chacun a son usage.
+- **197 meubles, luminaires et objets** pour toute la maison, le garage et le jardin. Chacun a son usage.
 - **Rangements ouverts à la main** avec Diegesis : portes, tiroirs, objets posés sur les étagères.
 - **Catalogue** aux pages qui se tournent, avec 20 pièces décorées ; il sert aussi à fabriquer.
 - **Peinture des murs** : mélange, pot, bac et rouleau. Un bloc posé devant ne gêne pas.
@@ -200,6 +200,7 @@ En survie, **E** ouvre le même livre : on n'y prend rien, mais un clic montre l
 |---|---|
 | `Y` | Ouvrir le téléphone |
 | `N` | Zoom de la mini-carte du GPS |
+| `J` | Secourir un blessé, ou se soigner |
 | `H` | Capuche |
 | `F8` | Mettre ou enlever le couvre-chef |
 | `Fin` | Régulateur de vitesse |
@@ -227,6 +228,7 @@ Tout se change dans *Options › Contrôles*. Au premier lancement de la 2.0.1, 
 | `/eco ajouter`, `retirer`, `definir`, `voir`, `classement`, `carte`, `liquide` | Gérer l'argent |
 | `/immat <plaque>`, `/immat duplicata`, `/immat supprimer` | Fichier des immatriculations |
 | `/amendes impayees`, `voir`, `attribuer`, `delai`, `annuler`, `police` | Gérer les amendes et les policiers |
+| `/multimedia soigner <joueur>` | Guérir et réveiller un joueur |
 | `/multimedia mail`, `pro`, `sim`, `revoquer` | Comptes professionnels, carte SIM perdue, identité à révoquer |
 | `/creditcraft donner`, `amende` | Banque du téléphone |
 | `/minebusiness mairie ajouter`, `retirer <joueur>` | Qui valide les entreprises |

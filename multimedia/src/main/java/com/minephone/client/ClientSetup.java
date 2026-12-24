@@ -46,6 +46,7 @@ public final class ClientSetup implements ClientModInitializer {
         KeyBindingHelper.registerKeyBinding(OPEN);
         KeyBindingHelper.registerKeyBinding(MINIMAP_ZOOM);
         KeyBindingHelper.registerKeyBinding(SIT);
+        KeyBindingHelper.registerKeyBinding(com.minephone.sante.client.ClientSante.SECOURIR);
         // cases Trinkets sombres : au-dessus des ressources des mods, d'où le pack intégré
         net.fabricmc.fabric.api.resource.ResourceManagerHelper.registerBuiltinResourcePack(new net.minecraft.resources.ResourceLocation("multimedia", "hud"),
                 net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("multimedia").orElseThrow(), net.fabricmc.fabric.api.resource.ResourcePackActivationType.ALWAYS_ENABLED);
@@ -122,6 +123,7 @@ public final class ClientSetup implements ClientModInitializer {
         }
         var mc = Minecraft.getInstance();
         if (mc.player == null) return;
+        com.minephone.sante.client.ClientSante.tick(mc);
         while (SIT.consumeClick()) sit(com.cinematv.entity.Sit.KEY);
         boolean left = mc.player.input.left, right = mc.player.input.right;
         if ((left || right) && !sideHeld && mc.player.getVehicle() instanceof com.cinematv.entity.SeatEntity s && (s.onGroundSeat() || s.lying()))
@@ -200,6 +202,7 @@ public final class ClientSetup implements ClientModInitializer {
         VoiceClient.stop();
         BackgroundMedia.stopAll();
         ClientBt.reset();
+        com.minephone.sante.client.ClientSante.reset();
         AirPods.reset();
         GameNet.reset();
         CameraMode.active = false;

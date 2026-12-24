@@ -1,11 +1,13 @@
 package fr.lapapeterie.vehicules.mts;
 
+import mcinterface1201.WrapperPlayer;
 import mcinterface1201.WrapperWorld;
 import minecrafttransportsimulator.entities.components.AEntityD_Definable;
 import minecrafttransportsimulator.entities.instances.AEntityVehicleE_Powered.FuelTankResult;
 import minecrafttransportsimulator.entities.instances.APart;
 import minecrafttransportsimulator.entities.instances.EntityFluidTank;
 import minecrafttransportsimulator.entities.instances.EntityVehicleF_Physics;
+import minecrafttransportsimulator.entities.instances.PartSeat;
 import minecrafttransportsimulator.jsondefs.JSONText;
 import minecrafttransportsimulator.mcinterface.AWrapperWorld;
 import minecrafttransportsimulator.mcinterface.IWrapperEntity;
@@ -13,6 +15,7 @@ import minecrafttransportsimulator.mcinterface.IWrapperPlayer;
 import minecrafttransportsimulator.mcinterface.InterfaceManager;
 import minecrafttransportsimulator.packets.instances.PacketEntityTextChange;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -96,6 +99,34 @@ public final class MtsBridge {
             }
         }
         return null;
+    }
+
+    // -------------------------------------------------------------- Passagers
+
+    /** Place passager libre la plus proche, dans un véhicule qui n'est pas verrouillé, ou null. */
+    @Nullable
+    public static PartSeat place(ServerLevel level, Vec3 pres, double rayon) {
+        PartSeat r = null;
+        double min = rayon * rayon;
+        for (EntityVehicleF_Physics v : vehiclesNear(level, pres, rayon + 10)) {
+            if (v.lockedVar.isActive) continue;
+            for (APart part : v.allParts) {
+                if (!(part instanceof PartSeat s) || s.rider != null || s.placementDefinition.isController || !s.isActiveVar.isActive) continue;
+                double d = pres.distanceToSqr(s.position.x, s.position.y, s.position.z);
+                if (d > min) continue;
+                min = d;
+                r = s;
+            }
+        }
+        return r;
+    }
+
+    /** Assoit un joueur (un blessé, par exemple) à la place passager la plus proche. */
+    public static boolean installe(ServerPlayer joueur, Vec3 pres, double rayon) {
+        PartSeat s = place(joueur.serverLevel(), pres, rayon);
+        if (s == null) return false;
+        joueur.stopRiding();
+        return s.setRider(WrapperPlayer.getWrapperFor(joueur), true);
     }
 
     // ------------------------------------------------------------- Propriétés

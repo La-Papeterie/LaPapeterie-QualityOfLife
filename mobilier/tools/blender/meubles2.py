@@ -163,6 +163,19 @@ def lit_metal():
     o = [fil((x, 0, z), (x, h, z), r=.45, m='noir_mat') for x, z, h in ((.6, 15.2, 19), (15.4, 15.2, 19), (.6, -15.4, 10), (15.4, -15.4, 10))] + [fil((.6, h, z), (15.4, h, z), r=.4) for h, z in ((19, 15.2), (13, 15.2), (10, -15.4), (4.6, -15.4), (4.6, 15.2))] + [fil((x, 13, 15.2), (x, 19, 15.2), r=.25) for x in np.arange(3, 14, 2.4)] + [fil((x, 4.6, -15.4), (x, 4.6, 15.2), r=.4) for x in (.6, 15.4)]
     return o + [coussin(.9, 4.8, -14.8, 15.1, 8.4, 14.6, 'drap', .9), coussin(2, 8.2, 8, 14, 10.6, 14, 'drap', 1.1)] + T(coussin(.4, 5.6, -15, 15.6, 9.3, 5.6, 'velours', 1))
 asset('lit_metal', lit_metal(), 512, VS, VL)
+def lit_hopital():  # lit médicalisé : châssis sur roulettes, têtes pleines, barrières, potence de perfusion
+    o = [box(1.2, 3.6, -14.6, 14.8, 4.6, 14.8, 'blanc_mat', .2), box(1.6, 4.6, -14.4, 14.4, 5.4, 14.6, 'plastique_gris', .15)]
+    for x in (2, 14):
+        for z in (-12.6, 12.8):
+            o += [fil((x, 3.8, z), (x, 2.1, z), r=.4, m='inox'), lathe((x - .45, 1.2, z), (1, 0, 0), [(0, 0), (1.15, 0), (1.2, .15), (1.2, .75), (1.15, .9), (0, .9)], 'caoutchouc', 20), lathe((x - .5, 1.2, z), (1, 0, 0), [(0, 0), (.55, 0), (.55, 1), (0, 1)], 'inox', 14)]
+    for z0, z1, h in ((14.6, 15.8, 16.4), (-15.8, -14.6, 12)):
+        o += [box(.7, 4.4, z0, 15.3, h, z1, 'plastique', .5), box(3.4, h - 2.6, z0 - .06, 12.6, h - 1.2, z1 + .06, 'emaille_bleu', .3)]
+    for x in (.5, 15.5):  # barrières
+        o += [fil((x, 12, -5), (x, 12, 10), r=.34, m='inox'), fil((x, 9.9, -5), (x, 9.9, 10), r=.22, m='inox')] + [fil((x, 5, z), (x, 12, z), r=.26, m='inox') for z in (-5, 0, 5, 10)]
+    o += [fil((14.4, 4.6, 13.6), (14.4, 30, 13.6), r=.28, m='inox'), fil((12.2, 29.2, 13.6), (12.2, 30, 13.6), (14.4, 30.2, 13.6), r=.2, m='inox')]
+    o += [box(11.2, 24.4, 13.2, 13.2, 28.8, 14, 'opale', .35), fil((12.2, 24.6, 13.6), (12.2, 23, 13.6), r=.3, m='plastique'), tube(bezier((12.2, 23, 13.6), (12.4, 15, 14), (13.4, 14, 9), (12.4, 9.8, 6), 14), .1, 'opale', 6)]
+    return o + [coussin(1, 5.2, -14.4, 15, 9, 14.4, 'drap', .8), coussin(2.6, 8.8, 8.2, 13.4, 11, 13.8, 'drap', 1)] + T(coussin(.8, 6.4, -14.6, 15.2, 9.5, 4.6, 'velours', .8), box(.9, 9.2, 3.2, 15.1, 9.9, 5.4, 'velours', .3))
+asset('lit_hopital', lit_hopital(), 512, VS, {**VL, 'c': (8, 12, 0), 'span': 52})
 def lit_capi():
     a, b = -7, 23
     o = T(coussin(a - .4, 0, 13.6, b + .4, 22, 16, 'velours', .9), box(a, 1.4, -15.6, b, 5.6, 14, 'velours', .6), *[lathe((x, y, 13.7), FRONT, [(0, -.3), (.4, 0), (0, .3)], 'velours', 10) for x in np.arange(a + 4, b - 2, 5.5) for y in (13, 18)])

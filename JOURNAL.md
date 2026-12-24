@@ -2,6 +2,16 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 24/12/2026 - Version 2.22.0, pas encore publiée (Bready, avec Claude) : santé et SAMU
+
+- **Multimédia 1.17.0, Mobilier 1.5.0, PersoManager 1.17.3, Véhicules 1.12.2. Serveur et joueurs en même temps** (objets `multimedia:bandage`, `attelle`, `pommade`, `defibrillateur`, bloc `lapapeterie_mobilier:lit_hopital`, paquets `sante*`).
+- **`sante/ServerSante`** : l'état (« sante » dans `SkillData`) est séparé de la posture ; la boucle recouche tout inconscient qui n'est assis nulle part, donc connexion, téléportation et descente de véhicule n'ont pas de cas à part. `Blessure` : règles sans classe de Minecraft, testées par `BlessureTest`.
+- **Posture** : `SeatEntity.INCONSCIENT`, qui tombe s'il n'y a rien dessous et suit son porteur, calculé aussi chez les clients. `PlayerAnim` lève les bras du porteur.
+- **Véhicules** : `MtsBridge.place` et `installe` (place passager libre la plus proche).
+- `ServerUrgences.clot` ferme l'appel au 15 quand le blessé est réveillé ou décédé.
+- Modèles : `tools/modeles/sante.py` et `lit_hopital` dans `mobilier/tools/blender/meubles2.py`.
+- Vérifié : compilation et tests hors jeu. **Rien n'a été essayé en jeu.**
+
 ## 24/12/2026 - Version 2.21.0, pas encore publiée (Bready, avec Claude) : appels d'urgence
 
 - **Multimédia 1.16.0. Serveur et joueurs en même temps** (nouveaux paquets `urg*`). Premier morceau de la feuille de route RP.
