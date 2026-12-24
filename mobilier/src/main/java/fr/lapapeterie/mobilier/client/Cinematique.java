@@ -98,7 +98,8 @@ final class Cinematique extends Screen {
         depart = avant = System.nanoTime();
         minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK); // le joueur se voit dans le premier plan
         minecraft.getMusicManager().stopPlaying();
-        musique = new SimpleSoundInstance(Accueil.MUSIQUE.getLocation(), SoundSource.MUSIC, .9f, 1, SoundInstance.createUnseededRandom(), false, 0, SoundInstance.Attenuation.NONE, 0, 0, 0, true);
+        // volume général : beaucoup de joueurs coupent la musique de Minecraft
+        musique = new SimpleSoundInstance(Accueil.MUSIQUE.getLocation(), SoundSource.MASTER, .9f, 1, SoundInstance.createUnseededRandom(), false, 0, SoundInstance.Attenuation.NONE, 0, 0, 0, true);
         minecraft.getSoundManager().play(musique);
     }
 
