@@ -55,6 +55,18 @@ public final class ServerJobs {
         return o == null || o.contains("biz") ? "" : o.getString("name") + " " + o.getString("tag");
     }
 
+    /** Nom et préfixe du métier, de la ville ou d'une entreprise, "" sans emploi. Ne donne aucun pouvoir : un patron choisit le nom de ses postes. */
+    public static String metier(MinecraftServer s, UUID id) {
+        CompoundTag r = root(PhoneData.get(s)), o = offer(r, staff(r).getCompound(id.toString()).getLong("job"));
+        return o == null ? "" : o.getString("name") + " " + o.getString("tag");
+    }
+
+    /** Entreprise qui emploie ce joueur, "" sinon. */
+    public static String entreprise(MinecraftServer s, UUID id) {
+        CompoundTag r = root(PhoneData.get(s)), o = offer(r, staff(r).getCompound(id.toString()).getLong("job"));
+        return o == null ? "" : o.getString("biz");
+    }
+
     /** Recharge les préfixes « #Métier » (démarrage, embauche, renvoi, renommage d'une offre). */
     public static void reloadTags(MinecraftServer server) {
         CompoundTag r = root(PhoneData.get(server)), s = staff(r);

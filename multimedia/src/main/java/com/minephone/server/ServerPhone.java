@@ -22,7 +22,7 @@ public final class ServerPhone {
     private static final Map<UUID, Integer> SPAM = new HashMap<>();
 
     public static final List<String> DEFAULT_APPS = List.of("messages", "phone", "internet", "camera", "photos",
-            "settings", "store", "calculator", "notes", "mail", "calendrier", "torch", "lumi", "sante", "urgences", "immobilier", "police");
+            "settings", "store", "calculator", "notes", "mail", "calendrier", "torch", "lumi", "sante", "urgences", "immobilier", "police", "taxi", "livraison", "auto", "journal");
 
     private ServerPhone() {}
 
@@ -91,7 +91,7 @@ public final class ServerPhone {
             t.put("apps", apps);
             t.putBoolean("immoApp", true);
         }
-        nouvelle(t, "police");
+        for (String app : new String[]{"police", "taxi", "livraison", "auto", "journal"}) nouvelle(t, app);
         return t.getUUID("pid");
     }
 
@@ -238,6 +238,22 @@ public final class ServerPhone {
         if (com.minephone.sante.ServerSante.bloque(p, a) || com.minephone.justice.ServerJustice.bloque(p, a)) return;
         if (a.startsWith("sante_")) {
             com.minephone.sante.ServerSante.handle(p, t);
+            return;
+        }
+        if (a.startsWith("taxi_")) {
+            com.minephone.services.ServerTaxi.handle(p, t);
+            return;
+        }
+        if (a.startsWith("liv_")) {
+            com.minephone.services.ServerLivraison.handle(p, t);
+            return;
+        }
+        if (a.startsWith("auto_")) {
+            com.minephone.services.ServerAuto.handle(p, t);
+            return;
+        }
+        if (a.startsWith("presse_")) {
+            com.minephone.services.ServerJournal.handle(p, t);
             return;
         }
         if (a.startsWith("justice_")) {

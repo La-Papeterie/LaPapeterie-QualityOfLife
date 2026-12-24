@@ -32,6 +32,14 @@ public final class ClientUrgences {
         Net.toServer(t);
     }
 
+    /** Service à la demande : « taxi » ou « depannage ». */
+    public static void demande(String service, String motif) {
+        CompoundTag t = ClientPhone.action("urg_call");
+        t.putString("num", service);
+        t.putString("motif", motif);
+        Net.toServer(t);
+    }
+
     public static void duty(boolean on) {
         CompoundTag t = ClientPhone.action("urg_duty");
         t.putBoolean("on", on);
@@ -56,9 +64,9 @@ public final class ClientUrgences {
 
     /** Nouvelle alerte pour mon service : bandeau et sirène à deux tons, même en silencieux. */
     static void nouvelle(CompoundTag a) {
-        Banners.push("urgences", Secours.nom(a.getString("num")) + " · " + a.getString("motif"), a.getString("nom") + distance(a));
+        Banners.push(Secours.appli(a.getString("num")), Secours.nom(a.getString("num")) + " · " + a.getString("motif"), a.getString("nom") + distance(a));
         var mc = Minecraft.getInstance();
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < (Secours.NUMEROS.contains(a.getString("num")) ? 6 : 1); i++) { // pas de sirène pour un taxi
             float ton = i % 2 == 0 ? 1.19f : 0.89f;
             Scheduler.later(1 + i * 7, () -> mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BIT.value(), ton, 0.8f)));
         }

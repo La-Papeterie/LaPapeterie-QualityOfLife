@@ -18,12 +18,12 @@ Un seul mod, un seul jar. Il réunit six mods La Papeterie, qui n'existent plus 
 
 | Module | En bref | Version | Guide complet |
 |---|---|---|---|
-| 📱 **Multimédia and More** | Téléphones, ordinateurs, télévisions, cinéma, boîte de nuit, métiers, compétences, sport, urgences, santé et immobilier | 1.18.0 | [multimedia](multimedia/README.md) |
-| 🧍 **PersoManager** | Création du personnage, coiffures, vêtements, armoire et boutiques | 1.17.3 | [persomanager](persomanager/README.md) |
+| 📱 **Multimédia and More** | Téléphones, ordinateurs, télévisions, cinéma, boîte de nuit, métiers, compétences, sport, urgences, santé, immobilier, police, taxi, livraison et journal | 1.19.0 | [multimedia](multimedia/README.md) |
+| 🧍 **PersoManager** | Création du personnage, coiffures, vêtements, armoire et boutiques | 1.17.4 | [persomanager](persomanager/README.md) |
 | 💶 **Économie** | Euros, comptes, cartes bancaires, distributeurs et magasins | 1.7.1 | [economie](economie/README.md) |
 | 🚗 **Véhicules** | CarPlay, Clio, motos et vélos, stations-service, radars, amendes, cartes grises, engins de chantier et pompiers pour Immersive Vehicles | 1.12.2 | [vehicules](vehicules/README.md) |
 | 🕰️ **Temps** | Durée des journées, saisons, météo et calendrier | 1.0.4 | [temps](temps/README.md) |
-| 🛋️ **Mobilier** | 197 meubles et luminaires, jardin à planter et à arroser, catalogue à feuilleter, établi animé et peinture des murs | 1.5.1 | [mobilier](mobilier/README.md) |
+| 🛋️ **Mobilier** | 197 meubles et luminaires, jardin à planter et à arroser, catalogue à feuilleter, établi animé et peinture des murs | 1.5.2 | [mobilier](mobilier/README.md) |
 | ⚡ **Electricity** | Production, câbles, tableau, prises, éclairage, lignes aériennes et bateaux électriques | 1.5.0 | [electricity](electricity/README.md) |
 
 ## Sommaire
@@ -228,6 +228,7 @@ Tout se change dans *Options › Contrôles*. Au premier lancement de la 2.0.1, 
 | `/eco ajouter`, `retirer`, `definir`, `voir`, `classement`, `carte`, `liquide` | Gérer l'argent |
 | `/immat <plaque>`, `/immat duplicata`, `/immat supprimer` | Fichier des immatriculations |
 | `/amendes impayees`, `voir`, `attribuer`, `delai`, `annuler`, `police` | Gérer les amendes et les policiers |
+| `/multimedia liberer <joueur>` | Retirer les menottes et finir la garde à vue |
 | `/multimedia soigner <joueur>` | Guérir et réveiller un joueur |
 | `/multimedia mail`, `pro`, `sim`, `revoquer` | Comptes professionnels, carte SIM perdue, identité à révoquer |
 | `/creditcraft donner`, `amende` | Banque du téléphone |

@@ -68,14 +68,14 @@
   "suggests": { "voicechat": "*" },
   "custom": {
     "lapapeterie:modules": {
-      "multimedia": "1.18.0",
-      "minephone": "1.18.0",
-      "cinematv": "1.18.0",
-      "persomanager": "1.17.3",
+      "multimedia": "1.19.0",
+      "minephone": "1.19.0",
+      "cinematv": "1.19.0",
+      "persomanager": "1.17.4",
       "lapapeterie_economie": "1.7.1",
       "lapapeterie_vehicules": "1.12.2",
       "lapapeterie_temps": "1.0.4",
-      "lapapeterie_mobilier": "1.5.1",
+      "lapapeterie_mobilier": "1.5.2",
       "electricity": "1.5.0"
     }
   }

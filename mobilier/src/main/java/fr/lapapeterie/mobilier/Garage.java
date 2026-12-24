@@ -49,6 +49,11 @@ final class Garage {
     private static String repare(ServerLevel l, MeubleEntity e, ServerPlayer p, EntityVehicleF_Physics v) {
         double max = v.definition.general.health, d = v.damageVar.currentValue;
         if (d <= 0) return "Véhicule en parfait état";
+        if (com.minephone.services.ServerAuto.priseEnCharge(l.getServer(), MtsBridge.id(v))) {
+            v.damageVar.setTo(0, true);
+            l.playSound(null, e.getBlockPos(), SoundEvents.ANVIL_USE, SoundSource.BLOCKS, .4f, 1.3f);
+            return "Pris en charge par l'assurance : carrosserie remise à neuf";
+        }
         if (!p.getAbilities().instabuild) {
             ItemStack fer = ItemStack.EMPTY;
             for (ItemStack s : p.getInventory().items) if (s.is(Items.IRON_INGOT)) fer = s;

@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "pattern": [" P ", "IBI"], "key": {"P": {"item": "minecraft:paper"}, "I": {"item": "minecraft:iron_nugget"}, "B": {"item": "minecraft:glass_bottle"}}, "result": {"item": "multimedia:kit_entretien", "count": 2}}

@@ -9,6 +9,8 @@ import java.util.TreeSet;
 /** Numéros d'urgence : noms, motifs proposés et métiers qui y répondent. Sans classe de Minecraft (testé par SecoursTest). */
 public final class Secours {
     public static final List<String> NUMEROS = List.of("15", "17", "18");
+    /** Urgences et services à la demande, qui suivent le même chemin. */
+    public static final List<String> TOUS = List.of("15", "17", "18", "taxi", "depannage");
 
     private Secours() {}
 
@@ -22,6 +24,8 @@ public final class Secours {
             case "15" -> "SAMU";
             case "17" -> "Police";
             case "18" -> "Pompiers";
+            case "taxi" -> "Taxi";
+            case "depannage" -> "Dépannage";
             default -> num;
         };
     }
@@ -35,9 +39,27 @@ public final class Secours {
         };
     }
 
+    /** Appli du téléphone où suivre ces demandes. */
+    public static String appli(String num) {
+        return num.equals("taxi") ? "taxi" : num.equals("depannage") ? "auto" : "urgences";
+    }
+
+    private static String simple(String s) {
+        return Normalizer.normalize(s, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
+    }
+
+    /** Services à la demande rendus par un métier, de la ville ou d'une entreprise : « Chauffeur de taxi », « VTC », « Garagiste »… */
+    public static Set<String> prestations(String metier) {
+        String m = simple(metier);
+        Set<String> s = new TreeSet<>();
+        if (m.matches("(?s).*(\\btaxi|\\bvtc\\b).*")) s.add("taxi");
+        if (m.matches("(?s).*(\\bgaragist|\\bmecanicien|\\bdepann).*")) s.add("depannage");
+        return s;
+    }
+
     /** Services auxquels répond un métier, d'après son nom ou son préfixe : « Policier », « SAMU », « Sapeur-pompier »… */
     public static Set<String> services(String metier) {
-        String m = Normalizer.normalize(metier, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
+        String m = simple(metier);
         Set<String> s = new TreeSet<>();
         if (m.matches("(?s).*(\\bsamu\\b|\\bsmur\\b|medecin|ambulanc|infirmi|urgentiste|chirurgi).*")) s.add("15");
         if (m.matches("(?s).*(\\bpolic|gendarm).*")) s.add("17");

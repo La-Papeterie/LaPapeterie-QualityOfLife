@@ -388,6 +388,9 @@ public final class ServerJustice {
             case "justice_casier" -> {
                 if (police && t.hasUUID("id")) dossier(p, t.getUUID("id"));
             }
+            case "justice_plaque" -> {
+                if (police) notifie(p, com.minephone.services.ServerAuto.plaque(s, clip(t.getString("plaque"), 12)));
+            }
             case "justice_inscrit" -> {
                 String motif = clip(t.getString("motif"), 80);
                 long amende = Math.max(0, Math.min(AMENDE_MAX, t.getLong("amende")));
@@ -542,6 +545,7 @@ public final class ServerJustice {
         t.putString("a", "justice_dossier");
         t.put("casier", casier(p.server, u).copy());
         CompoundTag pm = ServerPermit.permit(PhoneData.get(p.server), u);
+        t.put("vehicules", com.minephone.services.ServerAuto.vehicules(p.server, u));
         t.putString("permis", pm.isEmpty() ? "Aucun" : pm.getBoolean("valid") ? pm.getInt("points") + " / 12 points" : "Annulé");
         Net.toPlayer(p, t);
     }

@@ -179,6 +179,27 @@ Les enceintes de club (boomer et tweeter) ont leurs propres textures `speaker_co
 - **Agence** : une entreprise MineBusiness dont le nom ou l'activité parle d'immobilier peut être choisie par le propriétaire ; elle touche 5 % des ventes et des loyers.
 - Vendre ou louer un bien de la ville ne crédite personne : l'argent sort de l'économie.
 
+### 🚓 Police et justice
+- **Agents** : les mêmes que pour le 17. **Menottes** : clic droit pour les passer ou les retirer (pas sur quelqu'un qui court). Menotté, on marche lentement, sans téléphone ni objet. Elles s'ouvrent seules après 10 minutes si personne ne s'en occupe.
+- **Main vide, clic droit** sur la personne menottée (ou touche Secourir si elle est dans un véhicule) : escorter, fouiller et confisquer, installer dans un véhicule, casier, garde à vue.
+- **Garde à vue** de 5, 10 ou 20 minutes de jeu, devant une cellule définie par la mairie. Le détenu ne s'éloigne pas de plus de 5 blocs, puis ressort là où l'agent se tenait. 10 minutes de repos entre deux.
+- **Appli Police** : porter plainte et suivre le dossier ; pour les agents, plaintes à traiter, casier, permis, véhicules, contrôle d'une plaque, amende jusqu'à 5 000 € ou rappel à la loi.
+
+### 🚕 Taxi et VTC
+- Appli **Taxi** : demande avec ta position ; les métiers « taxi » ou « VTC », de la ville ou d'une entreprise, la reçoivent. Le chauffeur propose le compteur, le client l'accepte : 3 €, puis 1 € les 100 m, payés à l'arrivée au chauffeur ou à son entreprise.
+
+### 📦 Livraison
+- Appli **Livraison** : confie l'objet tenu en main à un destinataire et paie la course d'avance. Tout le monde peut livrer : prendre le colis sur place, puis le remettre en main propre ou au logement (boîte aux lettres, sinon à retirer chez soi). L'objet ne passe jamais dans les poches du livreur.
+
+### 🚗 Voiture : assurance, contrôle technique, dépannage
+- Appli **Voiture**, pour les véhicules avec carte grise : assurance (150 € les 28 jours), contrôle technique (112 jours), usure.
+- **Usure** : après 20 km sans entretien, le moteur cale de temps en temps. Le **kit d'entretien** la remet à zéro.
+- **Garagiste** (métier « garagiste », « mécanicien » ou « dépanneur ») : reçoit les demandes de dépannage ; avec la **valise de diagnostic**, voit l'état du véhicule et accorde le contrôle technique.
+- **Constat** signé à deux : un véhicule assuré est remis à neuf gratuitement aux outils du garage, une fois, dans les 7 jours.
+
+### 📰 Journal
+- Appli **Journal** : articles des journalistes de la ville, des entreprises de presse et de la mairie. Tous les joueurs connectés sont prévenus.
+
 ### 💼 MineTravail (emplois)
 - Offres d'emploi, candidatures et suivi, depuis l'appli MineTravail (Store) ou le site de l'ordinateur ; les administrateurs publient les offres, embauchent et licencient depuis le même site.
 - **Entreprises des joueurs** : sur minetravail.fr (ordinateur), le patron retrouve ses entreprises MineBusiness, avec leur nom et leur adresse. Il publie ses postes, embauche et licencie. Les salaires sont payés par le compte de l'entreprise.

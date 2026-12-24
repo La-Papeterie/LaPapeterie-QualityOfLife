@@ -209,6 +209,7 @@ public final class ClientSetup implements ClientModInitializer {
         com.minephone.sante.client.ClientSante.reset();
         com.minephone.immo.client.ClientImmo.reset();
         com.minephone.justice.client.ClientJustice.reset();
+        com.minephone.services.client.ClientServices.reset();
         AirPods.reset();
         GameNet.reset();
         CameraMode.active = false;

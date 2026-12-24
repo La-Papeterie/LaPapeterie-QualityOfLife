@@ -159,6 +159,48 @@ public final class Logements {
         return b != null && Normalizer.normalize(b.activity() + " " + b.name(), Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT).contains("immobili");
     }
 
+    // ------------------------------------------------ livraisons
+
+    /** Entrée du logement où habite ce joueur ({ dim, x, y, z }), ou null. */
+    public static CompoundTag entreeDe(MinecraftServer s, UUID u) {
+        for (CompoundTag l : liste(s)) {
+            if (!occupants(l).contains(u)) continue;
+            CompoundTag t = new CompoundTag();
+            t.putString("dim", l.getString("dim"));
+            t.putInt("x", l.getInt("px"));
+            t.putInt("y", l.getInt("py"));
+            t.putInt("z", l.getInt("pz"));
+            t.putLong("logement", l.getLong("id"));
+            return t;
+        }
+        return null;
+    }
+
+    public static Set<UUID> habitants(MinecraftServer s) {
+        Set<UUID> r = new LinkedHashSet<>();
+        for (CompoundTag l : liste(s)) r.addAll(occupants(l));
+        return r;
+    }
+
+    /** Glisse un objet dans la boîte aux lettres du logement ; false s'il n'y en a pas ou si elle est pleine. */
+    public static boolean depose(MinecraftServer s, CompoundTag entree, ItemStack objet) {
+        CompoundTag l = trouve(s, entree.getLong("logement"));
+        ServerLevel w = l == null ? null : monde(s, l);
+        if (w == null) return false;
+        Zone z = zone(l);
+        for (int cx = z.a().getX() - 2 >> 4; cx <= z.b().getX() + 2 >> 4; cx++) for (int cz = z.a().getZ() - 2 >> 4; cz <= z.b().getZ() + 2 >> 4; cz++)
+            for (var e : List.copyOf(w.getChunk(cx, cz).getBlockEntities().values())) {
+                if (!(e.getBlockState().getBlock() instanceof fr.lapapeterie.mobilier.MeubleBlock b) || !b.def.id.equals("boite_lettres")
+                        || !(e instanceof Container c) || z.distance(e.getBlockPos()) > BOITE) continue;
+                for (int i = 0; i < c.getContainerSize(); i++) if (c.getItem(i).isEmpty()) {
+                    c.setItem(i, objet);
+                    c.setChanged();
+                    return true;
+                }
+            }
+        return false;
+    }
+
     // ------------------------------------------------ messages
 
     private static void dit(ServerPlayer p, String s) {

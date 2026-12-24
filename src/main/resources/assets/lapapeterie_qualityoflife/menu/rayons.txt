@@ -285,6 +285,7 @@ refurbished_furniture:(door_mat|post_box)
 -- Enfants
 lapapeterie_mobilier:(lit_enfant|lit_bebe|coffre_jouets|table_enfant|chaise_enfant|ours|cubes_jeu|tipi|bibli_enfant|tapis_route|fusee)
 -- Garage
+multimedia:(valise_diagnostic|kit_entretien)
 lapapeterie_mobilier:(etabli_garage|servante|etagere_metal|pneus|compresseur|panneau_outils|caisse_outils|bidon_huile|cric|extincteur|cone|tabouret_atelier|pneus_mur)
 -- Coffres et rangement
 minecraft:(chest|barrel|ender_chest|.*shulker_box|bookshelf|chiseled_bookshelf)

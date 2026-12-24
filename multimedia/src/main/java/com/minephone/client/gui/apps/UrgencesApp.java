@@ -52,7 +52,7 @@ public class UrgencesApp extends App {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
-        boolean agent = !ClientUrgences.services.isEmpty();
+        boolean agent = Secours.NUMEROS.stream().anyMatch(ClientUrgences.services::contains);
         if (!agent) tab = "appel";
         int top = y + TOP + 28, bottom = agent && num.isEmpty() ? y + h - TABS : y + h - 10;
         if (num.isEmpty()) largeTitle(g, tab.equals("appel") ? "Urgences" : "Interventions", y + TOP + 7);
@@ -72,7 +72,7 @@ public class UrgencesApp extends App {
     }
 
     private int numeros(GuiGraphics g, int cy) {
-        for (CompoundTag a : ClientUrgences.alertes) if (a.getBoolean("moi")) cy = monAppel(g, a, cy);
+        for (CompoundTag a : ClientUrgences.alertes) if (a.getBoolean("moi") && Secours.NUMEROS.contains(a.getString("num"))) cy = monAppel(g, a, cy);
         for (String n : Secours.NUMEROS) {
             Ui.roundRect(g, x + 8, cy, w - 16, 40, 10, couleur(n));
             Icons.draw(g, icone(n), x + 25, cy + 20, 18, 0xFFFFFFFF);
@@ -130,7 +130,7 @@ public class UrgencesApp extends App {
         toggle(g, x + w - 34, cy + 5, ClientUrgences.duty, () -> ClientUrgences.duty(!ClientUrgences.duty));
         cy += ROW + 8;
         List<CompoundTag> l = ClientUrgences.alertes.stream()
-                .filter(a -> a.getBoolean("pris") || !a.getBoolean("moi") && ClientUrgences.duty && ClientUrgences.services.contains(a.getString("num"))).toList();
+                .filter(a -> Secours.NUMEROS.contains(a.getString("num"))).filter(a -> a.getBoolean("pris") || !a.getBoolean("moi") && ClientUrgences.duty && ClientUrgences.services.contains(a.getString("num"))).toList();
         if (l.isEmpty()) {
             empty(g, "check", "Aucune alerte", ClientUrgences.duty ? "Les nouveaux appels sonnent ici." : "Prends ton service pour recevoir les appels.", cy + 45);
             return cy + 80;

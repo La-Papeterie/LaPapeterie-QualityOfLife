@@ -21,7 +21,7 @@ public class PoliceApp extends App {
     private int scroll, motif;
     private UUID qui;
     private final TextField contre = new TextField("Contre qui ? (facultatif)"), texte = new TextField("Que s'est-il passé ?"),
-            cherche = new TextField("Chercher un nom…"), raison = new TextField("Motif de l'inscription"), amende = new TextField("Amende en € (facultatif)");
+            cherche = new TextField("Nom ou plaque…"), raison = new TextField("Motif de l'inscription"), amende = new TextField("Amende en € (facultatif)");
 
     @Override
     public void open(String arg) {
@@ -142,6 +142,15 @@ public class PoliceApp extends App {
         cy = champ(g, cherche, cy, 18) + 2;
         String q = cherche.value.trim().toLowerCase(java.util.Locale.ROOT);
         int n = 0;
+        if (q.replaceAll("[^a-z0-9]", "").matches("[a-z]{2}\\d{3}[a-z]{2}")) {
+            actionRow(g, cy, scroll, "car", "Contrôler " + q.toUpperCase(java.util.Locale.ROOT), Ui.BLUE, () -> {
+                CompoundTag t = ClientJustice.action("justice_plaque", null);
+                t.putString("plaque", q);
+                Net.toServer(t);
+            });
+            cy += ROW;
+            n++;
+        }
         for (Tag x : ClientJustice.gens) {
             CompoundTag c = (CompoundTag) x;
             if (!c.getString("nom").toLowerCase(java.util.Locale.ROOT).contains(q)) continue;
@@ -167,7 +176,14 @@ public class PoliceApp extends App {
         Ui.fit(g, d.getString("nom"), x + w / 2f, cy + 4, w - 16, 1.2f, Ui.fg(), true);
         cy += 20;
         listRow(g, cy, scroll, 0, null, "Permis", d.getString("permis"), false, 0, null);
-        cy += ROW + 8;
+        cy += ROW;
+        for (Tag t : d.getList("vehicules", Tag.TAG_COMPOUND)) {
+            CompoundTag v = (CompoundTag) t;
+            String non = (v.getInt("assurance") < 0 ? "pas assuré" : "") + (v.getInt("assurance") < 0 && v.getInt("controle") < 0 ? ", " : "") + (v.getInt("controle") < 0 ? "sans contrôle" : "");
+            listRow(g, cy, scroll, 0, null, v.getString("plaque"), non.isEmpty() ? "en règle" : non, false, 0, null);
+            cy += ROW;
+        }
+        cy += 8;
         var l = d.getList("casier", Tag.TAG_COMPOUND);
         sectionTitle(g, l.isEmpty() ? "Casier vierge" : "Casier", cy);
         cy += 12;

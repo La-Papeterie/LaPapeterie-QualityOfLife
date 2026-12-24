@@ -29,14 +29,15 @@ public final class ClientImmo {
     public static final List<CompoundTag> logements = new ArrayList<>(), agences = new ArrayList<>();
     public static boolean mairie;
     /** Page à montrer à la prochaine ouverture du téléphone, demandée par un clic sur un panneau ou avec le mètre. */
-    private static String demande;
+    private static String[] demande;
     private static long depuis;
 
     public static void init() {
-        MetreItem.ouvre = () -> ouvre("nouveau");
+        MetreItem.ouvre = () -> ouvre("immobilier", "nouveau");
+        com.minephone.services.Auto.diagnostic = () -> ouvre("auto", "diag");
         com.minephone.immo.PanneauBlock.ouvre = id -> {
             if (id == 0) Minecraft.getInstance().player.displayClientMessage(Component.literal("Aucun logement à côté : mesure-le avec le mètre laser"), true);
-            else ouvre(String.valueOf(id));
+            else ouvre("immobilier", String.valueOf(id));
         };
         com.minephone.immo.Logements.visiteurClient = p -> {
             CompoundTag l = autour(p);
@@ -103,21 +104,21 @@ public final class ClientImmo {
         Net.toServer(t);
     }
 
-    /** Demande au serveur d'ouvrir le téléphone, qui s'ouvrira sur cette page. */
-    private static void ouvre(String page) {
+    /** Demande au serveur d'ouvrir le téléphone, qui s'ouvrira sur cette page de cette appli. */
+    private static void ouvre(String appli, String page) {
         var p = Minecraft.getInstance().player;
         if (!p.getInventory().hasAnyMatching(s -> s.getItem() instanceof PhoneItem)) {
-            p.displayClientMessage(Component.literal("Prends un téléphone pour ouvrir l'appli Immobilier"), true);
+            p.displayClientMessage(Component.literal("Prends ton téléphone : tout se passe dans l'appli"), true);
             return;
         }
-        demande = page;
+        demande = new String[]{appli, page};
         depuis = System.currentTimeMillis();
         Net.toServer(ClientPhone.action("open"));
     }
 
-    /** Page demandée il y a moins de 3 secondes, ou null. */
-    public static String demande() {
-        String d = demande;
+    /** Appli et page demandées il y a moins de 3 secondes, ou null. */
+    public static String[] demande() {
+        String[] d = demande;
         demande = null;
         return d == null || System.currentTimeMillis() - depuis > 3000 ? null : d;
     }

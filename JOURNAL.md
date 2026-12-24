@@ -2,6 +2,15 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 24/12/2026 - Version 2.24.0, pas encore publiée (Bready, avec Claude) : police, taxi, livraison, voiture, journal
+
+- **Multimédia 1.19.0, PersoManager 1.17.4, Mobilier 1.5.2. Serveur et joueurs en même temps** (objets `multimedia:menottes`, `valise_diagnostic`, `kit_entretien`, paquets `justice*`, `taxi*`, `liv*`, `auto*`, `presse*`). Fin de la feuille de route RP.
+- **`justice/ServerJustice`** : état du joueur dans `SkillData` (« justice »), plaintes, casiers et cellules dans `PhoneData.eco.justice`.
+- **`services/`** : `ServerTaxi`, `ServerLivraison`, `ServerAuto`, `ServerJournal` ; `Tarifs` rassemble prix et durées (testé par `TarifsTest`). Taxi et dépannage passent par `ServerUrgences` (`Secours.TOUS`, `Secours.prestations`).
+- Un poste d'entreprise donne accès au taxi et au dépannage, jamais au 15, au 17 ni au 18.
+- `PageApp` : base des applis à onglets ; `ServerPhone.nouvelle` ajoute une appli aux téléphones existants.
+- Vérifié : compilation et tests hors jeu. **Rien n'a été essayé en jeu.**
+
 ## 24/12/2026 - Version 2.23.0, pas encore publiée (Bready, avec Claude) : logement et agence immobilière
 
 - **Multimédia 1.18.0, Mobilier 1.5.1. Serveur et joueurs en même temps** (bloc `multimedia:panneau_immobilier`, objet `multimedia:metre_laser`, paquets `immo*`).

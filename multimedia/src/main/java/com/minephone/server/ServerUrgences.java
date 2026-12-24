@@ -35,7 +35,7 @@ public final class ServerUrgences {
     // shortcut: gardées en mémoire, perdues au redémarrage ; à enregistrer dans PhoneData si un historique est demandé
     private static final List<Alerte> ALERTES = new ArrayList<>();
     private static final Set<UUID> HORS_SERVICE = new HashSet<>();
-    private static final Map<UUID, Long> DERNIER = new java.util.HashMap<>();
+    private static final Map<String, Long> DERNIER = new java.util.HashMap<>();
     private static long suite;
 
     private ServerUrgences() {}
@@ -50,6 +50,7 @@ public final class ServerUrgences {
     public static Set<String> services(ServerPlayer p) {
         Set<String> s = new TreeSet<>(Secours.services(ServerJobs.cityJob(p.server, p.getUUID())));
         if (FineData.get(p.server).isPolice(p.getUUID())) s.add("17");
+        s.addAll(Secours.prestations(ServerJobs.metier(p.server, p.getUUID())));
         return s;
     }
 
@@ -86,14 +87,14 @@ public final class ServerUrgences {
                 if (t.getBoolean("on")) HORS_SERVICE.remove(p.getUUID());
                 else HORS_SERVICE.add(p.getUUID());
             }
-            case "urg_cancel" -> fin(p.server, id, a -> a.joueur().equals(p.getUUID()), "L'appelant a annulé son appel", p);
+            case "urg_cancel" -> fin(p.server, id, a -> a.joueur().equals(p.getUUID()), "demande close par l'appelant", p);
             case "urg_done" -> fin(p.server, id, a -> a.secours().containsKey(p.getUUID()), "Intervention terminée", p);
             case "urg_take" -> {
                 Alerte a = trouve(id);
                 if (a == null || !repond(p, a.num())) break;
                 String nom = Names.of(p);
                 if (a.secours().put(p.getUUID(), nom) == null)
-                    message(p.server.getPlayerList().getPlayer(a.joueur()), Secours.nom(a.num()) + " : " + nom + " est en route");
+                    message(p.server.getPlayerList().getPlayer(a.joueur()), a.num(), Secours.nom(a.num()) + " : " + nom + " est en route");
                 CompoundTag g = new CompoundTag();
                 g.putString("a", "urg_go");
                 g.put("alerte", tag(a, p));
@@ -106,19 +107,19 @@ public final class ServerUrgences {
 
     /** Nouvelle alerte à la position du joueur. Appelée aussi par les autres modules. */
     public static void alerte(ServerPlayer p, String num, String motif, String tel) {
-        if (!Secours.NUMEROS.contains(num)) return;
+        if (!Secours.TOUS.contains(num)) return;
         long now = System.currentTimeMillis();
         for (Alerte a : ALERTES) {
             if (a.joueur().equals(p.getUUID()) && a.num().equals(num)) {
-                message(p, Secours.nom(num) + " : ton appel est déjà en cours");
+                message(p, num, Secours.nom(num) + " : ton appel est déjà en cours");
                 return;
             }
         }
-        if (now - DERNIER.getOrDefault(p.getUUID(), 0L) < ATTENTE) {
-            message(p, "Patiente quelques secondes avant de rappeler");
+        if (now - DERNIER.getOrDefault(p.getUUID() + num, 0L) < ATTENTE) {
+            message(p, num, "Patiente quelques secondes avant de rappeler");
             return;
         }
-        DERNIER.put(p.getUUID(), now);
+        DERNIER.put(p.getUUID() + num, now);
         motif = motif.replaceAll("[\\p{Cntrl}§]", " ").trim();
         if (motif.isEmpty()) motif = "Appel vocal";
         Alerte a = new Alerte(++suite, num, p.getUUID(), Names.of(p), tel, motif.length() > 80 ? motif.substring(0, 80) : motif,
@@ -131,7 +132,7 @@ public final class ServerUrgences {
             n.put("alerte", tag(a, o));
             Net.toPlayer(o, n);
         }
-        message(p, agents.isEmpty() ? Secours.nom(num) + " : personne en service, ton appel reste en attente"
+        message(p, num, agents.isEmpty() ? Secours.nom(num) + " : personne en service, ton appel reste en attente"
                 : Secours.nom(num) + " : appel reçu, reste où tu es");
         envoie(p.server);
     }
@@ -170,14 +171,14 @@ public final class ServerUrgences {
         Set<UUID> qui = new HashSet<>(a.secours().keySet());
         qui.add(a.joueur());
         qui.remove(par.getUUID());
-        for (UUID u : qui) message(s.getPlayerList().getPlayer(u), Secours.nom(a.num()) + " : " + texte);
+        for (UUID u : qui) message(s.getPlayerList().getPlayer(u), a.num(), Secours.nom(a.num()) + " : " + texte);
     }
 
-    private static void message(ServerPlayer p, String texte) {
+    private static void message(ServerPlayer p, String num, String texte) {
         if (p == null) return;
         CompoundTag t = new CompoundTag();
         t.putString("a", "eco_msg");
-        t.putString("app", "urgences");
+        t.putString("app", Secours.appli(num));
         t.putString("text", texte);
         Net.toPlayer(p, t);
     }
@@ -207,7 +208,7 @@ public final class ServerUrgences {
         long now = System.currentTimeMillis();
         ALERTES.removeIf(a -> now - a.ts() > DUREE);
         CompoundTag dispo = new CompoundTag();
-        for (String n : Secours.NUMEROS) dispo.putInt(n, agents(s, n).size());
+        for (String n : Secours.TOUS) dispo.putInt(n, agents(s, n).size());
         for (ServerPlayer p : s.getPlayerList().getPlayers()) {
             CompoundTag t = new CompoundTag();
             t.putString("a", "urg");
