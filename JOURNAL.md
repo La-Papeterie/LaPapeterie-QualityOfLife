@@ -2,7 +2,7 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
-## 24/12/2026 - À publier (Bready, avec Claude) : engins de chantier, pompiers, aide à la visée des véhicules
+## 24/12/2026 - Version 2.15.0 (Bready, avec Claude) : engins de chantier, pompiers, aide à la visée des véhicules
 
 - **Véhicules 1.11.0. Serveur et joueurs en même temps** (nouveaux blocs, objets et paquets). Le jar contient maintenant un pack Immersive Vehicles, `lapapeterie_engins` : rien à installer en plus.
 - **Chantier** (`vehicules/.../chantier`) : pelleteuse, semi-remorque benne, bloc `tas_vrac`. `Engins` : tout est décidé par le serveur, le client n'envoie que ses touches (`EnginPacket`). Un bloc creusé = une unité, comptée dans des variables MTS `vrac_a`...`vrac_h`, dans l'ordre de `Vrac` : **ne jamais changer cet ordre**, ajouter à la fin.
@@ -12,6 +12,8 @@ Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de c
 - **Aide à la visée** (`mts/Points`, `client/PointsClient`) : marche pour tous les véhicules, à partir des actions écrites dans leurs définitions. Un nom de variable inconnu donne « Actionner » : compléter `Points.commande`.
 - `Visee.devant` : texte prioritaire sur celui du bloc derrière.
 - Modèles : `vehicules/tools/chantier/engins.py` (Blender) et `pack.py`. Les pivots sont aussi dans `Bras.java` et `Engins.java` : changer les deux.
+- Le permis de conduire (`ServerPermit`) s'applique aussi aux engins : un joueur en survie sans permis est éjecté de la pelleteuse.
+- Vérifié en jeu : solo, et serveur dédié local avec deux joueurs, sans le reste du pack. **Non testé** : pack complet, shaders, vraie zone WorldGuard, attelage de la benne à la main.
 
 ## 23/12/2026 - Version 2.14.0 (Bready, avec Claude) : Electricity dans le mod, plomberie, onglet unique, optimisation
 
