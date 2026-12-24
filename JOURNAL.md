@@ -2,6 +2,17 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 24/12/2026 - À publier (Bready, avec Claude) : engins de chantier, pompiers, aide à la visée des véhicules
+
+- **Véhicules 1.11.0. Serveur et joueurs en même temps** (nouveaux blocs, objets et paquets). Le jar contient maintenant un pack Immersive Vehicles, `lapapeterie_engins` : rien à installer en plus.
+- **Chantier** (`vehicules/.../chantier`) : pelleteuse, semi-remorque benne, bloc `tas_vrac`. `Engins` : tout est décidé par le serveur, le client n'envoie que ses touches (`EnginPacket`). Un bloc creusé = une unité, comptée dans des variables MTS `vrac_a`...`vrac_h`, dans l'ordre de `Vrac` : **ne jamais changer cet ordre**, ajouter à la fin.
+- Creuser et verser demandent `PlayerBlockBreakEvents.BEFORE` : WorldGuard et les autres protections s'appliquent.
+- **Pompiers** (`vehicules/.../pompiers`) : borne reliée aux tuyaux Flowcraft (`compat/BorneEau`), tuyau de remplissage, lance, citerne du Megatruck (32 seaux) et semi-remorque citerne (64). L'eau versée de Flowcraft n'existe que chez les joueurs : `Reseau` accepte ce qu'annonce le joueur le plus proche, avec une distance et une durée limitées.
+- Le canon du Megatruck garde sa visée, mais ses tirs de fumée sont coupés dans la définition en mémoire (`Citerne.retireFumee`) : le pack d'origine n'est pas modifié.
+- **Aide à la visée** (`mts/Points`, `client/PointsClient`) : marche pour tous les véhicules, à partir des actions écrites dans leurs définitions. Un nom de variable inconnu donne « Actionner » : compléter `Points.commande`.
+- `Visee.devant` : texte prioritaire sur celui du bloc derrière.
+- Modèles : `vehicules/tools/chantier/engins.py` (Blender) et `pack.py`. Les pivots sont aussi dans `Bras.java` et `Engins.java` : changer les deux.
+
 ## 23/12/2026 - Version 2.14.0 (Bready, avec Claude) : Electricity dans le mod, plomberie, onglet unique, optimisation
 
 - **Nouveau module Electricity 1.3.0** (`electricity/`, espace de noms `electricity`), repris du dépôt `LaPapeterie-Electricity`, qui ne sert plus. **Retirer l'ancien jar Electricity du dossier mods. Create devient obligatoire.** `provides` : `electricity` et `lapapeterie_mobilier` ajoutés, rien de retiré.

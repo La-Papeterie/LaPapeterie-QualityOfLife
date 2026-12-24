@@ -51,24 +51,32 @@ public final class Points {
         return t == null ? null : new Point(t, boite(r.box), a.distanceTo(new Vec3(r.position.x, r.position.y, r.position.z)), vehicule(r.entity));
     }
 
-    /** Points utilisables à portée de main, pour les signaler. Sans outil ni pièce en main : seulement ce qui s'ouvre, s'actionne ou s'occupe. */
+    /** Points qu'on toucherait en visant leur centre, à portée de main : ce qui s'ouvre, s'actionne ou s'occupe. Ceux que cache une autre zone n'y sont pas. */
     public static List<AABB> proches(Player j) {
-        List<AABB> l = new ArrayList<>();
+        List<BoundingBox> l = new ArrayList<>();
         Vec3 a = j.getEyePosition();
         for (EntityVehicleF_Physics v : MtsBridge.vehiclesClient(j.level())) {
             if (MtsBridge.position(v).distanceToSqr(a) > 24 * 24 || v.lockedVar.isActive && !dedans(j, v)) continue;
             points(l, j, v, a);
             for (APart p : v.allParts) if (p.canBeClicked()) points(l, j, p, a);
         }
-        return l;
+        List<AABB> r = new ArrayList<>();
+        WrapperWorld w = WrapperWorld.getWrapperFor(j.level());
+        Point3D oeil = new Point3D(a.x, a.y, a.z);
+        for (BoundingBox b : l) {
+            if (r.size() >= 24) break;
+            EntityInteractResult x = w.getMultipartEntityIntersect(oeil, b.globalCenter);
+            if (x == null || x.box == b) r.add(boite(b)); // null : l'œil est dans la zone
+        }
+        return r;
     }
 
-    private static void points(List<AABB> l, Player j, AEntityE_Interactable<?> e, Vec3 a) {
+    private static void points(List<BoundingBox> l, Player j, AEntityE_Interactable<?> e, Vec3 a) {
         for (BoundingBox b : e.collisionBoxes) {
             if (!b.collisionTypes.contains(CollisionType.CLICK)) continue;
             double dx = b.globalCenter.x - a.x, dy = b.globalCenter.y - a.y, dz = b.globalCenter.z - a.z;
             if (dx * dx + dy * dy + dz * dz > PORTEE * PORTEE) continue;
-            if (action(b) != null || propre(j, e) != null) l.add(boite(b));
+            if (action(b) != null || propre(j, e) != null) l.add(b);
         }
     }
 
@@ -153,12 +161,14 @@ public final class Points {
         if (n.contains("kneel")) return actif ? "Relever le bus" : "Baisser le bus";
         if (n.contains("step") || n.contains("ramp")) return actif ? "Rentrer la marche" : "Sortir la marche";
         if (n.contains("horn")) return "Klaxonner";
-        if (n.contains("light")) return actif ? "Éteindre" : "Allumer";
+        if (n.contains("fan")) return actif ? "Arrêter la ventilation" : "Mettre la ventilation";
+        if (n.contains("spoiler")) return actif ? "Rentrer l'aileron" : "Sortir l'aileron";
+        if (n.contains("light") || n.startsWith("fog")) return actif ? "Éteindre" : "Allumer";
         String quoi = n.contains("trunk") || n.contains("hatch") || n.contains("boot") || n.contains("frunk") ? "le coffre" : n.contains("hood") || n.contains("bonnet") || n.contains("enginebay") ? "le capot"
-                : n.contains("window") ? "la vitre" : n.contains("roof") || n.contains("top") ? "le toit" : n.contains("fuel") ? "la trappe à carburant" : n.contains("glove") ? "la boîte à gants" : n.contains("gate") ? "le hayon"
-                : n.contains("door") ? "la porte" : null;
+                : n.contains("window") ? "la vitre" : n.contains("roof") || n.contains("top") || n.contains("targa") ? "le toit" : n.contains("fuel") ? "la trappe à carburant" : n.contains("glove") ? "la boîte à gants" : n.contains("gate") ? "le hayon"
+                : n.contains("door") || n.matches("d\\d|dr[lr]|sld|box[lr]") ? "la porte" : null;
         if (quoi != null) return (actif ? "Fermer " : "Ouvrir ") + quoi;
-        if (n.contains("cabin")) return actif ? "Redresser la cabine" : "Basculer la cabine";
+        if (n.startsWith("cab")) return actif ? "Redresser la cabine" : "Basculer la cabine";
         return "Actionner";
     }
 }

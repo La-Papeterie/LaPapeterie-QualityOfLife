@@ -60,7 +60,7 @@ AUDIO = lambda n, v, a, **k: {"name": n, "activeAnimations": [vis(v, a, a)], **k
 objet('parts/engines', 'moteur_engin', {
     "generic": {"type": "engine_engin"},
     "engine": {"type": "normal", "starterPower": 12, "shiftSpeed": 5, "clutchTime": 5, "revResistance": 14, "maxRPM": 2600, "maxSafeRPM": 2200, "idleRPM": 750, "startRPM": 500, "stallRPM": 300,
-               "engineWinddownRate": 25, "heatingCoefficient": .6, "coolingCoefficient": 1.3, "engineWearFactor": .3, "fuelConsumption": 2.2, "gearRatios": [-9.0, 0.0, 9.0], "fuelType": "diesel"},
+               "engineWinddownRate": 25, "heatingCoefficient": .6, "coolingCoefficient": 1.3, "engineWearFactor": .3, "fuelConsumption": 8.0, "gearRatios": [-1.6, 0.0, 1.6], "fuelType": "diesel"},
     "definitions": defs("Moteur diesel d'engin"),
     "rendering": {"sounds": [
         AUDIO("gvp:man_i6_start", "engine_running", 1), 
@@ -95,12 +95,14 @@ chenille = lambda s: {"pos": [s * 1.09, .4, -1.2], "maxValue": 1.0, "extraCollis
 objet('vehicles/engins', 'pelleteuse', {
     "motorized": {"hasSkidSteer": True, "hasRunningLights": True, "hasHeadlights": True, "emptyMass": 9000, "fuelCapacity": 20000, "defaultFuelQty": 10000, "batteryCapacity": 14, "axleRatio": 3.0, "brakingFactor": 6.0,
                   "overSteer": 1.0, "dragCoefficient": 2.0, "climbSpeed": .1, "steeringForceIgnoresSpeed": True, "steeringForceFactor": 1.0, "litVariable": "running_light", "panel": "mts:default_car"},
-    "parts": [
-        {"pos": [0, 1.2, -.8], "maxValue": 100, "defaultPart": P + ":moteur_engin", "types": ["engine_engin"], "applyAfter": "tourelle"},
+    "parts": [  # linkedParts : le moteur entraîne les 3e et 4e pièces, les chenilles ; sans cela l'engin n'avance pas
+        {"pos": [0, 1.2, -.8], "maxValue": 100, "defaultPart": P + ":moteur_engin", "types": ["engine_engin"], "applyAfter": "tourelle", "linkedParts": [3, 4]},
         {"pos": [.71, 1.52, .04], "isController": True, "isPermanent": True, "defaultPart": "mts:invisible_seat", "types": ["seat"], "applyAfter": "tourelle", "dismountPos": [2.0, .5, .3]},
         chenille(1), chenille(-1)],
     "collisionGroups": [
-        boites([(x, .75, z, 1.0, .6) for x in (-.75, .75) for z in (-1.1, 0, 1.1)], TOUT),
+        # Le bas ne heurte pas les blocs : ce sont les chenilles qui franchissent les marches.
+        boites([(x, 1.35, z, 1.0, .5) for x in (-.6, .6) for z in (-.7, .3)], TOUT),
+        boites([(x, .6, z, 1.0, .8) for x in (-.75, .75) for z in (-1.1, 0, 1.1)], CORPS),
         boites([(x, 1.5, z, 1.0, .8) for x in (-.7, .2) for z in (-1.5, -.75)] + [(.71, 1.45, .3, .95, .5), (.71, 2.72, .3, .95, .12), (-.9, 1.4, .3, .6, .6)], CORPS, 'tourelle', animations=[])],
     "definitions": defs("Pelleteuse", "Creuse la terre, le sable, le gravier et l'argile. Commandes : pavé numérique."),
     "rendering": {"animatedObjects": anims,
