@@ -1,0 +1,236 @@
+{
+ "generic": {
+  "type": "engine_moto"
+ },
+ "engine": {
+  "type": "normal",
+  "starterPower": 60,
+  "shiftSpeed": 5,
+  "clutchTime": 6,
+  "revResistance": 7,
+  "engineWinddownRate": 60,
+  "heatingCoefficient": 1.0,
+  "coolingCoefficient": 1.4,
+  "engineWearFactor": 0.3,
+  "fuelType": "gasoline",
+  "isAutomatic": true,
+  "maxRPM": 10500,
+  "maxSafeRPM": 9000,
+  "idleRPM": 1100,
+  "startRPM": 900,
+  "stallRPM": 400,
+  "revlimitRPM": 9400,
+  "revlimitBounce": 8,
+  "fuelConsumption": 0.48,
+  "gearRatios": [
+   -2.5,
+   0.0,
+   2.2,
+   1.5,
+   1.12,
+   0.88,
+   0.72,
+   0.6
+  ]
+ },
+ "definitions": [
+  {
+   "subName": "",
+   "name": "Bicylindre de moto",
+   "description": "",
+   "extraMaterialLists": [
+    []
+   ]
+  }
+ ],
+ "rendering": {
+  "sounds": [
+   {
+    "name": "gvp:kawasaki_twin2_starting",
+    "activeAnimations": [
+     {
+      "animationType": "visibility",
+      "variable": "engine_running",
+      "clampMin": 1,
+      "clampMax": 1
+     }
+    ]
+   },
+   {
+    "name": "gvp:kawasaki_twin2_idle",
+    "looping": true,
+    "activeAnimations": [
+     {
+      "animationType": "visibility",
+      "variable": "engine_running",
+      "clampMin": 1,
+      "clampMax": 1
+     },
+     {
+      "animationType": "visibility",
+      "variable": "engine_rpm_percent_safe",
+      "clampMin": 0,
+      "clampMax": 0.2
+     }
+    ],
+    "pitchAnimations": [
+     {
+      "animationType": "translation",
+      "variable": "engine_rpm_percent_safe",
+      "axis": [
+       0,
+       4.0,
+       0
+      ],
+      "offset": 0.5
+     }
+    ],
+    "volumeAnimations": [
+     {
+      "animationType": "translation",
+      "variable": "engine_running",
+      "axis": [
+       0,
+       0.7,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "name": "gvp:kawasaki_twin2_low",
+    "looping": true,
+    "activeAnimations": [
+     {
+      "animationType": "visibility",
+      "variable": "engine_running",
+      "clampMin": 1,
+      "clampMax": 1
+     },
+     {
+      "animationType": "visibility",
+      "variable": "engine_rpm_percent_safe",
+      "clampMin": 0.16,
+      "clampMax": 0.42
+     }
+    ],
+    "pitchAnimations": [
+     {
+      "animationType": "translation",
+      "variable": "engine_rpm_percent_safe",
+      "axis": [
+       0,
+       4.4,
+       0
+      ],
+      "offset": 0.15
+     }
+    ],
+    "volumeAnimations": [
+     {
+      "animationType": "translation",
+      "variable": "engine_running",
+      "axis": [
+       0,
+       0.8,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "name": "gvp:kawasaki_twin2_mid",
+    "looping": true,
+    "activeAnimations": [
+     {
+      "animationType": "visibility",
+      "variable": "engine_running",
+      "clampMin": 1,
+      "clampMax": 1
+     },
+     {
+      "animationType": "visibility",
+      "variable": "engine_rpm_percent_safe",
+      "clampMin": 0.38,
+      "clampMax": 0.74
+     }
+    ],
+    "pitchAnimations": [
+     {
+      "animationType": "translation",
+      "variable": "engine_rpm_percent_safe",
+      "axis": [
+       0,
+       1.5,
+       0
+      ],
+      "offset": 0
+     }
+    ],
+    "volumeAnimations": [
+     {
+      "animationType": "translation",
+      "variable": "engine_running",
+      "axis": [
+       0,
+       0.85,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "name": "gvp:kawasaki_twin2_high",
+    "looping": true,
+    "activeAnimations": [
+     {
+      "animationType": "visibility",
+      "variable": "engine_running",
+      "clampMin": 1,
+      "clampMax": 1
+     },
+     {
+      "animationType": "visibility",
+      "variable": "engine_rpm_percent_safe",
+      "clampMin": 0.7,
+      "clampMax": 9
+     }
+    ],
+    "pitchAnimations": [
+     {
+      "animationType": "translation",
+      "variable": "engine_rpm_percent_safe",
+      "axis": [
+       0,
+       1.25,
+       0
+      ],
+      "offset": 0
+     }
+    ],
+    "volumeAnimations": [
+     {
+      "animationType": "translation",
+      "variable": "engine_running",
+      "axis": [
+       0,
+       0.9,
+       0
+      ]
+     }
+    ]
+   }
+  ],
+  "modelType": "none"
+ },
+ "general": {
+  "health": 100,
+  "materialLists": [
+   [
+    "minecraft:iron_block:0:1",
+    "minecraft:piston:0:2",
+    "minecraft:redstone:0:2"
+   ]
+  ]
+ }
+}

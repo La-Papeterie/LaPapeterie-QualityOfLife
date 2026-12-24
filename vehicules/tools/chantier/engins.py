@@ -640,5 +640,6 @@ def icone(s, nom, dossier, objs):
         bpy.ops.render.render(write_still=True)
 
 
-for n in NOMS or MODELES:
-    cuire(n)
+if __name__ == '__main__':
+    for n in NOMS or MODELES:
+        cuire(n)

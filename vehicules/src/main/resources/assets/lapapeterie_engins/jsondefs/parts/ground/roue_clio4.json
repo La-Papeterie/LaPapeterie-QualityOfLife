@@ -1,0 +1,58 @@
+{
+ "generic": {
+  "type": "ground_wheel",
+  "movementAnimations": [
+   {
+    "animationType": "rotation",
+    "variable": "ground_rotation",
+    "centerPoint": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ]
+   }
+  ]
+ },
+ "ground": {
+  "isWheel": true,
+  "width": 0.22,
+  "height": 0.725,
+  "climbHeight": 1.5,
+  "motiveFriction": 0.9,
+  "lateralFriction": 1.0,
+  "frictionModifiers": {
+   "snow": -0.2,
+   "ice": -0.2,
+   "dirt_wet": -0.1,
+   "sand_wet": -0.1,
+   "normal_wet": -0.1
+  }
+ },
+ "definitions": [
+  {
+   "subName": "",
+   "name": "Roue de Clio 4",
+   "description": "",
+   "extraMaterialLists": [
+    []
+   ]
+  }
+ ],
+ "rendering": {
+  "modelType": "obj"
+ },
+ "general": {
+  "health": 100,
+  "materialLists": [
+   [
+    "minecraft:iron_ingot:0:2",
+    "minecraft:dried_kelp:0:4"
+   ]
+  ]
+ }
+}

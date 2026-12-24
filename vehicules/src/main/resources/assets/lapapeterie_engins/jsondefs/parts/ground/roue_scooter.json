@@ -1,0 +1,58 @@
+{
+ "generic": {
+  "type": "ground_scooter",
+  "movementAnimations": [
+   {
+    "animationType": "rotation",
+    "variable": "ground_rotation",
+    "centerPoint": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ]
+   }
+  ]
+ },
+ "ground": {
+  "isWheel": true,
+  "width": 0.11,
+  "height": 0.49,
+  "climbHeight": 1.5,
+  "motiveFriction": 0.7,
+  "lateralFriction": 2.0,
+  "frictionModifiers": {
+   "snow": -0.2,
+   "ice": -0.2,
+   "dirt_wet": -0.1,
+   "sand_wet": -0.1,
+   "normal_wet": -0.1
+  }
+ },
+ "definitions": [
+  {
+   "subName": "",
+   "name": "Roue de scooter 125 (avant)",
+   "description": "",
+   "extraMaterialLists": [
+    []
+   ]
+  }
+ ],
+ "rendering": {
+  "modelType": "obj"
+ },
+ "general": {
+  "health": 100,
+  "materialLists": [
+   [
+    "minecraft:iron_ingot:0:2",
+    "minecraft:dried_kelp:0:4"
+   ]
+  ]
+ }
+}

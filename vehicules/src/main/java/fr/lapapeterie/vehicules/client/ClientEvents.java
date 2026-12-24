@@ -53,6 +53,7 @@ public final class ClientEvents implements ClientModInitializer {
             PompiersClient.tick();
             PointsClient.tick();
             CarPlayVue.tick();
+            DeuxRoues.tick();
             SpeedHud.tick();
             FlashOverlay.ForgeEvents.onClientTick(new TickEvent.ClientTickEvent(TickEvent.Phase.END));
             // shortcut: Forge prend la photo au début de l'image (RenderTickEvent START) ; ici en fin de tick client, hors rendu.

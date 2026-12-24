@@ -1,0 +1,52 @@
+{
+ "generic": {
+  "type": "engine_pedalier"
+ },
+ "engine": {
+  "type": "magic",
+  "starterPower": 1,
+  "shiftSpeed": 3,
+  "clutchTime": 2,
+  "revResistance": 6,
+  "maxRPM": 1000,
+  "maxSafeRPM": 1000,
+  "idleRPM": 1,
+  "startRPM": 1,
+  "stallRPM": 0,
+  "revlimitRPM": -1,
+  "revlimitBounce": 1,
+  "engineWinddownRate": 100,
+  "fuelConsumption": 0.95,
+  "gearRatios": [
+   -1.2,
+   0.0,
+   1.05,
+   0.7,
+   0.47
+  ],
+  "isAutomatic": true
+ },
+ "definitions": [
+  {
+   "subName": "",
+   "name": "Pédalier",
+   "description": "",
+   "extraMaterialLists": [
+    []
+   ]
+  }
+ ],
+ "rendering": {
+  "sounds": [],
+  "modelType": "none"
+ },
+ "general": {
+  "health": 100,
+  "materialLists": [
+   [
+    "minecraft:iron_ingot:0:2",
+    "minecraft:chain:0:1"
+   ]
+  ]
+ }
+}

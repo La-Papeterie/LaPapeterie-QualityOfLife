@@ -1,0 +1,297 @@
+{
+ "motorized": {
+  "isFrontWheelDrive": false,
+  "isRearWheelDrive": true,
+  "hasRunningLights": false,
+  "hasHeadlights": false,
+  "hasTurnSignals": false,
+  "emptyMass": 110,
+  "fuelCapacity": 0,
+  "defaultFuelQty": 0,
+  "batteryCapacity": 14,
+  "overSteer": -0.5,
+  "underSteer": 0,
+  "maxTiltAngle": 22,
+  "axleRatio": 4.0,
+  "brakingFactor": 1.0,
+  "dragCoefficient": 0.35,
+  "litVariable": "running_light",
+  "panel": "mts:default_car"
+ },
+ "parts": [
+  {
+   "pos": [
+    0,
+    0.35,
+    1.08
+   ],
+   "turnsWithSteer": true,
+   "applyAfter": "guidon",
+   "maxValue": 1.2,
+   "defaultPart": "lapapeterie_engins:roue_velo_vtt",
+   "types": [
+    "ground_velo_vtt"
+   ]
+  },
+  {
+   "pos": [
+    0,
+    0.35,
+    0
+   ],
+   "maxValue": 1.2,
+   "defaultPart": "lapapeterie_engins:roue_velo_vtt",
+   "types": [
+    "ground_velo_vtt"
+   ]
+  },
+  {
+   "pos": [
+    0,
+    0.4,
+    0.45
+   ],
+   "maxValue": 100,
+   "isPermanent": true,
+   "defaultPart": "lapapeterie_engins:pedalier",
+   "types": [
+    "engine_pedalier"
+   ],
+   "linkedParts": [
+    2
+   ]
+  },
+  {
+   "pos": [
+    0,
+    0.84,
+    0.24
+   ],
+   "isController": true,
+   "isPermanent": true,
+   "defaultPart": "mts:invisible_seat",
+   "types": [
+    "seat"
+   ],
+   "dismountPos": [
+    0.9,
+    0,
+    0.24
+   ]
+  }
+ ],
+ "collisionGroups": [
+  {
+   "collisionTypes": [
+    "block",
+    "vehicle"
+   ],
+   "collisions": [
+    {
+     "pos": [
+      0,
+      0.62,
+      0.10800000000000001
+     ],
+     "width": 0.3,
+     "height": 0.4
+    },
+    {
+     "pos": [
+      0,
+      0.62,
+      0.54
+     ],
+     "width": 0.3,
+     "height": 0.4
+    },
+    {
+     "pos": [
+      0,
+      0.62,
+      0.9720000000000001
+     ],
+     "width": 0.3,
+     "height": 0.4
+    }
+   ]
+  },
+  {
+   "collisionTypes": [
+    "entity",
+    "click",
+    "attack"
+   ],
+   "collisions": [
+    {
+     "pos": [
+      0,
+      0.42,
+      0
+     ],
+     "width": 0.3,
+     "height": 0.75
+    },
+    {
+     "pos": [
+      0,
+      0.6,
+      0.35640000000000005
+     ],
+     "width": 0.3,
+     "height": 0.6
+    },
+    {
+     "pos": [
+      0,
+      0.6,
+      0.6696000000000001
+     ],
+     "width": 0.3,
+     "height": 0.6
+    },
+    {
+     "pos": [
+      0,
+      0.62,
+      0.9936000000000001
+     ],
+     "width": 0.3,
+     "height": 1.0
+    }
+   ]
+  }
+ ],
+ "definitions": [
+  {
+   "subName": "_orange",
+   "name": "VTT · Orange",
+   "description": "Pneus larges et fourche suspendue. Avancer pour pédaler.",
+   "extraMaterialLists": [
+    [
+     "minecraft:orange_dye:0:4"
+    ]
+   ]
+  },
+  {
+   "subName": "_vert",
+   "name": "VTT · Vert",
+   "description": "Pneus larges et fourche suspendue. Avancer pour pédaler.",
+   "extraMaterialLists": [
+    [
+     "minecraft:lime_dye:0:4"
+    ]
+   ]
+  },
+  {
+   "subName": "_gris",
+   "name": "VTT · Gris",
+   "description": "Pneus larges et fourche suspendue. Avancer pour pédaler.",
+   "extraMaterialLists": [
+    [
+     "minecraft:gray_dye:0:4"
+    ]
+   ]
+  }
+ ],
+ "rendering": {
+  "animatedObjects": [
+   {
+    "objectName": "cadre",
+    "animations": []
+   },
+   {
+    "objectName": "guidon",
+    "animations": [
+     {
+      "animationType": "rotation",
+      "variable": "rudder",
+      "centerPoint": [
+       0,
+       0.76,
+       0.85
+      ],
+      "axis": [
+       -0.0,
+       -0.71151,
+       0.23717
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "pedalier",
+    "animations": [
+     {
+      "animationType": "rotation",
+      "variable": "velo_manivelle",
+      "centerPoint": [
+       0,
+       0.315,
+       0.42
+      ],
+      "axis": [
+       1,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "pedale_g",
+    "applyAfter": "pedalier",
+    "animations": [
+     {
+      "animationType": "rotation",
+      "variable": "velo_manivelle",
+      "centerPoint": [
+       0,
+       0.47,
+       0.42
+      ],
+      "axis": [
+       -1,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "pedale_d",
+    "applyAfter": "pedalier",
+    "animations": [
+     {
+      "animationType": "rotation",
+      "variable": "velo_manivelle",
+      "centerPoint": [
+       0,
+       0.16,
+       0.42
+      ],
+      "axis": [
+       -1,
+       0,
+       0
+      ]
+     }
+    ]
+   }
+  ],
+  "lightObjects": [],
+  "textObjects": [],
+  "sounds": [],
+  "modelType": "obj"
+ },
+ "general": {
+  "description": "Pneus larges et fourche suspendue. Avancer pour pédaler.",
+  "health": 60,
+  "materialLists": [
+   [
+    "minecraft:iron_ingot:0:5",
+    "minecraft:leather:0:1"
+   ]
+  ]
+ }
+}

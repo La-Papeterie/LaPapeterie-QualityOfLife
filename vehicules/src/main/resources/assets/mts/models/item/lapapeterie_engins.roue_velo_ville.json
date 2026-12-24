@@ -1,0 +1,6 @@
+{
+ "parent": "mts:item/basic",
+ "textures": {
+  "layer0": "lapapeterie_engins:item/parts/ground/roue_velo_ville"
+ }
+}

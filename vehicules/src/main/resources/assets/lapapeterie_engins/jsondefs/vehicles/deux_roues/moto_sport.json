@@ -1,0 +1,515 @@
+{
+ "motorized": {
+  "isFrontWheelDrive": false,
+  "isRearWheelDrive": true,
+  "hasRunningLights": true,
+  "hasHeadlights": true,
+  "hasTurnSignals": true,
+  "emptyMass": 400,
+  "fuelCapacity": 4000,
+  "defaultFuelQty": 2000,
+  "batteryCapacity": 14,
+  "overSteer": -0.5,
+  "underSteer": 0,
+  "maxTiltAngle": 36,
+  "axleRatio": 3.3,
+  "brakingFactor": 1.5,
+  "dragCoefficient": 0.08,
+  "litVariable": "running_light",
+  "panel": "mts:default_car"
+ },
+ "parts": [
+  {
+   "pos": [
+    0,
+    0.305,
+    1.4
+   ],
+   "turnsWithSteer": true,
+   "applyAfter": "guidon",
+   "maxValue": 1.2,
+   "defaultPart": "lapapeterie_engins:roue_moto_sport",
+   "types": [
+    "ground_moto_sport"
+   ]
+  },
+  {
+   "pos": [
+    0,
+    0.315,
+    0
+   ],
+   "maxValue": 1.2,
+   "defaultPart": "lapapeterie_engins:roue_moto_sport_ar",
+   "types": [
+    "ground_moto_sport_ar"
+   ]
+  },
+  {
+   "pos": [
+    0,
+    0.4,
+    0.45
+   ],
+   "maxValue": 100,
+   "isPermanent": false,
+   "defaultPart": "lapapeterie_engins:moteur_moto",
+   "types": [
+    "engine_moto"
+   ],
+   "linkedParts": [
+    2
+   ]
+  },
+  {
+   "pos": [
+    0,
+    0.82,
+    0.35
+   ],
+   "isController": true,
+   "isPermanent": true,
+   "defaultPart": "mts:invisible_seat",
+   "types": [
+    "seat"
+   ],
+   "dismountPos": [
+    0.9,
+    0,
+    0.35
+   ]
+  },
+  {
+   "pos": [
+    0,
+    0.96,
+    -0.07
+   ],
+   "isPermanent": true,
+   "defaultPart": "mts:invisible_seat",
+   "types": [
+    "seat"
+   ],
+   "dismountPos": [
+    0.9,
+    0,
+    -0.050000000000000044
+   ]
+  }
+ ],
+ "collisionGroups": [
+  {
+   "collisionTypes": [
+    "block",
+    "vehicle"
+   ],
+   "collisions": [
+    {
+     "pos": [
+      0,
+      0.62,
+      0.13999999999999999
+     ],
+     "width": 0.42,
+     "height": 0.4
+    },
+    {
+     "pos": [
+      0,
+      0.62,
+      0.7
+     ],
+     "width": 0.42,
+     "height": 0.4
+    },
+    {
+     "pos": [
+      0,
+      0.62,
+      1.26
+     ],
+     "width": 0.42,
+     "height": 0.4
+    }
+   ]
+  },
+  {
+   "collisionTypes": [
+    "entity",
+    "click",
+    "attack"
+   ],
+   "collisions": [
+    {
+     "pos": [
+      0,
+      0.42,
+      0
+     ],
+     "width": 0.42,
+     "height": 0.75
+    },
+    {
+     "pos": [
+      0,
+      0.6,
+      0.46199999999999997
+     ],
+     "width": 0.42,
+     "height": 0.6
+    },
+    {
+     "pos": [
+      0,
+      0.6,
+      0.868
+     ],
+     "width": 0.42,
+     "height": 0.6
+    },
+    {
+     "pos": [
+      0,
+      0.62,
+      1.288
+     ],
+     "width": 0.42,
+     "height": 1.0
+    }
+   ]
+  }
+ ],
+ "definitions": [
+  {
+   "subName": "_vert",
+   "name": "Moto sportive · Vert",
+   "description": "Carénée, deux places",
+   "extraMaterialLists": [
+    [
+     "minecraft:lime_dye:0:4"
+    ]
+   ]
+  },
+  {
+   "subName": "_rouge",
+   "name": "Moto sportive · Rouge",
+   "description": "Carénée, deux places",
+   "extraMaterialLists": [
+    [
+     "minecraft:red_dye:0:4"
+    ]
+   ]
+  },
+  {
+   "subName": "_noir",
+   "name": "Moto sportive · Noir",
+   "description": "Carénée, deux places",
+   "extraMaterialLists": [
+    [
+     "minecraft:black_dye:0:4"
+    ]
+   ]
+  }
+ ],
+ "rendering": {
+  "animatedObjects": [
+   {
+    "objectName": "cadre",
+    "animations": []
+   },
+   {
+    "objectName": "guidon",
+    "animations": [
+     {
+      "animationType": "rotation",
+      "variable": "rudder",
+      "centerPoint": [
+       0,
+       0.62,
+       1.11
+      ],
+      "axis": [
+       -0.0,
+       -0.68712,
+       0.30061
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "bequille",
+    "animations": [
+     {
+      "animationType": "rotation",
+      "variable": "engines_on",
+      "centerPoint": [
+       0,
+       0.24,
+       0.55
+      ],
+      "axis": [
+       75,
+       0,
+       0
+      ],
+      "duration": 8
+     }
+    ]
+   }
+  ],
+  "lightObjects": [
+   {
+    "objectName": "&phares",
+    "emissive": true,
+    "color": "FFF6E0",
+    "brightnessAnimations": [
+     {
+      "animationType": "translation",
+      "variable": "running_light",
+      "axis": [
+       0,
+       0.5,
+       0
+      ]
+     },
+     {
+      "animationType": "translation",
+      "variable": "headlight",
+      "axis": [
+       0,
+       0.5,
+       0
+      ]
+     }
+    ],
+    "blendableComponents": [
+     {
+      "pos": [
+       0,
+       0.8,
+       1.3499999999999999
+      ],
+      "axis": [
+       0,
+       -0.1,
+       1
+      ],
+      "flareWidth": 0.4,
+      "flareHeight": 0.4,
+      "beamDiameter": 6,
+      "beamLength": 13
+     }
+    ]
+   },
+   {
+    "objectName": "&feux",
+    "emissive": true,
+    "color": "FF1010",
+    "brightnessAnimations": [
+     {
+      "animationType": "translation",
+      "variable": "running_light",
+      "axis": [
+       0,
+       0.55,
+       0
+      ]
+     },
+     {
+      "animationType": "translation",
+      "variable": "brake",
+      "axis": [
+       0,
+       1,
+       0
+      ]
+     }
+    ],
+    "blendableComponents": [
+     {
+      "pos": [
+       0,
+       0.8,
+       -0.36
+      ],
+      "axis": [
+       0,
+       0,
+       -1
+      ],
+      "flareWidth": 0.25,
+      "flareHeight": 0.25
+     }
+    ]
+   },
+   {
+    "objectName": "&cligno_g",
+    "emissive": true,
+    "color": "FF8A00",
+    "brightnessAnimations": [
+     {
+      "animationType": "visibility",
+      "variable": "left_turn_signal",
+      "clampMin": 1,
+      "clampMax": 1
+     },
+     {
+      "animationType": "translation",
+      "variable": "0_8_8_cycle",
+      "axis": [
+       0,
+       1,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "&cligno_d",
+    "emissive": true,
+    "color": "FF8A00",
+    "brightnessAnimations": [
+     {
+      "animationType": "visibility",
+      "variable": "right_turn_signal",
+      "clampMin": 1,
+      "clampMax": 1
+     },
+     {
+      "animationType": "translation",
+      "variable": "0_8_8_cycle",
+      "axis": [
+       0,
+       1,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "&cligno_gw",
+    "emissive": true,
+    "color": "FF8A00",
+    "brightnessAnimations": [
+     {
+      "animationType": "visibility",
+      "variable": "left_turn_signal",
+      "clampMin": 1,
+      "clampMax": 1
+     },
+     {
+      "animationType": "translation",
+      "variable": "0_8_8_cycle",
+      "axis": [
+       0,
+       1,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "&cligno_dw",
+    "emissive": true,
+    "color": "FF8A00",
+    "brightnessAnimations": [
+     {
+      "animationType": "visibility",
+      "variable": "right_turn_signal",
+      "clampMin": 1,
+      "clampMax": 1
+     },
+     {
+      "animationType": "translation",
+      "variable": "0_8_8_cycle",
+      "axis": [
+       0,
+       1,
+       0
+      ]
+     }
+    ]
+   }
+  ],
+  "textObjects": [
+   {
+    "fieldName": "plaque",
+    "defaultText": "AA-123-AA",
+    "maxLength": 10,
+    "color": "101010",
+    "scale": 0.052,
+    "pos": [
+     0,
+     0.546,
+     -0.432
+    ],
+    "rot": [
+     -24,
+     180,
+     0
+    ],
+    "renderPosition": 0
+   }
+  ],
+  "sounds": [
+   {
+    "name": "gvp:horn_3",
+    "looping": true,
+    "activeAnimations": [
+     {
+      "animationType": "visibility",
+      "variable": "horn",
+      "clampMin": 1,
+      "clampMax": 1
+     }
+    ]
+   },
+   {
+    "name": "gvp:blinker_on",
+    "activeAnimations": [
+     {
+      "animationType": "visibility",
+      "variable": "left_turn_signal",
+      "clampMin": 1,
+      "clampMax": 1
+     },
+     {
+      "animationType": "visibility",
+      "variable": "0_8_8_cycle",
+      "clampMin": 1,
+      "clampMax": 1
+     }
+    ]
+   },
+   {
+    "name": "gvp:blinker_on",
+    "activeAnimations": [
+     {
+      "animationType": "visibility",
+      "variable": "right_turn_signal",
+      "clampMin": 1,
+      "clampMax": 1
+     },
+     {
+      "animationType": "visibility",
+      "variable": "0_8_8_cycle",
+      "clampMin": 1,
+      "clampMax": 1
+     }
+    ]
+   }
+  ],
+  "modelType": "obj"
+ },
+ "general": {
+  "description": "Carénée, deux places",
+  "health": 300,
+  "materialLists": [
+   [
+    "minecraft:iron_ingot:0:16",
+    "minecraft:leather:0:1",
+    "minecraft:redstone:0:4"
+   ]
+  ]
+ }
+}

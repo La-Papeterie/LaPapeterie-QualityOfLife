@@ -14,7 +14,7 @@ public class PlayerModelGymMixin {
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
     private void multimedia$gym(LivingEntity e, float limb, float amount, float age, float yaw, float pitch, CallbackInfo ci) {
         PlayerModel<?> m = (PlayerModel<?>) (Object) this;
-        if (!GymAnim.apply(m, e, age) && !com.minephone.client.FaceTime.pose(m, e)) return;
+        if (!GymAnim.apply(m, e, age) && !com.minephone.client.FaceTime.pose(m, e) && !fr.lapapeterie.vehicules.client.DeuxRoues.pose(m, e)) return;
         m.rightSleeve.copyFrom(m.rightArm); // le pli du coude et du genou suit
         m.leftSleeve.copyFrom(m.leftArm);
         m.rightPants.copyFrom(m.rightLeg);

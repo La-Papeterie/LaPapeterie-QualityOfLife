@@ -1,0 +1,297 @@
+{
+ "motorized": {
+  "isFrontWheelDrive": false,
+  "isRearWheelDrive": true,
+  "hasRunningLights": false,
+  "hasHeadlights": false,
+  "hasTurnSignals": false,
+  "emptyMass": 110,
+  "fuelCapacity": 0,
+  "defaultFuelQty": 0,
+  "batteryCapacity": 14,
+  "overSteer": -0.5,
+  "underSteer": 0,
+  "maxTiltAngle": 22,
+  "axleRatio": 3.2,
+  "brakingFactor": 1.0,
+  "dragCoefficient": 0.22,
+  "litVariable": "running_light",
+  "panel": "mts:default_car"
+ },
+ "parts": [
+  {
+   "pos": [
+    0,
+    0.335,
+    0.99
+   ],
+   "turnsWithSteer": true,
+   "applyAfter": "guidon",
+   "maxValue": 1.2,
+   "defaultPart": "lapapeterie_engins:roue_velo_course",
+   "types": [
+    "ground_velo_course"
+   ]
+  },
+  {
+   "pos": [
+    0,
+    0.335,
+    0
+   ],
+   "maxValue": 1.2,
+   "defaultPart": "lapapeterie_engins:roue_velo_course",
+   "types": [
+    "ground_velo_course"
+   ]
+  },
+  {
+   "pos": [
+    0,
+    0.4,
+    0.45
+   ],
+   "maxValue": 100,
+   "isPermanent": true,
+   "defaultPart": "lapapeterie_engins:pedalier",
+   "types": [
+    "engine_pedalier"
+   ],
+   "linkedParts": [
+    2
+   ]
+  },
+  {
+   "pos": [
+    0,
+    0.84,
+    0.22
+   ],
+   "isController": true,
+   "isPermanent": true,
+   "defaultPart": "mts:invisible_seat",
+   "types": [
+    "seat"
+   ],
+   "dismountPos": [
+    0.9,
+    0,
+    0.22
+   ]
+  }
+ ],
+ "collisionGroups": [
+  {
+   "collisionTypes": [
+    "block",
+    "vehicle"
+   ],
+   "collisions": [
+    {
+     "pos": [
+      0,
+      0.62,
+      0.099
+     ],
+     "width": 0.3,
+     "height": 0.4
+    },
+    {
+     "pos": [
+      0,
+      0.62,
+      0.495
+     ],
+     "width": 0.3,
+     "height": 0.4
+    },
+    {
+     "pos": [
+      0,
+      0.62,
+      0.891
+     ],
+     "width": 0.3,
+     "height": 0.4
+    }
+   ]
+  },
+  {
+   "collisionTypes": [
+    "entity",
+    "click",
+    "attack"
+   ],
+   "collisions": [
+    {
+     "pos": [
+      0,
+      0.42,
+      0
+     ],
+     "width": 0.3,
+     "height": 0.75
+    },
+    {
+     "pos": [
+      0,
+      0.6,
+      0.3267
+     ],
+     "width": 0.3,
+     "height": 0.6
+    },
+    {
+     "pos": [
+      0,
+      0.6,
+      0.6138
+     ],
+     "width": 0.3,
+     "height": 0.6
+    },
+    {
+     "pos": [
+      0,
+      0.62,
+      0.9108
+     ],
+     "width": 0.3,
+     "height": 1.0
+    }
+   ]
+  }
+ ],
+ "definitions": [
+  {
+   "subName": "_rouge",
+   "name": "Vélo de course · Rouge",
+   "description": "Léger et rapide. Avancer pour pédaler.",
+   "extraMaterialLists": [
+    [
+     "minecraft:red_dye:0:4"
+    ]
+   ]
+  },
+  {
+   "subName": "_blanc",
+   "name": "Vélo de course · Blanc",
+   "description": "Léger et rapide. Avancer pour pédaler.",
+   "extraMaterialLists": [
+    [
+     "minecraft:white_dye:0:4"
+    ]
+   ]
+  },
+  {
+   "subName": "_bleu",
+   "name": "Vélo de course · Bleu",
+   "description": "Léger et rapide. Avancer pour pédaler.",
+   "extraMaterialLists": [
+    [
+     "minecraft:blue_dye:0:4"
+    ]
+   ]
+  }
+ ],
+ "rendering": {
+  "animatedObjects": [
+   {
+    "objectName": "cadre",
+    "animations": []
+   },
+   {
+    "objectName": "guidon",
+    "animations": [
+     {
+      "animationType": "rotation",
+      "variable": "rudder",
+      "centerPoint": [
+       0,
+       0.71,
+       0.83
+      ],
+      "axis": [
+       -0.0,
+       -0.71988,
+       0.21043
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "pedalier",
+    "animations": [
+     {
+      "animationType": "rotation",
+      "variable": "velo_manivelle",
+      "centerPoint": [
+       0,
+       0.285,
+       0.41
+      ],
+      "axis": [
+       1,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "pedale_g",
+    "applyAfter": "pedalier",
+    "animations": [
+     {
+      "animationType": "rotation",
+      "variable": "velo_manivelle",
+      "centerPoint": [
+       0,
+       0.43999999999999995,
+       0.41
+      ],
+      "axis": [
+       -1,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "objectName": "pedale_d",
+    "applyAfter": "pedalier",
+    "animations": [
+     {
+      "animationType": "rotation",
+      "variable": "velo_manivelle",
+      "centerPoint": [
+       0,
+       0.12999999999999998,
+       0.41
+      ],
+      "axis": [
+       -1,
+       0,
+       0
+      ]
+     }
+    ]
+   }
+  ],
+  "lightObjects": [],
+  "textObjects": [],
+  "sounds": [],
+  "modelType": "obj"
+ },
+ "general": {
+  "description": "Léger et rapide. Avancer pour pédaler.",
+  "health": 60,
+  "materialLists": [
+   [
+    "minecraft:iron_ingot:0:5",
+    "minecraft:leather:0:1"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,253 @@
+{
+ "generic": {
+  "type": "engine_car"
+ },
+ "engine": {
+  "type": "normal",
+  "starterPower": 60,
+  "shiftSpeed": 5,
+  "clutchTime": 6,
+  "revResistance": 9,
+  "engineWinddownRate": 60,
+  "heatingCoefficient": 1.0,
+  "coolingCoefficient": 1.4,
+  "engineWearFactor": 0.3,
+  "fuelType": "gasoline",
+  "isAutomatic": true,
+  "maxRPM": 7500,
+  "maxSafeRPM": 6400,
+  "idleRPM": 750,
+  "startRPM": 600,
+  "stallRPM": 250,
+  "revlimitRPM": 6600,
+  "revlimitBounce": 8,
+  "fuelConsumption": 1.5,
+  "gearRatios": [
+   -2.4,
+   0.0,
+   2.4,
+   1.45,
+   1.0,
+   0.74,
+   0.58
+  ]
+ },
+ "definitions": [
+  {
+   "subName": "",
+   "name": "Moteur essence 4 cylindres",
+   "description": "",
+   "extraMaterialLists": [
+    []
+   ]
+  }
+ ],
+ "rendering": {
+  "sounds": [
+   {
+    "name": "gvp:generic_i4_starting",
+    "activeAnimations": [
+     {
+      "animationType": "visibility",
+      "variable": "engine_running",
+      "clampMin": 1,
+      "clampMax": 1
+     }
+    ]
+   },
+   {
+    "name": "gvp:generic_i4_cranking",
+    "looping": true,
+    "activeAnimations": [
+     {
+      "animationType": "visibility",
+      "variable": "engine_starter",
+      "clampMin": 1,
+      "clampMax": 1
+     },
+     {
+      "animationType": "visibility",
+      "variable": "engine_running",
+      "clampMin": 0,
+      "clampMax": 0
+     }
+    ]
+   },
+   {
+    "name": "gvp:generic_i4_idle",
+    "looping": true,
+    "activeAnimations": [
+     {
+      "animationType": "visibility",
+      "variable": "engine_running",
+      "clampMin": 1,
+      "clampMax": 1
+     },
+     {
+      "animationType": "visibility",
+      "variable": "engine_rpm_percent_safe",
+      "clampMin": 0,
+      "clampMax": 0.22
+     }
+    ],
+    "pitchAnimations": [
+     {
+      "animationType": "translation",
+      "variable": "engine_rpm_percent_safe",
+      "axis": [
+       0,
+       1.6,
+       0
+      ],
+      "offset": 0.8
+     }
+    ],
+    "volumeAnimations": [
+     {
+      "animationType": "translation",
+      "variable": "engine_running",
+      "axis": [
+       0,
+       0.7,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "name": "gvp:generic_i4_low",
+    "looping": true,
+    "activeAnimations": [
+     {
+      "animationType": "visibility",
+      "variable": "engine_running",
+      "clampMin": 1,
+      "clampMax": 1
+     },
+     {
+      "animationType": "visibility",
+      "variable": "engine_rpm_percent_safe",
+      "clampMin": 0.18,
+      "clampMax": 0.48
+     }
+    ],
+    "pitchAnimations": [
+     {
+      "animationType": "translation",
+      "variable": "engine_rpm_percent_safe",
+      "axis": [
+       0,
+       1.9,
+       0
+      ],
+      "offset": 0.4
+     }
+    ],
+    "volumeAnimations": [
+     {
+      "animationType": "translation",
+      "variable": "engine_running",
+      "axis": [
+       0,
+       0.8,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "name": "gvp:generic_i4_mid",
+    "looping": true,
+    "activeAnimations": [
+     {
+      "animationType": "visibility",
+      "variable": "engine_running",
+      "clampMin": 1,
+      "clampMax": 1
+     },
+     {
+      "animationType": "visibility",
+      "variable": "engine_rpm_percent_safe",
+      "clampMin": 0.44,
+      "clampMax": 0.76
+     }
+    ],
+    "pitchAnimations": [
+     {
+      "animationType": "translation",
+      "variable": "engine_rpm_percent_safe",
+      "axis": [
+       0,
+       1.2,
+       0
+      ],
+      "offset": 0.3
+     }
+    ],
+    "volumeAnimations": [
+     {
+      "animationType": "translation",
+      "variable": "engine_running",
+      "axis": [
+       0,
+       0.8,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "name": "gvp:generic_i4_high",
+    "looping": true,
+    "activeAnimations": [
+     {
+      "animationType": "visibility",
+      "variable": "engine_running",
+      "clampMin": 1,
+      "clampMax": 1
+     },
+     {
+      "animationType": "visibility",
+      "variable": "engine_rpm_percent_safe",
+      "clampMin": 0.72,
+      "clampMax": 9
+     }
+    ],
+    "pitchAnimations": [
+     {
+      "animationType": "translation",
+      "variable": "engine_rpm_percent_safe",
+      "axis": [
+       0,
+       0.9,
+       0
+      ],
+      "offset": 0.25
+     }
+    ],
+    "volumeAnimations": [
+     {
+      "animationType": "translation",
+      "variable": "engine_running",
+      "axis": [
+       0,
+       0.85,
+       0
+      ]
+     }
+    ]
+   }
+  ],
+  "modelType": "none"
+ },
+ "general": {
+  "health": 100,
+  "materialLists": [
+   [
+    "minecraft:iron_block:0:2",
+    "minecraft:piston:0:4",
+    "minecraft:redstone:0:4"
+   ]
+  ]
+ }
+}

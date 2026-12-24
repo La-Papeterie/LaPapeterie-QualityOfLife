@@ -75,7 +75,7 @@ public final class Habitacle {
         if (tous == null) {
             tous = new HashMap<>();
             try (var in = new InputStreamReader(Habitacle.class.getResourceAsStream("/assets/lapapeterie_vehicules/habitacles.json"), StandardCharsets.UTF_8)) {
-                for (var e : JsonParser.parseReader(in).getAsJsonObject().entrySet()) tous.put(e.getKey(), new Habitacle(e.getValue().getAsJsonObject()));
+                for (var e : JsonParser.parseReader(in).getAsJsonObject().entrySet()) tous.putIfAbsent(e.getKey().split("#")[0], new Habitacle(e.getValue().getAsJsonObject())); // « #modèle » : deux tôleries sous le même nom
             } catch (Exception e) {
                 LaPapeterieVehicules.LOGGER.warn("Habitacles illisibles : ni CarPlay ni rétroviseurs", e);
             }
