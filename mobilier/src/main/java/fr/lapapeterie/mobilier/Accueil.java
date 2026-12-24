@@ -44,14 +44,14 @@ public final class Accueil {
     private Accueil() {}
 
     public static final ResourceLocation REGLAGE = Mobilier.id("accueil");
-    public static final SoundEvent MUSIQUE = SoundEvent.createVariableRangeEvent(Mobilier.id("accueil"));
+    public static final SoundEvent VOIX = SoundEvent.createVariableRangeEvent(Mobilier.id("accueil"));
     public static final Borne BLOC = new Borne();
     public static BlockEntityType<Entite> ENTITE;
 
     static void init() {
         Registry.register(BuiltInRegistries.BLOCK, Mobilier.id("borne_accueil"), BLOC);
         Registry.register(BuiltInRegistries.ITEM, Mobilier.id("borne_accueil"), new BlockItem(BLOC, new Item.Properties()));
-        Registry.register(BuiltInRegistries.SOUND_EVENT, Mobilier.id("accueil"), MUSIQUE);
+        Registry.register(BuiltInRegistries.SOUND_EVENT, Mobilier.id("accueil"), VOIX);
         ENTITE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Mobilier.id("borne_accueil"), FabricBlockEntityTypeBuilder.create(Entite::new, BLOC).build());
         ServerPlayNetworking.registerGlobalReceiver(REGLAGE, (srv, p, h, b, r) -> {
             BlockPos pos = b.readBlockPos();

@@ -39,7 +39,7 @@ import org.lwjgl.glfw.GLFW;
 
 /**
  * Cinématique d'arrivée : deux minutes et demie pour montrer tout ce qu'on peut faire. Rien n'est filmé d'avance : la ville, le nom et les touches sont ceux du joueur.
- * Les chapitres tombent sur les mesures de la musique (tools/accueil/musique.py) : changer une durée ici, c'est la changer là-bas.
+ * Une voix raconte chaque chapitre (tools/accueil/voix.py) : changer une durée ici, c'est la changer là-bas.
  */
 final class Cinematique extends Screen {
     private static final int NUIT = 0xFF0B1220, BLEU = 0xFF1F4E79, SOLEIL = 0xFFF0B429, BLANC = 0xFFFFFFFF, CLAIR = 0xFFC9D3E0, GRIS = 0xFF8C98AB, VERT = 0xFF5FD08A;
@@ -74,7 +74,7 @@ final class Cinematique extends Screen {
     private long depart, avant;
     private float temps, dt, passe;
     private int prepare, tics;
-    private SoundInstance musique;
+    private SoundInstance voix;
     private boolean finie;
 
     Cinematique() {
@@ -98,15 +98,15 @@ final class Cinematique extends Screen {
         depart = avant = System.nanoTime();
         minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK); // le joueur se voit dans le premier plan
         minecraft.getMusicManager().stopPlaying();
-        // volume général : beaucoup de joueurs coupent la musique de Minecraft
-        musique = new SimpleSoundInstance(Accueil.MUSIQUE.getLocation(), SoundSource.MASTER, .9f, 1, SoundInstance.createUnseededRandom(), false, 0, SoundInstance.Attenuation.NONE, 0, 0, 0, true);
-        minecraft.getSoundManager().play(musique);
+        // volume général : aucun autre curseur ne doit la couper
+        voix = new SimpleSoundInstance(Accueil.VOIX.getLocation(), SoundSource.MASTER, 1, 1, SoundInstance.createUnseededRandom(), false, 0, SoundInstance.Attenuation.NONE, 0, 0, 0, true);
+        minecraft.getSoundManager().play(voix);
     }
 
     @Override
     public void removed() {
         minecraft.options.setCameraType(vueAvant);
-        if (musique != null) minecraft.getSoundManager().stop(musique);
+        if (voix != null) minecraft.getSoundManager().stop(voix);
         AtelierVue.finDemonstration();
     }
 

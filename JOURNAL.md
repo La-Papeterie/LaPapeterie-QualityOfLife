@@ -7,7 +7,7 @@ Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de c
 - **Mobilier 1.4.0, Multimédia 1.15.0, PersoManager 1.17.2. Serveur et joueurs en même temps** (bloc `lapapeterie_mobilier:borne_accueil`, objets `multimedia:formation_*`, paquet de réglage).
 - **Borne d'accueil** : la cinématique part quand un joueur entre dans la zone (rayon et hauteur de 1 à 64 blocs, 6 et 4 au départ). Elle ne repart que s'il sort puis revient. Espace ou Échap maintenu pour passer. Réglage au clic droit, administrateurs seulement ; incassable en survie.
 - **Cinématique** (`Cinematique`) : 16 chapitres dessinés en direct, 144 s. Le choix « rester à Los Peritos ou partir à la conquête » et MineColonies y ont chacun leur chapitre. Un objet d'un mod absent n'est pas dessiné.
-- Musique composée pour elle : `tools/accueil/musique.py`. Changer une durée se fait dans les deux fichiers.
+- Racontée par une voix de synthèse, sans musique : `tools/accueil/voix.py` (textes et durées). Changer une durée se fait dans les deux fichiers.
 - `Decor` accepte une caméra libre ; le décor « L'établi » (catégorie Atelier) n'apparaît pas dans le catalogue. `PersoClientApi.figurant` dessine un inconnu.
 - **13 livres de formation** : `FormationItem`, `FormationScreen`, un fichier texte par métier. Validés une fois à l'école (`ServerSkills.formation`, vérifié par le serveur).
 - Éboueur : le mod n'a pas de collecte des déchets, le livre décrit une tournée avec les objets existants.
