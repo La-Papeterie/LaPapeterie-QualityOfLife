@@ -2,7 +2,7 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
-## 24/12/2026 - Version 2.24.0, pas encore publiée (Bready, avec Claude) : police, taxi, livraison, voiture, journal
+## 24/12/2026 - Version 2.24.0 (Bready, avec Claude) : police, taxi, livraison, voiture, journal
 
 - **Multimédia 1.19.0, PersoManager 1.17.4, Mobilier 1.5.2. Serveur et joueurs en même temps** (objets `multimedia:menottes`, `valise_diagnostic`, `kit_entretien`, paquets `justice*`, `taxi*`, `liv*`, `auto*`, `presse*`). Fin de la feuille de route RP.
 - **`justice/ServerJustice`** : état du joueur dans `SkillData` (« justice »), plaintes, casiers et cellules dans `PhoneData.eco.justice`.
@@ -12,7 +12,7 @@ Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de c
 - `PageApp` : base des applis à onglets ; `ServerPhone.nouvelle` ajoute une appli aux téléphones existants.
 - Vérifié : compilation et tests hors jeu. **Rien n'a été essayé en jeu.**
 
-## 24/12/2026 - Version 2.23.0, pas encore publiée (Bready, avec Claude) : logement et agence immobilière
+## 24/12/2026 - Version 2.23.0 (Bready, avec Claude) : logement et agence immobilière
 
 - **Multimédia 1.18.0, Mobilier 1.5.1. Serveur et joueurs en même temps** (bloc `multimedia:panneau_immobilier`, objet `multimedia:metre_laser`, paquets `immo*`).
 - **`immo/Logements`** : tout le serveur, données dans `PhoneData.eco.immo`. `Bail` : règles d'argent et de durée, testées par `BailTest`.
@@ -21,7 +21,7 @@ Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de c
 - La touche « Secourir » de la 2.22.0 est `G` : `J` est la touche de verrouillage de MalisisDoors.
 - Vérifié : compilation et tests hors jeu. **Rien n'a été essayé en jeu.**
 
-## 24/12/2026 - Version 2.22.0, pas encore publiée (Bready, avec Claude) : santé et SAMU
+## 24/12/2026 - Version 2.22.0 (Bready, avec Claude) : santé et SAMU
 
 - **Multimédia 1.17.0, Mobilier 1.5.0, PersoManager 1.17.3, Véhicules 1.12.2. Serveur et joueurs en même temps** (objets `multimedia:bandage`, `attelle`, `pommade`, `defibrillateur`, bloc `lapapeterie_mobilier:lit_hopital`, paquets `sante*`).
 - **`sante/ServerSante`** : l'état (« sante » dans `SkillData`) est séparé de la posture ; la boucle recouche tout inconscient qui n'est assis nulle part, donc connexion, téléportation et descente de véhicule n'ont pas de cas à part. `Blessure` : règles sans classe de Minecraft, testées par `BlessureTest`.
@@ -31,14 +31,14 @@ Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de c
 - Modèles : `tools/modeles/sante.py` et `lit_hopital` dans `mobilier/tools/blender/meubles2.py`.
 - Vérifié : compilation et tests hors jeu. **Rien n'a été essayé en jeu.**
 
-## 24/12/2026 - Version 2.21.0, pas encore publiée (Bready, avec Claude) : appels d'urgence
+## 24/12/2026 - Version 2.21.0 (Bready, avec Claude) : appels d'urgence
 
 - **Multimédia 1.16.0. Serveur et joueurs en même temps** (nouveaux paquets `urg*`). Premier morceau de la feuille de route RP.
 - **Urgences** : `Secours` (numéros, motifs, métiers reconnus, testé par `SecoursTest`), `ServerUrgences` (alertes, en mémoire seulement), `ClientUrgences`, `UrgencesApp`. `ServerUrgences.alerte` peut servir aux autres modules.
 - La planche d'icônes est pleine : une nouvelle appli a son image à part (`Icons.SEULES`).
 - Vérifié : compilation et tests hors jeu. **Rien n'a été essayé en jeu.**
 
-## 24/12/2026 - Version 2.20.0, pas encore publiée (Bready, avec Claude) : cinématique d'accueil, livres de formation
+## 24/12/2026 - Version 2.20.0 (Bready, avec Claude) : cinématique d'accueil, livres de formation
 
 - **Mobilier 1.4.0, Multimédia 1.15.0, PersoManager 1.17.2. Serveur et joueurs en même temps** (bloc `lapapeterie_mobilier:borne_accueil`, objets `multimedia:formation_*`, paquet de réglage).
 - **Borne d'accueil** : la cinématique part quand un joueur entre dans la zone (rayon et hauteur de 1 à 64 blocs, 6 et 4 au départ). Elle ne repart que s'il sort puis revient. Espace ou Échap maintenu pour passer. Réglage au clic droit, administrateurs seulement ; incassable en survie.
