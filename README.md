@@ -23,7 +23,7 @@ Un seul mod, un seul jar. Il réunit six mods La Papeterie, qui n'existent plus 
 | 💶 **Économie** | Euros, comptes, cartes bancaires, distributeurs et magasins | 1.7.1 | [economie](economie/README.md) |
 | 🚗 **Véhicules** | CarPlay, Clio, motos et vélos, stations-service, radars, amendes, cartes grises, engins de chantier et pompiers pour Immersive Vehicles | 1.12.1 | [vehicules](vehicules/README.md) |
 | 🕰️ **Temps** | Durée des journées, saisons, météo et calendrier | 1.0.4 | [temps](temps/README.md) |
-| 🛋️ **Mobilier** | 196 meubles et luminaires, jardin à planter et à arroser, catalogue à feuilleter et peinture des murs | 1.2.0 | [mobilier](mobilier/README.md) |
+| 🛋️ **Mobilier** | 196 meubles et luminaires, jardin à planter et à arroser, catalogue à feuilleter, établi animé et peinture des murs | 1.3.0 | [mobilier](mobilier/README.md) |
 | ⚡ **Electricity** | Production, câbles, tableau, prises, éclairage, lignes aériennes et bateaux électriques | 1.5.0 | [electricity](electricity/README.md) |
 
 ## Sommaire
@@ -188,7 +188,9 @@ Les joueurs gèrent leur argent et leurs amendes depuis le téléphone : `/solde
 3. Mettez une carte SIM dans un téléphone, puis ouvrez-le avec **Y**.
 4. Conduisez votre véhicule jusqu'à la borne de la préfecture pour l'immatriculer.
 
-En mode créatif, l'inventaire est un grand magasin, **Quality** : un livre où tout est rangé par rayon et par allée, les objets de Minecraft comme ceux des mods. Signets à droite, allées à gauche, molette pour tourner les pages, recherche en haut (touche du chat). « Mon sac » montre l'inventaire, « Équipement » l'armure, les bijoux et les vêtements. L'inventaire de survie ne change pas. Le rangement est dans `src/main/resources/assets/lapapeterie_qualityoflife/menu/rayons.txt`. Les objets d'Économie et de Véhicules n'ont pas de recette : c'est l'admin qui les fournit.
+En mode créatif, l'inventaire est un grand magasin, **Quality** : un livre où tout est rangé par rayon et par allée, les objets de Minecraft comme ceux des mods. Signets à droite, allées à gauche, molette pour tourner les pages, recherche en haut (touche du chat). « Mon sac » montre l'inventaire, « Équipement » l'armure, les bijoux et les vêtements.
+
+En survie, **E** ouvre le même livre : on n'y prend rien, mais un clic montre la recette (clic droit ou **U** : à quoi l'objet sert), et « Ajouter » met la quantité voulue sur la liste de courses, comptée en direct à droite de l'écran. « Équipement » revient à l'inventaire d'origine. La table de craft se pose en **établi de deux blocs** : le livre s'ouvre à côté, un clic pose la recette, « Fabriquer » la joue avec les outils. JEI n'est plus nécessaire : il faut le retirer du dossier mods, avec `mezz_config`. Le rangement est dans `src/main/resources/assets/lapapeterie_qualityoflife/menu/rayons.txt`. Les objets d'Économie et de Véhicules n'ont pas de recette : c'est l'admin qui les fournit.
 
 ## Touches
 

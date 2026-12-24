@@ -2,6 +2,17 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 24/12/2026 - Version 2.19.0 (Bready, avec Claude) : magasin « Quality », établi, liste de courses
+
+- **Mobilier 1.3.0. Serveur et joueurs en même temps** (nouveau bloc `lapapeterie_mobilier:grand_etabli`). **Retirer JEI et `mezz_config`** des dossiers mods : le livre les remplace.
+- **Magasin** (`client/menu/EcranMagasin`, `Magasin`, `Recettes`) : à la place du créatif, de l'inventaire de survie et de la table de craft. `Menus.remplace` fait l'échange ; en cas d'erreur, l'écran de Minecraft revient.
+- **Rangement** : `menu/rayons.txt`, une règle par ligne, première qui convient. Contrôle hors du jeu : `tools/rayons/Verifie.java`. Les véhicules passent par `Garage`. `OngletVue` et les catégories d'`Onglet` ont disparu.
+- **Établi** : la table de craft de Minecraft se pose en `grand_etabli` (`EtabliPoseMixin`) et le rend quand on le casse. Celles déjà dans les mondes restent sur un bloc, avec un modèle assorti (`assets/minecraft/meshes/index.json`), et ne cachent plus leurs voisins (`canOcclude`).
+- **Fabrication** (`mobilier/.../AtelierVue`) : caméra, ingrédients, outils et bras du joueur. Seulement à l'image : l'objet est pris à la fin, par un clic normal. Outils : `tools/blender/meubles2.py`. La scène de Cinematic Interaction est coupée pour la table seulement (`SceneTableMixin`).
+- `RecettesConnuesMixin` : une recette jamais débloquée se pose aussi, sauf avec la règle `doLimitedCrafting`.
+- **Liste de courses** (`Courses`) : `config/lapapeterie_courses.json`, par monde ou serveur, sur l'ordinateur du joueur.
+- Vérifié en solo avec tout le pack : créatif, survie, établi, huit métiers, liste, casse. Pas essayés : multijoueur, boutons −, + et ✕ de la liste dans l'inventaire d'origine, objet glissé sur plusieurs cases.
+
 ## 24/12/2026 - Version 2.18.1 (Bready, avec Claude) : repères des véhicules
 
 - **Véhicules 1.12.1. Joueurs seulement** : rien ne change côté serveur.
