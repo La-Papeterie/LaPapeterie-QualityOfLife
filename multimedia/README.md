@@ -87,6 +87,7 @@ Ce module réunit les anciens **MinePhone** et **CinemaTV**.
 - **Store** : page de chaque appli (description, taille, catégorie), **notes et avis** partagés par tout le serveur, téléchargements en arrière-plan avec anneau de progression sur l'écran d'accueil.
 - **Navigateurs** : Safari intégré, **Chrome** à télécharger (navigateur Chromium du joueur) et appli **Internet** (sites intranet du mod, adaptés au mobile).
 - **YouTube** et **YouTube Music** avec lecture en arrière-plan.
+- **CarPlay** dans les véhicules (voir le module Véhicules), avec une appli **Radio** : 41 stations françaises en direct.
 - Mail (MineMail), Notes, Calculatrice, Boussole (cap et coordonnées), Lampe torche, Météo, Calendrier, Réglages.
 - Jeux : **Serpent**, **Fusion** (tuiles à fusionner) et **Envol** (passer entre les tuyaux).
 - Le catalogue dépend des applis installées, des objets utilisés et des mods d'intégration présents.

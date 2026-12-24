@@ -50,6 +50,22 @@
 - Sur **tous les véhicules** des packs : un **cadre doré** autour de la poignée, du coffre, du capot, du siège ou du bouton visé, et sous le viseur ce que fera le clic (« Ouvrir la porte », « Fermer le coffre », « Prendre le volant », « Demander l'arrêt »...). De petits repères signalent les autres points à portée de main, plus besoin de F3 + B.
 - Le texte suit l'état (ouvert ou fermé, place occupée, véhicule verrouillé) et l'objet tenu (clé, seau, pièce à monter, outil).
 
+### 📱 CarPlay
+- L'écran central de **256 véhicules** des packs devient un vrai CarPlay ; ceux qui n'en avaient pas ont une tablette au milieu du tableau de bord. Il n'y en a pas sur les deux-roues, le jet-ski, le quad et l'aéroglisseur.
+- **Visez l'écran et cliquez** : le téléphone se relie en Bluetooth, puis se reconnecte seul à cette voiture. Un second clic ouvre CarPlay en grand sur le côté, avec la souris ; on continue de conduire au clavier. **Échap** revient à la route.
+- Tableau de bord, Plans avec guidage, Téléphone, Messages, YouTube Music, **Radio** (41 stations en direct), Météo et réglages de la voiture. Le **volume** se règle à la molette ou sur l'écran.
+- Les passagers voient l'écran et entendent la musique.
+
+### 🪞 Rétroviseurs
+- Les glaces montrent la route, les véhicules, les joueurs et les animaux derrière vous, jusqu'à 64 blocs. Un rétroviseur intérieur est ajouté aux voitures qui n'en ont pas.
+- L'image ne se calcule que pour votre véhicule, à la première personne : les autres ne coûtent rien.
+
+### 🚗 Voitures, motos et vélos
+- **Renault Clio 2, 3, 4 et 5**, en cinq couleurs : portes, capot et coffre qui s'ouvrent, compteurs qui bougent, feux, clignotants, plaques, quatre places, CarPlay et trois rétroviseurs.
+- **Moto roadster**, **moto sportive** et **scooter 125**, deux places, qui penchent en virage.
+- **Vélo de ville** (avec une place sur le porte-bagages), **VTT** et **vélo de course** : avancer fait pédaler, sans carburant ni permis, de 23 à 28 km/h. Les pieds suivent les pédales et les mains le guidon.
+- Ils se fabriquent à l'établi à véhicules d'Immersive Vehicles, ou se prennent dans l'onglet créatif « La Papeterie - Véhicules ».
+
 ### 🚜 Engins de chantier
 - **Pelleteuse** à chenilles, conduite comme une voiture d'Immersive Vehicles. Le bras se commande au **pavé numérique** : 4 / 6 tourner, 8 / 2 lever et baisser la flèche, 9 / 3 tendre et ramener le bras, 1 creuser (fermer le godet), 7 vider. Tout se change dans les commandes, l'aide est à l'écran.
 - Le godet **creuse de vrais blocs** (terre, sable, gravier, argile, boue) : 8 blocs au plus. La roche l'arrête. Les zones protégées (WorldGuard) sont respectées, comme pour un bloc cassé à la main.

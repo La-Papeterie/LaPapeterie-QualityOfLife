@@ -53,7 +53,7 @@ def defs(nom, desc=''):
     return [{"subName": "", "name": nom, "description": desc, "extraMaterialLists": [[]]}]
 
 
-ecrit(P + '/packdefinition.json', {"packID": P, "packName": "La Papeterie - Engins", "packItem": "pelleteuse", "fileStructure": 1})
+ecrit(P + '/packdefinition.json', {"packID": P, "packName": "La Papeterie - Véhicules", "packItem": "pelleteuse", "fileStructure": 1})
 
 # ------------------------------------------------------------------ pièces
 AUDIO = lambda n, v, a, **k: {"name": n, "activeAnimations": [vis(v, a, a)], **k}

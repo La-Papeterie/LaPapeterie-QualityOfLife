@@ -67,6 +67,11 @@ public final class DeuxRoues {
         return r;
     }
 
+    /** Angle du guidon en radians, le même que dans les animations du modèle. */
+    static double braquage(EntityVehicleF_Physics v, float pt) {
+        return Math.toRadians(-.75 * v.getOrCreateVariable("rudder").computeValue(pt));
+    }
+
     /** À chaque tick : le pédalier avance avec le vélo tant qu'on pédale, et reste immobile en roue libre. */
     static void tick() {
         Minecraft mc = Minecraft.getInstance();
@@ -112,7 +117,7 @@ public final class DeuxRoues {
         m.body.setPos(0, y, z);
         m.head.y = y;
         m.head.z = z;
-        double tourne = pilote ? Math.toRadians(-.75 * v.getOrCreateVariable("rudder").computeValue(pt)) : 0;
+        double tourne = pilote ? braquage(v, pt) : 0;
         Etat et = ETATS.get(v);
         double man = et == null ? 0 : Math.toRadians(angle(et, pt));
         for (int cote = -1; cote <= 1; cote += 2) { // -1 à droite, 1 à gauche

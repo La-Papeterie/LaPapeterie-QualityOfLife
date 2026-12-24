@@ -97,7 +97,8 @@ public final class Retros {
         Vec3 cam = c.camera().getPosition();
         Habitacle.Pose p = Habitacle.Pose.de(v, c.tickDelta());
         PoseStack.Pose m = c.matrixStack().last();
-        for (Habitacle.Glace g : h.glaces) {
+        for (Habitacle.Glace fixe : h.glaces) {
+            Habitacle.Glace g = fixe.guidon() == null ? fixe : fixe.braque(DeuxRoues.braquage(v, c.tickDelta()));
             Vec3 o = p.monde(g.centre()).subtract(cam);
             if (!Champ.voit(AABB.ofSize(o.add(cam), .6, .6, .6))) continue;
             Vec3 r = p.monde(g.centre().copy().add(g.droite())).subtract(cam).subtract(o), u = p.monde(g.centre().copy().add(g.haut())).subtract(cam).subtract(o), n = r.cross(u).normalize();

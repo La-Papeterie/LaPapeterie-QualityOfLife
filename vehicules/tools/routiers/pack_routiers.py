@@ -197,6 +197,16 @@ deux_roues('scooter', 'Scooter 125', "Automatique, deux places", 'moteur_scooter
 
 # glaces fixes de la sportive : sur le carénage
 g = lambda q: {"o": [q * .285, 1.045, 1.1555], "x": [-1., 0., 0.], "y": [0., 1., 0.], "f": [-.045, -.029, .045, -.029, .058, -.015, .058, .015, .045, .029, -.045, .029, -.058, .015, -.058, -.015]}
+def guidon(n, x, y, z, base=0.):
+    c = COTES[n]
+    d = [c['d1'][i] - c['d0'][i] for i in (0, 1)]
+    k = (d[0] ** 2 + d[1] ** 2) ** .5
+    f = [round(q * e, 4) for a, b in ((-.75, -1), (.75, -1), (1, -.5), (1, .5), (.75, 1), (-.75, 1), (-1, .5), (-1, -.5)) for q, e in ((a, .054), (b, .031))]
+    return {**{('g' if q > 0 else 'd'): {"o": [q * x, y, round(z - .0205, 4)], "x": [-1., 0., 0.], "y": [0., 1., 0.], "f": f, "t": [*c['d0'], round(d[0] / k, 5), round(d[1] / k, 5)]} for q in (1, -1)}, "ar": -.35}
+
+
+habit[P + ':moto_roadster'] = guidon('moto_roadster', .335, 1.215, .885)
+habit[P + ':scooter'] = guidon('scooter', .300, 1.200, .820)
 habit[P + ':moto_sport'] = {"g": g(1), "d": g(-1), "ar": -.35}
 # cotes dont le jeu a besoin pour asseoir le pilote : pieds sur les pédales ou les cale-pieds, mains au guidon
 json.dump(COTES, open(R + 'lapapeterie_vehicules/deux_roues.json', 'w', newline='\n'), indent=1)
@@ -205,3 +215,19 @@ t = json.load(open(f, encoding='utf8'))
 t = {k: q for k, q in t.items() if k not in habit} | habit
 json.dump(t, open(f, 'w', encoding='utf8', newline='\n'), separators=(',', ':'))
 print(len(t), 'habitacles')
+
+# images plus légères : le grain de la cuisson coûte cher et ne se voit pas
+import glob
+from PIL import Image
+avant = apres = 0
+for d in ('vehicles/voitures', 'vehicles/deux_roues', 'parts/ground'):
+    for q in glob.glob(f'{R}{P}/textures/{d}/*.png'):
+        if 'chenille' in q or 'benne' in q:
+            continue
+        i = Image.open(q).convert('RGBA')
+        r = Image.merge('RGBA', [c.point(lambda x: x & 254) for c in i.split()[:3]] + [i.split()[3]])
+        avant += os.path.getsize(q)
+        if r.tobytes() != i.tobytes():
+            r.save(q, optimize=True)
+        apres += os.path.getsize(q)
+print('images', avant >> 20, '->', apres >> 20, 'Mo')

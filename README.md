@@ -18,10 +18,10 @@ Un seul mod, un seul jar. Il réunit six mods La Papeterie, qui n'existent plus 
 
 | Module | En bref | Version | Guide complet |
 |---|---|---|---|
-| 📱 **Multimédia and More** | Téléphones, ordinateurs, télévisions, cinéma, boîte de nuit, métiers, compétences et sport | 1.13.0 | [multimedia](multimedia/README.md) |
+| 📱 **Multimédia and More** | Téléphones, ordinateurs, télévisions, cinéma, boîte de nuit, métiers, compétences et sport | 1.14.0 | [multimedia](multimedia/README.md) |
 | 🧍 **PersoManager** | Création du personnage, coiffures, vêtements, armoire et boutiques | 1.17.1 | [persomanager](persomanager/README.md) |
 | 💶 **Économie** | Euros, comptes, cartes bancaires, distributeurs et magasins | 1.7.1 | [economie](economie/README.md) |
-| 🚗 **Véhicules** | Stations-service, radars, amendes, cartes grises, engins de chantier et pompiers pour Immersive Vehicles | 1.11.0 | [vehicules](vehicules/README.md) |
+| 🚗 **Véhicules** | CarPlay, Clio, motos et vélos, stations-service, radars, amendes, cartes grises, engins de chantier et pompiers pour Immersive Vehicles | 1.12.0 | [vehicules](vehicules/README.md) |
 | 🕰️ **Temps** | Durée des journées, saisons, météo et calendrier | 1.0.4 | [temps](temps/README.md) |
 | 🛋️ **Mobilier** | 196 meubles et luminaires, jardin à planter et à arroser, catalogue à feuilleter et peinture des murs | 1.2.0 | [mobilier](mobilier/README.md) |
 | ⚡ **Electricity** | Production, câbles, tableau, prises, éclairage, lignes aériennes et bateaux électriques | 1.4.0 | [electricity](electricity/README.md) |
@@ -102,6 +102,9 @@ Un seul mod, un seul jar. Il réunit six mods La Papeterie, qui n'existent plus 
 - **Radars** : fixe, tourelle, double caisson, pédagogique, et jumelles laser pour la police. Photo d'infraction et barème inspiré du barème français.
 - **Amendes** : payer, désigner le conducteur, majoration puis prélèvement automatique si on ne paie pas.
 - **Préfecture** : immatriculation, plaques posées sur le véhicule, carte grise, duplicata et vente à un autre joueur.
+- **CarPlay** dans presque tous les véhicules : l'écran du tableau de bord se relie en Bluetooth au téléphone. On le vise, on clique, il s'ouvre sur le côté pendant qu'on conduit. Musique, 41 radios en direct, Plans, téléphone, messages, météo, volume.
+- **Rétroviseurs** qui montrent vraiment ce qu'il y a derrière.
+- **Nouveaux véhicules** : Renault Clio 2, 3, 4 et 5, deux motos, un scooter et trois vélos où l'on pédale vraiment.
 - **Conduite** : régulateur et limiteur de vitesse, autoradio relié au téléphone.
 
 ### 🕰️ Temps

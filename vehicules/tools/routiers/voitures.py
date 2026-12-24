@@ -57,6 +57,7 @@ def clio(c):
     P('caisse' if False else 'hood').append((deux(oriente(dessus(B, zc, 9, c['bombe'], 66, 10, c.get('nervure')), 'haut')), 'peinture'))
     P('hood').append((interieur(deux(oriente(dessus(B, zc, 9, c['bombe'], 24, 6), 'haut')), .02), 'garniture'))
     P('caisse').append((deux(oriente(anneau(B, G, zc + .02), 'haut')), 'peinture'))
+    P('caisse').append((interieur(P('caisse')[-1][0], .012), 'garniture'))
     # ---- pavillon
     range_(decoupe(G, c['r_pavillon'], 'peinture', 60, 0, ts=[0, .06, .15, .3, .45, .6, .75, .87, .94, .98, 1]), 'pav')
     toit = deux(oriente(dessus(G, -9, 9, c['toit'], 60, 8, fondu=(.45, .35)), 'haut'))

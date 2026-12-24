@@ -24,8 +24,20 @@ public final class Habitacle {
     /** @param coins haut gauche, haut droit, bas droit, bas gauche, vus du conducteur ; @param pose tablette ajoutée : elle a besoin d'une coque */
     public record Ecran(Point3D[] coins, boolean pose, float forme) {}
 
-    /** @param cote g, c ou d ; @param forme contour (x, y) dans le plan de la glace ; @param toit hauteur du toit si ce rétroviseur est ajouté (il a besoin d'une coque), sinon 0 */
-    public record Glace(char cote, Point3D centre, Point3D droite, Point3D haut, float[] forme, float x0, float y0, float x1, float y1, double toit) {
+    /** @param cote g, c ou d ; @param forme contour (x, y) dans le plan de la glace ; @param toit hauteur du toit si ce rétroviseur est ajouté (il a besoin d'une coque), sinon 0 ; @param guidon s'il tourne avec le guidon */
+    public record Glace(char cote, Point3D centre, Point3D droite, Point3D haut, float[] forme, float x0, float y0, float x1, float y1, double toit, double[] guidon) {
+        /** La même glace, tournée avec le guidon ({@code guidon} : pivot y, z puis axe y, z). */
+        public Glace braque(double angle) {
+            if (guidon == null) return this;
+            Point3D p = new Point3D(0, guidon[0], guidon[1]);
+            return new Glace(cote, tourne(centre.copy().subtract(p), angle).add(p), tourne(droite, angle), tourne(haut, angle), forme, x0, y0, x1, y1, toit, guidon);
+        }
+
+        private Point3D tourne(Point3D q, double angle) {
+            org.joml.Vector3d v = new org.joml.Vector3d(q.x, q.y, q.z).rotateAxis(angle, 0, guidon[2], guidon[3]);
+            return new Point3D(v.x, v.y, v.z);
+        }
+
         public float proportion() {
             return (x1 - x0) / (y1 - y0);
         }
@@ -62,7 +74,8 @@ public final class Habitacle {
                     y1 = Math.max(y1, p[i]);
                 }
             }
-            glaces.add(new Glace(z.charAt(0), point(q, "o"), point(q, "x"), point(q, "y"), p, x0, y0, x1, y1, q.has("toit") ? q.get("toit").getAsDouble() : 0));
+            glaces.add(new Glace(z.charAt(0), point(q, "o"), point(q, "x"), point(q, "y"), p, x0, y0, x1, y1, q.has("toit") ? q.get("toit").getAsDouble() : 0,
+                    q.has("t") ? new double[]{q.getAsJsonArray("t").get(0).getAsDouble(), q.getAsJsonArray("t").get(1).getAsDouble(), q.getAsJsonArray("t").get(2).getAsDouble(), q.getAsJsonArray("t").get(3).getAsDouble()} : null));
         }
     }
 

@@ -2,6 +2,18 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 24/12/2026 - Version 2.17.0 (Bready, avec Claude) : CarPlay, radios, rétroviseurs, Clio, motos et vélos
+
+- **Véhicules 1.12.0, Multimédia 1.14.0. Serveur et joueurs en même temps** (nouveau paquet, nouveaux véhicules).
+- **CarPlay** (`multimedia/.../client/CarPlay`, `CarPlayScreen`, `Radios` ; `vehicules/.../client/CarPlayVue`) : dessiné une fois dans une image, posée ensuite sur l'écran du véhicule. Les joueurs à moins de 12 blocs en reçoivent une copie réduite par le serveur (`ServerSpeaker.ecran`).
+- `SaisieCarPlayMixin` relâche les touches de conduite pendant qu'on écrit ; `ClicCarPlayMixin` donne le clic à l'écran avant MTS.
+- **Écrans et glaces** : `assets/lapapeterie_vehicules/habitacles.json`, une entrée par véhicule. Un véhicule absent n'a ni l'un ni l'autre. Refaire avec `vehicules/tools/habitacles` (voir son LISEZMOI) ; les véhicules du mod y sont écrits par `tools/routiers/pack_routiers.py`.
+- **Rétroviseurs** (`client/Retros`) : petit moteur de rendu à part (tronçons proches, entités, véhicules), pas un second rendu du monde. `Retros.actifs` les coupe.
+- **Nouveaux véhicules** : modèles faits pour le mod, rien de téléchargé. `vehicules/tools/routiers` : `coque.py` (carrosseries), `voitures.py`, `motos.py`, puis `pack_routiers.py`. Le pack `lapapeterie_engins` garde son identifiant, seul son nom affiché change.
+- **Vélos** (`client/DeuxRoues`) : l'angle du pédalier est une variable MTS (`velo_manivelle`) calculée par chaque client ; la pose vise les vraies places des pédales et du guidon (`deux_roues.json`). `ServerPermit` ne fait pas descendre les cyclistes.
+- Les sons des moteurs et des portes viennent du pack `gvp` : sans lui, les véhicules marchent mais sont muets.
+- Vérifié en jeu, avec et sans shaders : les dix véhicules (conduite, freinage, virage, ouvrants, feux de nuit), CarPlay (clic, conduite panneau ouvert, saisie, radio sans coupure), et serveur dédié local avec deux joueurs (écran et radio du passager, vélo et moto vus par l'autre). Huit Clio à l'écran : 105 images/s, contre 79 pour huit Civic du pack `gvp`. **Non testé** : appels et messages depuis CarPlay avec de vraies cartes SIM, clavier et souris tenus par un joueur.
+
 ## 24/12/2026 - Version 2.16.0 (Bready, avec Claude) : jardin, arrosoir animé, bateaux électriques
 
 - **Mobilier 1.2.0, Electricity 1.4.0. Serveur et joueurs en même temps**, avec **Liquids+ (Flowcraft) 1.11.0** : tuyau d'arrosage en 3D, pompe à pression, enrouleur.

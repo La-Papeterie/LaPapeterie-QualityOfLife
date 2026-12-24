@@ -100,7 +100,7 @@ public final class FinesBridge {
         }
     }
 
-    /** Joueurs actuellement au volant d'un véhicule Immersive Vehicles dans ce monde. */
+    /** Joueurs actuellement au volant d'un véhicule Immersive Vehicles qui demande le permis (tous sauf les vélos). */
     public static java.util.List<UUID> drivers(net.minecraft.server.level.ServerLevel level) {
         java.util.List<UUID> out = new java.util.ArrayList<>();
         if (!present()) return out;
@@ -111,6 +111,7 @@ public final class FinesBridge {
             for (java.lang.reflect.Method m : mts.getMethods()) if (m.getName().equals("driver")) driver = m;
             if (driver == null) return out;
             for (Object v : (java.util.List<?>) vehicles.invoke(null, level)) {
+                if (v instanceof minecrafttransportsimulator.entities.instances.EntityVehicleF_Physics e && fr.lapapeterie.vehicules.mts.MtsBridge.velo(e)) continue;
                 Object u = driver.invoke(null, v);
                 if (u instanceof UUID id) out.add(id);
             }

@@ -124,6 +124,11 @@ public final class MtsBridge {
         return vehicle.definition.systemName;
     }
 
+    /** Un vélo se conduit sans permis. */
+    public static boolean velo(EntityVehicleF_Physics vehicle) {
+        return "lapapeterie_engins".equals(vehicle.definition.packID) && vehicle.definition.systemName.startsWith("velo_");
+    }
+
     /** UUID du joueur au volant, ou null. */
     @Nullable
     public static UUID driver(EntityVehicleF_Physics vehicle) {
