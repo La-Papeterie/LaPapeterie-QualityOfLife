@@ -11,7 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /** Compétences, soif, vessie (reçues du serveur chaque seconde) et séances de sport en cours (tous les joueurs). */
 public final class ClientSkills {
     public static CompoundTag xp = new CompoundTag();
-    public static float thirst = 100, bladder, moral = com.minephone.skills.Mental.DEPART, violence, delits;
+    public static float thirst = 100, bladder, hygiene = 100, moral = com.minephone.skills.Mental.DEPART, violence, delits;
     public static int books;
     /** Muscles (0..1 par zone), gains du jour et leurs limites, vitesse en plus : affichés par l'appli Santé. */
     public static CompoundTag muscles = new CompoundTag(), day = new CompoundTag();
@@ -50,6 +50,7 @@ public final class ClientSkills {
             xp = t.getCompound("xp");
             thirst = t.getFloat("thirst");
             bladder = t.getFloat("bladder");
+            hygiene = t.getFloat("hygiene");
             moral = t.getFloat("moral");
             violence = t.getFloat("violence");
             delits = t.getFloat("delits");

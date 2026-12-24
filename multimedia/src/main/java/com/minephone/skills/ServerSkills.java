@@ -59,6 +59,7 @@ public final class ServerSkills {
 
     public static void register() {
         Mental.register();
+        Hygiene.register();
         net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, be) -> {
             if (!(player instanceof ServerPlayer p)) return;
             float hard = state.getDestroySpeed(level, pos);
@@ -70,7 +71,7 @@ public final class ServerSkills {
             boolean someone = p.serverLevel().players().stream().anyMatch(o -> o != p && o.distanceToSqr(p) < 144);
             if (!someone) return;
             CHAT_CD.put(p.getUUID(), now);
-            gain(p, Skill.SOCIABILITE, 3);
+            gain(p, Skill.SOCIABILITE, Hygiene.etat(p).sale() ? 1 : 3); // on garde ses distances
         });
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> {
             stopGym(h.player, false);
@@ -216,6 +217,7 @@ public final class ServerSkills {
                 }
             }
             Mental.tick(p, t);
+            Hygiene.tick(p, t);
             if (t % 100 == 0) applyBonuses(p);
             sync(p);
         }
@@ -413,6 +415,7 @@ public final class ServerSkills {
         t.put("xp", data.getCompound("xp").copy());
         t.putFloat("thirst", data.getFloat("thirst"));
         t.putFloat("bladder", data.getFloat("bladder"));
+        t.putFloat("hygiene", Hygiene.valeur(p));
         Mental.ecrit(p, t);
         t.put("muscles", data.getCompound("muscles").copy());
         t.put("day", today(p).copy());

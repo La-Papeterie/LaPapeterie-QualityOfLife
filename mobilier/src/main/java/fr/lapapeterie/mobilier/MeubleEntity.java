@@ -289,6 +289,7 @@ public class MeubleEntity extends BaseContainerBlockEntity implements Appareil {
             for (var pl : l.getEntitiesOfClass(net.minecraft.server.level.ServerPlayer.class, new net.minecraft.world.phys.AABB(p).expandTowards(0, 1, 0))) {
                 pl.clearFire();
                 com.minephone.skills.Mental.change(pl, .15f);
+                com.minephone.skills.Hygiene.lave(pl);
             }
         }
         if (d.four && t % 10 == 0 && ouvert == 0) cuit(l, p);

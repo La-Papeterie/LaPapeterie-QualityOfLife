@@ -45,7 +45,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public final class EauBlock extends MeubleBlock implements Outlet, Siphon, WaterShape {
     /** Bonde ôtée : l'eau part. */
     public static final BooleanProperty BONDE = BathtubBlock.PLUG_OUT;
-    static final String ARRIVEE = "Pas d'arrivée d'eau : raccorde un tuyau de cuivre ou PER relié à de l'eau", SORTIE = "Pas d'évacuation : raccorde un tuyau d'évacuation en PVC";
+    public static final String ARRIVEE = "Pas d'arrivée d'eau : raccorde un tuyau de cuivre ou PER relié à de l'eau", SORTIE = "Pas d'évacuation : raccorde un tuyau d'évacuation en PVC";
 
     /** Second robinet et seconde bonde (double vasque) : chaque côté a les siens. */
     public static final BooleanProperty LIT2 = BooleanProperty.create("lit2"), BONDE2 = BooleanProperty.create("plug_out2");

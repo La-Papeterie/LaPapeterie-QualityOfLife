@@ -38,6 +38,7 @@ public class HealthApp extends App {
         float cy = y0 + 6 - (float) scrollY;
         cy = header(g, cy);
         cy = today(g, cy);
+        cy = hygiene(g, cy);
         cy = mental(g, cy);
         cy = muscles(g, cy);
         cy = cardio(g, cy);
@@ -74,6 +75,17 @@ public class HealthApp extends App {
             fit(g, names[i], tx, ty, 0.75f, room, Ui.sub(), 0);
             fit(g, v >= 1 ? "Limite atteinte" : "Reste " + Math.round((1 - v) * 100) + " %", tx, ty + 8, 0.85f, room, colors[i], 0);
         }
+        return cy + ch + PAD;
+    }
+
+    private float hygiene(GuiGraphics g, float cy) {
+        var e = com.minephone.skills.Proprete.de(ClientSkills.hygiene);
+        float ch = 58, left = x + PAD + IN, right = x + w - PAD - IN;
+        card(g, cy, ch, "Hygiène", 0xFF2BA8A2);
+        text(g, e.nom, left, cy + 19, 1.35f, e.couleur, 0);
+        text(g, Math.round(ClientSkills.hygiene) + " %", right, cy + 21, 0.9f, e.couleur, 1);
+        fit(g, e.conseil, left, cy + 34, 0.68f, right - left, Ui.sub(), 0);
+        bar(g, left, cy + 47, right - left, ClientSkills.hygiene / 100, e.couleur);
         return cy + ch + PAD;
     }
 

@@ -2,6 +2,14 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 25/12/2026 - Version 2.25.0 (Bready, avec Claude) : hygiène
+
+- **Multimédia 1.20.0, Mobilier 1.5.3. Serveur et joueurs en même temps** (valeur `hygiene` dans le paquet `skills`).
+- **`skills/Proprete`** : règles sans classe de Minecraft, testées par `PropreteTest`. **`skills/Hygiene`** : le serveur compte les jours de jeu passés connecté sans se laver (`crasse` dans `SkillData`) ; un joueur absent ne se salit pas.
+- Se laver : douche et baignoire de Mobilier, et celles de Flowcraft (`mobilier/compat/Douche`). Le serveur ne connaît pas le niveau d'eau d'une cuve : une baignoire compte dès qu'elle est raccordée.
+- Effets : moral, sociabilité, guérison des blessures, maladie, candidature refusée (`job_apply`). Réglable par `/stats`.
+- Vérifié : compilation et tests hors jeu. **Pas essayé en jeu.**
+
 ## 24/12/2026 - Version 2.24.0 (Bready, avec Claude) : police, taxi, livraison, voiture, journal
 
 - **Multimédia 1.19.0, PersoManager 1.17.4, Mobilier 1.5.2. Serveur et joueurs en même temps** (objets `multimedia:menottes`, `valise_diagnostic`, `kit_entretien`, paquets `justice*`, `taxi*`, `liv*`, `auto*`, `presse*`). Fin de la feuille de route RP.

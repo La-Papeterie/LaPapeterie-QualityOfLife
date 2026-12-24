@@ -203,6 +203,11 @@ public final class ServerJobs {
                     toast(p, "Cette offre n'est plus disponible");
                     break;
                 }
+                var proprete = com.minephone.skills.Hygiene.etat(p);
+                if (proprete.sale()) {
+                    toast(p, "Lave-toi avant de postuler : personne n'embauche quelqu'un d'aussi sale");
+                    break;
+                }
                 for (Tag x : list(r, "apps")) {
                     CompoundTag ap = (CompoundTag) x;
                     if (ap.getUUID("player").equals(p.getUUID()) && ap.getLong("job") == o.getLong("id") && ap.getString("status").equals("wait")) {
@@ -217,6 +222,7 @@ public final class ServerJobs {
                 ap.putString("name", ServerEco.name(p.server, p.getUUID()));
                 ap.putString("email", ServerMail.email(p));
                 ap.putString("text", clip(t.getString("text"), 400));
+                ap.putString("tenue", proprete == com.minephone.skills.Proprete.PROPRE ? "présentation soignée" : "présentation négligée");
                 ap.putString("status", "wait");
                 ap.putLong("ts", System.currentTimeMillis());
                 list(r, "apps").add(ap);

@@ -7,7 +7,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 
 import java.util.UUID;
 
-/** Compétences, soif, envie d'aller aux toilettes et livres lus de chaque joueur (sauvegarde du monde). */
+/** Compétences, soif, envie d'aller aux toilettes, hygiène et livres lus de chaque joueur (sauvegarde du monde). */
 public class SkillData extends SavedData {
     private static final String NAME = "multimedia_skills";
     private CompoundTag players = new CompoundTag();

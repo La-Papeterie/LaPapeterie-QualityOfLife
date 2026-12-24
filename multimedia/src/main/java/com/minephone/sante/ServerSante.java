@@ -6,6 +6,7 @@ import com.minephone.network.Net;
 import com.minephone.sante.Blessure.Cause;
 import com.minephone.server.ServerUrgences;
 import com.minephone.skills.ServerSkills;
+import com.minephone.skills.Hygiene;
 import com.minephone.skills.SkillData;
 import fr.lapapeterie.mobilier.MeubleBlock;
 import fr.lapapeterie.mobilier.PartieBlock;
@@ -294,7 +295,7 @@ public final class ServerSante {
         }
         for (Blessure x : Blessure.values()) {
             if (!b.contains(x.name())) continue;
-            int r = b.getInt(x.name()) - 1;
+            int r = b.getInt(x.name()) - (t % 2 == 0 && Hygiene.etat(p).sale() ? 0 : 1); // plaie sale : deux fois plus longue
             if (r > 0) b.putInt(x.name(), r);
             else b.remove(x.name());
         }

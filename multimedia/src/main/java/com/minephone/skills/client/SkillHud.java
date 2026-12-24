@@ -61,7 +61,7 @@ public final class SkillHud {
     static final int[] SKILL_ICONS = {DUMBBELL, RUNNER, CAP, CHAT, BOLT}; // même ordre que Skill
 
     private static long last;
-    private static float hp = -1, trail, food, thirst, bladder, moral, armor, air, level;
+    private static float hp = -1, trail, food, thirst, bladder, hygiene, moral, armor, air, level;
     private static long hurtAt;
     private static LocalPlayer owner;
     private static float lift; // chat ouvert : le HUD monte au-dessus de la ligne de saisie
@@ -100,6 +100,7 @@ public final class SkillHud {
         food = Mth.lerp(k, food, p.getFoodData().getFoodLevel() / 20f);
         thirst = Mth.lerp(k, thirst, ClientSkills.thirst / 100f);
         bladder = Mth.lerp(k, bladder, ClientSkills.bladder / 100f);
+        hygiene = Mth.lerp(k, hygiene, ClientSkills.hygiene / 100f);
         moral = Mth.lerp(k, moral, ClientSkills.moral / 100f);
         armor = Mth.lerp(k, armor, p.getArmorValue() / 20f);
         air = Mth.lerp(k, air, Math.max(0, p.getAirSupply()) / (float) p.getMaxAirSupply());
@@ -147,7 +148,10 @@ public final class SkillHud {
         gauge(g, rx + 42, ry, WC, bladder, 0xFFE9D06A, bladder >= 0.85f, pulse);
         var etat = com.minephone.skills.Mental.etat(ClientSkills.moral, ClientSkills.violence, ClientSkills.delits);
         gauge(g, rx + 63, ry, MENTAL, moral, etat.couleur, moral <= 0.1f || etat == com.minephone.skills.Mental.Etat.PSYCHOPATHE, pulse);
-        if (dive) gauge(g, rx + 84, ry, AIR, air, 0xFF86E3DC, air <= 0.3f, pulse);
+        var proprete = com.minephone.skills.Proprete.de(ClientSkills.hygiene);
+        boolean lave = proprete != com.minephone.skills.Proprete.PROPRE; // visible seulement quand il faut se laver
+        if (lave) gauge(g, rx + 84, ry, DOUCHE, hygiene, proprete.couleur, proprete.sale(), pulse);
+        if (dive) gauge(g, rx + (lave ? 105 : 84), ry, AIR, air, 0xFF86E3DC, air <= 0.3f, pulse);
 
         // blessures à soigner
         float px = x + bw + 4;

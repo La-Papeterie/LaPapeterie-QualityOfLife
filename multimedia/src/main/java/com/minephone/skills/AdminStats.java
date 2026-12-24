@@ -20,13 +20,13 @@ import net.minecraft.world.level.storage.LevelResource;
 import java.util.UUID;
 
 /**
- * {@code /stats <joueur>} : menu d'admin pour changer compétences, muscles, soif et envie pressante. Le serveur revérifie
+ * {@code /stats <joueur>} : menu d'admin pour changer compétences, muscles, soif, envie pressante et hygiène. Le serveur revérifie
  * tout (permission, joueur, bornes) et n'applique que les valeurs changées ; la limite du jour n'est ni appliquée ni consommée.
  */
 public final class AdminStats {
     private AdminStats() {}
 
-    public static final String THIRST = "thirst", BLADDER = "bladder";
+    public static final String THIRST = "thirst", BLADDER = "bladder", HYGIENE = "hygiene";
 
     public static void command(CommandDispatcher<CommandSourceStack> d) {
         d.register(Commands.literal("stats").requires(s -> s.hasPermission(2))
@@ -86,6 +86,7 @@ public final class AdminStats {
         }
         v.putInt(THIRST, percent(d.of(id).getFloat(THIRST) / 100));
         v.putInt(BLADDER, percent(d.of(id).getFloat(BLADDER) / 100));
+        v.putInt(HYGIENE, percent(Proprete.hygiene(d.of(id).getFloat(Hygiene.JOURS)) / 100));
         t.put("v", v);
         t.put("day", day);
         Net.toPlayer(admin, t);
@@ -126,6 +127,11 @@ public final class AdminStats {
             int before = percent(data.getFloat(k) / 100), after = Mth.clamp(v.getInt(k), 0, 100);
             data.putFloat(k, after);
             log(admin, who, k.equals(THIRST) ? "Hydratation (%)" : "Envie pressante (%)", before, after);
+        }
+        if (v.contains(HYGIENE, Tag.TAG_INT)) {
+            int before = percent(Proprete.hygiene(data.getFloat(Hygiene.JOURS)) / 100), after = Mth.clamp(v.getInt(HYGIENE), 0, 100);
+            data.putFloat(Hygiene.JOURS, Proprete.jours(after));
+            log(admin, who, "Hygiène (%)", before, after);
         }
         if (t.getBoolean("day_reset")) {
             CompoundTag done = today(s, id), old = done.copy();

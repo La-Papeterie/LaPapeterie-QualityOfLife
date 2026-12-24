@@ -414,7 +414,7 @@ public class MineTravailSite implements BrowserWin.Site {
             Sites.box(g, mx, cy, mw, h, 0xFFFFFFFF, Sites.LINE);
             Pc.text(g, "§l" + ap.getString("name"), mx + 12, cy + 7, INK);
             Pc.scaled(g, "pour " + (o == null ? "offre retirée" : o.getString("name")) + " · " + com.minephone.client.gui.Ui.dateNum(ap.getLong("ts"))
-                    + " · " + ap.getString("email"), mx + 12, cy + 19, 0.7f, Sites.GRAY);
+                    + " · " + ap.getString("email") + (ap.getString("tenue").isEmpty() ? "" : " · " + ap.getString("tenue")), mx + 12, cy + 19, 0.7f, Sites.GRAY);
             String st = ap.getString("status");
             chip(g, ClientJobs.status(st), mx + mw - 80, cy + 7, st.equals("ok") ? 0xFFDDF5E6 : st.equals("no") ? 0xFFFBE0E0 : 0xFFFFF1D6,
                     st.equals("ok") ? OK : st.equals("no") ? NO : 0xFFB36B00);

@@ -19,7 +19,7 @@ public final class HudDraw {
     private HudDraw() {}
 
     static final int HEART = 0, FOOD = 1, DROP = 2, WC = 3, AIR = 4, SHIELD = 5, DUMBBELL = 6, RUNNER = 7, CAP = 8, CHAT = 9, BOLT = 10,
-            MOUSE_L = 11, MOUSE_R = 12, BOOK = 13, MENTAL = 14;
+            MOUSE_L = 11, MOUSE_R = 12, BOOK = 13, MENTAL = 14, DOUCHE = 15;
     private static final ResourceLocation ICONS = new ResourceLocation("multimedia", "textures/gui/hud_icons.png");
 
     private static BufferBuilder buf;

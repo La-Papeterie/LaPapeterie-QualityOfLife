@@ -27,7 +27,7 @@ import java.util.UUID;
 
 /** Menu de {@code /stats <joueur>} : un curseur et une valeur à taper par stat. Rien ne change avant « Enregistrer ». */
 public class StatsScreen extends Screen {
-    private static final int W = 468, H = 298, TOP = 40, ROW = 27, SIDE = 112, COL = 166, GAP = 6;
+    private static final int W = 468, H = 325, TOP = 40, ROW = 27, SIDE = 112, COL = 166, GAP = 6;
     private static final int BG = 0xF0151820, CARD = 0xFF1E222D, TRACK = 0xFF353B4A, TEXT = 0xFFF2F4F8, MUTED = 0xFF98A1B3,
             BLUE = 0xFF3D82F6, GREEN = 0xFF34B26B, ORANGE = 0xFFF39A3D;
 
@@ -76,6 +76,7 @@ public class StatsScreen extends Screen {
         for (Zone z : Zone.values()) rows.add(new Row(SkillData.key(z), ServerSkills.label(z), ORANGE, c2, TOP + 18 + ROW * i++));
         rows.add(new Row(AdminStats.THIRST, "Hydratation", 0xFF46B5F0, c1, TOP + 18 + ROW * 5 + 20));
         rows.add(new Row(AdminStats.BLADDER, "Envie pressante", 0xFFE6C84B, c1, TOP + 18 + ROW * 6 + 20));
+        rows.add(new Row(AdminStats.HYGIENE, "Hygiène", 0xFF46C9C2, c1, TOP + 18 + ROW * 7 + 20));
     }
 
     /** Ouverture par la commande, ou valeurs relues après un enregistrement (menu resté ouvert). */
@@ -132,7 +133,7 @@ public class StatsScreen extends Screen {
     /** Compétences et muscles seulement : à 0, l'hydratation blesserait le joueur. */
     private void all(int v) {
         for (Row r : rows)
-            if (!r.key.equals(AdminStats.THIRST) && !r.key.equals(AdminStats.BLADDER)) {
+            if (!r.key.equals(AdminStats.THIRST) && !r.key.equals(AdminStats.BLADDER) && !r.key.equals(AdminStats.HYGIENE)) {
                 r.value = v;
                 r.forced = true;
             }
