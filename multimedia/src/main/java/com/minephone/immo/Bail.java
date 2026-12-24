@@ -6,8 +6,11 @@ public final class Bail {
 
     /** Une semaine de loyer = 7 jours de jeu où un occupant s'est connecté : on ne paie pas pendant ses vacances. */
     public static final int SEMAINE = 7;
-    /** Jours de retard avant de pouvoir expulser, jours de préavis donnés par le propriétaire (tous les jours du monde comptent). */
-    public static final int RETARD = 3, PREAVIS = 7;
+    /**
+     * Jours de retard avant de pouvoir expulser, jours de préavis donnés par le propriétaire. Tous les jours du monde comptent, joueur connecté
+     * ou non : un jour dure 72 min, soit 24 h et 48 h de serveur, le temps de revenir.
+     */
+    public static final int RETARD = 20, PREAVIS = 40;
     /** Prix maximal, en centimes. */
     public static final long MAX = 100_000_000_00L;
 

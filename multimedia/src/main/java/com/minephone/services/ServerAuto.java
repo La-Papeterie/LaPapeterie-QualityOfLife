@@ -67,7 +67,7 @@ public final class ServerAuto {
         Map<UUID, Vec3> vus = new HashMap<>();
         for (ServerLevel l : s.getAllLevels()) for (EntityVehicleF_Physics v : MtsBridge.vehicles(l)) {
             var r = cg.byVehicle(MtsBridge.id(v));
-            if (r == null || MtsBridge.velo(v)) continue;
+            if (r == null || MtsBridge.velo(v) || v.definition.motorized.isAircraft) continue; // jamais de panne en vol
             Vec3 ici = MtsBridge.position(v), avant = POS.get(MtsBridge.id(v));
             vus.put(MtsBridge.id(v), ici);
             double d = avant == null ? 0 : ici.distanceTo(avant);

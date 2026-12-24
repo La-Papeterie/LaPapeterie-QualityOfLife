@@ -24,9 +24,9 @@ class TarifsTest {
         assertEquals("pneu à plat", Tarifs.refus(100, 0, 1));
         assertEquals("carrosserie sous 70 %", Tarifs.refus(69, 0, 0));
         assertEquals("entretien à faire", Tarifs.refus(100, 80, 0));
-        assertEquals(128, Tarifs.assure(100, 0));
-        assertEquals(156, Tarifs.assure(100, 128));
-        assertEquals(-1, Tarifs.assure(100, 156));
+        assertEquals(240, Tarifs.assure(100, 0));
+        assertEquals(380, Tarifs.assure(100, 240));
+        assertEquals(-1, Tarifs.assure(100, 380));
     }
 
     @Test

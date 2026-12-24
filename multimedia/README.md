@@ -171,7 +171,7 @@ Les enceintes de club (boomer et tweeter) ont leurs propres textures `speaker_co
 - **Enregistrer un logement** : **mètre laser** en main, clic sur deux coins opposés, puis clic en l'air devant l'entrée. Nom, description, prix de vente, loyer par semaine. La mairie et les administrateurs le font partout ; un joueur, seulement dans la colonie MineColonies qu'il dirige ou dans une région WorldGuard qui lui appartient.
 - **Appli Immobilier** sur tous les téléphones : annonces, itinéraire, achat, location, « Chez moi ». On signe sur place.
 - **Panneau immobilier** : posé à moins de 8 blocs du logement, il affiche « À vendre » ou « À louer », le prix et le nom. Un clic ouvre l'annonce.
-- **Location** : un loyer et une caution à la signature, puis le loyer tous les 7 jours où un occupant a joué. Après 3 jours d'impayé, le propriétaire peut expulser et garde la caution ; sinon il donne congé avec 7 jours de préavis.
+- **Location** : un loyer et une caution à la signature, puis le loyer tous les 7 jours où un occupant a joué. Après 20 jours d'impayé (24 h de serveur), le propriétaire peut expulser et garde la caution ; sinon il donne congé avec 40 jours de préavis (48 h).
 - **Clés** (avec MalisisDoors) : une serrure par logement, une clé à l'arrivée. L'occupant peut refaire une clé, changer les serrures et ajouter 8 colocataires. Un logement libre n'a plus de serrure, pour les visites.
 - **Protection** (avec WorldGuard) : une région `logement_<numéro>` par logement ; seuls les occupants y construisent et ouvrent les coffres. Dans une colonie, le chef doit aussi donner des droits au locataire dans MineColonies.
 - **Sonnette** (MalisisDoors) : les occupants connectés reçoivent une notification avec le nom du visiteur.
@@ -182,8 +182,8 @@ Les enceintes de club (boomer et tweeter) ont leurs propres textures `speaker_co
 ### 🚓 Police et justice
 - **Agents** : les mêmes que pour le 17. **Menottes** : clic droit pour les passer ou les retirer (pas sur quelqu'un qui court). Menotté, on marche lentement, sans téléphone ni objet. Elles s'ouvrent seules après 10 minutes si personne ne s'en occupe.
 - **Main vide, clic droit** sur la personne menottée (ou touche Secourir si elle est dans un véhicule) : escorter, fouiller et confisquer, installer dans un véhicule, casier, garde à vue.
-- **Garde à vue** de 5, 10 ou 20 minutes de jeu, devant une cellule définie par la mairie. Le détenu ne s'éloigne pas de plus de 5 blocs, puis ressort là où l'agent se tenait. 10 minutes de repos entre deux.
-- **Appli Police** : porter plainte et suivre le dossier ; pour les agents, plaintes à traiter, casier, permis, véhicules, contrôle d'une plaque, amende jusqu'à 5 000 € ou rappel à la loi.
+- **Garde à vue** de 5, 10 ou 20 minutes de jeu, devant une cellule définie par la mairie. Le détenu ne s'éloigne pas de plus de 5 blocs, puis ressort là où l'agent se tenait (hors de la cellule). 10 minutes de repos entre deux.
+- **Appli Police** : porter plainte et suivre le dossier ; pour les agents, plaintes à traiter, casier, permis, véhicules, contrôle d'une plaque, amende jusqu'à 5 000 € (à payer sur le site ANTS, à l'ordinateur) ou rappel à la loi.
 
 ### 🚕 Taxi et VTC
 - Appli **Taxi** : demande avec ta position ; les métiers « taxi » ou « VTC », de la ville ou d'une entreprise, la reçoivent. Le chauffeur propose le compteur, le client l'accepte : 3 €, puis 1 € les 100 m, payés à l'arrivée au chauffeur ou à son entreprise.
@@ -192,10 +192,10 @@ Les enceintes de club (boomer et tweeter) ont leurs propres textures `speaker_co
 - Appli **Livraison** : confie l'objet tenu en main à un destinataire et paie la course d'avance. Tout le monde peut livrer : prendre le colis sur place, puis le remettre en main propre ou au logement (boîte aux lettres, sinon à retirer chez soi). L'objet ne passe jamais dans les poches du livreur.
 
 ### 🚗 Voiture : assurance, contrôle technique, dépannage
-- Appli **Voiture**, pour les véhicules avec carte grise : assurance (150 € les 28 jours), contrôle technique (112 jours), usure.
+- Appli **Voiture**, pour les véhicules avec carte grise : assurance (150 € les 140 jours de jeu, soit une semaine de serveur), contrôle technique (600 jours, soit un mois), usure.
 - **Usure** : après 20 km sans entretien, le moteur cale de temps en temps. Le **kit d'entretien** la remet à zéro.
 - **Garagiste** (métier « garagiste », « mécanicien » ou « dépanneur ») : reçoit les demandes de dépannage ; avec la **valise de diagnostic**, voit l'état du véhicule et accorde le contrôle technique.
-- **Constat** signé à deux : un véhicule assuré est remis à neuf gratuitement aux outils du garage, une fois, dans les 7 jours.
+- **Constat** signé à deux : un véhicule assuré est remis à neuf gratuitement aux outils du garage, une fois, dans les 40 jours (48 h de serveur).
 
 ### 📰 Journal
 - Appli **Journal** : articles des journalistes de la ville, des entreprises de presse et de la mairie. Tous les joueurs connectés sont prévenus.

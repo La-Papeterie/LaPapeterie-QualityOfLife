@@ -121,6 +121,11 @@ public final class MtsBridge {
         return r;
     }
 
+    /** Vrai si ce joueur est à une place de conduite. */
+    public static boolean conduit(ServerPlayer joueur) {
+        return joueur.isPassenger() && WrapperPlayer.getWrapperFor(joueur).getEntityRiding() instanceof PartSeat s && s.placementDefinition.isController;
+    }
+
     /** Fait descendre un joueur, d'un véhicule ou d'un siège. Prévenir MTS tout de suite : un tick plus tard, il le ferait aussi descendre de sa nouvelle place. */
     public static void descend(ServerPlayer joueur) {
         var place = WrapperPlayer.getWrapperFor(joueur).getEntityRiding();

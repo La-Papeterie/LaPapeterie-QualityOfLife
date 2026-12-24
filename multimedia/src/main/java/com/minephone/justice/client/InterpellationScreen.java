@@ -108,6 +108,7 @@ public class InterpellationScreen extends Screen {
             return;
         }
         t.texte("Garde à vue", x, y + 12, 26, 600, 0xFFFFFFFF);
+        t.droite("Reste dehors : il ressortira où tu es", x + in, y + 13, 17, 400, 0x90FFFFFF);
         ui.bouton("motif", "Motif : " + MOTIFS[motif], x, y + 40, in, 56, false, () -> motif = (motif + 1) % MOTIFS.length);
         float mw = (in - 24) / 3;
         for (int i = 0; i < 3; i++) {

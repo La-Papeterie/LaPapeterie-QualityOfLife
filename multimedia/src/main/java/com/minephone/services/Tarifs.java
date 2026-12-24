@@ -11,9 +11,9 @@ public final class Tarifs {
 
     public static final long LIVRAISON_MIN = 1_00, LIVRAISON_MAX = 1_000_00;
 
-    /** Assurance et contrôle technique : prix et durée en jours de jeu. */
+    /** Assurance, contrôle technique, constat : prix, et durées en jours de jeu (72 min : 20 jours = 24 h de serveur). */
     public static final long ASSURANCE = 150_00;
-    public static final int ASSURANCE_JOURS = 28, CONTROLE_JOURS = 112, SINISTRE_JOURS = 7;
+    public static final int ASSURANCE_JOURS = 140, CONTROLE_JOURS = 600, SINISTRE_JOURS = 40;
 
     /** Mètres roulés jusqu'à l'entretien ; au-delà, le moteur cale de temps en temps. */
     public static final double ENTRETIEN = 20_000;

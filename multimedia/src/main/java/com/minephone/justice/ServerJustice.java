@@ -166,6 +166,13 @@ public final class ServerJustice {
         UseItemCallback.EVENT.register((p, l, h) -> new InteractionResultHolder<>(refuse(p, !p.getItemInHand(h).isEdible()), p.getItemInHand(h)));
     }
 
+    /** Ni /home ni /spawn pour s'échapper, inconscient, menotté ou en garde à vue ; les messages privés restent permis. */
+    public static boolean commandeRefusee(ServerPlayer p, String commande) {
+        if (p.hasPermissions(2) || commande.matches("/?(msg|tell|w|r|reply)\\b.*") || !ServerSante.inconscient(p) && !menotte(p) && !gav(p)) return false;
+        dit(p, "Impossible dans ton état");
+        return true;
+    }
+
     // ------------------------------------------------ menottes et escorte
 
     static void menotte(ServerPlayer a, ServerPlayer o) {
@@ -224,6 +231,7 @@ public final class ServerJustice {
                     dit(p, "Tes menottes s'ouvrent : personne ne s'occupe de toi");
                 } else e.putInt("menottes", m - 1);
                 p.setSprinting(false);
+                if (MtsBridge.conduit(p)) MtsBridge.descend(p); // les sièges de MTS ne passent pas par les événements refusés plus haut
                 if (t % 20 == 0) p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1, true, false, false));
             }
             if (g > 0) cellule(p, e, g, t);
@@ -309,6 +317,10 @@ public final class ServerJustice {
         CompoundTag c = celluleProche(a), e = etat(o);
         if (c == null) {
             dit(a, "Aucune cellule à moins de 8 blocs : la mairie les définit dans l'appli Police");
+            return;
+        }
+        if (a.distanceToSqr(c.getInt("x") + .5, c.getInt("y"), c.getInt("z") + .5) < 2.5 * 2.5) {
+            dit(a, "Sors de la cellule : il sera relâché là où tu te tiens");
             return;
         }
         long reste = e.getLong("fin") + REPOS - System.currentTimeMillis();
@@ -399,7 +411,7 @@ public final class ServerJustice {
                 if (o == null && !root(s).getCompound("casiers").contains(u.toString())) return; // personne de connu
                 if (amende > 0) Economy.addFine(s, u, motif, amende, Names.of(p));
                 inscrit(p, u, motif, amende > 0 ? "Amende de " + ServerEco.money(amende) : "Rappel à la loi");
-                notifie(o, motif + (amende > 0 ? " : amende de " + ServerEco.money(amende) + ", à payer dans CréditCraft" : " : rappel à la loi"));
+                notifie(o, motif + (amende > 0 ? " : amende de " + ServerEco.money(amende) + ", à payer sur le site ANTS (ordinateur)" : " : rappel à la loi"));
                 dossier(p, u);
                 envoie(p);
             }
