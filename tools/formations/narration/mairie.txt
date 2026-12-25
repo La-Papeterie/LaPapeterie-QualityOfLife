@@ -1,13 +1,13 @@
-Bienvenue à la mairie. Accueillir, décider, ranger la ville : beaucoup de choses passent par ton bureau. Voyons lesquelles.
+[warmly] Bienvenue à la mairie. Accueillir, décider, ranger la ville : beaucoup de choses passent par ton bureau. [curious] Voyons lesquelles.
 
-Un administrateur te donne d'abord le rôle de la mairie. Installe ensuite MineBusiness, depuis le Store de ton téléphone : un onglet de plus s'ouvre pour toi. Au guichet, garde un ordinateur portable et du Wi-Fi, pour aller sur les sites de l'État.
+[calm] Un administrateur te donne d'abord le rôle de la mairie. Installe ensuite MineBusiness, depuis le Store de ton téléphone : un onglet de plus s'ouvre pour toi. Au guichet, garde un ordinateur portable et du Wi-Fi, pour aller sur les sites de l'État.
 
-Chaque patron passe par toi avant d'ouvrir. Dans MineBusiness, regarde les demandes à traiter. Lis l'activité et l'adresse, et va voir sur place si tu hésites. Puis accepte, ou refuse, et écris toujours un motif. Une entreprise acceptée reçoit son compte bancaire, et apparaît dans le GPS de tout le monde.
+[serious] Chaque patron passe par toi avant d'ouvrir. Dans MineBusiness, regarde les demandes à traiter. Lis l'activité et l'adresse, et va voir sur place si tu hésites. [encouraging] Puis accepte, ou refuse, et écris toujours un motif. [excited] Une entreprise acceptée reçoit son compte bancaire, et apparaît dans le GPS de tout le monde.
 
-Beaucoup de démarches se font sans toi, mais il faut savoir orienter les gens. Le permis de conduire, c'est sur le site de l'ANTS, à l'ordinateur. La carte grise, à la borne de la préfecture. La carte bancaire, au distributeur. Et pour un emploi, l'appli MineTravail. Un téléphone sans réseau ? Il manque souvent la carte SIM.
+[cheerfully] Beaucoup de démarches se font sans toi, mais il faut savoir orienter les gens. Le permis de conduire, c'est sur le site de l'ANTS, à l'ordinateur. La carte grise, à la borne de la préfecture. La carte bancaire, au distributeur. Et pour un emploi, l'appli MineTravail. [playfully] Un téléphone sans réseau ? Il manque souvent la carte SIM.
 
-Le GPS ne connaît que les rues tracées. Ces outils sont réservés aux administrateurs, mais tu peux tout préparer. L'outil Voirie trace la route, point par point, avec son nom, sa vitesse et son sens. L'outil Adresses donne un numéro à chaque porte. Relève les noms et les vitesses à l'avance : l'administrateur ira deux fois plus vite.
+[calm] Le GPS ne connaît que les rues tracées. Ces outils sont réservés aux administrateurs, mais tu peux tout préparer. L'outil Voirie trace la route, point par point, avec son nom, sa vitesse et son sens. L'outil Adresses donne un numéro à chaque porte. [encouraging] Relève les noms et les vitesses à l'avance : l'administrateur ira deux fois plus vite.
 
-La ville peut aussi vendre et louer des logements. Prends le mètre laser, clique deux coins opposés, puis clique en l'air devant l'entrée. Donne un nom, un prix ou un loyer, et coche « Appartient à la ville ». Pose un panneau à côté : il affiche l'annonce tout seul. C'est toi aussi qui prépares les cellules de la police : place-toi au milieu, et valide dans l'appli.
+[enthusiastic] La ville peut aussi vendre et louer des logements. Prends le mètre laser, clique deux coins opposés, puis clique en l'air devant l'entrée. Donne un nom, un prix ou un loyer, et coche « Appartient à la ville ». [impressed] Pose un panneau à côté : il affiche l'annonce tout seul. [serious] C'est toi aussi qui prépares les cellules de la police : place-toi au milieu, et valide dans l'appli.
 
-En résumé : une demande, une réponse, un motif. Le permis à l'ordinateur, la carte grise à la borne. Pas de rue tracée, pas de GPS. Et un habitant bien guidé ne revient pas trois fois. Termine ta formation à l'école, et bienvenue à l'accueil !
+[confident] En résumé : une demande, une réponse, un motif. Le permis à l'ordinateur, la carte grise à la borne. Pas de rue tracée, pas de GPS. [playfully] Et un habitant bien guidé ne revient pas trois fois. [warmly] Termine ta formation à l'école, et bienvenue à l'accueil !

@@ -1,7 +1,7 @@
 """Couvertures des livres de formation (128 px, dessinées en 8 fois plus grand). Usage : python tools/formations/couvertures.py"""
 from PIL import Image, ImageDraw, ImageFilter
 K = 8
-COUL = dict(electricien='1F4E79', plombier='1E7A8C', garagiste='5A5F66', pompier='B3261E', policier='1B2A4A', transport='0B6E4F', mairie='7A4B1E', eboueur='3F7A3A', commercant='9A3B5A', barman='6A2C70', dj='2A1F55', agriculteur='6B7A1E', engins='C77A12')
+COUL = dict(electricien='1F4E79', plombier='1E7A8C', garagiste='5A5F66', pompier='B3261E', policier='1B2A4A', transport='0B6E4F', mairie='7A4B1E', eboueur='3F7A3A', commercant='9A3B5A', barman='6A2C70', dj='2A1F55', agriculteur='6B7A1E', engins='C77A12', medecin='1F8A8A')
 OR, BL = (240, 180, 41, 255), (250, 248, 240, 255)
 
 
@@ -25,6 +25,7 @@ def signe(n, d):
     elif n == 'barman': pol(-20, -20, 20, -20, 2, 3, 2, 18, -2, 18, -2, 3); rec(-12, 17, 12, 21, 2); d.polygon(P(-11, -14, 11, -14, 6, -8, -6, -8), F)
     elif n == 'dj': rond(0, 0, 22); rond(0, 0, 15, F); rond(0, 0, 13); rond(0, 0, 6, F); rond(0, 0, 2)
     elif n == 'agriculteur': tr(4, 0, 24, 0, -14); [d.ellipse(P(*q), BL) for y in (-14, -3, 8) for q in ((-15, y - 5, -2, y + 5), (2, y - 5, 15, y + 5))]; d.ellipse(P(-5, -25, 5, -12), BL)
+    elif n == 'medecin': rec(-7, -22, 7, 22, 2); rec(-22, -7, 22, 7, 2)
     elif n == 'engins': rec(-20, 14, 8, 23, 4); rec(-16, -4, 2, 12, 2); tr(5, 0, 0, 8, -18, 20, -6); pol(14, -4, 24, -8, 22, 8, 12, 6)
 
 

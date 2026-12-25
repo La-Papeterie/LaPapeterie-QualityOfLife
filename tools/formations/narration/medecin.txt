@@ -1,0 +1,13 @@
+[warmly] Bienvenue dans l'équipe médicale. Garder son calme, et gagner du temps : c'est comme ça qu'on sauve des vies. Je t'accompagne.
+
+[calm] C'est la ville qui embauche les médecins, les infirmiers et les ambulanciers. Une fois en poste, ouvre l'appli Urgences, et prends ton service. Les appels au quinze sonneront chez toi. Touche « J'y vais », et suis l'itinéraire. [encouraging] Avant de partir, vérifie ton sac : un défibrillateur, des bandages, des attelles, et de la pommade.
+
+[dramatically] Quelqu'un est à terre, inconscient. Il a cinq minutes. [serious] Écarte d'abord le danger, car un secouriste blessé n'aide personne. Approche-toi, et ouvre sa fiche. [confident] Commence le massage cardiaque : le compte à rebours s'arrête, et tu gagnes une minute. Puis, le défibrillateur. [relieved] Et là, il ouvre les yeux ! Reste bien à côté de lui pendant tout le soin.
+
+[calm] Ensuite, on regarde les blessures. Pour un saignement, un bandage. Pour une fracture, une attelle. Pour une brûlure, de la pommade. La fiche te dit toujours quoi utiliser. Sans soin, ça finit par guérir tout seul, mais c'est long. [playfully] Et deux fois plus long quand on ne se lave pas ! Pour te soigner toi-même, garde le remède en main, et fais un clic droit.
+
+[serious] Parfois, il faut partir vite. Prends le blessé dans tes bras : tu marcheras un peu moins vite. Près d'un véhicule ouvert, tu peux l'installer à une place libre. [playfully] Conduis doucement, il a déjà eu sa dose d'émotions. À l'arrivée, reprends-le dans tes bras, et allonge-le sur un lit.
+
+[warmly] Le lit d'hôpital, c'est ton meilleur allié. Il travaille même quand personne n'est de garde. [impressed] Une personne inconsciente s'y réveille en vingt secondes. Un blessé conscient peut aussi s'y allonger, et récupérer petit à petit. [caring] Pense aux villages éloignés : un seul lit là-bas, et tu sauves des vies.
+
+[confident] À retenir. Le danger d'abord, le blessé ensuite. Tu as cinq minutes, et une de plus à chaque massage. La fiche te dit quel soin donner. Et sans défibrillateur, direction le lit d'hôpital. [encouraging] Termine ta formation à l'école. [softly] Et merci, vraiment, pour ce que tu vas faire.

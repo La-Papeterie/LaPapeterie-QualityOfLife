@@ -1,13 +1,13 @@
-Bienvenue dans la cabine. Le son, la lumière, et surtout le bon moment : ce soir, c'est toi qui fais danser la salle.
+[excited] Bienvenue dans la cabine. Le son, la lumière, et surtout le bon moment : ce soir, c'est toi qui fais danser la salle.
 
-D'abord, le son. Pose la platine face à la piste. Mets des enceintes de chaque côté, les plus puissantes en hauteur, et des retours tournés vers toi, pour bien t'entendre. L'outil son règle le volume et les zones. Et si tu veux parler au public, relie un micro : accroupi, clic droit sur la platine, micro en main.
+[enthusiastic] D'abord, le son. Pose la platine face à la piste. Mets des enceintes de chaque côté, les plus puissantes en hauteur, et des retours tournés vers toi, pour bien t'entendre. L'outil son règle le volume et les zones. [playfully] Et si tu veux parler au public, relie un micro : accroupi, clic droit sur la platine, micro en main.
 
-Mixer, c'est changer de morceau sans que personne ne s'en aperçoive. Charge un titre sur chaque platine. Écoute le second au casque : la salle ne l'entend pas. Appuie sur Sync pour caler les tempos. Baisse les graves du premier, monte doucement le crossfader, puis rends les graves au second. Besoin de temps ? Lance une boucle. Et pose tes repères au début du refrain.
+[mischievously] Mixer, c'est changer de morceau sans que personne ne s'en aperçoive. Charge un titre sur chaque platine. [softly] Écoute le second au casque : la salle ne l'entend pas. Appuie sur Sync pour caler les tempos. Baisse les graves du premier, monte doucement le crossfader, puis rends les graves au second. Besoin de temps ? Lance une boucle. [excited] Et pose tes repères au début du refrain.
 
-Passons à la lumière. Accroche tout à la structure en alu, au-dessus de la piste. Avec l'outil de réglage, donne à chaque appareil un nom, une couleur et un programme. Au sol, les dalles lumineuses font leur effet. Et pour les moments calmes, garde la lumière noire et la boule à facettes.
+[impressed] Passons à la lumière. Accroche tout à la structure en alu, au-dessus de la piste. Avec l'outil de réglage, donne à chaque appareil un nom, une couleur et un programme. Au sol, les dalles lumineuses font leur effet. [softly] Et pour les moments calmes, garde la lumière noire et la boule à facettes.
 
-Un effet vaut par sa rareté. Un peu de fumée, et les lasers deviennent visibles. Un jet de CO2 ou des confettis, au refrain, une seule fois. Les flammes, loin du public, et tu préviens les pompiers. Quant au stroboscope, vas-y par petites touches : certaines personnes le supportent mal.
+[playfully] Un effet vaut par sa rareté. Un peu de fumée, et les lasers deviennent visibles. [excited] Un jet de CO2 ou des confettis, au refrain, une seule fois. [serious] Les flammes, loin du public, et tu préviens les pompiers. Quant au stroboscope, vas-y par petites touches : certaines personnes le supportent mal.
 
-Pas de salle pleine sans billetterie. Pose un distributeur, pour les tickets à la journée, à la semaine, ou l'abonnement du mois. Les prix se règlent sur l'ordinateur de gestion. À l'entrée, le scanner vérifie le ticket, et ouvre la porte pendant trois secondes.
+[confident] Pas de salle pleine sans billetterie. Pose un distributeur, pour les tickets à la journée, à la semaine, ou l'abonnement du mois. Les prix se règlent sur l'ordinateur de gestion. [cheerfully] À l'entrée, le scanner vérifie le ticket, et ouvre la porte pendant trois secondes.
 
-Souviens-toi : écoute au casque avant d'envoyer. Un effet par refrain, pas dix. Chaque appareil a son nom. Et teste toujours la salle avant l'ouverture. Termine ta formation à l'école, et que la fête commence !
+[calm] Souviens-toi : écoute au casque avant d'envoyer. Un effet par refrain, pas dix. Chaque appareil a son nom. Et teste toujours la salle avant l'ouverture. [excited] Termine ta formation à l'école, et que la fête commence !

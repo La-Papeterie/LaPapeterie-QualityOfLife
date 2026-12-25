@@ -18,7 +18,7 @@ Un seul mod, un seul jar. Il réunit six mods La Papeterie, qui n'existent plus 
 
 | Module | En bref | Version | Guide complet |
 |---|---|---|---|
-| 📱 **Multimédia and More** | Téléphones, ordinateurs, télévisions, cinéma, boîte de nuit, métiers, compétences, sport, urgences, santé, immobilier, police, taxi, livraison, journal et hygiène | 1.20.0 | [multimedia](multimedia/README.md) |
+| 📱 **Multimédia and More** | Téléphones, ordinateurs, télévisions, cinéma, boîte de nuit, métiers, compétences, sport, urgences, santé, immobilier, police, taxi, livraison, journal et hygiène | 1.21.0 | [multimedia](multimedia/README.md) |
 | 🧍 **PersoManager** | Création du personnage, coiffures, vêtements, armoire et boutiques | 1.17.4 | [persomanager](persomanager/README.md) |
 | 💶 **Économie** | Euros, comptes, cartes bancaires, distributeurs et magasins | 1.7.1 | [economie](economie/README.md) |
 | 🚗 **Véhicules** | CarPlay, Clio, motos et vélos, stations-service, radars, amendes, cartes grises, engins de chantier et pompiers pour Immersive Vehicles | 1.12.2 | [vehicules](vehicules/README.md) |
@@ -63,7 +63,7 @@ Un seul mod, un seul jar. Il réunit six mods La Papeterie, qui n'existent plus 
 - Six zones musculaires qui se développent selon l'exercice, avec une limite par jour. Tout se suit dans l'appli **Santé** du téléphone.
 - Salle de sport : tapis de course, sac de frappe, banc de musculation, barre de traction, haltères.
 - **État psychologique** : il baisse sous terre et dans le noir, remonte dehors, au cinéma ou à la sieste. Frapper et voler le font basculer.
-- **13 livres de formation**, un par métier (électricien, plombier, garagiste, pompier, policier, transport, mairie, éboueur…) : illustrés, lisibles partout, à terminer à l'école.
+- **14 livres de formation**, un par métier (électricien, plombier, garagiste, pompier, policier, transport, mairie, éboueur…) : illustrés, lisibles partout, à terminer à l'école.
 - Livres de savoir, pupitre, soif et envie pressante. Barres de vie, inventaire et chat redessinés.
 
 **Télévision, cinéma et boîte de nuit**

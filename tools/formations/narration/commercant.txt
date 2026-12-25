@@ -1,11 +1,11 @@
-Bienvenue dans le commerce. Un bon rayon, un prix juste, et une caisse qui tourne : c'est tout ce qu'il te faut. On ouvre la boutique ?
+[excited] Bienvenue dans le commerce. Un bon rayon, un prix juste, et une caisse qui tourne : c'est tout ce qu'il te faut. On ouvre la boutique ?
 
-Commence par créer ton entreprise, dans MineBusiness. Une fois acceptée par la mairie, elle apparaît dans le GPS. Pose ensuite la caisse : tu en deviens le gérant. Avec la clé de gérant, clique sur la caisse, puis sur chaque étagère, chaque frigo, et chaque terminal, pour les relier. Accroupi, un clic dans le vide change de mode, et te permet d'allonger les étagères.
+[enthusiastic] Commence par créer ton entreprise, dans MineBusiness. Une fois acceptée par la mairie, elle apparaît dans le GPS. Pose ensuite la caisse : tu en deviens le gérant. [calm] Avec la clé de gérant, clique sur la caisse, puis sur chaque étagère, chaque frigo, et chaque terminal, pour les relier. Accroupi, un clic dans le vide change de mode, et te permet d'allonger les étagères.
 
-Place aux rayons. Prends l'étiqueteuse, relie-la à ta caisse, et choisis ton prix. Un clic sur un coffre étiquette tout son contenu d'un coup. L'étal est réservé à ce qui se mange, le portant aux vêtements, et le frigo s'ouvre avant de prendre un article. Pour retirer une étiquette, mets simplement le prix à zéro.
+[cheerfully] Place aux rayons. Prends l'étiqueteuse, relie-la à ta caisse, et choisis ton prix. Un clic sur un coffre étiquette tout son contenu d'un coup. L'étal est réservé à ce qui se mange, le portant aux vêtements, et le frigo s'ouvre avant de prendre un article. [mischievously] Pour retirer une étiquette, mets simplement le prix à zéro.
 
-Pour encaisser, tu peux scanner le client le plus proche, ou taper un montant. Le terminal prend les cartes et demande le code. Le monnayeur prend les espèces et rend la monnaie. Et avec la caisse automatique, le client se débrouille seul, même quand tu n'es pas là.
+[confident] Pour encaisser, tu peux scanner le client le plus proche, ou taper un montant. Le terminal prend les cartes et demande le code. Le monnayeur prend les espèces et rend la monnaie. [impressed] Et avec la caisse automatique, le client se débrouille seul, même quand tu n'es pas là.
 
-Un article qui n'est pas payé fait sonner le portique. Pose-le à la sortie, et relie-le à la caisse avec ta clé. Tu peux ajouter une caméra, et un moniteur dans la réserve. Si ça sonne, reste poli : bien souvent, c'est un simple oubli.
+[serious] Un article qui n'est pas payé fait sonner le portique. Pose-le à la sortie, et relie-le à la caisse avec ta clé. Tu peux ajouter une caméra, et un moniteur dans la réserve. [warmly] Si ça sonne, reste poli : bien souvent, c'est un simple oubli.
 
-On résume. La caisse d'abord, la clé ensuite. Tout ce qui se vend est étiqueté. Une caisse, un terminal, un monnayeur. Et le portique à la sortie. Termine ta formation à l'école, et bonnes ventes !
+[confident] On résume. La caisse d'abord, la clé ensuite. Tout ce qui se vend est étiqueté. Une caisse, un terminal, un monnayeur. Et le portique à la sortie. [excited] Termine ta formation à l'école, et bonnes ventes !

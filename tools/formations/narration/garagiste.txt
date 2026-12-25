@@ -1,17 +1,17 @@
-Bienvenue au garage ! Ici, on monte, on répare, on dépanne, et on rend la clé avec le sourire. Attrape tes outils, on commence.
+[excited] Bienvenue au garage ! Ici, on monte, on répare, on dépanne, et on rend la clé avec le sourire. Attrape tes outils, on commence.
 
-Dans l'atelier, deux meubles travaillent vraiment. Gare la voiture à moins de neuf blocs. Un clic sur l'établi de garage répare la carrosserie : chaque lingot de fer rend dix pour cent. Un clic sur le compresseur regonfle tous les pneus crevés. Il lui faut du courant : relie-le à une prise. Le reste, servante, étagères et panneau, sert à ranger tes affaires.
+[confident] Dans l'atelier, deux meubles travaillent vraiment. Gare la voiture à moins de neuf blocs. Un clic sur l'établi de garage répare la carrosserie : chaque lingot de fer rend dix pour cent. [cheerfully] Un clic sur le compresseur regonfle tous les pneus crevés. Il lui faut du courant : relie-le à une prise. Le reste, servante, étagères et panneau, sert à ranger tes affaires.
 
-Chaque pièce se pose et se retire. Avec le scanner en main, regarde un emplacement : il te montre ce qui s'y monte. Pièce en main, un clic droit la pose. Pour la retirer, frappe-la avec la clé, en commençant par ce qui est monté dessus. Certaines pièces ne cèdent qu'au tournevis. Et attention : accroupi, un coup de clé retire le véhicule entier !
+[calm] Chaque pièce se pose et se retire. [curious] Avec le scanner en main, regarde un emplacement : il te montre ce qui s'y monte. Pièce en main, un clic droit la pose. Pour la retirer, frappe-la avec la clé, en commençant par ce qui est monté dessus. Certaines pièces ne cèdent qu'au tournevis. [serious] Et attention : accroupi, un coup de clé retire le véhicule entier !
 
-Tu peux aussi construire une voiture. La caisse se fait à l'établi de véhicules, le moteur à l'établi de moteurs, les roues et les sièges chacun au leur. Et avec le pistolet à peinture, tu changes la couleur, quand le modèle en propose plusieurs.
+[enthusiastic] Tu peux aussi construire une voiture. La caisse se fait à l'établi de véhicules, le moteur à l'établi de moteurs, les roues et les sièges chacun au leur. [playfully] Et avec le pistolet à peinture, tu changes la couleur, quand le modèle en propose plusieurs.
 
-Une voiture ne démarre pas ? Cherche toujours dans cet ordre : l'essence, la batterie, la clé. Un jerrican règle la panne sèche, avec le bon carburant. Un pack de démarrage recharge la batterie. Et si quelqu'un s'est trompé de carburant, vide le réservoir au tuyau, ou à la pompe.
+[curious] Une voiture ne démarre pas ? Cherche toujours dans cet ordre : l'essence, la batterie, la clé. [confident] Un jerrican règle la panne sèche, avec le bon carburant. Un pack de démarrage recharge la batterie. [mischievously] Et si quelqu'un s'est trompé de carburant, vide le réservoir au tuyau, ou à la pompe.
 
-Au moment de rendre la voiture, prends la clé, accroupis-toi et clique : la voiture devient la sienne. Ensuite, le client passe à la borne de la préfecture, pour les plaques et la carte grise. Mais il doit d'abord l'avoir conduite, sinon la borne refusera.
+[warmly] Au moment de rendre la voiture, prends la clé, accroupis-toi et clique : la voiture devient la sienne. Ensuite, le client passe à la borne de la préfecture, pour les plaques et la carte grise. [serious] Mais il doit d'abord l'avoir conduite, sinon la borne refusera.
 
-Après vingt kilomètres sans entretien, un moteur se met à caler. Prends la valise de diagnostic, place-toi à côté du véhicule, et tout s'affiche : carrosserie, pneus, carburant, usure. Un kit d'entretien remet l'usure à zéro. Si la voiture est en bon état, tu lui accordes son contrôle technique. Et quand un client assuré arrive avec un constat signé, l'établi remet sa carrosserie à neuf, sans dépenser un seul lingot.
+[curious] Après vingt kilomètres sans entretien, un moteur se met à caler. Prends la valise de diagnostic, place-toi à côté du véhicule, et tout s'affiche : carrosserie, pneus, carburant, usure. Un kit d'entretien remet l'usure à zéro. Si la voiture est en bon état, tu lui accordes son contrôle technique. [impressed] Et quand un client assuré arrive avec un constat signé, l'établi remet sa carrosserie à neuf, sans dépenser un seul lingot.
 
-Enfin, les pannes. Un conducteur bloqué t'appelle depuis l'appli Voiture. Prends ton service dans l'onglet Garage, touche « J'y vais », et suis l'itinéraire. Pars toujours avec un jerrican, un pack de démarrage et un kit d'entretien.
+[serious] Enfin, les pannes. Un conducteur bloqué t'appelle depuis l'appli Voiture. Prends ton service dans l'onglet Garage, touche « J'y vais », et suis l'itinéraire. [encouraging] Pars toujours avec un jerrican, un pack de démarrage et un kit d'entretien.
 
-Tu connais le métier. Reste à moins de neuf blocs de l'établi. Cherche l'essence, la batterie, puis la clé. Et souviens-toi : une voiture vendue est une voiture immatriculée. Termine ta formation à l'école, et ouvre ton garage !
+[warmly] Tu connais le métier. Reste à moins de neuf blocs de l'établi. Cherche l'essence, la batterie, puis la clé. Et souviens-toi : une voiture vendue est une voiture immatriculée. [excited] Termine ta formation à l'école, et ouvre ton garage !

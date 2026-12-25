@@ -9,7 +9,7 @@ TEXTES = ICI / "narration"
 ASSETS = ICI.parents[1] / "multimedia/src/main/resources/assets/multimedia"
 
 
-def paragraphes(p): return re.split(r"\n\s*\n", p.read_text(encoding="utf-8").strip())
+def paragraphes(p): return re.split(r"\n\s*\n", re.sub(r"\[[^\]]*\] ?", "", p.read_text(encoding="utf-8")).strip())  # sans les tons [entre crochets] d'ElevenLabs, qui ne se disent pas
 
 
 def silences(x, sr):

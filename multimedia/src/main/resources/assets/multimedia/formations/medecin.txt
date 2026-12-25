@@ -1,0 +1,44 @@
+# Médecin | multimedia:defibrillateur | 1F8A8A
+> Garder son calme, et gagner du temps.
+== Prendre sa garde
+Médecin, infirmier ou ambulancier : c'est la ville qui embauche, sur MineTravail.
+@ multimedia:iphone_argent | multimedia:defibrillateur
+1. Appli Urgences, onglet « Interventions » : prends ton service. Les appels au 15 et au 112 sonnent chez toi.
+2. « J'y vais » lance l'itinéraire, sur le téléphone et dans CarPlay. L'appelant est prévenu.
+3. Emporte un défibrillateur, des bandages, des attelles et de la pommade.
+4. Une fois le blessé hors de danger, touche « Intervention terminée ».
+== Réanimer
+Une personne inconsciente a 5 minutes au plus. Chaque geste compte.
+@ multimedia:defibrillateur
+1. [key.multimedia.secourir] Approche-toi et ouvre la fiche du blessé.
+2. Massage cardiaque : le compte à rebours s'arrête pendant le geste, puis tu gagnes une minute.
+3. multimedia:defibrillateur | Défibrillateur : il se réveille. L'appareil sert 30 fois.
+4. Reste à côté pendant le soin, sinon il s'arrête.
+! Écarte le danger d'abord : un secouriste blessé n'aide personne.
+== Soigner les blessures
+À chaque blessure son remède. La fiche te dit lequel.
+@ multimedia:bandage | multimedia:attelle | multimedia:pommade
+1. multimedia:bandage | Saignement : un bandage. Sans lui, le blessé perd de la vie peu à peu.
+2. multimedia:attelle | Fracture : une attelle. En attendant, il marche lentement.
+3. multimedia:pommade | Brûlure : de la pommade. En attendant, il frappe moins fort.
+4. Pour te soigner toi-même, clic droit avec le remède en main.
+? Sans soin, une blessure guérit seule en 3 à 10 minutes. Deux fois plus lentement si le blessé est sale.
+== Transporter
+Pas de défibrillateur, ou un lieu trop dangereux ? On l'emmène.
+@ mts:blue_seoul_vehicles.hyundai_nsac_low_gbus_new | lapapeterie_mobilier:lit_hopital
+1. « Porter » : tu le prends dans tes bras. Tu marches un peu moins vite.
+2. « Installer dans le véhicule » : à une place passager libre, portes déverrouillées, à moins de 5 blocs.
+3. À l'arrivée, approche-toi du véhicule, appuie sur Secourir, puis « Porter ».
+4. « Allonger sur le lit » : à côté d'un lit libre.
+== L'hôpital
+Le lit d'hôpital travaille même quand personne n'est de garde.
+@ lapapeterie_mobilier:lit_hopital
+1. lapapeterie_mobilier:lit_hopital | Un inconscient s'y réveille en 20 secondes, blessures soignées.
+2. Un blessé conscient s'y allonge : il récupère sa vie, puis ses blessures une à une.
+3. Garde du matériel d'avance : bandages, attelles, pommade.
+? Pense aux villages éloignés : un seul lit d'hôpital y sauve des vies.
+== À retenir
+* Le danger d'abord, le blessé ensuite
+* 5 minutes, et une de plus à chaque massage
+* Bandage, attelle, pommade : la fiche décide
+* Sans défibrillateur, direction le lit d'hôpital

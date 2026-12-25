@@ -1,11 +1,11 @@
-Bienvenue sur le chantier. Huit blocs dans le godet, et rien à côté : voilà l'objectif. Mets ton casque, on y va.
+[confident] Bienvenue sur le chantier. Huit blocs dans le godet, et rien à côté : voilà l'objectif. [excited] Mets ton casque, on y va.
 
-La pelleteuse se conduit comme une voiture. Pour le bras, tout est sur le pavé numérique. Quatre et six font tourner la cabine. Huit et deux lèvent et baissent la flèche. Neuf et trois tendent et ramènent le bras. Un ferme le godet, donc il creuse. Et sept le vide. Pas de panique, l'aide reste à l'écran.
+[calm] La pelleteuse se conduit comme une voiture. Pour le bras, tout est sur le pavé numérique. Quatre et six font tourner la cabine. Huit et deux lèvent et baissent la flèche. Neuf et trois tendent et ramènent le bras. Un ferme le godet, donc il creuse. Et sept le vide. [playfully] Pas de panique, l'aide reste à l'écran.
 
-Le godet prend de vrais blocs : de la terre, du sable, du gravier, de l'argile et de la boue, huit au maximum. Baisse la flèche, tends le bras, puis ferme le godet en le ramenant vers toi. La roche, elle, l'arrête : il faudra la casser autrement. Et dans une zone protégée, demande l'accord avant d'ouvrir un trou.
+[enthusiastic] Le godet prend de vrais blocs : de la terre, du sable, du gravier, de l'argile et de la boue, huit au maximum. Baisse la flèche, tends le bras, puis ferme le godet en le ramenant vers toi. [serious] La roche, elle, l'arrête : il faudra la casser autrement. Et dans une zone protégée, demande l'accord avant d'ouvrir un trou.
 
-Pour évacuer, attelle la benne à un tracteur. Elle transporte deux cent cinquante-six blocs, soit trente-deux godets. Lève le bras au-dessus, et vide. À l'arrivée, depuis le camion, la touche huit lève la benne, et la touche deux la baisse. Le chargement forme un tas, que la pelleteuse peut reprendre. Et ne roule jamais avec la benne levée !
+[confident] Pour évacuer, attelle la benne à un tracteur. Elle transporte deux cent cinquante-six blocs, soit trente-deux godets. Lève le bras au-dessus, et vide. À l'arrivée, depuis le camion, la touche huit lève la benne, et la touche deux la baisse. Le chargement forme un tas, que la pelleteuse peut reprendre. [serious] Et ne roule jamais avec la benne levée !
 
-Un chantier propre se voit de la route. Pose des cônes autour du trou, avant le premier coup de godet. Garde un jerrican d'avance, la station est souvent loin. Et si quelque chose casse, appelle le garagiste.
+[cheerfully] Un chantier propre se voit de la route. Pose des cônes autour du trou, avant le premier coup de godet. Garde un jerrican d'avance, la station est souvent loin. [playfully] Et si quelque chose casse, appelle le garagiste.
 
-On récapitule. Les cônes d'abord, le godet ensuite. Huit blocs au godet, deux cent cinquante-six à la benne. La roche arrête la pelleteuse. Et la benne est baissée avant de rouler. Termine ta formation à l'école, et bon chantier !
+[confident] On récapitule. Les cônes d'abord, le godet ensuite. Huit blocs au godet, deux cent cinquante-six à la benne. La roche arrête la pelleteuse. Et la benne est baissée avant de rouler. [excited] Termine ta formation à l'école, et bon chantier !
