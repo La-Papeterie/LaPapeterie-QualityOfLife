@@ -1,7 +1,7 @@
-- Un seul onglet créatif « Quality of Life », avec ses catégories sur le côté et une page par pièce pour les meubles, l'électricité et l'eau à part.
-- Vise un robinet, une prise, un interrupteur, une lampe ou un meuble : le jeu te dit ce que fait le clic.
-- L'eau est une vraie plomberie : évier, douche et baignoire demandent une arrivée et une évacuation.
-- Les lampes demandent du courant et une ampoule, les télés une prise alimentée.
-- Lignes électriques : clique un pylône, puis le suivant, et le câble se tend tout seul.
-- Baignoire : allonge-toi la tête hors de l'eau. Néons en vrais tubes de verre.
-- Le jeu prend bien moins de mémoire, donc moins de blocages.
+- Urgences : appelle le 15, le 17, le 18 ou le 112. Ta position part avec l'appel et les secours ont l'itinéraire.
+- Immobilier : achète, vends ou loue un logement, avec clés, sonnette et courrier.
+- Police : porte plainte et suis ton casier.
+- Taxi et Livraison : commande une course, ou gagne ta vie au volant.
+- Voiture : assurance, contrôle technique et dépannage de ta voiture.
+- Journal : les nouvelles de la ville.
+- Santé : suis ton hygiène. Une douche ou un bain par jour suffit.

@@ -1,2 +1,1 @@
-- Site MineTravail : offres d'emploi, candidatures, et gestion des métiers pour les administrateurs.
-- Texte mieux espacé dans tout l'ordinateur.
+- MineTravail : le recruteur voit si le candidat a une présentation soignée. Lave-toi avant de postuler.
