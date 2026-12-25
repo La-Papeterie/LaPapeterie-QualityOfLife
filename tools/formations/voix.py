@@ -1,7 +1,7 @@
-"""Voix des livres de formation. Usage : python tools/formations/voix.py [metier ...]   (numpy, soundfile) ; « essai » vérifie la découpe.
+"""Voix des livres de formation. Usage : python tools/formations/voix.py [metier ...]   (numpy, soundfile, vosk) ; « essai » vérifie la découpe.
 Bready enregistre chaque narration/<metier>.txt d'un bloc et pose narration/<metier>.mp3 à côté (hors de Git). Un paragraphe = une double page.
 Écrit sounds/formation/<metier>_<page>.ogg et les événements formation.<metier>.<page> de sounds.json. Un livre sans MP3 garde ses pistes, ou reste muet."""
-import json, pathlib, re, sys
+import difflib, json, pathlib, re, sys, unicodedata, zipfile
 import numpy as np, soundfile as sf
 
 ICI = pathlib.Path(__file__).parent
@@ -12,40 +12,58 @@ ASSETS = ICI.parents[1] / "multimedia/src/main/resources/assets/multimedia"
 def paragraphes(p): return re.split(r"\n\s*\n", re.sub(r"\[[^\]]*\] ?", "", p.read_text(encoding="utf-8")).strip())  # sans les tons [entre crochets] d'ElevenLabs, qui ne se disent pas
 
 
-def silences(x, sr):
-    """(début, fin) en secondes des silences de plus de 0,3 s, hors bords."""
-    pas = int(.02 * sr)
-    e = np.sqrt((x[:len(x) // pas * pas].reshape(-1, pas) ** 2).mean(1))
-    calme = np.concatenate([[False], e < max(.004, e.max() * .02), [False]])
-    d, f = np.flatnonzero(~calme[:-1] & calme[1:]), np.flatnonzero(calme[:-1] & ~calme[1:])
-    return [(a * .02, b * .02) for a, b in zip(d, f) if b - a >= 15 and a > 0 and b < len(e)]
+def mots(s): return re.findall(r"[a-z0-9]+", unicodedata.normalize("NFD", s.lower()).encode("ascii", "ignore").decode())
 
 
-def coupes(x, sr, textes):
-    """Une coupe entre deux paragraphes : près de l'endroit attendu d'après la longueur du texte, et dans un long silence."""
-    s, total = silences(x, sr), len(x) / sr
-    n = len(textes) - 1
-    if len(s) < n: raise SystemExit(f"{len(s)} silences pour {n} coupes")
-    fin = np.cumsum([len(t) for t in textes]) / sum(map(len, textes)) * total
-    cout = np.array([[(abs((a + b) / 2 - fin[k]) / total * len(textes)) ** 2 * 4 - min(b - a, 2.5) for a, b in s] for k in range(n)])
-    best, vient = np.full((n, len(s)), np.inf), np.zeros((n, len(s)), int)
-    best[0] = cout[0]
-    for k in range(1, n):
-        for j in range(k, len(s)):
-            i = int(best[k - 1][:j].argmin())
-            best[k][j], vient[k][j] = best[k - 1][i] + cout[k][j], i
-    j, r = int(best[-1].argmin()), []
-    for k in range(n - 1, -1, -1):
-        r.append(s[j]); j = vient[k][j]
-    return r[::-1]
+def ecoute(x, sr):
+    """[(mot, début, fin)] reconnus par le modèle français de Lumi. Les pauses entre pages sont trop courtes pour couper au seul silence."""
+    from vosk import KaldiRecognizer, Model, SetLogLevel
+    SetLogLevel(-1)
+    ou = ICI.parents[1] / "build/vosk"
+    if not ou.exists(): zipfile.ZipFile(ICI.parents[1] / "lumi_assets/assets/multimedia/lumi/model.zip").extractall(ou)
+    r = KaldiRecognizer(Model(str(next(d.parent for d in ou.rglob("am")))), 16000)
+    r.SetWords(True)
+    y = np.interp(np.arange(0, len(x), sr / 16000), np.arange(len(x)), np.convolve(x, np.ones(3) / 3, "same"))
+    b, l = (np.clip(y / np.abs(y).max() * .9, -1, 1) * 32767).astype("<i2").tobytes(), []
+    for k in range(0, len(b), 8000):
+        if r.AcceptWaveform(b[k:k + 8000]): l += json.loads(r.Result()).get("result", [])
+    l += json.loads(r.FinalResult()).get("result", [])
+    return [(t, w["start"], w["end"]) for w in l for t in mots(w["word"])]
+
+
+def calme(x, sr, a, b):
+    """Milieu du plus long passage calme entre deux instants."""
+    pas = int(.01 * sr)
+    y = x[int(a * sr):int(b * sr)]
+    e = np.sqrt((y[:len(y) // pas * pas].reshape(-1, pas) ** 2).mean(1))
+    if not len(e): return (a + b) / 2
+    bas = np.concatenate([[False], e < max(.004, np.abs(x).max() * .02), [False]])
+    d, f = np.flatnonzero(~bas[:-1] & bas[1:]), np.flatnonzero(bas[:-1] & ~bas[1:])
+    if not len(d): return a + int(e.argmin()) * .01
+    k = int((f - d).argmax())
+    return a + (d[k] + f[k]) / 2 * .01
+
+
+def coupes(x, sr, textes, entendus):
+    """Une coupe entre deux paragraphes : entre le dernier mot de l'un et le premier de l'autre."""
+    dits = [(m, i) for i, t in enumerate(textes) for m in mots(t)]
+    blocs = difflib.SequenceMatcher(None, [m for m, _ in dits], [h[0] for h in entendus], autojunk=False).get_matching_blocks()
+    ou = {a + k: entendus[b + k] for a, b, n in blocs for k in range(n)}
+    print(f"mots reconnus : {len(ou)} sur {len(dits)}")
+    r = []
+    for i in range(1, len(textes)):
+        debut = next(k for k, d in enumerate(dits) if d[1] == i)
+        a, b = max(k for k in ou if k < debut), min(k for k in ou if k >= debut)
+        if b - a > 5: print(f"  À ÉCOUTER : début de la page {i}, {b - a - 1} mots non reconnus autour de la coupe")
+        r.append(calme(x, sr, ou[a][2] - .05, ou[b][1] + .05))
+    return r
 
 
 def livre(m):
     t = paragraphes(TEXTES / f"{m}.txt")
     x, sr = sf.read(TEXTES / f"{m}.mp3")
     x = x if x.ndim == 1 else x.mean(1)
-    c = coupes(x, sr, t)
-    bords = [0] + [int((a + b) / 2 * sr) for a, b in c] + [len(x)]
+    bords = [0] + [int(c * sr) for c in coupes(x, sr, t, ecoute(x, sr))] + [len(x)]
     x = x * (.1 / np.sqrt((x ** 2).mean()))
     (ASSETS / "sounds/formation").mkdir(parents=True, exist_ok=True)
     debits = []
@@ -60,8 +78,7 @@ def livre(m):
         with sf.SoundFile(ASSETS / f"sounds/formation/{m}_{i}.ogg", "w", sr, 1, format="OGG", subtype="VORBIS", compression_level=.7) as f:
             for k in range(0, len(y), sr): f.write(y[k:k + sr])
         debits.append(len(p) / (len(y) / sr))
-        coupe = f", silence de {c[i][1] - c[i][0]:.1f} s" if i < len(c) else ""
-        print(f"{m} {i} : {len(y) / sr:5.1f} s, {debits[-1]:4.1f} caractères/s{coupe}")
+        print(f"{m} {i} : {len(y) / sr:5.1f} s, {debits[-1]:4.1f} caractères/s")
     moyen = float(np.median(debits))
     for i, d in enumerate(debits):
         if not .7 < d / moyen < 1.4: print(f"  À ÉCOUTER : {m} {i}, débit inhabituel, la coupe est peut-être mal placée")
@@ -78,14 +95,17 @@ def evenements():
 
 def essai():
     sr, g = 8000, np.random.default_rng(1)
-    textes, x, vrai = ["a" * 100, "b" * 300, "c" * 60, "d" * 200], [], []
-    for i, t in enumerate(textes):
-        for k in range(0, len(t), 50):  # des phrases, séparées par des pauses courtes
-            x += [g.normal(0, .1, int(3.3 * sr)), np.zeros(int(.45 * sr))]
-        x[-1] = np.zeros(int(1.0 * sr))
-        vrai.append(sum(map(len, x)) / sr - .5)
-    r = [(a + b) / 2 for a, b in coupes(np.concatenate(x[:-1]), sr, textes)]
-    assert np.allclose(r, vrai[:-1], atol=.1), (r, vrai)
+    textes, x, vus, vrai, t = ["un deux trois", "quatre cinq six sept", "huit neuf"], [], [], [], 0
+    for i, p in enumerate(textes):
+        if i: vrai.append(t - .15)
+        for m in p.split():
+            if m not in ("trois", "six"): vus.append((m, t, t + .4))  # un mot mal entendu juste avant la coupe
+            x += [g.normal(0, .1, int(.4 * sr)), np.zeros(int(.1 * sr))]
+            t += .5
+        x.append(np.zeros(int(.2 * sr)))  # la pause entre deux pages est à peine plus longue
+        t += .2
+    r = coupes(np.concatenate(x), sr, textes, vus)
+    assert np.allclose(r, vrai, atol=.05), (r, vrai)
     print("découpe vérifiée")
 
 

@@ -42,5 +42,165 @@
    }
   ],
   "subtitle": "Pet"
+ },
+ "formation.agriculteur.0": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/agriculteur_0",
+    "stream": true
+   }
+  ]
+ },
+ "formation.agriculteur.1": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/agriculteur_1",
+    "stream": true
+   }
+  ]
+ },
+ "formation.agriculteur.2": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/agriculteur_2",
+    "stream": true
+   }
+  ]
+ },
+ "formation.agriculteur.3": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/agriculteur_3",
+    "stream": true
+   }
+  ]
+ },
+ "formation.agriculteur.4": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/agriculteur_4",
+    "stream": true
+   }
+  ]
+ },
+ "formation.agriculteur.5": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/agriculteur_5",
+    "stream": true
+   }
+  ]
+ },
+ "formation.barman.0": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/barman_0",
+    "stream": true
+   }
+  ]
+ },
+ "formation.barman.1": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/barman_1",
+    "stream": true
+   }
+  ]
+ },
+ "formation.barman.2": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/barman_2",
+    "stream": true
+   }
+  ]
+ },
+ "formation.barman.3": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/barman_3",
+    "stream": true
+   }
+  ]
+ },
+ "formation.barman.4": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/barman_4",
+    "stream": true
+   }
+  ]
+ },
+ "formation.barman.5": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/barman_5",
+    "stream": true
+   }
+  ]
+ },
+ "formation.electricien.0": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/electricien_0",
+    "stream": true
+   }
+  ]
+ },
+ "formation.electricien.1": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/electricien_1",
+    "stream": true
+   }
+  ]
+ },
+ "formation.electricien.2": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/electricien_2",
+    "stream": true
+   }
+  ]
+ },
+ "formation.electricien.3": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/electricien_3",
+    "stream": true
+   }
+  ]
+ },
+ "formation.electricien.4": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/electricien_4",
+    "stream": true
+   }
+  ]
+ },
+ "formation.electricien.5": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/electricien_5",
+    "stream": true
+   }
+  ]
+ },
+ "formation.electricien.6": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/electricien_6",
+    "stream": true
+   }
+  ]
+ },
+ "formation.electricien.7": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/electricien_7",
+    "stream": true
+   }
+  ]
  }
 }
