@@ -29,7 +29,8 @@ import java.util.Set;
 public final class ClientQuetes {
     private ClientQuetes() {}
 
-    public static final KeyMapping TOUCHE = new KeyMapping("key.multimedia.quete", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, "key.categories.minephone");
+    /** Apostrophe, « ù » sur un clavier français : libre dans Minecraft et nos mods. Pas C, déjà prise par la barre d'objets du créatif. */
+    public static final KeyMapping TOUCHE = new KeyMapping("key.multimedia.quete", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_APOSTROPHE, "key.categories.minephone");
     /** Temps d'affichage de la liste une fois tout fini. */
     private static final long RESTE = 7000;
     private static final float L = 300;
