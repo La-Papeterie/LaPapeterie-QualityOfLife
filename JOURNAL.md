@@ -2,6 +2,17 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 25/12/2026 - Version 2.28.0 (Bready, avec Claude) : noir complet, films 4K HDR, plan 3D du son
+
+- **Multimédia 1.23.0, Electricity 1.5.1. Serveur et joueurs en même temps** (`ConfigureVideoScreenPacket` passe de 6 à 5 valeurs ; la lumière des portes se calcule des deux côtés). Aucun identifiant ni nom de sauvegarde changé.
+- **Noir complet** (`src/main/java/.../noir/`) : une pièce fermée sans lampe est noire, avec ou sans shaders. Une porte pleine fermée arrête le jour (`Portes`, `LumierePortesMixin`). `ReglagesShaders` donne leurs valeurs de départ à Complementary, Rethinking Voxels, BSL, Bliss et Sildur ; un réglage choisi par le joueur est gardé.
+- **Monde existant : ouvrir et fermer chaque porte une fois** pour que la pièce s'assombrisse. Des monstres peuvent apparaître dans une pièce noire, même le jour.
+- **Plus de halo** : bloom des shaders coupé, halos des lampes et lueur des écrans retirés (réglage « Lueur autour » supprimé).
+- **Écrans vidéo** (`EcranNet`) : image redessinée après les shaders et les agrandisseurs ; films HDR et 10 bits en 4K. La chute à 4 images/s pendant le téléchargement d'une grosse vidéo est corrigée ; en solo, le fichier est lu sur place.
+- **Cinéma** : un film avance et les séances programmées partent sans joueur dans la salle ; heure de fin des panneaux fixée au départ. Régie, Son : plan 3D des enceintes, volume jusqu'à 300 %.
+- Limites : trappes, portes de garage et portes ajourées laissent passer le jour ; le shader « La Papeterie - Réaliste » n'est pas couvert ; YouTube et les pages web au cinéma demandent toujours un gérant à côté.
+- Vérifié : compilation et tests, pack complet en solo ; Bready a vu en jeu le noir complet, l'écran et un film 4K HDR. **Jamais essayé : serveur dédié, plusieurs joueurs.**
+
 ## 25/12/2026 - Version 2.27.0 (Bready, avec Claude) : quêtes d'accueil, cinq voix de plus
 
 - **Multimédia 1.22.0, Mobilier 1.5.4. Serveur et joueurs en même temps** (paquets `quete_*` et `quetes`).
