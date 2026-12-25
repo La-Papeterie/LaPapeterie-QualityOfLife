@@ -139,6 +139,110 @@
    }
   ]
  },
+ "formation.commercant.0": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/commercant_0",
+    "stream": true
+   }
+  ]
+ },
+ "formation.commercant.1": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/commercant_1",
+    "stream": true
+   }
+  ]
+ },
+ "formation.commercant.2": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/commercant_2",
+    "stream": true
+   }
+  ]
+ },
+ "formation.commercant.3": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/commercant_3",
+    "stream": true
+   }
+  ]
+ },
+ "formation.commercant.4": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/commercant_4",
+    "stream": true
+   }
+  ]
+ },
+ "formation.commercant.5": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/commercant_5",
+    "stream": true
+   }
+  ]
+ },
+ "formation.dj.0": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/dj_0",
+    "stream": true
+   }
+  ]
+ },
+ "formation.dj.1": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/dj_1",
+    "stream": true
+   }
+  ]
+ },
+ "formation.dj.2": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/dj_2",
+    "stream": true
+   }
+  ]
+ },
+ "formation.dj.3": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/dj_3",
+    "stream": true
+   }
+  ]
+ },
+ "formation.dj.4": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/dj_4",
+    "stream": true
+   }
+  ]
+ },
+ "formation.dj.5": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/dj_5",
+    "stream": true
+   }
+  ]
+ },
+ "formation.dj.6": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/dj_6",
+    "stream": true
+   }
+  ]
+ },
  "formation.electricien.0": {
   "sounds": [
    {
@@ -199,6 +303,190 @@
   "sounds": [
    {
     "name": "multimedia:formation/electricien_7",
+    "stream": true
+   }
+  ]
+ },
+ "formation.garagiste.0": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/garagiste_0",
+    "stream": true
+   }
+  ]
+ },
+ "formation.garagiste.1": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/garagiste_1",
+    "stream": true
+   }
+  ]
+ },
+ "formation.garagiste.2": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/garagiste_2",
+    "stream": true
+   }
+  ]
+ },
+ "formation.garagiste.3": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/garagiste_3",
+    "stream": true
+   }
+  ]
+ },
+ "formation.garagiste.4": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/garagiste_4",
+    "stream": true
+   }
+  ]
+ },
+ "formation.garagiste.5": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/garagiste_5",
+    "stream": true
+   }
+  ]
+ },
+ "formation.garagiste.6": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/garagiste_6",
+    "stream": true
+   }
+  ]
+ },
+ "formation.garagiste.7": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/garagiste_7",
+    "stream": true
+   }
+  ]
+ },
+ "formation.garagiste.8": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/garagiste_8",
+    "stream": true
+   }
+  ]
+ },
+ "formation.plombier.0": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/plombier_0",
+    "stream": true
+   }
+  ]
+ },
+ "formation.plombier.1": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/plombier_1",
+    "stream": true
+   }
+  ]
+ },
+ "formation.plombier.2": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/plombier_2",
+    "stream": true
+   }
+  ]
+ },
+ "formation.plombier.3": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/plombier_3",
+    "stream": true
+   }
+  ]
+ },
+ "formation.plombier.4": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/plombier_4",
+    "stream": true
+   }
+  ]
+ },
+ "formation.plombier.5": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/plombier_5",
+    "stream": true
+   }
+  ]
+ },
+ "formation.policier.0": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/policier_0",
+    "stream": true
+   }
+  ]
+ },
+ "formation.policier.1": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/policier_1",
+    "stream": true
+   }
+  ]
+ },
+ "formation.policier.2": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/policier_2",
+    "stream": true
+   }
+  ]
+ },
+ "formation.policier.3": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/policier_3",
+    "stream": true
+   }
+  ]
+ },
+ "formation.policier.4": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/policier_4",
+    "stream": true
+   }
+  ]
+ },
+ "formation.policier.5": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/policier_5",
+    "stream": true
+   }
+  ]
+ },
+ "formation.policier.6": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/policier_6",
+    "stream": true
+   }
+  ]
+ },
+ "formation.policier.7": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/policier_7",
     "stream": true
    }
   ]
