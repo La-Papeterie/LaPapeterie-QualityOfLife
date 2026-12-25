@@ -2,6 +2,15 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 25/12/2026 - Version 2.27.0 (Bready, avec Claude) : quêtes d'accueil, cinq voix de plus
+
+- **Multimédia 1.22.0, Mobilier 1.5.4. Serveur et joueurs en même temps** (paquets `quete_*` et `quetes`).
+- **Quêtes d'accueil** (`quetes/`) : banque, mairie, explorer, « Fais ton choix ». Elles démarrent à la fin de la cinématique, vue ou passée, et se font dans l'ordre ; revoir la cinématique ne remet rien à zéro. `Mission` : règles sans classe de Minecraft, testées par `MissionTest`. Réglages et avancement dans `PhoneData.eco` (clé `quetes`).
+- **Réglage** : GPS Studio, onglet « Quêtes », administrateurs seulement (vérifié par le serveur). **Banque et mairie n'ont pas de coordonnées au départ : tant qu'elles manquent, les joueurs restent sur la première mission.**
+- Touche `ù` (apostrophe) : lancer le trajet du GPS ou valider une mission. Pas `J`, prise par MalisisDoors.
+- **Livres de formation** : voix de plombier, garagiste, DJ, commerçant et policier. Il manque engins, éboueur, mairie, médecin, pompier et transport.
+- Vérifié : compilation et tests hors jeu. **Rien n'a été essayé en jeu.**
+
 ## 25/12/2026 - Version 2.26.0 (Bready, avec Claude) : rayon « Métiers », livres de formation
 
 - **Magasin.** `menu/rayons.txt` : rayon « Métiers », une allée par métier (médecin, police, pompier, garagiste, agent immobilier, mairie) et les livres de formation. Les objets déjà rangés ailleurs y sont montrés en plus.
