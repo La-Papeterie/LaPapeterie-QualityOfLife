@@ -490,6 +490,7 @@ public final class ClientPhone {
             case "sante", "sante_vue", "sante_acte" -> com.minephone.sante.client.ClientSante.receive(a, t);
             case "taxi", "livraison", "auto", "auto_diag", "presse" -> com.minephone.services.client.ClientServices.receive(a, t);
             case "justice", "justice_etats", "justice_dossier", "justice_vue" -> com.minephone.justice.client.ClientJustice.receive(a, t);
+            case "quetes" -> com.minephone.quetes.client.ClientQuetes.receive(t);
             case "immo" -> com.minephone.immo.client.ClientImmo.update(t);
             case "stats_open" -> com.minephone.skills.client.StatsScreen.receive(t);
             case "job_tags" -> {

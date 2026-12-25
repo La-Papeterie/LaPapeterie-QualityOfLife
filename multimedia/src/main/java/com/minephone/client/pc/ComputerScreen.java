@@ -191,6 +191,10 @@ public class ComputerScreen extends Screen {
             case "gov" -> open(new BrowserWin("info.gouv.fr"));
             case "photos" -> open(new PhotosWin());
             case "gps" -> open(new GpsAdminWin());
+            case "quetes" -> {
+                open(new GpsAdminWin());
+                if (top() instanceof GpsAdminWin s) s.quetes(); // la fenêtre déjà ouverte est repassée devant
+            }
             case "lumi" -> open(new LumiStudioWin());
             case "network" -> {
                 SettingsWin s = new SettingsWin();
@@ -595,8 +599,8 @@ public class ComputerScreen extends Screen {
             Pc.outline(g, mxs, mys, mw, mh, dark() ? 0x30FFFFFF : 0x20000000);
             Pc.text(g, "Épinglé", mxs + 14, mys + 12, fg());
             String[][] apps = {{"browser", "Navigateur"}, {"chrome", "Chrome"}, {"settings", "Paramètres"}, {"notepad", "Bloc-notes"},
-                    {"photos", "Photos"}, {"bank", "CréditCraft"}, {"gps", "Gestion GPS"}, {"lumi", "Lumi Studio"}};
-            for (int i = 0; i < apps.length; i++) {
+                    {"photos", "Photos"}, {"bank", "CréditCraft"}, {"gps", "Gestion GPS"}, {"lumi", "Lumi Studio"}, {"quetes", "Quêtes"}};
+            for (int i = 0; i < apps.length - (com.minephone.client.Gps.admin ? 0 : 1); i++) { // la dernière est pour les admins
                 int ax = mxs + 14 + (i % 5) * ((mw - 28) / 5), ay = mys + 28 + (i / 5) * 40;
                 if (Ui.in(mx, my, ax, ay - 2, (mw - 28) / 5, 34)) Pc.round(g, ax, ay - 2, (mw - 28) / 5 - 2, 34, 5, dark() ? 0x22FFFFFF : 0x14000000);
                 Pc.icon(g, apps[i][0], ax + 10, ay, 18);

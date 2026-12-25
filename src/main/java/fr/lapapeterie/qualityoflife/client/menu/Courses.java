@@ -204,7 +204,7 @@ final class Courses {
             Toile t = Rendu.toile();
             t.debut(mc.getWindow().getWidth(), mc.getWindow().getHeight());
             List<Object[]> objets = new ArrayList<>();
-            dessine(t, null, t.w - 316, t.h * .2f, 300, (s, x, y, k) -> objets.add(new Object[]{s, x, y, k}), null);
+            dessine(t, null, t.w - 316, t.h * .2f + com.minephone.quetes.client.ClientQuetes.place(t), 300, (s, x, y, k) -> objets.add(new Object[]{s, x, y, k}), null);
             Rendu.envoie(g, t);
             for (Object[] o : objets) objet(g, t, (ItemStack) o[0], (float) o[1], (float) o[2], (float) o[3]);
             g.flush();

@@ -235,6 +235,10 @@ public final class ServerPhone {
 
     public static void handle(ServerPlayer p, CompoundTag t) {
         String a = t.getString("a");
+        if (a.startsWith("quete_")) { // avant les blocages : la cinématique peut finir pendant une blessure
+            com.minephone.quetes.ServerQuetes.handle(p, t);
+            return;
+        }
         if (com.minephone.sante.ServerSante.bloque(p, a) || com.minephone.justice.ServerJustice.bloque(p, a)) return;
         if (a.startsWith("sante_")) {
             com.minephone.sante.ServerSante.handle(p, t);

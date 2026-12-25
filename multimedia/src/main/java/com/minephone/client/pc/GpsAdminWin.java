@@ -4,6 +4,9 @@ import com.minephone.client.Gps;
 import com.minephone.client.Roads;
 import com.minephone.client.gui.Ui;
 import com.minephone.network.Net;
+import com.minephone.quetes.Mission;
+import com.minephone.quetes.ServerQuetes;
+import com.minephone.quetes.client.ClientQuetes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -25,7 +28,7 @@ public class GpsAdminWin extends Win {
             WARN = 0xFFF59E0B, BAD = 0xFFEF4444, VIOLET = 0xFFA78BFA, ORANGE = 0xFFFF7A2F;
     private static final int SB = 132, HEAD = 42, IW = 196;
 
-    /** Onglet : 0 carte, 1 rues, 2 adresses. */
+    /** Onglet : 0 carte, 1 rues, 2 adresses, 3 quêtes. */
     private int tab;
     private boolean synced;
     private int scroll, hmx, hmy;
@@ -35,6 +38,13 @@ public class GpsAdminWin extends Win {
             fx = new PcField("X").max(9), fy = new PcField("Y").max(5), fz = new PcField("Z").max(9), search = new PcField("Rechercher…").max(40);
     private long editId;
     private String error = "";
+
+    // ---- Quêtes
+    private final PcField qTitre = new PcField("Va à la banque").max(40), qTexte = new PcField("Ce que le joueur doit faire").max(120),
+            qx = new PcField("X").max(9), qy = new PcField("Y").max(5), qz = new PcField("Z").max(9), qNombre = new PcField("10").max(5);
+    private String qId = "", qDim = "", qMsg = "";
+    private int qRegle;
+    private boolean qActive, qGps;
 
     // ---- Rues
     private final PcField rName = new PcField("Vide = sans nom / rond-point").max(48), rSpeed = new PcField("50").max(3), rToll = new PcField("0").max(6),
@@ -257,6 +267,7 @@ public class GpsAdminWin extends Win {
             CompoundTag t = new CompoundTag();
             t.putString("a", "gps_sync");
             Net.toServer(t);
+            ClientQuetes.envoie("quete_sync", "");
         }
         hmx = mx;
         hmy = my;
@@ -269,7 +280,8 @@ public class GpsAdminWin extends Win {
         switch (tab) {
             case 0 -> renderMap(g, cx, by, cw, bh, mx, my);
             case 1 -> renderRoads(g, cx, by, cw, bh);
-            default -> renderPlaces(g, cx, by, cw, bh);
+            case 2 -> renderPlaces(g, cx, by, cw, bh);
+            default -> renderQuetes(g, cx, by, cw, bh);
         }
         dropdown(g, x, y, w, h);
     }
@@ -281,10 +293,10 @@ public class GpsAdminWin extends Win {
         t(g, "§lGPS Studio", x + 38, y + 12, 0.95f, TXT);
         t(g, "Cartographie du serveur", x + 38, y + 23, 0.52f, SUB);
         t(g, "§lNAVIGATION", x + 12, y + 44, 0.55f, MUTED);
-        String[] names = {"Carte", "Rues", "Adresses"}, icons = {"◫", "≡", "⌂"};
-        int[] cols = {CYAN, ACC, VIOLET};
-        int[] counts = {-1, Roads.WAYS.size(), Gps.PLACES.size()};
-        for (int i = 0; i < 3; i++) {
+        String[] names = {"Carte", "Rues", "Adresses", "Quêtes"}, icons = {"◫", "≡", "⌂", "✔"};
+        int[] cols = {CYAN, ACC, VIOLET, WARN};
+        int[] counts = {-1, Roads.WAYS.size(), Gps.PLACES.size(), (int) ClientQuetes.MISSIONS.stream().filter(Mission::active).count()};
+        for (int i = 0; i < 4; i++) {
             int iy = y + 54 + i * 22, k = i;
             boolean on = tab == i;
             if (on) {
@@ -306,7 +318,7 @@ public class GpsAdminWin extends Win {
             });
         }
         // Statistiques
-        int sy = y + 132;
+        int sy = y + 154;
         t(g, "§lSTATISTIQUES", x + 12, sy, 0.55f, MUTED);
         double len = 0;
         java.util.Set<String> named = new java.util.HashSet<>();
@@ -333,10 +345,11 @@ public class GpsAdminWin extends Win {
 
     private void header(GuiGraphics g, int x, int y, int w) {
         g.fill(x, y + HEAD - 1, x + w, y + HEAD, BORDER);
-        String[] titles = {"Carte du monde", "Rues du GPS", "Adresses"};
+        String[] titles = {"Carte du monde", "Rues du GPS", "Adresses", "Quêtes des premiers pas"};
         String[] subs = {drawing ? "§bMode tracé§7 · clique sur la carte pour poser les points d'une rue" : "§aMode déplacement§7 · clique sur une rue pour la modifier",
                 "Toutes les voies tracées, partagées avec le GPS de chaque joueur",
-                "Lieux, commerces et numéros de rue visibles dans la recherche du GPS"};
+                "Lieux, commerces et numéros de rue visibles dans la recherche du GPS",
+                "Missions affichées à la fin de la cinématique, dans cet ordre"};
         t(g, "§l" + titles[tab], x + 12, y + 9, 1.35f, TXT);
         t(g, subs[tab], x + 12, y + 26, 0.65f, SUB);
     }
@@ -864,6 +877,121 @@ public class GpsAdminWin extends Win {
             clear();
         } catch (NumberFormatException e) {
             error = "Coordonnées invalides";
+        }
+    }
+
+    // ================================================================ page Quêtes
+
+    void quetes() {
+        tab = 3;
+        ddKey = null;
+        scroll = 0;
+    }
+
+    private static String regle(Mission m) {
+        return switch (m.regle()) {
+            case Mission.LIEU -> m.lieu() ? "Arriver à " + m.nombre() + " blocs de " + m.x() + ", " + m.y() + ", " + m.z() : "⚠ Coordonnées à donner : impossible à finir";
+            case Mission.DISTANCE -> "S'éloigner de " + m.nombre() + " blocs";
+            default -> "Le joueur valide avec la touche " + ClientQuetes.TOUCHE.getTranslatedKeyMessage().getString().toUpperCase();
+        };
+    }
+
+    private void renderQuetes(GuiGraphics g, int x, int y, int w, int h) {
+        int lx = x + 10, lw = w - IW - 30, ry = y + 8;
+        if (qId.isEmpty() && !ClientQuetes.MISSIONS.isEmpty()) editQuete(ClientQuetes.MISSIONS.get(0));
+        for (int i = 0; i < ClientQuetes.MISSIONS.size(); i++) {
+            Mission m = ClientQuetes.MISSIONS.get(i);
+            boolean on = m.id().equals(qId), perdue = m.active() && m.regle() == Mission.LIEU && !m.lieu();
+            Pc.round(g, lx, ry, lw, 34, 6, on ? CARD2 : over(lx, ry, lw, 34) ? 0xFF1C2940 : CARD);
+            Pc.outline(g, lx, ry, lw, 34, on ? WARN : BORDER);
+            Ui.circle(g, lx + 15, ry + 17, 8, m.active() ? WARN : MUTED);
+            t(g, "§l" + (i + 1), lx + 12.5f, ry + 13.5f, 0.8f, 0xFF10151F);
+            t(g, clip("§l" + m.titre(), lw - 90, 0.85f), lx + 30, ry + 7, 0.85f, m.active() ? TXT : MUTED);
+            t(g, clip(regle(m), lw - 38, 0.75f), lx + 30, ry + 20, 0.75f, perdue ? WARN : SUB);
+            String e = !m.active() ? "Éteinte" : m.gps() ? "GPS auto" : "";
+            t(g, e, lx + lw - 8 - tw(e, 0.75f), ry + 7, 0.75f, m.active() ? CYAN : MUTED);
+            os.hit(lx, ry, lw, 34, () -> editQuete(m));
+            ry += 39;
+        }
+        int ix = x + w - IW - 10, fxp = ix + 10, fw = IW - 20, cy = y + 14;
+        card(g, ix, y + 6, IW, h - 12);
+        if (!Gps.admin) {
+            t(g, "§l⊘ Lecture seule", fxp, cy, 0.95f, WARN);
+            return;
+        }
+        btn(g, "↺ Recommencer mes quêtes", lx, ry + 4, 150, 17, 1, () -> {
+            ClientQuetes.envoie("quete_recommence", "");
+            qMsg = "Tes quêtes repartent du début";
+        });
+        t(g, "Pour essayer : seulement sur toi, sans revoir la cinématique.", lx, ry + 26, 0.75f, MUTED);
+        cy = toggle(g, "Mission active", qActive, fxp, cy, () -> qActive = !qActive);
+        cy = field(g, qTitre, "Titre", fxp, cy, fw);
+        cy = field(g, qTexte, "Texte", fxp, cy, fw);
+        cy = seg(g, "Se valide", new String[]{"Au lieu", "Distance", "Joueur"}, qRegle, fxp, cy, fw, i -> {
+            if (i != qRegle) qNombre.value = i == Mission.DISTANCE ? "300" : "10";
+            qRegle = i;
+        });
+        if (qRegle != Mission.JOUEUR) cy = field(g, qNombre, qRegle == Mission.LIEU ? "Arrivé à moins de (blocs, 2 à 64)" : "Blocs à parcourir (10 à 10000)", fxp, cy, fw);
+        section(g, "EMPLACEMENT", fxp, cy, fw, CYAN);
+        cy += 11;
+        int third = (fw - 8) / 3;
+        field(g, qx, "X", fxp, cy, third);
+        field(g, qy, "Y", fxp + third + 4, cy, third);
+        cy = field(g, qz, "Z", fxp + 2 * third + 8, cy, third);
+        btn(g, "⌖ Ma position", fxp, cy, fw - 56, 15, 1, () -> {
+            var p = Minecraft.getInstance().player;
+            if (p == null) return;
+            qx.value = String.valueOf(p.getBlockX());
+            qy.value = String.valueOf(p.getBlockY());
+            qz.value = String.valueOf(p.getBlockZ());
+            qDim = dim();
+        });
+        btn(g, "Vider", fxp + fw - 52, cy, 52, 15, 1, () -> qx.value = qy.value = qz.value = qDim = "");
+        cy += 21;
+        cy = toggle(g, "Lancer le trajet sur le GPS", qGps, fxp, cy, () -> qGps = !qGps);
+        btn(g, "✔ Enregistrer", fxp, cy, fw, 17, 0, this::saveQuete);
+        cy += 22;
+        for (String l : Ui.wrap(f(), qMsg, (int) (fw / 0.75f))) {
+            t(g, l, fxp, cy, 0.75f, WARN);
+            cy += 9;
+        }
+    }
+
+    private void editQuete(Mission m) {
+        qId = m.id();
+        qActive = m.active();
+        qTitre.value = m.titre();
+        qTexte.value = m.texte();
+        qRegle = m.regle();
+        qNombre.value = String.valueOf(m.nombre());
+        qx.value = m.lieu() ? String.valueOf(m.x()) : "";
+        qy.value = m.lieu() ? String.valueOf(m.y()) : "";
+        qz.value = m.lieu() ? String.valueOf(m.z()) : "";
+        qDim = m.lieu() ? m.dim() : "";
+        qGps = m.gps();
+        qMsg = "";
+    }
+
+    private void saveQuete() {
+        if (qId.isEmpty()) return;
+        if (qTitre.value.isBlank()) {
+            qMsg = "Donne un titre à la mission";
+            return;
+        }
+        boolean vide = qx.value.isBlank() && qy.value.isBlank() && qz.value.isBlank();
+        if (qGps && vide) {
+            qMsg = "Le trajet a besoin des coordonnées";
+            return;
+        }
+        try {
+            CompoundTag t = ServerQuetes.ecris(new Mission(qId, qActive, qTitre.value, qTexte.value, qRegle, !vide, qDim,
+                    vide ? 0 : Integer.parseInt(qx.value.trim()), vide ? 0 : Integer.parseInt(qy.value.trim()), vide ? 0 : Integer.parseInt(qz.value.trim()),
+                    qRegle == Mission.JOUEUR ? 0 : Integer.parseInt(qNombre.value.trim()), qGps));
+            t.putString("a", "quete_regle");
+            Net.toServer(t);
+            qMsg = vide && qActive && qRegle == Mission.LIEU ? "Enregistré, mais sans coordonnées les joueurs resteront bloqués ici" : "Enregistré";
+        } catch (NumberFormatException e) {
+            qMsg = "Nombre ou coordonnées invalides (X, Y et Z)";
         }
     }
 

@@ -46,6 +46,7 @@ public final class ClientSetup implements ClientModInitializer {
         KeyBindingHelper.registerKeyBinding(OPEN);
         KeyBindingHelper.registerKeyBinding(MINIMAP_ZOOM);
         KeyBindingHelper.registerKeyBinding(SIT);
+        KeyBindingHelper.registerKeyBinding(com.minephone.quetes.client.ClientQuetes.TOUCHE);
         KeyBindingHelper.registerKeyBinding(com.minephone.sante.client.ClientSante.SECOURIR);
         // cases Trinkets sombres : au-dessus des ressources des mods, d'où le pack intégré
         net.fabricmc.fabric.api.resource.ResourceManagerHelper.registerBuiltinResourcePack(new net.minecraft.resources.ResourceLocation("multimedia", "hud"),
@@ -69,6 +70,7 @@ public final class ClientSetup implements ClientModInitializer {
         HudRenderCallback.EVENT.register((g, pt) -> {
             int w = g.guiWidth(), h = g.guiHeight();
             com.minephone.skills.client.SkillHud.render(g, pt);
+            com.minephone.quetes.client.ClientQuetes.render(g);
             Banners.render(g, w, h);
             LumiHud.render(g, w, h);
             CameraMode.render(g, w, h);
@@ -128,6 +130,7 @@ public final class ClientSetup implements ClientModInitializer {
         var mc = Minecraft.getInstance();
         if (mc.player == null) return;
         com.minephone.sante.client.ClientSante.tick(mc);
+        com.minephone.quetes.client.ClientQuetes.tick(mc);
         while (SIT.consumeClick()) sit(com.cinematv.entity.Sit.KEY);
         boolean left = mc.player.input.left, right = mc.player.input.right;
         if ((left || right) && !sideHeld && mc.player.getVehicle() instanceof com.cinematv.entity.SeatEntity s && (s.onGroundSeat() || s.lying()))
@@ -209,6 +212,7 @@ public final class ClientSetup implements ClientModInitializer {
         com.minephone.sante.client.ClientSante.reset();
         com.minephone.immo.client.ClientImmo.reset();
         com.minephone.justice.client.ClientJustice.reset();
+        com.minephone.quetes.client.ClientQuetes.reset();
         com.minephone.services.client.ClientServices.reset();
         AirPods.reset();
         GameNet.reset();

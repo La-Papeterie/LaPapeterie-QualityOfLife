@@ -111,6 +111,7 @@ final class Cinematique extends Screen {
         minecraft.options.setCameraType(vueAvant);
         if (voix != null) minecraft.getSoundManager().stop(voix);
         AtelierVue.finDemonstration();
+        com.minephone.quetes.client.ClientQuetes.finCinematique();
     }
 
     /** La musique du jeu reviendrait d'elle-même : chaque appel la retarde de 100 tics. */

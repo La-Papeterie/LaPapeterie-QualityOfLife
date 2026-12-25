@@ -100,6 +100,10 @@ public final class Pc {
             }
             case "bank" -> com.minephone.client.gui.Logos.creditCraftIcon(g, x, y, s);
             case "gps" -> com.minephone.client.gui.Apps.drawIcon(g, "gps", x, y, s);
+            case "quetes" -> {
+                Ui.roundRect(g, x, y, s, s, (int) (4 * k), 0xFFF0B429);
+                scaled(g, "✔", x + (int) (4 * k), y + (int) (4 * k), k, 0xFF1C2230);
+            }
             case "lumi" -> com.minephone.client.gui.Apps.drawIcon(g, "lumi", x, y, s);
             case "gov" -> {
                 g.fill(x, y, x + s / 3, y + s, 0xFF000091);
