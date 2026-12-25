@@ -2,6 +2,10 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 25/12/2026 - Version 2.25.1, pas encore publiée (Bready, avec Claude) : rayon « Métiers »
+
+- **Magasin. Joueurs seulement**, rien ne change côté serveur. `menu/rayons.txt` : rayon « Métiers », une allée par métier (médecin, police, pompier, garagiste, agent immobilier, mairie) et les livres de formation. Les objets déjà rangés ailleurs y sont montrés en plus.
+
 ## 25/12/2026 - Version 2.25.0 (Bready, avec Claude) : hygiène
 
 - **Multimédia 1.20.0, Mobilier 1.5.3. Serveur et joueurs en même temps** (valeur `hygiene` dans le paquet `skills`).

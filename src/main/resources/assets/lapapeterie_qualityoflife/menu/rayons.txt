@@ -285,7 +285,6 @@ refurbished_furniture:(door_mat|post_box)
 -- Enfants
 lapapeterie_mobilier:(lit_enfant|lit_bebe|coffre_jouets|table_enfant|chaise_enfant|ours|cubes_jeu|tipi|bibli_enfant|tapis_route|fusee)
 -- Garage
-multimedia:(valise_diagnostic|kit_entretien)
 lapapeterie_mobilier:(etabli_garage|servante|etagere_metal|pneus|compresseur|panneau_outils|caisse_outils|bidon_huile|cric|extincteur|cone|tabouret_atelier|pneus_mur)
 -- Coffres et rangement
 minecraft:(chest|barrel|ender_chest|.*shulker_box|bookshelf|chiseled_bookshelf)
@@ -517,6 +516,29 @@ adorablehamsterpets:acorn_flute.*
 -- Disques
 !.*:music_disc_.*
 
+== Métiers | multimedia:defibrillateur
+-- Médecin et SAMU
+multimedia:(bandage|attelle|pommade|defibrillateur)
++lapapeterie_mobilier:lit_hopital
+-- Police
+multimedia:menottes
++lapapeterie_vehicules:(radar_.*|carte_grise)
+-- Pompier
++lapapeterie_vehicules:(tuyau_pompier|lance_incendie|borne_incendie)
++lapapeterie_mobilier:extincteur
+-- Garagiste
+multimedia:(valise_diagnostic|kit_entretien)
++lapapeterie_mobilier:(caisse_outils|cric|compresseur|bidon_huile|servante|panneau_outils|etabli_garage|pneus|pneus_mur|cone)
+-- Agent immobilier
+multimedia:(panneau_immobilier|metre_laser)
++malisisdoors:(door_key|doorbell)
++lapapeterie_mobilier:boite_lettres
+-- Mairie et voirie
++multimedia:(zone_meteo|outil_.*)
++lapapeterie_vehicules:(borne_prefecture|outil_liaison)
+-- Livres de formation
+multimedia:formation_.*
+
 == Loisirs | multimedia:disco_ball
 -- Bar
 multimedia:(bar_.*|bottles|champagne_.*|beer_tap|wine_rack|spirits|vip_.*|barman)
@@ -532,15 +554,9 @@ casinosound:.*
 lapapeterie_parc:.*
 -- Sport
 multimedia:(tapis_de_course|sac_de_frappe|barre_de_traction|banc_de_musculation|halteres)
--- Immobilier
-multimedia:(panneau_immobilier|metre_laser)
-+malisisdoors:(door_key|doorbell)
-+lapapeterie_mobilier:boite_lettres
--- Santé et secours
-multimedia:(bandage|attelle|pommade|defibrillateur|menottes)
-+lapapeterie_mobilier:lit_hopital
 -- École et livres
-multimedia:(pupitre|formation_.*|livre_.*)
+multimedia:(pupitre|livre_.*)
++multimedia:formation_.*
 .*:(guide|guide_book|hamster_guide_book|animal_dictionary|casino_guide)
 -- Tabac
 justtobaccomod:.*
