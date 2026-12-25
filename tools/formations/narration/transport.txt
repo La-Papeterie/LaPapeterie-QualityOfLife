@@ -1,0 +1,11 @@
+Bienvenue dans les transports. Bus, tram, métro : ton travail, c'est que tout le monde arrive à l'heure. Installe-toi, on démarre.
+
+Pour conduire le bus, passe d'abord ton permis, sur le site de l'ANTS, depuis un ordinateur. Au volant, le cadre doré te montre ce que fera ton clic : ouvrir une porte, baisser le bus, ou sortir la marche. Les passagers peuvent demander l'arrêt. En ville, utilise le limiteur de vitesse. Et ferme toujours les portes avant de repartir.
+
+Une ligne de train, c'est des nœuds, des rails, des quais et un dépôt. Pose un nœud à chaque bout, et dans les virages. Avec un connecteur, clique sur un nœud, puis sur le suivant : c'est lui qui fixe la vitesse. Le long du quai, prends des rails de quai. Au dépôt, des rails de dépôt : c'est de là que partent les rames.
+
+Pour ouvrir la ligne, tout se passe au tableau de bord. Trace la zone de chaque gare, et donne-lui un nom. Crée la ligne, et ajoute les quais dans l'ordre. Trace ensuite le dépôt, choisis les rames, et actualise le trajet. Les trains sortent ! Si rien ne bouge, suis les rails entre le dépôt et le premier quai : il manque une liaison.
+
+Un voyageur ne devrait jamais avoir à demander son chemin. Mets des écrans de départ contre les murs : ils affichent les vrais horaires. Pose un détecteur sous un rail, et à chaque passage, les haut-parleurs lancent ton annonce. Au distributeur de billets, un euro donne un de solde, en carte ou en espèces.
+
+À retenir : les nœuds, les rails, les quais, le dépôt, puis le tableau de bord. Installe les annonces et les écrans avant d'ouvrir au public. Un voyageur bien informé ne court pas. Termine ta formation à l'école, et bonne route !

@@ -12,3 +12,4 @@ lumi_assets/
 lumi_dl/
 tools/accueil/*.mp3
 __pycache__/
+tools/formations/narration/*.mp3

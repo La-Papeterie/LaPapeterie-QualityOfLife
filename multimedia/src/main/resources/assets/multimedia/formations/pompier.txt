@@ -23,6 +23,21 @@ L'eau de la lance éteint le feu, les feux de camp et les personnes en flammes.
 4. Vise la base des flammes, puis ce qui est autour : le feu repart par les côtés.
 5. Le canon du camion porte plus loin, et boit la même citerne.
 ! D'abord les personnes, ensuite les murs.
+== Répondre au 18
+Les appels arrivent sur ton téléphone, avec la position de celui qui appelle.
+@ lapapeterie_vehicules:lance_incendie | mts:blue_seoul_vehicles.hyundai_megatruck_119_new
+1. Appli Urgences, onglet « Interventions » : prends ton service.
+2. « J'y vais » lance l'itinéraire, sur le téléphone et dans CarPlay. L'appelant sait que tu arrives.
+3. Une fois sur place et le danger passé, touche « Intervention terminée ».
+== Ranimer
+Quelqu'un est à terre ? Il a 5 minutes au plus.
+@ multimedia:defibrillateur | multimedia:bandage | lapapeterie_mobilier:lit_hopital
+1. [key.multimedia.secourir] Approche-toi et ouvre la fiche du blessé.
+2. Massage cardiaque : le compte à rebours s'arrête, puis tu gagnes une minute.
+3. multimedia:defibrillateur | Le défibrillateur le réveille. Pompiers et SAMU sont formés pour ça.
+4. multimedia:bandage | Soigne ensuite : bandage pour un saignement, attelle pour une fracture, pommade pour une brûlure.
+5. lapapeterie_mobilier:lit_hopital | Sans défibrillateur, porte-le jusqu'à un lit d'hôpital : il se réveille en 20 secondes.
+! Éloigne le danger avant de soigner.
 == À retenir
 * Citerne pleine avant chaque départ
 * Je connais les bornes de mon quartier, et je les ai essayées

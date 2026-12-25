@@ -2,9 +2,10 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
-## 25/12/2026 - Version 2.25.1, pas encore publiée (Bready, avec Claude) : rayon « Métiers »
+## 25/12/2026 - Version 2.25.1, pas encore publiée (Bready, avec Claude) : rayon « Métiers », livres de formation
 
 - **Magasin. Joueurs seulement**, rien ne change côté serveur. `menu/rayons.txt` : rayon « Métiers », une allée par métier (médecin, police, pompier, garagiste, agent immobilier, mairie) et les livres de formation. Les objets déjà rangés ailleurs y sont montrés en plus.
+- **Livres de formation** : policier, garagiste, pompier et mairie complétés avec les nouveautés RP. Chaque double page peut être lue par une voix (`FormationScreen.parle`, bouton son). Textes à enregistrer dans `tools/formations/narration`, un paragraphe par double page ; `tools/formations/voix.py` découpe les MP3. **Voix pas encore enregistrées** : sans piste, le livre reste muet et le bouton n'apparaît pas.
 
 ## 25/12/2026 - Version 2.25.0 (Bready, avec Claude) : hygiène
 

@@ -4,8 +4,9 @@
 Un administrateur te nomme policier. Les commandes de police s'ouvrent alors pour toi.
 @ lapapeterie_vehicules:radar_mobile | mts:blue_seoul_vehicles.hyundai_sonata_the_edge_police
 1. L'administrateur tape /amendes police ajouter, suivi de ton pseudo.
-2. /amendes impayees te montre les avis non réglés : qui, combien, depuis quand.
-3. /amendes voir et un numéro : le détail d'un avis, avec le vrai conducteur.
+2. L'appli Urgences, onglet « Interventions » : prends ton service. Les appels au 17 sonnent chez toi, avec l'itinéraire.
+3. /amendes impayees te montre les avis non réglés : qui, combien, depuis quand.
+4. /amendes voir et un numéro : le détail d'un avis, avec le vrai conducteur.
 ? L'appli Amendes du téléphone montre la même chose.
 == Contrôler la vitesse
 Un radar mobile à la main, ou des radars posés au bord de la route.
@@ -29,10 +30,27 @@ Trois choses à voir : le permis, la carte grise, la plaque.
 1. Fais signe, laisse-lui le temps de se garer, présente-toi.
 2. Demande le permis : clic droit dessus, il s'ouvre en grand avec ses points.
 3. lapapeterie_vehicules:carte_grise | Compare la carte grise à la plaque.
-4. Pour consulter le fichier des plaques, passe par un administrateur : lui seul a /immat.
+4. Appli Police, onglet « Casier » : tape la plaque, tu vois le titulaire, l'assurance et le contrôle technique.
 ! Dis toujours pourquoi tu contrôles.
+== Interpeller
+Les menottes ne se passent pas à quelqu'un qui court : arrête-le d'abord.
+@ multimedia:menottes
+1. multimedia:menottes | Clic droit avec les menottes pour les passer, et de nouveau pour les retirer.
+2. Main vide, clic droit sur lui : escorter, fouiller, installer dans un véhicule.
+3. Dans la fouille, ce que tu prends est vraiment confisqué.
+4. [key.multimedia.secourir] Pour le faire descendre d'un véhicule, approche-toi et appuie sur cette touche.
+! Sans agent pour s'occuper de lui, ses menottes s'ouvrent au bout de 10 minutes.
+== Plainte, casier, garde à vue
+Une affaire se suit du dépôt de plainte à la cellule.
+@ multimedia:menottes | multimedia:pc_laptop
+1. Appli Police, onglet « Plaintes » : « J'enquête », puis « Classer » quand c'est fini. Le plaignant est prévenu.
+2. Onglet « Casier » : un nom, un motif, puis une amende jusqu'à 5 000 € ou un rappel à la loi.
+3. Garde à vue : amène l'interpellé devant une cellule, choisis le motif et 5, 10 ou 20 minutes.
+4. Reste hors de la cellule : il ressortira là où tu te tiens.
+? Les cellules sont définies par la mairie.
 == À retenir
 * La photo est la preuve
 * Permis, carte grise, plaque
 * Je règle un radar à la limite affichée sur la route
 * Annuler un avis revient à l'administrateur
+* Pas de garde à vue sans motif

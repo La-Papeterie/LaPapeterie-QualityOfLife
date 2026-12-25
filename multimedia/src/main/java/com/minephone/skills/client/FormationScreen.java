@@ -11,11 +11,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import org.lwjgl.glfw.GLFW;
 
@@ -45,6 +47,11 @@ public class FormationScreen extends Screen {
         final List<Etape> etapes = new ArrayList<>();
         final List<String> retenir = new ArrayList<>();
     }
+
+    /** Voix du livre : une piste par double page, écrite par tools/formations/voix.py. Coupée une fois, elle le reste pour les livres suivants. */
+    private static boolean avecVoix = true;
+    private SoundInstance voix;
+    private int parlee = -1;
 
     private final String metier;
     private String titre = "", sous = "";
@@ -122,8 +129,35 @@ public class FormationScreen extends Screen {
         if (vers >= 0 || v == vue) return;
         vers = v;
         tourne = 0;
+        tais();
         feuille.recommence();
         minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, .92f + (float) Math.random() * .12f, 1));
+    }
+
+    private ResourceLocation piste(int v) {
+        return new ResourceLocation("multimedia", "formation." + metier + "." + v);
+    }
+
+    private void tais() {
+        if (voix != null) minecraft.getSoundManager().stop(voix);
+        voix = null;
+    }
+
+    /** Lit la page affichée, une seule fois par arrivée sur la page. */
+    private void parle() {
+        if (parlee == vue) return;
+        parlee = vue;
+        tais();
+        if (!avecVoix || minecraft.getSoundManager().getSoundEvent(piste(vue)) == null) return;
+        minecraft.getMusicManager().stopPlaying();
+        voix = new SimpleSoundInstance(piste(vue), SoundSource.MASTER, 1, 1, SoundInstance.createUnseededRandom(), false, 0, SoundInstance.Attenuation.NONE, 0, 0, 0, true);
+        minecraft.getSoundManager().play(voix);
+    }
+
+    private void coupe() {
+        avecVoix = !avecVoix;
+        parlee = -1;
+        tais();
     }
 
     private void termine() {
@@ -163,6 +197,7 @@ public class FormationScreen extends Screen {
 
     @Override
     public void removed() {
+        tais();
         SIGNETS.put(metier, vue);
         feuille.libere();
     }
@@ -197,7 +232,10 @@ public class FormationScreen extends Screen {
                 vue = vers;
                 vers = -1;
             }
-            if (vers < 0) deux(g, vue, true);
+            if (vers < 0) {
+                parle();
+                deux(g, vue, true);
+            }
             else feuille.dessine(g, t, lx, ly, pw, ph, vue, vers, tourne, v -> deux(g, v, false));
         } catch (Exception x) {
             arrete = true;
@@ -224,6 +262,10 @@ public class FormationScreen extends Screen {
         t.droite(String.valueOf(v * 2 + 1), lx + pw - MARGE, ly + ph - 34, 17, 600, SOURD);
         if (actif) {
             if (v > 0) ui.rondIcone("moins", "gauche", lx - pw - 46, ly + ph / 2, 26, Ui.BLANC, () -> va(vue - 1));
+            if (minecraft.getSoundManager().getSoundEvent(piste(v)) != null) {
+                ui.rondIcone("voix", "son", lx + pw + 46, ly + 40, 26, avecVoix ? SOLEIL : 0x70FFFFFF, this::coupe);
+                if (!avecVoix) t.icone("croix", lx + pw + 62, ly + 56, 14, 2.6f, Ui.BLANC);
+            }
             if (v < chapitres.size()) ui.rondIcone("plus", "droite", lx + pw + 46, ly + ph / 2, 26, Ui.BLANC, () -> va(vue + 1));
         }
         envoie(g);

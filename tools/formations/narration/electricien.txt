@@ -1,0 +1,15 @@
+Bienvenue dans la formation d'électricien. Avec toi, la ville va s'allumer. On va suivre le courant, du soleil jusqu'à l'ampoule, et sans court-circuit. Prêt ? Tourne la page.
+
+Tout commence par une source. Pose un panneau solaire dehors : il donne deux cent vingt watts en plein soleil, et beaucoup moins sous la pluie. Tu préfères la mécanique ? Prends une dynamo, entraînée par Create. Et pour la nuit, ajoute une batterie murale. Colle les panneaux entre eux, et les batteries entre elles : ils se raccordent tout seuls. Pense à additionner les puissances : un four demande bien plus qu'une lampe.
+
+Maintenant, le câble. S'il est trop fin, il chauffe, il fume, et il finit par fondre. Retiens les couleurs. Le jaune, c'est pour l'éclairage. Le rouge, pour les prises. Le marron, pour le four. Et le gros câble de vingt-cinq millimètres relie tes sources au tableau. Pour cacher un câble, clique dessus avec un bloc plein : il disparaît dans le mur, et il marche toujours. Attention aux longues distances : la tension baisse, et les appareils s'arrêtent.
+
+Chaque logement a son tableau. Amène le câble d'arrivée, ouvre le tableau, et tu verras chaque circuit avec son disjoncteur. Choisis un calibre plus petit que ce que le câble supporte. Un disjoncteur trop gros ne protège plus rien, et c'est le câble qui fond. Si ça saute tout de suite, cherche un court-circuit. Si ça saute après quelques secondes, il y a trop d'appareils sur ce circuit.
+
+On passe à la lumière. Visse une ampoule dans chaque luminaire. Prends ta mallette, clique sur l'interrupteur, puis sur chaque lampe qu'il doit commander. Pour une télé ou une lampe à poser, clique sur la prise, puis sur l'appareil, à six blocs au maximum. Et si tu cherches une panne, sors le multimètre : il te montre le réseau à travers les murs.
+
+Pour relier deux bâtiments, le courant passe dans les airs. Pose un poteau ou un pylône à chaque bout. Bobine en main, clique sur le premier support, puis sur le suivant, jusqu'à quatre-vingt-seize blocs. Il te faut une bobine tous les seize blocs. Ensuite, raccorde un câble ordinaire au pied de chaque support. Pour retirer une ligne, refais simplement les deux mêmes clics.
+
+Tu peux aussi équiper les bateaux électriques. Règle le moteur à l'établi, de cinq à quatre cents chevaux. Accroche-le derrière la coque, l'hélice bien dans l'eau. Ajoute des batteries marines, puis le volant, la manette et la console. Un appui sur le bouton « À l'eau », et le bateau flotte. Au port, une borne de quai le recharge.
+
+Voilà, l'essentiel est là. Produis avant de brancher. Jaune pour la lumière, rouge pour les prises, marron pour le four. Un tableau par logement, et un disjoncteur adapté au câble. Termine ta formation à l'école, et va éclairer la ville !

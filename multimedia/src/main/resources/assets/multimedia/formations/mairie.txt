@@ -29,6 +29,14 @@ Le GPS ne connaît que les rues tracées. Ces outils sont réservés aux adminis
 2. La fiche dit tout : nom, sens unique, vitesse, péage, pont ou tunnel.
 3. multimedia:outil_adresse | Outil Adresses : clic droit sur une porte, il propose le numéro selon le côté.
 ? Relève les noms et les vitesses avant d'appeler l'administrateur. Il ira deux fois plus vite.
+== Logements et cellules
+La ville vend et loue ses logements. Elle prépare aussi les cellules de la police.
+@ multimedia:metre_laser | multimedia:panneau_immobilier
+1. multimedia:metre_laser | Mètre laser en main, clique deux coins opposés du logement, puis en l'air devant l'entrée.
+2. Dans l'appli Immobilier : un nom, un prix de vente ou un loyer, et « Appartient à la ville ».
+3. multimedia:panneau_immobilier | Pose le panneau à moins de 8 blocs : il affiche l'annonce tout seul.
+4. Cellule : tiens-toi au milieu, puis appli Police, onglet « Cellules ».
+! Deux logements ne peuvent pas partager le même mur.
 == À retenir
 * Une demande, une réponse, un motif
 * Permis sur ordinateur, carte grise à la borne

@@ -39,8 +39,23 @@ Le client repart avec une voiture en règle.
 2. lapapeterie_vehicules:borne_prefecture | À la borne de la préfecture, le client immatricule : plaques et carte grise d'un coup.
 3. lapapeterie_vehicules:carte_grise | À la vente, le vendeur cède le véhicule à la même borne.
 ? Fais-le conduire la voiture d'abord : sans l'avoir conduite, il ne peut pas l'immatriculer.
+== Entretien et contrôle technique
+Après 20 km sans entretien, un moteur cale de temps en temps.
+@ multimedia:valise_diagnostic | multimedia:kit_entretien
+1. multimedia:valise_diagnostic | Valise en main, clic droit à côté du véhicule : carrosserie, pneus, carburant, usure.
+2. multimedia:kit_entretien | Un kit d'entretien remet l'usure à zéro.
+3. Sur le même écran, accorde le contrôle technique : 70 % de carrosserie au moins, usure sous 80 %, aucun pneu à plat.
+4. Un client assuré arrive avec un constat signé ? L'établi de garage remet sa carrosserie à neuf, sans lingot.
+! Seul un garagiste embauché accorde le contrôle technique.
+== Répondre aux pannes
+Un conducteur bloqué appelle depuis l'appli Voiture. Sa position part avec l'appel.
+@ mts:mts.jerrycan | mts:mts.jumperpack | multimedia:kit_entretien
+1. Appli Voiture, onglet « Garage » : prends ton service.
+2. « J'y vais » lance l'itinéraire et prévient le client.
+3. Emporte toujours un jerrican, un pack de démarrage et un kit d'entretien.
 == À retenir
 * À moins de 9 blocs de l'établi et du compresseur
 * Clé pour la plupart des pièces, tournevis pour les autres
 * Essence, batterie, clé : dans cet ordre
 * Une voiture vendue est une voiture immatriculée
+* Le contrôle technique se mérite
