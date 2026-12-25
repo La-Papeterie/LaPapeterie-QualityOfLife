@@ -80,7 +80,7 @@ public final class FixedLights {
             if (light == 0 || p.getCenter().distanceToSqr(LightPass.camera) > 48 * 48) continue;
             // Un groupe de blocs voisins ne compte que pour une source.
             if (!cells.add(BlockPos.asLong(Math.floorDiv(p.getX(), 3), Math.floorDiv(p.getY(), 3), Math.floorDiv(p.getZ(), 3)) * 31 + e.getValue().getBlock().hashCode())) continue;
-            out.add(LightPass.colored(p, p.getCenter(), table().get(e.getValue().getBlock()), (float) Math.pow(light / 15.0, 1.8), false, false));
+            out.add(LightPass.colored(p, p.getCenter(), table().get(e.getValue().getBlock()), (float) Math.pow(light / 15.0, 1.8), false));
         }
     }
 }

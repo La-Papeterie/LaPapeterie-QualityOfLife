@@ -362,6 +362,11 @@ public class CinemaScreen extends Screen {
             } else if (be instanceof ClubDeviceBlockEntity c && c.kind().isSpeaker()) {
                 o.addProperty("v", c.spkVolume);
                 o.addProperty("atmos", c.kind().atmos());
+                o.addProperty("f", c.fadeDist);
+                JsonArray z = new JsonArray();
+                for (int i : c.zone()) z.add(i);
+                o.add("zone", z);
+                xyz(o, p);
                 speakers.add(o);
             } else if (be instanceof VideoScreenBlockEntity v) {
                 o.addProperty("w", v.width);
@@ -372,15 +377,16 @@ public class CinemaScreen extends Screen {
                 pic.addProperty("oled", v.look.oled());
                 pic.addProperty("vivid", v.look.vivid());
                 pic.addProperty("sharp", v.look.sharp());
-                pic.addProperty("glow", v.look.glow());
                 pic.addProperty("smooth", v.look.smooth());
                 o.add("pic", pic);
+                xyz(o, p);
                 screens.add(o);
             } else if (be instanceof ScreenBlockEntity s) {
                 boolean tv = s.getBlockState().getBlock() instanceof com.cinematv.block.TvBlock;
                 o.addProperty("w", s.getWidth());
                 o.addProperty("h", s.getHeight());
                 o.addProperty("max", tv ? 0 : ScreenBlockEntity.MAX_SIZE);
+                xyz(o, p);
                 screens.add(o);
             } else continue;
             o.addProperty("n", NamedDevice.displayName(minecraft.level, p));
@@ -389,6 +395,19 @@ public class CinemaScreen extends Screen {
         j.add("speakers", speakers);
         j.add("screens", screens);
         j.add("stage", stage);
+        JsonArray me = new JsonArray();
+        var at = minecraft.player.position();
+        for (double v : new double[]{at.x - room.getX() - 0.5, at.y - room.getY(), at.z - room.getZ() - 0.5}) me.add(Math.round(v * 10) / 10.0);
+        j.add("me", me);
+    }
+
+    /** Place par rapport à l'ordinateur ; {@code side} : l'écran s'étend du nord au sud. */
+    private void xyz(JsonObject o, BlockPos p) {
+        o.addProperty("x", p.getX() - room.getX());
+        o.addProperty("y", p.getY() - room.getY());
+        o.addProperty("z", p.getZ() - room.getZ());
+        var st = minecraft.level.getBlockState(p);
+        if (st.hasProperty(com.cinematv.block.ScreenBlock.FACING)) o.addProperty("side", st.getValue(com.cinematv.block.ScreenBlock.FACING).getAxis() == net.minecraft.core.Direction.Axis.X);
     }
 
     // ------------------------------------------------------------------ souris, clavier, dessin

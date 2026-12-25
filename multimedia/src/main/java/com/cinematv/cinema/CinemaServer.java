@@ -505,14 +505,14 @@ public final class CinemaServer {
             }
             case "picture" -> {
                 if (x instanceof VideoScreenBlockEntity v) v.setPicture(num(j, "curve", 0, 100), num(j, "oled", 0, 100), num(j, "vivid", 0, 100),
-                        num(j, "sharp", 0, 100), num(j, "glow", 0, 100), j.get("smooth").getAsBoolean());
+                        num(j, "sharp", 0, 100), j.get("smooth").getAsBoolean());
             }
             case "light" -> {
                 if (x instanceof CinemaDeviceBlockEntity d) d.setLight(j.has("z") ? num(j, "z", 0, CinemaRoom.GROUPS - 1) : d.zone,
                         j.has("t") ? num(j, "t", 0, 100) : d.trim, j.has("rgb") ? num(j, "rgb", 0, 0xFFFFFF) : d.rgb);
             }
             case "spk" -> {
-                if (x instanceof ClubDeviceBlockEntity c) c.setSound(num(j, "v", 0, 100), c.zone(), c.fadeDist, c.speakerFx);
+                if (x instanceof ClubDeviceBlockEntity c) c.setSound(num(j, "v", 0, ClubDeviceBlockEntity.MAX_SPK_VOLUME), c.zone(), c.fadeDist, c.speakerFx);
             }
             default -> {}
         }

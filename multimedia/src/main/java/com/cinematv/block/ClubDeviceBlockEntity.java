@@ -276,6 +276,8 @@ public class ClubDeviceBlockEntity extends BlockEntity implements NamedDevice {
 
     // ---- Enceinte : zone de diffusion (en blocs, vue de face) et volume
     public int spkVolume = 100;
+    /** Au-delà de 100 % : amplification, avec un limiteur doux à la sortie. */
+    public static final int MAX_SPK_VOLUME = 300;
     /**
      * Zone de diffusion : boîte autour de l'enceinte, en blocs, dans les directions du monde
      * (ouest, est, nord, sud, bas, haut ; 0..32 / 0..16), plus une distance de fondu au-delà de la boîte.
@@ -374,7 +376,7 @@ public class ClubDeviceBlockEntity extends BlockEntity implements NamedDevice {
     /** Côté serveur : nouveaux réglages de son. */
     /** Côté serveur : volume, zone, fondu et effets d'une enceinte. */
     public void setSound(int volume, int[] zone, int fade, SoundFx fx) {
-        spkVolume = Mth.clamp(volume, 0, 100);
+        spkVolume = Mth.clamp(volume, 0, MAX_SPK_VOLUME);
         zWest = Mth.clamp(zone[0], 0, MAX_RANGE);
         zEast = Mth.clamp(zone[1], 0, MAX_RANGE);
         zNorth = Mth.clamp(zone[2], 0, MAX_RANGE);
@@ -410,7 +412,7 @@ public class ClubDeviceBlockEntity extends BlockEntity implements NamedDevice {
         return Math.sqrt(dx * dx + dy * dy + dz * dz);
     }
 
-    /** Gain 0..1 pour un auditeur : plein dans la zone, fondu linéaire sur {@code fadeDist} blocs ensuite. */
+    /** Gain 0..1 pour un auditeur (jusqu'à 3 si l'enceinte est amplifiée) : plein dans la zone, fondu linéaire sur {@code fadeDist} blocs ensuite. */
     public float gainAt(Vec3 ear) {
         double d = distanceToZone(ear);
         float g;
@@ -503,7 +505,7 @@ public class ClubDeviceBlockEntity extends BlockEntity implements NamedDevice {
         linkedSource = tag.contains("LinkSrc") ? BlockPos.of(tag.getLong("LinkSrc")) : null;
         if (cinema != null && tag.contains("Cinema")) cinema.load(tag.getCompound("Cinema"));
         if (tag.contains("SpkVol")) {
-            spkVolume = Mth.clamp(tag.getInt("SpkVol"), 0, 100);
+            spkVolume = Mth.clamp(tag.getInt("SpkVol"), 0, MAX_SPK_VOLUME);
             int[] z = tag.getIntArray("Zone");
             if (z.length == 6) {
                 zWest = z[0]; zEast = z[1]; zNorth = z[2]; zSouth = z[3]; zDown = z[4]; zUp = z[5];

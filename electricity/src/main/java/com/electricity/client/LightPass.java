@@ -30,7 +30,7 @@ import org.lwjgl.system.MemoryUtil;
 /**
  * Couleur de la lumière. Minecraft n'éclaire qu'en blanc : on teinte l'image, une fois le monde dessiné, autour de chaque lampe allumée.
  * Chaque lampe a un petit volume de visibilité (17³ cases) : sa couleur ne traverse pas les murs.
- * Les contributions sont additionnées dans une image à part, puis appliquées en une fois ; un halo est ajouté autour des ampoules.
+ * Les contributions sont additionnées dans une image à part, puis appliquées en une fois.
  * Les effets de scène (lasers, lyres, stroboscopes) n'éclairent pas les blocs : leur lumière est ajoutée à l'image, même dans le noir.
  */
 public final class LightPass {
@@ -44,7 +44,7 @@ public final class LightPass {
      * Source à volume de visibilité. key : son bloc ; couleur dont la plus forte composante vaut 1 ; add : lumière qui s'ajoute à l'image
      * (effet de scène) au lieu de teinter celle du jeu.
      */
-    public record Light(BlockPos key, Vec3 at, float r, float g, float b, float power, boolean halo, boolean add) {}
+    public record Light(BlockPos key, Vec3 at, float r, float g, float b, float power, boolean add) {}
 
     /** Impact d'un faisceau : point décollé de la surface d'une hauteur lift, normale du mur (nulle : lumière libre), direction et rayon du faisceau, portée. */
     public record Spot(Vec3 at, Vec3 wall, float lift, Vec3 dir, float core, float reach, int rgb, float power) {}
@@ -67,7 +67,7 @@ public final class LightPass {
     private static final FloatBuffer MAT = MemoryUtil.memAllocFloat(16);
     static Vec3 camera = Vec3.ZERO;
     private static boolean ready, broken;
-    private static int light, mixer, halo, spot, adder, vao, sumFbo, sumTexture, outFbo, copy, width, height;
+    private static int light, mixer, spot, adder, vao, sumFbo, sumTexture, outFbo, copy, width, height;
 
     private LightPass() {}
 
@@ -79,7 +79,11 @@ public final class LightPass {
         ready = true;
         SPOTS.clear();
         FLASHES.clear();
+        com.cinematv.client.EcranNet.vide();
     }
+
+    /** Projection du monde de l'image en cours. */
+    public static Matrix4f projection() { return new Matrix4f(VIEW_PROJ).mul(new Matrix4f(VIEW).invert()); }
 
     /** La lumière colorée marche-t-elle ? Sinon les autres mods gardent leur rendu d'origine. */
     public static boolean works() { return !broken; }
@@ -100,18 +104,18 @@ public final class LightPass {
     }
 
     /** Couleur vive, en lumière linéaire : les teintes saturées restent franches. */
-    public static Light colored(BlockPos key, Vec3 at, int rgb, float power, boolean halo, boolean add) {
-        return of(key, at, Math.pow((rgb >> 16 & 255) / 255.0, 2.2), Math.pow((rgb >> 8 & 255) / 255.0, 2.2), Math.pow((rgb & 255) / 255.0, 2.2), power, halo, add);
+    public static Light colored(BlockPos key, Vec3 at, int rgb, float power, boolean add) {
+        return of(key, at, Math.pow((rgb >> 16 & 255) / 255.0, 2.2), Math.pow((rgb >> 8 & 255) / 255.0, 2.2), Math.pow((rgb & 255) / 255.0, 2.2), power, add);
     }
 
     /** L'œil s'habitue aux blancs : on ne montre que l'écart avec un blanc neutre de 3 700 K. */
-    public static Light white(BlockPos key, Vec3 at, int rgb, float power, boolean halo) {
-        return of(key, at, 0.45 + 0.55 * (rgb >> 16 & 255) / 255.0, 0.45 + 0.55 * (rgb >> 8 & 255) / 255.0 / 0.78, 0.45 + 0.55 * (rgb & 255) / 255.0 / 0.60, power, halo, false);
+    public static Light white(BlockPos key, Vec3 at, int rgb, float power) {
+        return of(key, at, 0.45 + 0.55 * (rgb >> 16 & 255) / 255.0, 0.45 + 0.55 * (rgb >> 8 & 255) / 255.0 / 0.78, 0.45 + 0.55 * (rgb & 255) / 255.0 / 0.60, power, false);
     }
 
-    private static Light of(BlockPos key, Vec3 at, double r, double g, double b, float power, boolean halo, boolean add) {
+    private static Light of(BlockPos key, Vec3 at, double r, double g, double b, float power, boolean add) {
         double m = Math.max(0.01, Math.max(r, Math.max(g, b)));
-        return new Light(key, at, (float) (r / m), (float) (g / m), (float) (b / m), power, halo, add);
+        return new Light(key, at, (float) (r / m), (float) (g / m), (float) (b / m), power, add);
     }
 
     static void clear() {
@@ -143,9 +147,7 @@ public final class LightPass {
             if (power <= 0 || l.getBlockPos().getCenter().distanceToSqr(camera) > FAR * FAR) continue;
             boolean strip = l.style().strip();
             if (strip && !speaks(mc.level, l.getBlockPos(), l.getBlockState().getValue(com.electricity.block.DeviceBlock.FACING))) continue;
-            // Le cylindre éclaire par ses deux bouts : pas de halo au milieu de son corps.
-            boolean halo = !strip && l.style() != com.electricity.block.LampStyle.WALL_CYLINDER;
-            lit.add(l.colored && l.bulb.smart ? colored(l.getBlockPos(), l.focus(), l.color(), power, halo, false) : white(l.getBlockPos(), l.focus(), l.color(), power, halo));
+            lit.add(l.colored && l.bulb.smart ? colored(l.getBlockPos(), l.focus(), l.color(), power, false) : white(l.getBlockPos(), l.focus(), l.color(), power));
         }
         for (var s : SOURCES) s.accept(lit);
         if (lit.isEmpty() && SPOTS.isEmpty()) return;
@@ -169,7 +171,7 @@ public final class LightPass {
         int draw = GL33C.glGetInteger(GL33C.GL_DRAW_FRAMEBUFFER_BINDING), read = GL33C.glGetInteger(GL33C.GL_READ_FRAMEBUFFER_BINDING);
         if (light == 0) setup();
         if (main.width != width || main.height != height) resize(main.width, main.height);
-        int depth = worldDepth(main.getDepthTextureId());
+        int shaders = shaderDepth(false), depth = shaders > 0 ? shaders : main.getDepthTextureId();
 
         for (Volume v : VOLUMES.values()) v.used = false;
         int budget = 3;
@@ -219,20 +221,6 @@ public final class LightPass {
             GL33C.glDrawArrays(GL33C.GL_TRIANGLES, 0, 3);
             GL33C.glBindTexture(GL33C.GL_TEXTURE_2D, other);
             GL33C.glActiveTexture(GL33C.GL_TEXTURE0);
-        }
-
-        // 3. Halos
-        onImage(main.getColorTextureId());
-        RenderSystem.blendFunc(GL33C.GL_ONE, GL33C.GL_ONE);
-        GlStateManager._bindTexture(depth);
-        GL33C.glUseProgram(halo);
-        matrices(halo);
-        GL33C.glUniform1i(GL33C.glGetUniformLocation(halo, "depth"), 0);
-        int at = GL33C.glGetUniformLocation(halo, "lamp"), tint = GL33C.glGetUniformLocation(halo, "tint");
-        for (Light l : lights) if (l.halo) {
-            place(at, l.at);
-            GL33C.glUniform4f(tint, l.r, l.g, l.b, l.power);
-            GL33C.glDrawArrays(GL33C.GL_TRIANGLES, 0, 6);
         }
 
         VOLUMES.entrySet().removeIf(e -> {
@@ -300,7 +288,7 @@ public final class LightPass {
         GL33C.glUniform1i(GL33C.glGetUniformLocation(spot, "depth"), 0);
         int at = GL33C.glGetUniformLocation(spot, "lamp"), tint = GL33C.glGetUniformLocation(spot, "tint"), wall = GL33C.glGetUniformLocation(spot, "wall"), beam = GL33C.glGetUniformLocation(spot, "beam"), reach = GL33C.glGetUniformLocation(spot, "reach");
         for (Spot s : SPOTS) {
-            Light c = colored(null, s.at, s.rgb, s.power, false, true);
+            Light c = colored(null, s.at, s.rgb, s.power, true);
             place(at, s.at);
             GL33C.glUniform4f(tint, c.r, c.g, c.b, c.power);
             GL33C.glUniform4f(wall, (float) s.wall.x, (float) s.wall.y, (float) s.wall.z, s.lift);
@@ -541,33 +529,9 @@ public final class LightPass {
                     color = vec4(s * matter * (1.0 - 0.6 * dot(here, EYE)), 0.0);
                 }
                 """);
-        halo = program(common + """
-                out vec2 uv;
-                void main() {
-                    int k = gl_VertexID;
-                    uv = vec2(k == 1 || k == 2 || k == 4, k == 2 || k == 4 || k == 5) * 2.0 - 1.0;
-                    vec4 c = viewProj * vec4(lamp, 1.0);
-                    float s = 0.75 * viewProj[1][1] + 0.0;
-                    // Taille constante dans le monde, mesurée sur l'axe vertical de l'écran.
-                    float h = 0.8 * length(vec3(viewProj[0][1], viewProj[1][1], viewProj[2][1]));
-                    gl_Position = c.w < 0.05 ? vec4(2.0) : c + vec4(uv * h * vec2(size.y / size.x, 1.0), 0.0, 0.0);
-                }
-                """, common + world + """
-                in vec2 uv;
-                void main() {
-                    float d;
-                    vec3 p = place(d);
-                    float r = length(uv);
-                    if (r >= 1.0) discard;
-                    float hidden = smoothstep(-0.9, -0.45, length(p) - length(lamp));
-                    float g = pow(1.0 - r, 3.0) * 0.38 + exp(-r * r * 40.0) * 0.22;
-                    g *= clamp(length(lamp) * 0.5, 0.0, 1.0);
-                    color = vec4(mix(tint.rgb, vec3(1.0), 0.15) * g * hidden * tint.a, 0.0);
-                }
-                """);
     }
 
-    private static int program(String vertex, String fragment) {
+    public static int program(String vertex, String fragment) {
         int p = GL33C.glCreateProgram(), v = shader(GL33C.GL_VERTEX_SHADER, vertex), f = shader(GL33C.GL_FRAGMENT_SHADER, fragment);
         GL33C.glAttachShader(p, v);
         GL33C.glAttachShader(p, f);
@@ -595,29 +559,32 @@ public final class LightPass {
 
     private static final boolean IRIS = FabricLoader.getInstance().isModLoaded("iris");
     private static Object manager;
-    private static Method pipeline, noHand, textureId;
+    private static Method pipeline, noHand, noGlass, textureId;
     private static Field targets;
 
-    /** Avec un pack de shaders, la profondeur du monde est dans depthtex2 : celle de l'image principale n'est plus bonne. */
-    private static int worldDepth(int fallback) {
-        if (!IRIS) return fallback;
+    /**
+     * Avec un pack de shaders, la profondeur du monde est dans depthtex2 (sans la main) ou depthtex1 (avec la main, sans les vitres) :
+     * celle de l'image principale n'est plus bonne. 0 sans pack.
+     */
+    public static int shaderDepth(boolean hand) {
+        if (!IRIS) return 0;
         try {
             if (pipeline == null) {
                 manager = Class.forName("net.irisshaders.iris.Iris").getMethod("getPipelineManager").invoke(null);
                 pipeline = manager.getClass().getMethod("getPipelineNullable");
             }
             Object p = pipeline.invoke(manager);
-            if (p == null || !p.getClass().getName().equals("net.irisshaders.iris.pipeline.IrisRenderingPipeline")) return fallback;
+            if (p == null || !p.getClass().getName().equals("net.irisshaders.iris.pipeline.IrisRenderingPipeline")) return 0;
             if (targets == null) {
                 targets = p.getClass().getDeclaredField("renderTargets");
                 targets.setAccessible(true);
                 noHand = targets.getType().getMethod("getDepthTextureNoHand");
+                noGlass = targets.getType().getMethod("getDepthTextureNoTranslucents");
                 textureId = noHand.getReturnType().getMethod("getTextureId");
             }
-            int id = (Integer) textureId.invoke(noHand.invoke(targets.get(p)));
-            return id > 0 ? id : fallback;
+            return (Integer) textureId.invoke((hand ? noGlass : noHand).invoke(targets.get(p)));
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-            return fallback;
+            return 0;
         }
     }
 }

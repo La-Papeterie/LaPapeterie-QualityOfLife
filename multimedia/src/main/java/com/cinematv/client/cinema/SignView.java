@@ -132,9 +132,8 @@ public final class SignView implements AutoCloseable {
             long left = remains(s);
             if (left == 0) continue; // le serveur l'annoncera dans un instant
             boolean pause = s.contains("paused");
-            long step = 5 * CineTime.MINUTE, end = left < 0 ? 0 : (now + CineTime.world(left) + step / 2) / step * step;
-            float part = left < 0 ? -1 : Math.round(100f * position(s) / s.getLong("dur")) / 100f;
-            return new SignArt.Room(number, name, pause ? "EN PAUSE" : "EN COURS", 3, s.getString("f"), left < 0 || pause ? "" : "Fin vers " + CineTime.hour(end), "", part);
+            float part = left < 0 ? -1 : Math.round(20f * position(s) / s.getLong("dur")) / 20f; // la barre avance de 5 % en 5 % : peu de dessins à refaire
+            return new SignArt.Room(number, name, pause ? "EN PAUSE" : "EN COURS", 3, s.getString("f"), left < 0 || pause ? "" : "Fin à " + CineTime.hour(s.getLong("end")), "", part);
         }
         for (CompoundTag s : shows(e)) {
             long at = s.getLong("at");

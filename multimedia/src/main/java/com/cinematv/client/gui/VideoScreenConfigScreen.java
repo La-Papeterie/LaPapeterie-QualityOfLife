@@ -19,9 +19,9 @@ import java.util.List;
 public class VideoScreenConfigScreen extends Screen {
     private final BlockPos pos;
     private int w, h;
-    /** Courbure, noirs OLED, couleurs, netteté, lueur (%), fluidité (0 ou 1). */
+    /** Courbure, noirs OLED, couleurs, netteté (%), fluidité (0 ou 1). */
     private int[] pic;
-    private static final String[] PIC = {"Courbure", "Noirs OLED", "Couleurs", "Netteté", "Lueur autour"};
+    private static final String[] PIC = {"Courbure", "Noirs OLED", "Couleurs", "Netteté"};
     private BlockPos booth;
     private final List<BlockPos> booths = new ArrayList<>();
 
@@ -48,9 +48,9 @@ public class VideoScreenConfigScreen extends Screen {
             for (BlockPos d : ClubDeviceBlockEntity.CLIENT_DJ) if (d.distSqr(pos) < 96 * 96) booths.add(d);
             booths.sort(java.util.Comparator.comparingDouble(d -> d.distSqr(pos)));
         }
-        if (pic == null) pic = new int[]{be.curve, be.look.oled(), be.look.vivid(), be.look.sharp(), be.look.glow(), be.look.smooth() ? 1 : 0};
+        if (pic == null) pic = new int[]{be.curve, be.look.oled(), be.look.vivid(), be.look.sharp(), be.look.smooth() ? 1 : 0};
         int bw = Math.min(220, width / 2 - 20), cx = width / 2 - bw / 2 - 6, y = 50, px = width / 2 + 6;
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 4; i++) {
             int k = i;
             addRenderableWidget(new AbstractSliderButton(px, 50 + i * 24, bw, 20, Component.empty(), pic[k] / 100.0) {
                 { updateMessage(); }
@@ -58,11 +58,11 @@ public class VideoScreenConfigScreen extends Screen {
                 @Override protected void applyValue() { pic[k] = (int) Math.round(value * 100); send(); }
             });
         }
-        addRenderableWidget(Button.builder(Component.literal("Fluidité maximale : " + (pic[5] != 0 ? "oui" : "non")), b -> {
-            pic[5] ^= 1;
+        addRenderableWidget(Button.builder(Component.literal("Fluidité maximale : " + (pic[4] != 0 ? "oui" : "non")), b -> {
+            pic[4] ^= 1;
             send();
             rebuildWidgets();
-        }).bounds(px, 50 + 5 * 24, bw, 20).build());
+        }).bounds(px, 50 + 4 * 24, bw, 20).build());
         int max = be.maxSize();
         addRenderableWidget(new AbstractSliderButton(cx - bw / 2, y, bw, 20, Component.empty(), (w - 1) / (double) (max - 1)) {
             { updateMessage(); }
@@ -105,7 +105,7 @@ public class VideoScreenConfigScreen extends Screen {
         be.height = h;
         be.booth = booth;
         be.curve = pic[0];
-        be.look = new com.minephone.client.web.Look(pic[1], pic[2], pic[3], pic[5] != 0, pic[4]);
+        be.look = new com.minephone.client.web.Look(pic[1], pic[2], pic[3], pic[4] != 0);
         ModNetwork.CHANNEL.sendToServer(new ConfigureVideoScreenPacket(pos, w, h, booth, pic));
     }
 

@@ -9,6 +9,7 @@
   ],
   "client": [
     "GameRendererMixin",
+    "EcranNetMixin",
     "GuiMixin",
     "LocalPlayerMixin",
     "MinecraftMixin",

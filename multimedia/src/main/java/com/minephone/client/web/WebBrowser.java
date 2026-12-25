@@ -441,7 +441,7 @@ public class WebBrowser implements Page {
         send("Page.stopScreencast", null);
         boolean eco = com.cinematv.ClientConfig.ECONOMY.get();
         // everyNthFrame=1 : avec 2, une vidéo à 30 images/s tombait à 15 (mesuré) ; mode économie : 15 images/s, JPEG plus léger
-        send("Page.startScreencast", o("format", "jpeg", "quality", eco ? 55 : 80, "maxWidth", w, "maxHeight", h, "everyNthFrame", eco ? 4 : 1));
+        send("Page.startScreencast", o("format", "jpeg", "quality", eco ? 55 : 92, "maxWidth", w, "maxHeight", h, "everyNthFrame", eco ? 4 : 1));
     }
 
     // ------------------------------------------------------------ mêmes méthodes que MCEF
@@ -782,11 +782,6 @@ public class WebBrowser implements Page {
             look = l;
         }
 
-        /** Texture de la lueur autour de l'écran, ou 0. */
-        public int glowId() {
-            return surface.glowId();
-        }
-
         /** Image du film en préparation : rendue une fois prête. */
         private VideoFeed.Frame making;
 
@@ -814,7 +809,7 @@ public class WebBrowser implements Page {
                 worked = true;
                 if (!VideoSurface.usable()) break;
             }
-            surface.blend(t, net.minecraft.client.Minecraft.getInstance().getWindow().getWidth(), l);
+            surface.blend(t);
         }
 
         private VideoFeed.Frame dueVideo() {

@@ -19,7 +19,7 @@ public class VideoScreenBlockEntity extends BlockEntity implements NamedDevice {
     public int width = 6, height = 3;
     /** Courbure, 0 (plat) à 100 : les bords avancent vers le public. */
     public int curve;
-    /** Rendu de l'image : noirs OLED, couleurs, netteté, fluidité, lueur. */
+    /** Rendu de l'image : noirs OLED, couleurs, netteté, fluidité. */
     public com.minephone.client.web.Look look = com.minephone.client.web.Look.PLAIN;
 
     public boolean imax() {
@@ -35,9 +35,9 @@ public class VideoScreenBlockEntity extends BlockEntity implements NamedDevice {
         return (float) Math.toRadians(curve * 0.7);
     }
 
-    public void setPicture(int curve, int oled, int vivid, int sharp, int glow, boolean smooth) {
+    public void setPicture(int curve, int oled, int vivid, int sharp, boolean smooth) {
         this.curve = Mth.clamp(curve, 0, 100);
-        look = new com.minephone.client.web.Look(Mth.clamp(oled, 0, 100), Mth.clamp(vivid, 0, 100), Mth.clamp(sharp, 0, 100), smooth, Mth.clamp(glow, 0, 100));
+        look = new com.minephone.client.web.Look(Mth.clamp(oled, 0, 100), Mth.clamp(vivid, 0, 100), Mth.clamp(sharp, 0, 100), smooth);
         changed();
     }
     public BlockPos booth;
@@ -85,7 +85,7 @@ public class VideoScreenBlockEntity extends BlockEntity implements NamedDevice {
         tag.putInt("W", width);
         tag.putInt("H", height);
         tag.putInt("Curve", curve);
-        tag.putIntArray("Look", new int[]{look.oled(), look.vivid(), look.sharp(), look.smooth() ? 1 : 0, look.glow()});
+        tag.putIntArray("Look", new int[]{look.oled(), look.vivid(), look.sharp(), look.smooth() ? 1 : 0, 0});
         if (booth != null) tag.putLong("Booth", booth.asLong());
         if (!deviceName.isEmpty()) tag.putString("DevName", deviceName);
     }
@@ -98,9 +98,9 @@ public class VideoScreenBlockEntity extends BlockEntity implements NamedDevice {
         booth = tag.contains("Booth") ? BlockPos.of(tag.getLong("Booth")) : null;
         deviceName = NamedDevice.clean(tag.getString("DevName"));
         int[] l = tag.getIntArray("Look");
-        if (l.length == 5) { // sinon : écran d'avant, ou à peine posé
+        if (l.length == 5) { // sinon : écran d'avant, ou à peine posé ; la dernière valeur (ancienne lueur) ne sert plus
             curve = Mth.clamp(tag.getInt("Curve"), 0, 100);
-            look = new com.minephone.client.web.Look(Mth.clamp(l[0], 0, 100), Mth.clamp(l[1], 0, 100), Mth.clamp(l[2], 0, 100), l[3] != 0, Mth.clamp(l[4], 0, 100));
+            look = new com.minephone.client.web.Look(Mth.clamp(l[0], 0, 100), Mth.clamp(l[1], 0, 100), Mth.clamp(l[2], 0, 100), l[3] != 0);
         }
     }
 

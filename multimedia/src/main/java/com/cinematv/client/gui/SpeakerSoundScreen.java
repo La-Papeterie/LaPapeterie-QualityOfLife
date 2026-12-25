@@ -81,7 +81,7 @@ public class SpeakerSoundScreen extends Screen {
 
         // ---- Colonne gauche : volume et zone
         int y = 40;
-        addRenderableWidget(slider(lx, y, colW, "Volume", " %", 0, 100, () -> be.spkVolume, v -> be.spkVolume = v));
+        addRenderableWidget(slider(lx, y, colW, "Volume", " %", 0, ClubDeviceBlockEntity.MAX_SPK_VOLUME, () -> be.spkVolume, v -> be.spkVolume = v));
         y += 26;
         addRenderableWidget(slider(lx, y, colW, "Ouest", " blocs", 0, max, () -> be.zWest, v -> be.zWest = v));
         y += 22;

@@ -106,9 +106,9 @@ public final class AudioPlanner {
                 float pan = len < 0.5 ? 0 : (float) ((to.x * rx + to.z * rz) / len * 0.8);
                 s.speakers.add(new AudioEngine.SpeakerPlan(s.pos, g, pan, NEUTRAL));
             } else {
-                // Plusieurs enceintes qui jouent la même chose s'additionnent : on limite la montée (racine)
+                // Plusieurs enceintes qui jouent la même chose s'additionnent : on limite la montée (racine), sans rogner l'amplification
                 float sum = 0;
-                for (AudioEngine.SpeakerPlan sp : s.speakers) sum += sp.gain();
+                for (AudioEngine.SpeakerPlan sp : s.speakers) sum += Math.min(1, sp.gain());
                 if (sum > 1) {
                     float k = (float) (Math.sqrt(sum) / sum);
                     s.speakers.replaceAll(sp -> new AudioEngine.SpeakerPlan(sp.pos(), sp.gain() * k, sp.pan(), sp.fx()));

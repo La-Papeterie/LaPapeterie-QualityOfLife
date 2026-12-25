@@ -13,7 +13,19 @@ import org.lwjgl.system.MemoryUtil;
  * par la carte graphique, avec le rendu demandé ({@link Look}). En mode fluide, deux images du film sont gardées et une image
  * intermédiaire est calculée pour chaque image du jeu, en suivant les mouvements ({@link #blend}). Fil de rendu seulement.
  */
-final class VideoSurface {
+public final class VideoSurface {
+    /** Lecture bicubique (Catmull-Rom, 9 lectures) : une image déplacée ou agrandie reste nette, là où la lecture ordinaire l'adoucit. */
+    public static final String NET = """
+            vec3 net(sampler2D t, vec2 at) {
+              vec2 s = vec2(textureSize(t, 0)), p = at * s, c = floor(p - 0.5) + 0.5, f = p - c;
+              vec2 w0 = f * (-0.5 + f * (1.0 - 0.5 * f)), w1 = 1.0 + f * f * (-2.5 + 1.5 * f), w2 = f * (0.5 + f * (2.0 - 1.5 * f)), w3 = f * f * (-0.5 + 0.5 * f), m = w1 + w2;
+              vec2 a0 = (c - 1.0) / s, a1 = (c + w2 / m) / s, a2 = (c + 2.0) / s;
+              vec3 r = (textureLod(t, vec2(a0.x, a0.y), 0.0).rgb * w0.x + textureLod(t, vec2(a1.x, a0.y), 0.0).rgb * m.x + textureLod(t, vec2(a2.x, a0.y), 0.0).rgb * w3.x) * w0.y
+                     + (textureLod(t, vec2(a0.x, a1.y), 0.0).rgb * w0.x + textureLod(t, a1, 0.0).rgb * m.x + textureLod(t, vec2(a2.x, a1.y), 0.0).rgb * w3.x) * m.y
+                     + (textureLod(t, vec2(a0.x, a2.y), 0.0).rgb * w0.x + textureLod(t, vec2(a1.x, a2.y), 0.0).rgb * m.x + textureLod(t, a2, 0.0).rgb * w3.x) * w3.y;
+              return clamp(r, 0.0, 1.0);
+            }
+            """;
     private static final String VERT = """
             #version 150
             out vec2 uv;
@@ -88,8 +100,9 @@ final class VideoSurface {
             #version 150
             in vec2 uv; out vec4 color;
             uniform sampler2D a; uniform sampler2D b; uniform sampler2D c; uniform vec4 fmt; uniform vec2 px;
-            vec3 A(vec2 p) { return textureLod(a, p, 0.0).rgb; }
-            vec3 B(vec2 p) { return textureLod(b, p, 0.0).rgb; }
+            """ + NET + """
+            vec3 A(vec2 p) { return net(a, p); }
+            vec3 B(vec2 p) { return net(b, p); }
             float err(vec2 v) {
               vec2 p = uv - v * fmt.x, q = uv + v * (1.0 - fmt.x);
               vec3 d = abs(textureLod(a, p, 1.5).rgb - textureLod(b, q, 1.5).rgb);
@@ -103,33 +116,20 @@ final class VideoSurface {
                 vec2 w = texture(c, uv + o * px).xy; float k = err(w) + 0.004;
                 if (k < e) { e = k; v = w; }
               }
-              vec3 moved = mix(A(uv - v * fmt.x), B(uv + v * (1.0 - fmt.x)), fmt.x);
+              // Une seule des deux images, déplacée : les mélanger dédoublait les contours, et le film paraissait flou
+              vec3 moved = fmt.x < 0.5 ? A(uv - v * fmt.x) : B(uv + v * (1.0 - fmt.x));
               // Changement de plan, ou rien qui corresponde : l'image du film la plus proche, telle quelle
               vec3 plain = fmt.x < 0.5 ? A(uv) : B(uv);
-              color = vec4(mix(moved, plain, smoothstep(0.09, 0.2, max(e, texture(c, uv).z * 0.8))), 1.0);
-            }
-            """, GLOW = """
-            #version 150
-            in vec2 uv; out vec4 color;
-            uniform sampler2D a; uniform vec4 fmt;
-            // Lueur de l'écran sur ce qui l'entoure : image très floue, étirée depuis ses bords et fondue vers l'extérieur
-            void main() {
-              vec2 p = (uv - 0.5) * 1.5 + 0.5, q = clamp(p, 0.04, 0.96); vec3 s = vec3(0);
-              for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) s += textureLod(a, clamp(q + vec2(i, j) * 0.07, 0.0, 1.0), fmt.x).rgb;
-              vec2 d = max(abs(p - 0.5) - 0.5, 0.0) / 0.25;
-              float f = pow(max(0.0, 1.0 - length(d)), 2.2);
-              color = vec4(s / 9.0 * f * fmt.y, 1.0);
+              color = vec4(mix(moved, plain, smoothstep(0.06, 0.09, max(e, texture(c, uv).z * 0.8))), 1.0);
             }
             """;
     /** Finesse de la recherche de mouvement : 480 points de large, à partir de 30. */
     private static final int LEVELS = 5, FINE = 480;
-    private static final int GLOW_W = 128, GLOW_H = 72;
 
-    private static int convert, motion, blend, glowProg, vao;
+    private static int convert, motion, blend, vao;
     private static boolean broken;
 
-    private int tex, fbo, w, h, glow;
-    private boolean glowOn;
+    private int tex, fbo, w, h;
     private final int[] planes = new int[3], pw = new int[3], ph = new int[3];
     /** Mode fluide : images du film (deux montrées, la plus ancienne en premier, et une en préparation), leur heure, mouvements entre les deux. */
     private final int[] film = new int[3], flow = new int[2 * LEVELS];
@@ -148,11 +148,6 @@ final class VideoSurface {
             }
         }
         return tex;
-    }
-
-    /** Texture de la lueur, ou 0. */
-    int glowId() {
-        return glowOn ? glow : 0;
     }
 
     int width() {
@@ -194,6 +189,7 @@ final class VideoSurface {
         w = nw;
         h = nh;
         tex = picture(tex, w, h);
+        GL33C.glTexParameterf(GL33C.GL_TEXTURE_2D, GL33C.GL_TEXTURE_LOD_BIAS, -0.5f); // vu de loin : un cran plus net que le lissage ordinaire
     }
 
     /** Image de la page (JPEG déjà décodé). */
@@ -235,7 +231,6 @@ final class VideoSurface {
         convert = program(CONVERT);
         motion = program(MOTION);
         blend = program(BLEND);
-        glowProg = program(GLOW);
         vao = GL33C.glGenVertexArrays();
     }
 
@@ -330,7 +325,6 @@ final class VideoSurface {
             ready = false;
             upload(f);
             paint(f, tex, w, h, look);
-            glow(look);
             return true;
         } catch (RuntimeException e) {
             return fail(e);
@@ -428,8 +422,8 @@ final class VideoSurface {
         return held == 0 ? -1 : at[1];
     }
 
-    /** Calcule l'image de l'heure {@code t} entre les deux gardées. {@code maxW} : largeur de la fenêtre du jeu ; un peu plus fin, pour un écran vu de près. */
-    void blend(double t, int maxW, Look look) {
+    /** Calcule l'image de l'heure {@code t} entre les deux gardées, à la taille du film. */
+    void blend(double t) {
         if (broken || held == 0) return;
         double gap = at[1] - at[0];
         float a = held < 2 || gap <= 0 || gap > 200 ? 1 : (float) Math.max(0, Math.min(1, (t - at[0]) / gap));
@@ -437,8 +431,7 @@ final class VideoSurface {
         shown = a;
         try (GlState s = new GlState()) {
             boolean timed = timer();
-            int nw = Math.min(fw, Math.max(1920, maxW * 3 / 2)), nh = Math.max(16, Math.round((float) nw * fh / fw));
-            allocate(nw, nh);
+            allocate(fw, fh);
             into(tex, w, h, blend);
             bind(0, held < 2 ? film[1] : film[0]);
             bind(1, film[1]);
@@ -448,7 +441,6 @@ final class VideoSurface {
             draw();
             bind(0, tex);
             GL33C.glGenerateMipmap(GL33C.GL_TEXTURE_2D);
-            glow(look);
             if (timed) {
                 GL33C.glQueryCounter(TIMER[1], GL33C.GL_TIMESTAMP);
                 timing = true;
@@ -456,21 +448,6 @@ final class VideoSurface {
         } catch (RuntimeException e) {
             fail(e);
         }
-    }
-
-    private void glow(Look look) {
-        glowOn = look.glow() > 0;
-        if (!glowOn) return;
-        if (glow == 0) {
-            glow = GL33C.glGenTextures();
-            bind(0, glow);
-            GL33C.glTexImage2D(GL33C.GL_TEXTURE_2D, 0, GL33C.GL_RGBA8, GLOW_W, GLOW_H, 0, GL33C.GL_RGBA, GL33C.GL_UNSIGNED_BYTE, 0L);
-            params(GL33C.GL_LINEAR);
-        }
-        into(glow, GLOW_W, GLOW_H, glowProg);
-        bind(0, tex);
-        uniform(glowProg, "fmt", Math.max(0, levels(w, h) - 3), look.glow() / 100f * 0.55f, 0);
-        draw();
     }
 
     // ------------------------------------------------------------------ temps de calcul
@@ -512,11 +489,10 @@ final class VideoSurface {
     }
 
     void delete() {
-        for (int[] l : new int[][]{{tex, glow}, planes, film, flow}) for (int t : l) if (t != 0) GL33C.glDeleteTextures(t);
+        for (int[] l : new int[][]{{tex}, planes, film, flow}) for (int t : l) if (t != 0) GL33C.glDeleteTextures(t);
         if (fbo != 0) GL33C.glDeleteFramebuffers(fbo);
-        tex = fbo = glow = held = stage = 0;
+        tex = fbo = held = stage = 0;
         ready = false;
-        glowOn = false;
         for (int[] l : new int[][]{planes, pw, film, flow}) java.util.Arrays.fill(l, 0);
     }
 }

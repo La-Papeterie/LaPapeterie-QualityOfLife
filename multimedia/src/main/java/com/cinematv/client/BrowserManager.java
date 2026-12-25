@@ -40,8 +40,6 @@ public final class BrowserManager {
     public static final class Entry {
         public final WebBrowser browser;
         public final ResourceLocation texture;
-        /** Lueur de l'écran sur ce qui l'entoure (voir VideoSurface). */
-        public ResourceLocation glow;
         public String loadedUrl;
         public int resW, resH;
         long lastUsed;
@@ -331,8 +329,6 @@ public final class BrowserManager {
         if (h instanceof ScreenBlockEntity s) browser.setTvName(NamedDevice.displayName(s.getLevel(), s.getBlockPos()));
         ResourceLocation tex = new ResourceLocation(CinemaTV.MODID, "browser/" + textureCounter++);
         Minecraft.getInstance().getTextureManager().register(tex, new BrowserTexture(browser.getRenderer()));
-        ResourceLocation glow = new ResourceLocation(CinemaTV.MODID, tex.getPath() + "_lueur");
-        Minecraft.getInstance().getTextureManager().register(glow, new BrowserTexture.Glow(browser.getRenderer()));
         captureAudio(browser);
         int q = ClientConfig.ECONOMY.get() ? 720 : ClientConfig.QUALITY.get();
         if (h.slot() != 1 && h.slot() != 2) browser.fastVideo(q >= 2160 ? 2160 : q >= 1440 ? 1440 : q >= 1080 ? 1080 : 720); // platines A et B : le son seulement
@@ -346,7 +342,6 @@ public final class BrowserManager {
         }
         byBrowser.put(browser, key);
         Entry made = new Entry(browser, tex, h.browserUrl(), res[0], res[1]);
-        made.glow = glow;
         return made;
     }
 
@@ -526,7 +521,6 @@ public final class BrowserManager {
         byBrowser.remove(e.browser);
         audioOut.remove(e.browser);
         Minecraft.getInstance().getTextureManager().release(e.texture);
-        if (e.glow != null) Minecraft.getInstance().getTextureManager().release(e.glow);
         e.browser.setFocus(false);
         e.browser.close();
         // Chromium qui se ferme rend le curseur de la souris visible : on la recapture si aucun menu n'est ouvert

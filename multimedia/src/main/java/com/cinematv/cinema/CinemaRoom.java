@@ -119,6 +119,10 @@ public final class CinemaRoom {
     /** Position (ms) si la séance est en pause, sinon -1. */
     public long pausedAt = -1;
     private long lastBegin, lastEnd;
+    /** Heure de fin au calendrier, pubs comprises : calculée une fois au départ, puis seulement après une pause, un saut dans le film ou dans le temps. */
+    public long end;
+    /** Départ pour lequel {@link #end} a été calculée. */
+    private long endFor;
     /** Dernier passage, en temps réel et dans le calendrier : repère un saut dans le temps. */
     private long seenAt, seenWorld;
     public Phase phase = Phase.WAIT;
@@ -286,6 +290,7 @@ public final class CinemaRoom {
         }
         // Nuit passée à dormir, /time set : les séances de ce saut n'ont pas encore commencé.
         boolean jump = seenAt != 0 && world - seenWorld > CineTime.world(now - seenAt) + 10 * CineTime.MINUTE;
+        boolean back = seenAt == 0; // la salle vient d'être rechargée
         seenAt = now;
         seenWorld = world;
         if (running() && start != 0 && pausedAt < 0 && now - start >= offset(durs.length)) {
@@ -300,10 +305,19 @@ public final class CinemaRoom {
             present = players;
             long waited = now - waitSince;
             // Tout le monde l'a (ou personne n'est là) ; sinon on n'attend pas indéfiniment un joueur lent
-            if (readyNow >= players || readyNow > 0 && waited > 30_000 || waited > 180_000) {
+            if (back && waited > 5000) { // tout le monde est parti pendant l'attente : le film a commencé sans eux
+                start = waitSince + 1500;
+                changed = true;
+            } else if (readyNow >= players || readyNow > 0 && waited > 30_000 || waited > 180_000) {
                 start = now + (players > 0 ? 1500 : 0);
                 changed = true;
             }
+        }
+        if (running() && start != 0 && pausedAt < 0 && (endFor != start || jump)) {
+            long t = world + CineTime.world(offset(durs.length) - position(now));
+            end = Math.round(t / (double) CineTime.MINUTE) * CineTime.MINUTE;
+            endFor = start;
+            changed = true;
         }
         Phase p = phaseAt(now);
         if (p != phase) {
@@ -468,6 +482,8 @@ public final class CinemaRoom {
         t.putLong("Paused", pausedAt);
         t.putLong("Begin", lastBegin);
         t.putLong("End", lastEnd);
+        t.putLong("EndAt", end);
+        t.putLong("EndFor", endFor);
         t.putInt("Phase", phase.ordinal());
         t.putString("Note", note);
         t.putInt("Ready", ready);
@@ -531,6 +547,8 @@ public final class CinemaRoom {
         }
         lastBegin = t.getLong("Begin");
         lastEnd = t.getLong("End");
+        end = t.getLong("EndAt");
+        endFor = t.getLong("EndFor");
         phase = Phase.values()[Mth.clamp(t.getInt("Phase"), 0, Phase.values().length - 1)];
         note = t.getString("Note");
         closeWeb();

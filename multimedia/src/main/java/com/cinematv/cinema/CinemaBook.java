@@ -42,9 +42,31 @@ public final class CinemaBook extends SavedData {
         long adsMs;
         final List<CinemaRoom.Show> shows = new ArrayList<>();
         final Map<String, Long> durs = new TreeMap<>();
+        /** Séance en cours à la dernière nouvelle de la salle, ou null. */
+        CompoundTag live;
 
         CinemaRoom.Show show(int id) {
             for (CinemaRoom.Show s : shows) if (s.id == id) return s;
+            return null;
+        }
+
+        /** Salle vide et pas chargée : la séance programmée qui y passe à cette heure, ou null. */
+        CompoundTag away(long now) {
+            if (live != null && live.contains("dur") && (live.contains("paused") || System.currentTimeMillis() < live.getLong("t0") + live.getLong("dur"))) return live.copy();
+            for (CinemaRoom.Show s : shows) {
+                long at = s.next, len = length(s);
+                if (!s.on || at > now || len <= 0) continue;
+                if ((s.days & 0x7F) != 0) for (long n = s.after(at); n <= now; n = s.after(n)) at = n;
+                long end = at + CineTime.world(len);
+                if (end <= now) continue;
+                CompoundTag x = new CompoundTag();
+                x.putBoolean("run", true);
+                x.putString("f", title(s.film));
+                x.putLong("t0", System.currentTimeMillis() - CineTime.real(now - at));
+                x.putLong("dur", len);
+                x.putLong("end", end);
+                return x;
+            }
             return null;
         }
 
@@ -108,7 +130,8 @@ public final class CinemaBook extends SavedData {
             o.shows.add(CinemaRoom.Show.load(x.save()));
             o.durs.put(x.film, Math.max(0, com.cinematv.media.MediaStore.durationMs(x.film)));
         }
-        o.adsMs = r.ads.stream().mapToLong(a -> Math.max(0, com.cinematv.media.MediaStore.durationMs(a))).sum();
+        o.adsMs = r.ads.stream().mapToLong(com.cinematv.media.MediaStore::durationMs).filter(d -> d > 0).map(d -> d + CinemaRoom.GAP).sum();
+        o.live = live(r);
         if (r.failedShow >= 0) {
             int id = r.failedShow;
             long at = r.failedAt;
@@ -390,7 +413,7 @@ public final class CinemaBook extends SavedData {
 
     /**
      * Contenu d'un panneau : la salle {@code room}, ou toutes celles du même cinéma ({@code all}). Lisible même si la salle n'est
-     * pas chargée ; la séance en cours n'est alors pas connue. Heures du calendrier, sauf {@code t0} (horloge du serveur).
+     * pas chargée : la séance en cours est alors déduite du programme. Heures du calendrier, sauf {@code t0} (horloge du serveur).
      */
     public static CompoundTag board(net.minecraft.server.level.ServerLevel level, BlockPos pos, String room, boolean all) {
         CinemaBook b = get(level.getServer());
@@ -409,7 +432,7 @@ public final class CinemaBook extends SavedData {
             }
             Room r = e.getValue();
             if (all ? !r.company.equals(company) : r != chosen) continue;
-            CompoundTag live = live(level, at(e.getKey()));
+            CompoundTag live = CinemaServer.isRoom(level, at(e.getKey())) ? live(((com.cinematv.block.ClubDeviceBlockEntity) level.getBlockEntity(at(e.getKey()))).cinema) : r.away(now);
             if (live != null) {
                 live.putString("h", r.name);
                 shows.add(live);
@@ -436,10 +459,8 @@ public final class CinemaBook extends SavedData {
         return out;
     }
 
-    /** Ce qui passe en ce moment dans une salle chargée, ou null. */
-    private static CompoundTag live(net.minecraft.server.level.ServerLevel level, BlockPos pc) {
-        if (!CinemaServer.isRoom(level, pc)) return null;
-        CinemaRoom r = ((com.cinematv.block.ClubDeviceBlockEntity) level.getBlockEntity(pc)).cinema;
+    /** Ce qui passe en ce moment dans une salle, ou null. */
+    private static CompoundTag live(CinemaRoom r) {
         CompoundTag x = new CompoundTag();
         x.putBoolean("run", true);
         if (r.webLive()) {
@@ -450,6 +471,7 @@ public final class CinemaBook extends SavedData {
         x.putString("f", title(r.queue.get(r.queue.size() - 1)));
         x.putLong("t0", r.start);
         x.putLong("dur", r.offset(r.durs.length));
+        x.putLong("end", r.end);
         if (r.pausedAt >= 0) x.putLong("paused", r.pausedAt);
         return x;
     }
@@ -475,6 +497,7 @@ public final class CinemaBook extends SavedData {
             r.rows = c.getInt("Rows");
             r.cols = c.getInt("Cols");
             r.adsMs = c.getLong("Ads");
+            if (c.contains("Live")) r.live = c.getCompound("Live");
             for (Tag s : c.getList("Shows", Tag.TAG_COMPOUND)) r.shows.add(CinemaRoom.Show.load((CompoundTag) s));
             CompoundTag d = c.getCompound("Durs");
             for (String f : d.getAllKeys()) r.durs.put(f, d.getLong(f));
@@ -510,6 +533,7 @@ public final class CinemaBook extends SavedData {
             c.putInt("Rows", r.rows);
             c.putInt("Cols", r.cols);
             c.putLong("Ads", r.adsMs);
+            if (r.live != null) c.put("Live", r.live.copy());
             ListTag sh = new ListTag();
             for (CinemaRoom.Show s : r.shows) sh.add(s.save());
             c.put("Shows", sh);

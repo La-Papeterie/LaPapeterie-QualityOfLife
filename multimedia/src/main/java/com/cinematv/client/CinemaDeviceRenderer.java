@@ -98,7 +98,6 @@ public class CinemaDeviceRenderer implements BlockEntityRenderer<CinemaDeviceBlo
                     }
                     Fx.disc(vc, m, 0, y0 + s * 0.004f, z, 0.2f, r, g, b, v, 0, 1, 0);
                 }
-                Fx.glow(vc, m, 0, 8.5f * PX - 0.5f, z, 0.45f, be.rgb, 0.25f * v);
             }
             case DOWNLIGHT -> {
                 float y = 14.6f * PX - 0.5f;

@@ -52,6 +52,16 @@ public final class MediaCache {
     private long uploadSize, uploadOffset;
     private final Deque<Path> uploadQueue = new ArrayDeque<>();
 
+    /** Écriture des fichiers reçus, hors du fil d'affichage : rouvrir un gros fichier à chaque morceau faisait tomber le jeu à 4 images/s. */
+    private static final java.util.concurrent.ExecutorService DISK = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "CinemaTV-Cache");
+        t.setDaemon(true);
+        return t;
+    });
+    /** Fichier en cours d'écriture, gardé ouvert (fil DISK seulement). */
+    private static RandomAccessFile open;
+    private static Path openPath;
+
     private MediaCache() {}
 
     public List<Item> list() {
@@ -128,6 +138,8 @@ public final class MediaCache {
     /** Fichier déjà en cache (sans lancer de téléchargement), ou null. */
     public String cachedUri(String name) {
         try {
+            Path here = com.cinematv.media.MediaStore.local(name);
+            if (here != null) return here.toUri().toString();
             Path f = dir().resolve(name);
             long expected = sizeOf(name);
             return Files.isRegularFile(f) && (expected < 0 || Files.size(f) == expected) ? f.toUri().toString() : null;
@@ -142,14 +154,9 @@ public final class MediaCache {
     }
 
     public String localUrl(String name) {
-        try {
-            Path f = dir().resolve(name);
-            long expected = sizeOf(name);
-            if (Files.isRegularFile(f) && (expected < 0 || Files.size(f) == expected)) return f.toUri().toString();
-            request(name, false);
-        } catch (IOException e) {
-            CinemaTV.LOGGER.warn("Cache média : {}", e.toString());
-        }
+        String have = cachedUri(name);
+        if (have != null) return have;
+        request(name, false);
         return "data:text/html;charset=utf-8," + URLEncoder.encode(
                 "<body style='margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:#000;"
                         + "color:#9ad;font:28px sans-serif'>Téléchargement de « " + name + " »…</body>", StandardCharsets.UTF_8)
@@ -192,30 +199,61 @@ public final class MediaCache {
 
     private void chunk(MediaPacket p) {
         if (!p.name().equals(com.cinematv.media.MediaStore.clean(p.name()))) return;
-        try {
-            Path part = dir().resolve(part(p.name(), p.total()));
-            Files.createDirectories(part.getParent());
-            try (RandomAccessFile raf = new RandomAccessFile(part.toFile(), "rw")) {
-                if (p.offset() == 0) raf.setLength(0);
-                if (p.offset() > raf.length()) return; // reste d'un envoi abandonné : il laisserait un trou
-                raf.seek(p.offset());
-                raf.write(p.data());
+        DISK.execute(() -> {
+            try {
+                write(p);
+            } catch (IOException e) {
+                shut();
+                CinemaTV.LOGGER.warn("Cache média : {}", e.toString());
+                Minecraft.getInstance().execute(() -> ended(p.name()));
             }
-            long got = p.offset() + p.data().length;
+        });
+    }
+
+    /** Fil DISK. */
+    private void write(MediaPacket p) throws IOException {
+        Path part = dir().resolve(part(p.name(), p.total()));
+        if (!part.equals(openPath)) {
+            shut();
+            Files.createDirectories(part.getParent());
+            open = new RandomAccessFile(part.toFile(), "rw");
+            openPath = part;
+        }
+        if (p.offset() == 0) open.setLength(0);
+        if (p.offset() > open.length()) return; // reste d'un envoi abandonné : il laisserait un trou
+        open.seek(p.offset());
+        open.write(p.data());
+        long got = p.offset() + p.data().length;
+        boolean done = got >= p.total();
+        if (done) {
+            shut();
+            Files.move(part, dir().resolve(p.name()), StandardCopyOption.REPLACE_EXISTING);
+        }
+        Minecraft.getInstance().execute(() -> {
+            if (Minecraft.getInstance().getConnection() == null) return;
             progress.put(p.name(), got);
             ModNetwork.CHANNEL.sendToServer(new MediaPacket(MediaPacket.ACK, p.name(), got, p.total(), new byte[0]));
-            if (got >= p.total()) {
-                Files.move(part, dir().resolve(p.name()), StandardCopyOption.REPLACE_EXISTING);
-                downloading.remove(p.name());
-                progress.remove(p.name());
-                if (p.name().equals(background)) background = null;
-                BrowserManager.get().reloadMedia(p.name());
-            }
-        } catch (IOException e) {
-            CinemaTV.LOGGER.warn("Cache média : {}", e.toString());
-            downloading.remove(p.name());
-            if (p.name().equals(background)) background = null;
+            if (!done) return;
+            ended(p.name());
+            BrowserManager.get().reloadMedia(p.name());
+        });
+    }
+
+    private void ended(String name) {
+        downloading.remove(name);
+        progress.remove(name);
+        if (name.equals(background)) background = null;
+    }
+
+    /** Fil DISK. */
+    private static void shut() {
+        try {
+            if (open != null) open.close();
+        } catch (IOException ignored) {
+            // rien à sauver : la reprise repart de la taille du fichier
         }
+        open = null;
+        openPath = null;
     }
 
     // ------------------------------------------------------------------ import
@@ -253,6 +291,7 @@ public final class MediaCache {
         if (Minecraft.getInstance().getConnection() == null) {
             uploadFile = null;
             uploadQueue.clear();
+            DISK.execute(MediaCache::shut);
             downloading.clear(); // un téléchargement coupé par une déconnexion doit pouvoir repartir
             progress.clear();
             background = null;

@@ -331,8 +331,7 @@ public class ClubDeviceRenderer implements BlockEntityRenderer<ClubDeviceBlockEn
         float cy = hanging ? 12 / 16f : 4 / 16f;
         VertexConsumer vc = buffers.getBuffer(ModRenderTypes.glow());
         Matrix4f m = pose.last().pose();
-        Fx.glow(vc, m, 0.5f, cy, 0.5f, 0.55f, rgb, i);
-        Fx.glow(vc, m, 0.5f, cy, 0.5f, 2.2f, rgb, 0.25f * i);
+        Fx.glow(vc, m, 0.5f, cy, 0.5f, 0.25f, rgb, i);
     }
 
     // ---------------------------------------------------------------- Boule à facettes

@@ -111,6 +111,14 @@ public final class MediaStore {
         }
     }
 
+    /** Partie solo ou hébergée ici : le fichier est déjà sur ce disque, rien à télécharger. Sinon null. */
+    public static Path local(String raw) throws IOException {
+        String name = clean(raw);
+        if (name == null || server == null || server.isDedicatedServer() || !server.isRunning()) return null;
+        Path f = dir().resolve(name);
+        return Files.isRegularFile(f) ? f : null;
+    }
+
     /** Durées déjà lues : « nom, taille, date » vers millisecondes. */
     private static final Map<String, Long> DURATIONS = new java.util.concurrent.ConcurrentHashMap<>();
 

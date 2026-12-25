@@ -82,7 +82,7 @@ public final class ClubLights {
                 default -> front(p, f, 0, 0.85);
             };
             float force = (float) Math.pow(v[0], 2.5) * (kind == CinemaDeviceBlock.Kind.LED_STEP ? 0.5F : 1);
-            out.add(Bulb.kelvin(d.rgb) > 0 ? LightPass.white(p, a, d.rgb, force, false) : LightPass.colored(p, a, d.rgb, force, false, false));
+            out.add(Bulb.kelvin(d.rgb) > 0 ? LightPass.white(p, a, d.rgb, force) : LightPass.colored(p, a, d.rgb, force, false));
         }
     }
 
@@ -169,7 +169,7 @@ public final class ClubLights {
         }
     }
 
-    private static void flash(BlockPos p, Vec3 at, int rgb, float power) { LightPass.flash(LightPass.colored(p, at, rgb, power, false, true)); }
+    private static void flash(BlockPos p, Vec3 at, int rgb, float power) { LightPass.flash(LightPass.colored(p, at, rgb, power, true)); }
 
     /** Niveau des néons et du bar : doux sans musique, vivant avec elle. */
     private static float level(ClubDeviceBlockEntity be, BlockState s) { return AudioLink.forMode(be, s.getValue(ClubDeviceBlock.MODE)) == null ? 0.55F : 0.28F + 0.72F * be.smoothed; }

@@ -77,18 +77,13 @@ public class VideoScreenRenderer implements BlockEntityRenderer<VideoScreenBlock
         if (e != null) e.browser.getRenderer().look(be.look);
         if (be.arc() > 0) {
             curved(be, m, n, buffers, tex, light);
-            if (e != null) glow(be, m, n, buffers, e, back);
             pose.popPose();
             return;
         }
-        if (e != null) glow(be, m, n, buffers, e, back);
         float x0 = -w / 2, x1 = w / 2;
         VertexConsumer vc = buffers.getBuffer(RenderType.entitySolid(tex != null ? tex : OFF));
         int l = tex != null ? FULL_BRIGHT : light;
-        vertex(vc, m, n, x0, 0, front, 0, 1, l, 1);
-        vertex(vc, m, n, x1, 0, front, 1, 1, l, 1);
-        vertex(vc, m, n, x1, h, front, 1, 0, l, 1);
-        vertex(vc, m, n, x0, h, front, 0, 0, l, 1);
+        image(vc, m, n, tex, l, x0, 0, front, 0, 1, x1, 0, front, 1, 1, x1, h, front, 1, 0, x0, h, front, 0, 0);
         VertexConsumer bc = buffers.getBuffer(RenderType.entitySolid(OFF));
         vertex(bc, m, n, x0, h, back, 0, 0, light, -1);
         vertex(bc, m, n, x1, h, back, 1, 0, light, -1);
@@ -114,10 +109,7 @@ public class VideoScreenRenderer implements BlockEntityRenderer<VideoScreenBlock
         for (int i = 0; i < seg; i++) {
             float u0 = i / (float) seg, u1 = (i + 1f) / seg;
             float[] b = arc(be, u1);
-            vertex(vc, m, n, a[0], 0, front + a[1], u0, 1, l, 1);
-            vertex(vc, m, n, b[0], 0, front + b[1], u1, 1, l, 1);
-            vertex(vc, m, n, b[0], h, front + b[1], u1, 0, l, 1);
-            vertex(vc, m, n, a[0], h, front + a[1], u0, 0, l, 1);
+            image(vc, m, n, tex, l, a[0], 0, front + a[1], u0, 1, b[0], 0, front + b[1], u1, 1, b[0], h, front + b[1], u1, 0, a[0], h, front + a[1], u0, 0);
             a = b;
         }
         // Cadre fin et dos noirs
@@ -146,26 +138,28 @@ public class VideoScreenRenderer implements BlockEntityRenderer<VideoScreenBlock
         }
     }
 
+    /** Un morceau de l'image, quatre coins x y z u v. */
+    private static void image(VertexConsumer vc, Matrix4f m, Matrix3f n, ResourceLocation tex, int light, float... p) {
+        boolean net = tex != null && EcranNet.actif();
+        if (net) EcranNet.image(tex, m, p);
+        int c = net ? EcranNet.VOILE : 255;
+        for (int i = 0; i < 20; i += 5) vertex(vc, m, n, p[i], p[i + 1], p[i + 2], p[i + 3], p[i + 4], light, 1, c);
+    }
+
     private static void quad(VertexConsumer vc, Matrix4f m, Matrix3f n, int light, float... p) {
         for (int i = 0; i < 4; i++) vertex(vc, m, n, p[i * 3], p[i * 3 + 1], p[i * 3 + 2], i == 1 || i == 2 ? 1 : 0, i < 2 ? 1 : 0, light, 1);
     }
 
-    /** Lueur additive sur le mur derrière l'écran : 1,5 fois sa taille (voir le nuanceur GLOW). */
-    private static void glow(VideoScreenBlockEntity be, Matrix4f m, Matrix3f n, MultiBufferSource buffers, BrowserManager.Entry e, float back) {
-        if (be.look.glow() <= 0 || e.glow == null || e.browser.getRenderer().glowId() == 0) return;
-        VertexConsumer vc = buffers.getBuffer(RenderType.eyes(e.glow));
-        float x = be.width * 0.75f, y0 = -be.height * 0.25f, y1 = be.height * 1.25f, z = back + 0.012f;
-        vertex(vc, m, n, -x, y0, z, 0, 1, FULL_BRIGHT, 1);
-        vertex(vc, m, n, x, y0, z, 1, 1, FULL_BRIGHT, 1);
-        vertex(vc, m, n, x, y1, z, 1, 0, FULL_BRIGHT, 1);
-        vertex(vc, m, n, -x, y1, z, 0, 0, FULL_BRIGHT, 1);
+    private static void vertex(VertexConsumer vc, Matrix4f m, Matrix3f n, float x, float y, float z,
+                               float u, float v, int light, float nz) {
+        vertex(vc, m, n, x, y, z, u, v, light, nz, 255);
     }
 
     private static void vertex(VertexConsumer vc, Matrix4f m, Matrix3f n, float x, float y, float z,
-                               float u, float v, int light, float nz) {
+                               float u, float v, int light, float nz, int c) {
         // Image allumée : normale vers le haut, sinon le jeu l'ombre comme un mur (26 % en moins, 50 % face à l'est ou à l'ouest)
         boolean lit = light == FULL_BRIGHT;
-        vc.vertex(m, x, y, z).color(255, 255, 255, 255).uv(u, v)
+        vc.vertex(m, x, y, z).color(c, c, c, 255).uv(u, v)
                 .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(n, 0, lit ? 1 : 0, lit ? 0 : nz).endVertex();
     }
 
