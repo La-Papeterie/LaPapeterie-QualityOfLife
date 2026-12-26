@@ -2,6 +2,13 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## À publier (Bready, avec Claude) : titre et affiche des films d'Internet sur les panneaux de salle
+
+- **Multimédia.** Une page web projetée au cinéma (YouTube, navigateur) peut recevoir un titre et une affiche, montrés par les panneaux de la salle à la place de « Projection en direct ». Le programme de toutes les salles montre le titre.
+- Réglable dans la régie, sous la page ouverte, ou en cliquant sur un panneau de salle. Gardé par la salle (`CinemaRoom.webName`, `webImage`), effacé quand la page est fermée. Demandes `webname` et `webimage` : mêmes droits que la régie.
+- `SignArt.poster` : place de l'affiche ; aperçus hors du jeu avec `SignArtTest` et la variable `APERCU`.
+- Serveur et joueurs en même temps. **Pas essayé en jeu.**
+
 ## 26/12/2026 - Version 2.29.0 (Bready, avec Claude) : réseaux d'électricité et d'eau, ordinateur refait, maison connectée, TNT
 
 - **Multimédia 1.24.0, Electricity 1.6.0. À installer avec Liquids+ 1.12.0.** Corrigé avant publication : `ServerBusiness.cleanType` refusait le type « eau ». Jamais essayé sur un serveur dédié ni à plusieurs.

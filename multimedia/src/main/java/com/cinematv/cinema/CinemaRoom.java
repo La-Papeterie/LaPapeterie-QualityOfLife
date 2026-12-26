@@ -136,6 +136,9 @@ public final class CinemaRoom {
     public java.util.UUID webBy;
     /** Projetée dans la salle ; sinon le gérant la prépare et l'écran garde son affichage. Vidéo seule : sans le site autour. */
     public boolean webShow, webClean = true;
+    /** Titre du film et adresse de son affiche, écrits par le gérant pour les panneaux ("" : inconnus). */
+    public String webName = "", webImage = "";
+    public static final int MAX_NAME = 80;
 
     public boolean webOn() {
         return enabled && !web.isEmpty() && webBy != null && !running();
@@ -151,6 +154,7 @@ public final class CinemaRoom {
         webBy = null;
         webShow = false;
         webClean = true;
+        webName = webImage = "";
     }
 
     // ---- Lumières : niveaux en % de chaque groupe par étape, rideau par étape (bits)
@@ -513,6 +517,8 @@ public final class CinemaRoom {
             t.putUUID("WebBy", webBy);
             t.putBoolean("WebShow", webShow);
             t.putBoolean("WebClean", webClean);
+            t.putString("WebName", webName);
+            t.putString("WebImage", webImage);
         }
         return t;
     }
@@ -557,6 +563,8 @@ public final class CinemaRoom {
             webBy = t.getUUID("WebBy");
             webShow = t.getBoolean("WebShow");
             webClean = t.getBoolean("WebClean");
+            webName = t.getString("WebName");
+            webImage = t.getString("WebImage");
         }
         for (int i = 0; i < scenes.length; i++) ints(t, "Scene" + i, scenes[i]);
         ListTag g = t.getList("Groups", Tag.TAG_STRING);

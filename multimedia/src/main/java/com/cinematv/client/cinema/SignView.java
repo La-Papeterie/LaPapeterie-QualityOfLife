@@ -103,6 +103,22 @@ public final class SignView implements AutoCloseable {
         return draw("board", List.of(p[0], p[1], color, r), () -> SignArt.room(p[0], p[1], r, color));
     }
 
+    /** Affiche du film projeté depuis Internet, ou null : pas d'affiche, pas encore là, ou lien refusé. */
+    public static WebImages.Entry poster(CineSignBlockEntity e) {
+        if (e.mode != CineSignBlockEntity.ROOM) return null;
+        for (CompoundTag s : shows(e)) {
+            if (!s.getBoolean("run") || s.getString("img").isEmpty()) continue;
+            WebImages.Entry i = WebImages.get(s.getString("img"));
+            return i.texture() == null ? null : i;
+        }
+        return null;
+    }
+
+    /** Place de cette affiche sur un panneau de {@code w} sur {@code h} : x, y depuis le haut, largeur, hauteur. */
+    public static float[] posterAt(WebImages.Entry i, float w, float h) { return SignArt.poster(w, h, ratio(i)); }
+
+    private static float ratio(WebImages.Entry i) { return i == null ? 0 : i.width() / (float) i.height(); }
+
     /** Écrit à la main, sinon le nombre du nom de la salle (« Salle 3 »), sinon son nom entier. */
     static String number(String label, String name) {
         if (!label.isEmpty()) return label;
@@ -133,7 +149,7 @@ public final class SignView implements AutoCloseable {
             if (left == 0) continue; // le serveur l'annoncera dans un instant
             boolean pause = s.contains("paused");
             float part = left < 0 ? -1 : Math.round(20f * position(s) / s.getLong("dur")) / 20f; // la barre avance de 5 % en 5 % : peu de dessins à refaire
-            return new SignArt.Room(number, name, pause ? "EN PAUSE" : "EN COURS", 3, s.getString("f"), left < 0 || pause ? "" : "Fin à " + CineTime.hour(s.getLong("end")), "", part);
+            return new SignArt.Room(number, name, pause ? "EN PAUSE" : "EN COURS", 3, s.getString("f"), left < 0 || pause ? "" : "Fin à " + CineTime.hour(s.getLong("end")), "", part, ratio(poster(e)));
         }
         for (CompoundTag s : shows(e)) {
             long at = s.getLong("at");
@@ -141,9 +157,9 @@ public final class SignView implements AutoCloseable {
             int left = s.getInt("left");
             boolean soon = at - now < CineTime.HOUR;
             String seats = left < 0 ? "" : left == 0 ? "Complet" : left == 1 ? "1 place" : left + " places", day = CineTime.day(at, now);
-            return new SignArt.Room(number, name, soon ? "ENTRÉE OUVERTE" : "PROCHAINE SÉANCE", soon ? 2 : 0, s.getString("f"), CineTime.hour(at), seats.isEmpty() ? day : day + " · " + seats, -1);
+            return new SignArt.Room(number, name, soon ? "ENTRÉE OUVERTE" : "PROCHAINE SÉANCE", soon ? 2 : 0, s.getString("f"), CineTime.hour(at), seats.isEmpty() ? day : day + " · " + seats, -1, 0);
         }
-        return new SignArt.Room(number, name, "SALLE FERMÉE", 0, "Pas de séance prévue", "", "", -1);
+        return new SignArt.Room(number, name, "SALLE FERMÉE", 0, "Pas de séance prévue", "", "", -1, 0);
     }
 
     private static List<SignArt.Row> rows(CineSignBlockEntity e, long now) {

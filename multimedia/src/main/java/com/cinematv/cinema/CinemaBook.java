@@ -399,7 +399,7 @@ public final class CinemaBook extends SavedData {
                 .sorted(java.util.Comparator.comparingDouble(e -> at(e.getKey()).distSqr(pos))).toList();
     }
 
-    private static BlockPos at(String key) {
+    public static BlockPos at(String key) {
         return BlockPos.of(Long.parseLong(key.substring(key.lastIndexOf('|') + 1)));
     }
 
@@ -432,7 +432,14 @@ public final class CinemaBook extends SavedData {
             }
             Room r = e.getValue();
             if (all ? !r.company.equals(company) : r != chosen) continue;
-            CompoundTag live = CinemaServer.isRoom(level, at(e.getKey())) ? live(((com.cinematv.block.ClubDeviceBlockEntity) level.getBlockEntity(at(e.getKey()))).cinema) : r.away(now);
+            CinemaRoom loaded = CinemaServer.isRoom(level, at(e.getKey())) ? ((com.cinematv.block.ClubDeviceBlockEntity) level.getBlockEntity(at(e.getKey()))).cinema : null;
+            if (r == chosen && loaded != null && loaded.webOn()) { // titre et affiche, réglables depuis le panneau
+                CompoundTag web = new CompoundTag();
+                web.putString("webname", loaded.webName);
+                web.putString("webimage", loaded.webImage);
+                out.put("web", web);
+            }
+            CompoundTag live = loaded != null ? live(loaded) : r.away(now);
             if (live != null) {
                 live.putString("h", r.name);
                 shows.add(live);
@@ -464,7 +471,8 @@ public final class CinemaBook extends SavedData {
         CompoundTag x = new CompoundTag();
         x.putBoolean("run", true);
         if (r.webLive()) {
-            x.putString("f", "Projection en direct");
+            x.putString("f", r.webName.isEmpty() ? "Projection en direct" : r.webName);
+            if (!r.webImage.isEmpty()) x.putString("img", r.webImage);
             return x;
         }
         if (!r.running() || r.start == 0 && r.pausedAt < 0) return null;

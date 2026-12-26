@@ -225,6 +225,8 @@ public class CinemaScreen extends Screen {
             w.addProperty("n", host);
             w.addProperty("show", r.webShow);
             w.addProperty("clean", r.webClean);
+            w.addProperty("name", r.webName);
+            w.addProperty("image", r.webImage);
             w.addProperty("mine", minecraft.player.getUUID().equals(r.webBy));
             j.add("web", w);
         }

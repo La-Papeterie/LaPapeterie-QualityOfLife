@@ -99,6 +99,11 @@ public class CineSignRenderer implements BlockEntityRenderer<CineSignBlockEntity
         float w = x1 - x0, h = y1 - y0;
         if (board) {
             f.image(v.board(e, w, h), x0, y0, x1, y1, z);
+            WebImages.Entry img = SignView.poster(e);
+            if (img != null) {
+                float[] p = SignView.posterAt(img, w, h);
+                f.image(img.texture(), x0 + p[0], y1 - p[1] - p[3], x0 + p[0] + p[2], y1 - p[1], z + 0.003f);
+            }
             return;
         }
         if (!e.text.isEmpty()) {

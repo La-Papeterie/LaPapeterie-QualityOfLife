@@ -80,4 +80,18 @@ class CinemaRoomTest {
         r.update(T + 900_000, monde(900_000), 0, 0, CinemaRoomTest::duree);
         assertEquals(fin + CineTime.world(300_000), r.end, CineTime.MINUTE);
     }
+
+    @Test
+    void leTitreDUneProjectionInternetResteJusquaSaFermeture() {
+        CinemaRoom r = ouverte();
+        r.web = "https://exemple.fr/film";
+        r.webBy = new java.util.UUID(1, 2);
+        r.webName = "Le Film";
+        r.webImage = "https://exemple.fr/affiche.jpg";
+        r = recharge(r);
+        assertEquals("Le Film", r.webName);
+        assertEquals("https://exemple.fr/affiche.jpg", r.webImage);
+        r.closeWeb();
+        assertEquals("", r.webName + r.webImage);
+    }
 }

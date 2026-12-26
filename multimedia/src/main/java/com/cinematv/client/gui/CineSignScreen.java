@@ -3,6 +3,9 @@ package com.cinematv.client.gui;
 import com.cinematv.CinemaTV;
 import com.cinematv.block.CineSignBlock;
 import com.cinematv.block.CineSignBlockEntity;
+import com.cinematv.cinema.CinemaBook;
+import com.cinematv.cinema.CinemaRoom;
+import com.cinematv.client.cinema.CinemaClient;
 import com.cinematv.client.cinema.SignView;
 import com.cinematv.client.cinema.WebImages;
 import com.cinematv.network.CineSignPacket;
@@ -236,6 +239,18 @@ public class CineSignScreen extends Screen {
             }
             y += 54;
         }
+        CompoundTag web = e.board.getCompound("web");
+        if (!web.isEmpty() && c.getInt("Mode") != CineSignBlockEntity.PROGRAMME) {
+            title("Film projeté depuis Internet");
+            web(web, "webname", "Titre du film", CinemaRoom.MAX_NAME);
+            web(web, "webimage", "Lien de l'affiche ou d'une fiche de film", CineSignBlockEntity.MAX_URL);
+            String img = web.getString("webimage");
+            if (!img.isEmpty()) {
+                WebImages.Entry i = WebImages.get(img);
+                note(i.error() != null ? i.error() : i.texture() == null ? "Chargement…" : i.width() + " × " + i.height(), i.error() != null ? Ui.ROUGE : i.texture() == null ? Ui.GRIS : Ui.VERT);
+            }
+            note("Pour tous les panneaux de la salle, jusqu'à la fermeture de la page. Réservé à l'entreprise du cinéma, à moins de 96 blocs de la régie.", Ui.GRIS);
+        }
         if (c.getInt("Mode") != CineSignBlockEntity.PROGRAMME) {
             title("Numéro affiché");
             field("Label", c.getString("Label"), "Automatique, d'après le nom de la salle", CineSignBlockEntity.MAX_TEXT, 0, v -> {
@@ -254,6 +269,18 @@ public class CineSignScreen extends Screen {
             t.disque(cx, y + 24, 19 + 2 * a, 0xFF000000 | colors[i]);
         }
         y += 60;
+    }
+
+    /** Champ gardé par la salle, pas par ce panneau. */
+    private void web(CompoundTag web, String k, String hint, int max) {
+        field(k, web.getString(k), hint, max, 0, v -> {
+            String s = v.strip();
+            if (k.equals("webimage") && s.contains(".") && !s.contains("://")) s = "https://" + s;
+            if (s.equals(web.getString(k))) return;
+            web.putString(k, s); // sans attendre la réponse du serveur
+            CinemaClient.web(CinemaBook.at(c.getString("Room")), k, "v", s);
+        });
+        y += 56;
     }
 
     private void place() {

@@ -304,6 +304,11 @@ public final class CinemaServer {
             }
             case "webshow" -> { if (r.webOn()) r.webShow = j.get("on").getAsBoolean(); }
             case "webclean" -> r.webClean = j.get("on").getAsBoolean();
+            case "webname" -> { if (r.webOn()) r.webName = str(j, "v", CinemaRoom.MAX_NAME).replaceAll("[\\p{Cntrl}§]", "").strip(); }
+            case "webimage" -> {
+                String u = str(j, "v", com.cinematv.block.CineSignBlockEntity.MAX_URL + 1).strip();
+                if (r.webOn()) r.webImage = com.cinematv.block.CineSignBlockEntity.url(u.contains(".") && !u.contains("://") ? "https://" + u : u);
+            }
             case "webstop" -> r.closeWeb();
             default -> {}
         }

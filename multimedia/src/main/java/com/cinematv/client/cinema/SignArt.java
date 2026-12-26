@@ -19,8 +19,9 @@ final class SignArt {
     static final int[] COLORS = {0xE3AE4F, 0xE5484D, 0xF0803C, 0x4CC38A, 0x3CC4C4, 0x4C8DFF, 0xA66BFF, 0xF2F0EA};
     private static final int NIGHT = 0x0B0E14, INK = 0x14110A, WHITE = 0xF5F3EE, SOFT = 0xA9AEBB, GREEN = 0x5FD08A, RED = 0xFF6B5E;
 
-    /** Séance montrée par un panneau de salle. {@code part} : avancement de 0 à 1, ou -1. {@code tone} : 0 discret, 1 couleur, 2 vert, 3 rouge. */
-    record Room(String number, String name, String status, int tone, String film, String big, String line, float part) {}
+    /** Séance montrée par un panneau de salle. {@code part} : avancement de 0 à 1, ou -1. {@code tone} : 0 discret, 1 couleur, 2 vert, 3 rouge.
+     * {@code poster} : largeur sur hauteur de l'affiche à droite, ou 0 ; l'image elle-même est posée par-dessus. */
+    record Room(String number, String name, String status, int tone, String film, String big, String line, float part, float poster) {}
 
     record Row(String hour, String film, String hall, String state, int tone) {}
 
@@ -177,14 +178,30 @@ final class SignArt {
         }
     }
 
+    /** Côté du numéro : en largeur si le panneau est large, sinon en hauteur. */
+    private static float side(float w, float h) { return w >= h * 1.25f ? Math.min(w * 0.36f, h) : h * 0.38f; }
+
+    /** Place de l'affiche, à droite du film : x, y, largeur, hauteur. */
+    static float[] poster(float w, float h, float ratio) {
+        boolean wide = w >= h * 1.25f;
+        float side = side(w, h), bx = wide ? side : 0, by = wide ? 0 : side, bw = w - bx, bh = h - by, m = Math.min(bw, bh) * 0.09f;
+        float ph = Math.min(bh - 2 * m, bw * 0.42f / ratio), pw = ph * ratio;
+        return new float[]{w - m - pw, by + (bh - ph) / 2, pw, ph};
+    }
+
     /** Panneau à l'entrée d'une salle : numéro, film, heure. En largeur ou en hauteur selon sa forme. */
     static BufferedImage room(int w, int h, Room r, int color) {
         Pen p = new Pen(w, h, color);
         boolean wide = w >= h * 1.25f;
-        float side = wide ? Math.min(w * 0.36f, h) : h * 0.38f;
+        float side = side(w, h);
         if (wide) plaque(p, 0, 0, side, h, r.number, r.name);
         else plaque(p, 0, 0, w, side, r.number, r.name);
         float bx = wide ? side : 0, by = wide ? 0 : side, bw = w - bx, bh = h - by, m = Math.min(bw, bh) * 0.09f, x = bx + m, in = bw - 2 * m, y = by + m;
+        if (r.poster > 0) {
+            float cut = poster(w, h, r.poster)[2] + m;
+            bw -= cut;
+            in -= cut;
+        }
         // état de la séance, dans une pastille
         float cs = Math.min(bh * 0.085f, bw * 0.06f), ch = cs * 1.8f;
         cs = p.size(r.status, 600, cs, in - ch);
