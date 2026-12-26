@@ -72,6 +72,8 @@ public final class Node {
     boolean reached;
     /** Avant un poste : la ligne est en haute tension, elle porte beaucoup de puissance pour peu de courant. */
     public boolean high;
+    /** Le courant d'une source arrive jusqu'ici, en traversant chaque équipement de l'entrée vers la sortie. */
+    public boolean fed;
     /** Sens du courant pour l'affichage : le voisin vers lequel il va. */
     public Node toward;
     double drop, flow, share;

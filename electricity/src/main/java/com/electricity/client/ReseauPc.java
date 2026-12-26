@@ -30,14 +30,14 @@ public final class ReseauPc extends Planche {
         long pos, up;
         String genre, nom, coupe = "";
         int x, y, z, amps, prix, sources;
-        double w, max, volts, wh, depuis, quota, reserve = -1;
+        double w, max, dispo, volts, wh, depuis, quota, reserve = -1;
         boolean saute;
         final List<Equip> enfants = new ArrayList<>();
         final java.util.Set<Integer> reseaux = new java.util.HashSet<>();
 
         boolean centrale() { return genre.equals("CENTRALE"); }
         boolean compteur() { return genre.equals("PANEL"); }
-        double limite() { return centrale() ? max : amps * 230.0; }
+        double limite() { return centrale() ? max : dispo; }
         double charge() { return limite() <= 0 ? 0 : w / limite(); }
         boolean alimente() { return centrale() ? max > 0 : volts > 100 && coupe.isEmpty(); }
         int couleur() { return !coupe.isEmpty() ? ROUGE : !alimente() ? PALE : charge() > .9 ? ORANGE : VERT; }
@@ -135,6 +135,7 @@ public final class ReseauPc extends Planche {
             e.nom = c.getString("n");
             e.up = c.getLong("up");
             e.volts = c.getDouble("v");
+            e.dispo = c.getDouble("av");
             e.amps = c.getInt("a");
             e.wh = c.getDouble("wh");
             e.depuis = c.getDouble("used");
@@ -615,7 +616,7 @@ public final class ReseauPc extends Planche {
         t.centre(e.etat(), x + w / 2, y + 17, 18, 600, e.couleur() == PALE ? DOUX : e.couleur());
         y += 48;
         t.texte(watts(e.w), x, y + 14, 28, 600, TEXTE);
-        t.droite("sur " + watts(e.limite()), x + w, y + 16, 17, 400, DOUX);
+        t.droite((e.centrale() ? "sur " : "disponible : ") + watts(e.limite()), x + w, y + 16, 17, 400, DOUX);
         jauge(x, y + 36, w, 8, e.charge(), e.charge() > .9 ? ORANGE : e.teinte());
         y = courbe(e.pos, e.teinte(), e.centrale() ? 0 : e.limite(), x, y + 56, w, 104);
         if (e.centrale()) {

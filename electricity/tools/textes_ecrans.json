@@ -152,8 +152,8 @@
   "Disjoncteur général coupé"
  ],
  "gui.electricity.no_supply": [
-  "No power on the supply side: %s",
-  "Pas de courant à l'arrivée : %s"
+  "Nothing on the input (left or top)",
+  "Rien sur l'entrée (à gauche ou en haut)"
  ],
  "gui.electricity.subscribed": [
   "Subscribed power (kVA)",
@@ -179,17 +179,9 @@
   "New reading",
   "Relever"
  ],
- "gui.electricity.arrival": [
-  "Supply side",
-  "Côté de l'arrivée du réseau"
- ],
- "gui.electricity.departure": [
-  "Outputs: every other side.",
-  "Départs : tous les autres côtés."
- ],
  "gui.electricity.arrival_old": [
-  "Old panel: choose its supply side.",
-  "Ancien tableau : choisis le côté de son arrivée."
+  "Old panel: input and output are mixed.",
+  "Ancien tableau : entrée et sortie mélangées."
  ],
  "gui.electricity.fed_by": [
   "Supplied by %s",
@@ -228,8 +220,8 @@
   "Remettre le courant"
  ],
  "gui.electricity.main_rating": [
-  "Main breaker",
-  "Disjoncteur général"
+  "Main breaker, limit %s",
+  "Disjoncteur général, limite %s"
  ],
  "gui.electricity.feeds": [
   "Supplies",
@@ -251,32 +243,40 @@
   "Meter",
   "Compteur"
  ],
- "gui.electricity.side_up": [
-  "top",
-  "haut"
+ "gui.electricity.available": [
+  "%s available",
+  "%s disponibles"
  ],
- "gui.electricity.side_down": [
-  "bottom",
-  "bas"
+ "gui.electricity.no_power_grid": [
+  "The grid produces nothing",
+  "Le réseau ne produit rien"
  ],
- "gui.electricity.side_north": [
-  "north",
-  "nord"
+ "gui.electricity.split": [
+  "Separate input and output",
+  "Séparer entrée et sortie"
  ],
- "gui.electricity.side_south": [
-  "south",
-  "sud"
+ "gui.electricity.side_in": [
+  "Input: left and top",
+  "Entrée : à gauche et en haut"
  ],
- "gui.electricity.side_west": [
-  "west",
-  "ouest"
+ "gui.electricity.side_out": [
+  "Output: right, back and bottom",
+  "Sortie : à droite, au dos et en bas"
  ],
- "gui.electricity.side_east": [
-  "east",
-  "est"
+ "gui.electricity.side_in_short": [
+  "left, top",
+  "à gauche, en haut"
  ],
- "gui.electricity.side_any": [
-  "any side",
-  "tous les côtés"
+ "gui.electricity.side_out_short": [
+  "right, back, bottom",
+  "à droite, au dos, en bas"
+ ],
+ "gui.electricity.in": [
+  "Input",
+  "Entrée"
+ ],
+ "gui.electricity.out": [
+  "Output",
+  "Sortie"
  ]
 }

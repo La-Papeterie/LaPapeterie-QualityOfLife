@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
-/** Tableau électrique d'un logement, tableau général d'un immeuble ou poste électrique. L'arrivée est en haut, sauf réglage dans son écran. */
+/** Tableau électrique d'un logement, tableau général d'un immeuble ou poste électrique. Vu de face : entrée à gauche et en haut, sortie à droite, au dos et en bas. */
 public class PanelBlock extends DeviceBlock implements EntityBlock {
     public PanelBlock(Properties p) { super(p, Node.Kind.PANEL, Mount.WALL, Block.box(1.5, 0.5, 12.2, 14.5, 15.5, 16)); }
 
@@ -36,6 +36,9 @@ public class PanelBlock extends DeviceBlock implements EntityBlock {
 
     @Override
     public int faces(BlockState s) { return kind().distributes() ? 63 & ~com.electricity.grid.GridBlock.bit(s.getValue(FACING)) : super.faces(s); }
+
+    @Override
+    public int arrival(BlockState s) { return com.electricity.grid.GridBlock.bit(Direction.UP) | com.electricity.grid.GridBlock.bit(s.getValue(FACING).getClockWise()); }
 
     @Override
     protected Port port(Direction face) {

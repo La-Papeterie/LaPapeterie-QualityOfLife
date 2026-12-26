@@ -55,19 +55,22 @@ public final class Grid extends SavedData implements Solver.Events {
 
     public Node get(long pos) { return nodes.get(pos); }
 
-    public Node put(BlockPos pos, Node.Kind kind, int faces, CableType cable) {
+    /** {@code in} : côtés de l'entrée. Un ancien tableau (entrée et sortie mêlées) garde les siens. */
+    public Node put(BlockPos pos, Node.Kind kind, int faces, int in, CableType cable) {
         long k = pos.asLong();
         Node n = nodes.get(k);
         if (n != null && n.kind == kind) {
-            if (n.faces == faces && n.cable == cable) return n;
+            if (n.in == 0 && kind == Node.Kind.PANEL) in = 0;
+            if (n.faces == faces && n.cable == cable && n.in == in) return n;
             unlink(n);
+            n.in = in;
             n.faces = faces;
             n.cable = cable;
         } else {
             if (n != null) remove(pos);
             n = new Node(k, kind, faces);
             n.cable = cable;
-            n.in = GridBlock.arrival(kind);
+            n.in = in;
             add(n);
         }
         link(n);
@@ -194,7 +197,7 @@ public final class Grid extends SavedData implements Solver.Events {
         }
     }
 
-    /** Change le côté de l'arrivée d'un poste, d'un tableau général ou d'un tableau. */
+    /** Change les côtés de l'entrée d'un tableau. */
     public void arrival(Node n, int in) {
         if (n.in == in) return;
         unlink(n);
@@ -259,7 +262,7 @@ public final class Grid extends SavedData implements Solver.Events {
     /** Meuble raccordé par contact : ajouté ou retiré selon ce qui se trouve là. */
     public void furniture(BlockPos pos, boolean present) {
         Node n = get(pos);
-        if (present) put(pos, Node.Kind.FURNITURE, 63, CableType.MM1_5);
+        if (present) put(pos, Node.Kind.FURNITURE, 63, 0, CableType.MM1_5);
         else if (n != null && n.kind == Node.Kind.FURNITURE) remove(pos);
     }
 

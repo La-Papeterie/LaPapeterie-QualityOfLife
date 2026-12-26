@@ -115,6 +115,7 @@ public final class Reseau {
                 if (n.up != null) e.putLong("up", n.up.pos);
                 e.putDouble("w", n.board.load);
                 e.putDouble("v", n.board.volts);
+                e.putDouble("av", Solver.available(n));
                 e.putInt("a", n.board.main.amps);
                 e.putDouble("wh", n.energy);
                 e.putDouble("used", n.board.used(n.energy));

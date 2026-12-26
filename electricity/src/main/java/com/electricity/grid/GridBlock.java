@@ -21,8 +21,8 @@ public interface GridBlock {
 
     static int bit(Direction d) { return 1 << d.ordinal(); }
 
-    /** Arrivée d'un équipement qu'on vient de poser : par le haut. 0 pour ce qui n'a pas deux bornes. */
-    static int arrival(Node.Kind k) { return k == Node.Kind.PANEL || k.distributes() ? bit(Direction.UP) : 0; }
+    /** Côtés de l'entrée du courant ; les autres sont des sorties. 0 pour ce qui n'a pas deux bornes. */
+    default int arrival(BlockState state) { return 0; }
 
     /** Un câble se raccorde-t-il au voisin situé du côté d ? */
     static boolean accepts(BlockGetter level, BlockPos cable, Direction d) {
@@ -34,7 +34,7 @@ public interface GridBlock {
 
     /** À appeler depuis onPlace. */
     static void placed(BlockState s, Level level, BlockPos pos) {
-        if (level instanceof ServerLevel sl && s.getBlock() instanceof GridBlock g) Grid.of(sl).put(pos, g.kind(), g.faces(s), g.cable());
+        if (level instanceof ServerLevel sl && s.getBlock() instanceof GridBlock g) Grid.of(sl).put(pos, g.kind(), g.faces(s), g.arrival(s), g.cable());
     }
 
     /** À appeler depuis onRemove. */

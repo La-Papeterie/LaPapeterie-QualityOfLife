@@ -123,7 +123,7 @@ public class Apercu {
         CompoundTag t = new CompoundTag();
         t.putLong("p", net.minecraft.core.BlockPos.asLong(x, 64, z)); t.putString("k", k); t.putInt("x", x); t.putInt("y", 64); t.putInt("z", z); t.putDouble("w", w); t.putInt("g", x > 300 ? 2 : 1);
         if (nom == null) { t.putDouble("max", 30000); if (k.equals("BATTERY")) t.putDouble("soc", .72); return t; }
-        t.putString("n", nom); if (up != 0) t.putLong("up", up); t.putDouble("v", 228); t.putInt("a", amps); t.putDouble("wh", 1_812_000 + w * 90); t.putDouble("used", 20_000 + w * 40); t.putInt("price", 22);
+        t.putString("n", nom); if (up != 0) t.putLong("up", up); t.putDouble("v", 228); t.putInt("a", amps); t.putDouble("av", Math.min(amps * 230, 26000)); t.putDouble("wh", 1_812_000 + w * 90); t.putDouble("used", 20_000 + w * 40); t.putInt("price", 22);
         return t;
     }
 

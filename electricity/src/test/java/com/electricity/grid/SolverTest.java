@@ -469,6 +469,28 @@ class SolverTest {
     }
 
     @Test
+    void aSubstationWiredBackwardsGivesNothing() {
+        // Tout sur les sorties : la centrale d'un côté, le tableau général de l'autre
+        Node dyn = node(Kind.DYNAMO), poste = split(Kind.POSTE), tgbt = split(Kind.TGBT);
+        dyn.watts = 6000;
+        cable(dyn, 2, poste, 4);
+        cable(poste, 5, tgbt, UP);
+        run(Solver.build(dyn), 2);
+        assertFalse(poste.fed || tgbt.fed);
+        assertEquals(0, tgbt.volts, 0.1);
+        assertEquals(0, Solver.available(tgbt), 0.1);
+    }
+
+    @Test
+    void theBoardShowsWhatTheGridCanReallyGive() {
+        Ville v = new Ville();
+        v.dyn.watts = 6000;
+        run(Solver.build(v.dyn), 3);
+        assertEquals(6000, Solver.available(v.tgbt), 10);
+        assertEquals(6000 - 2000, Solver.available(v.p1), 10);
+    }
+
+    @Test
     void theMapKnowsWhatFeedsTheSubstation() {
         Ville v = new Ville();
         Net net = Solver.build(v.dyn);

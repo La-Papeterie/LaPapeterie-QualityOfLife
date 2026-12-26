@@ -8,6 +8,19 @@ def face(x0, y0, x1, y1, z, image):
     return decal((x1, y0, z), (x0, y0, z), (x0, y1, z), (x1, y1, z), E_ + image + '.png')
 
 
+def marque(cote, x, y, z, t, image):
+    """Étiquette carrée de côté t, centrée, sur une face autre que l'avant : 'g' (gauche vue de face, est), 'd' (droite), 'h' (dessus), 'a' (arrière)."""
+    h = t / 2
+    p = {'g': [(x, y - h, z + h), (x, y - h, z - h), (x, y + h, z - h), (x, y + h, z + h)], 'd': [(x, y - h, z - h), (x, y - h, z + h), (x, y + h, z + h), (x, y + h, z - h)],
+         'h': [(x + h, y, z - h), (x - h, y, z - h), (x - h, y, z + h), (x + h, y, z + h)], 'a': [(x - h, y, z), (x + h, y, z), (x + h, y + t, z), (x - h, y + t, z)]}[cote]
+    return decal(*p, E_ + image + '.png')
+
+
+def presse(c, axis, r=1.5):
+    """Presse-étoupe : là où entre le câble."""
+    return lathe(c, axis, [(r * 1.35, 0), (r * 1.35, 0.35), (r * 1.1, 0.5), (r, 0.9), (r * 0.72, 0.9), (r * 0.7, 0.2), (0, 0.2)], 'noir_mat', 20, 40)
+
+
 def vis(x, y, z, axis=FRONT, r=0.28, mat='inox'):
     return lathe((x, y, z), axis, [(r, -0.05), (r, 0.08), (r * 0.7, 0.16), (0, 0.17)], mat, 10, 30)
 
@@ -283,6 +296,7 @@ def coffret():
     out += [box(2.35, 1.35, 13.6, 13.65, 2.1, 14.3, m, 0.08), face(11.6, 1.45, 12.2, 2.0, 13.58, 'danger')]
     out += [lathe((x, y, 12.72), FRONT, [(0.22, 0), (0.2, 0.06), (0, 0.07)], 'plastique_gris', 12) for x in (2.05, 13.95) for y in (1.05, 14.95)]
     out += [box(2.3, 7.4, 12.2, 2.75, 8.8, 12.75, m, 0.12)]
+    out += [marque('g', 14.53, 11.3, 14.35, 2.9, 'entree400'), marque('d', 1.47, 11.3, 14.35, 2.9, 'sortie230'), marque('h', 11.6, 15.53, 14.35, 2.9, 'entree400')]
     return out
 
 
@@ -322,6 +336,8 @@ def poste():
         c = (8 + 1.75 * math.cos(a), 26.3, 8 + 1.75 * math.sin(a))
         out.append(lathe(c, UP, [(0.62, 0), (0.62, 0.25), (0.34, 0.4), (0.72, 0.62), (0.34, 0.86), (0.66, 1.08), (0.3, 1.3), (0.18, 1.7), (0, 1.72)], 'emaille_vert', 18, 50))
     out += [box(x, 24.9, z, x + 0.9, 26.5, z + 0.9, 'inox', 0.15) for x in (-5.6, 20.7) for z in (-1.8, 16.9)]  # anneaux de levage
+    out += [marque('g', 22.24, 15.5, 8, 9, 'entree48'), marque('d', -6.24, 15.5, 8, 9, 'sortie230'), marque('a', 8, 11.2, 18.27, 8, 'sortie230'), marque('h', 16.5, 26.03, 8, 7, 'entree48')]
+    out += [presse((22.2, 8, 8), (1, 0, 0)), presse((-6.2, 8, 8), (-1, 0, 0)), presse((8, 8, 18.2), BACK)]
     return out
 
 
@@ -343,6 +359,8 @@ def tgbt():
     out += [lathe((x, 1.95, 5.75), FRONT, [(0.24, 0), (0.24, 0.1), (0, 0.16)], c, 14) for x, c in ((2.0, 'vert_led'), (3.0, 'orange'), (4.0, 'rouge'))]
     out += [box(14.65, 9.5, 5.2, 15.05, 11.6, 5.8, 'noir_mat', 0.1), face(7.05, 10.4, 8.85, 12.2, 5.74, 'danger')]
     out += [lathe((8, 15.9, 11), UP, [(3.1, 0), (3.1, 0.1), (2.2, 0.1)], 'inox', 28)] + [vis(x, 15.95, z, UP, 0.24) for x in (1.2, 14.8) for z in (7.4, 14.8)]
+    out += [marque('g', 15.83, 12.4, 11, 5.4, 'entree400'), marque('d', 0.17, 12.4, 11, 5.4, 'sortie230'), marque('a', 8, 9.7, 16.03, 5.4, 'sortie230'), marque('h', 13.2, 16.03, 11, 3.6, 'entree400')]
+    out += [presse((15.8, 8, 11), (1, 0, 0), 1.1), presse((0.2, 8, 11), (-1, 0, 0), 1.1)]
     return out
 
 

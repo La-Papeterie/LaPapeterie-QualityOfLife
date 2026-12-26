@@ -83,7 +83,7 @@ im.save(OUT + 'danger.png')
 im, d = image(640, 220, (238, 240, 238))
 d.rectangle([6, 6, 633, 213], outline=(24, 60, 120), width=8)
 d.text((320, 62), 'POSTE ÉLECTRIQUE', font=police(56, True), fill=(20, 50, 110), anchor='mm')
-d.text((320, 122), '20 kV  /  230 V', font=police(46, True), fill=(30, 32, 36), anchor='mm')
+d.text((320, 122), '◄ 48 kV      230 V ►', font=ImageFont.truetype('seguisb.ttf', 46), fill=(30, 32, 36), anchor='mm')
 d.text((320, 176), 'Entrée interdite', font=police(36), fill=(170, 24, 20), anchor='mm')
 im.save(OUT + 'poste.png')
 
@@ -96,6 +96,24 @@ for k, (a, b) in enumerate((('U', '231 V'), ('I', '148 A'), ('P', '34,2 kW'))):
     d.text((26, 66 + 116 * k), a, font=police(52, True), fill=(110, 130, 150), anchor='lm')
     d.text((360, 66 + 116 * k), b, font=ImageFont.truetype('consolab.ttf', 74), fill=(120, 225, 255), anchor='rm')
 im.save(OUT + 'mesure.png')
+
+# entrée et sortie : tension, et flèche qui entre dans le cercle ou qui en sort
+for nom, volts, entre in (('entree48', '48 kV', True), ('entree400', '400 V', True), ('sortie230', '230 V', False)):
+    c = (214, 92, 14) if entre else (18, 128, 66)
+    im, d = image(512, 512, (244, 244, 240))
+    d.rounded_rectangle([10, 10, 501, 501], 46, outline=c, width=20)
+    d.ellipse([256, 66, 456, 266], outline=c, width=24)
+    a, b = (56, 330) if entre else (300, 420)
+    if entre:
+        d.line([(50, 166), (330, 166)], fill=c, width=34)
+        d.polygon([(388, 166), (306, 104), (306, 228)], fill=c)
+    else:
+        d.ellipse([56, 66, 256, 266], outline=c, width=24)
+        d.ellipse([240, 50, 480, 282], fill=(244, 244, 240))
+        d.line([(156, 166), (400, 166)], fill=c, width=34)
+        d.polygon([(466, 166), (384, 104), (384, 228)], fill=c)
+    d.text((256, 384), volts, font=police(150, True), fill=(24, 26, 30), anchor='mm')
+    im.save(OUT + nom + '.png')
 
 # marque de la batterie
 im, d = image(512, 160, (212, 212, 207))

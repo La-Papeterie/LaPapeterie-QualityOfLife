@@ -132,12 +132,12 @@ public final class PanelScreen extends Board {
         Paint.round(g, X, 0, W, 56, 9, CARD);
         field(g, "title", t.getString("name"), tr("home"), X + 6, 5, W - 66, 15, 32, s -> send("title", -1, with(s)));
         button(g, tr(meter ? "circuits" : "meter"), X + W - 56, 5, 50, 15, meter ? ACCENT : FIELD, in(mx, my, X + W - 56, 5, 50, 15), () -> meter = !meter);
-        double max = breaker(-1).getInt("a") * 230.0;
-        float k = (float) Math.min(1, load / max);
-        Paint.text(g, watts(load) + " / " + watts(max), X + 9, 24, 0.95F, INK, 0);
+        double max = t.getDouble("avail");
+        float k = max <= 0 ? 0 : (float) Math.min(1, load / max);
+        Paint.text(g, watts(load) + " / " + tr("available", watts(max)), X + 9, 24, 0.95F, INK, 0);
         Paint.round(g, X + 9, 35, W - 18, 4, 2, FIELD);
         if (k > 0.01F) Paint.round(g, X + 9, 35, Math.max(4, (W - 18) * k), 4, 2, k > 0.98F ? BAD : k > 0.8F ? WARN : GOOD);
-        String cut = t.getString("cut"), line = !cut.isEmpty() ? tr("cut_" + cut) : t.getDouble("volts") < 1 ? tr("no_supply", side(t.getInt("in")))
+        String cut = t.getString("cut"), line = !cut.isEmpty() ? tr("cut_" + cut) : t.getDouble("volts") < 1 ? tr(t.getInt("in") == 0 || t.getBoolean("fed") ? "no_power_grid" : "no_supply")
                 : tr("used", kwh(t.getDouble("used")), euros(t.getDouble("used") / 1000 * t.getInt("price")));
         Paint.fit(g, line, X + 9, 43.5F, 0.8F, W - 18, cut.isEmpty() && t.getDouble("volts") >= 1 ? SOFT : BAD, 0);
     }
@@ -145,12 +145,6 @@ public final class PanelScreen extends Board {
     static String kwh(double wh) { return String.format("%,.1f kWh", wh / 1000); }
 
     static String euros(double cents) { return String.format("%,.2f €", cents / 100); }
-
-    /** Côtés d'un masque : « haut », « nord »… */
-    static String side(int mask) {
-        for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) if ((mask & 1 << d.ordinal()) != 0) return tr("side_" + d.getName());
-        return tr("side_any");
-    }
 
     /** Nombre écrit par un joueur ; -1 si ce n'en est pas un. */
     static double number(String s) {
@@ -189,7 +183,13 @@ public final class PanelScreen extends Board {
         }
         Paint.fit(g, tr("used", kwh(used), euros(used / 1000 * t.getInt("price"))), x, y + 90, 0.8F, w - 66, INK, 0);
         if (mine) button(g, tr("reading"), x + w - 62, y + 86, 62, 15, FIELD, in(mx, my, x + w - 62, y + 86, 62, 15), () -> send("index", -1));
-        arrival(g, t, x, y + 108, w, v -> send("arrival", -1, with("v", net.minecraft.nbt.IntTag.valueOf(v))));
+        if (t.getInt("in") != 0) {
+            Paint.fit(g, tr("side_in"), x, y + 114, 0.8F, w, SOFT, 0);
+            Paint.fit(g, tr("side_out"), x, y + 126, 0.8F, w, SOFT, 0);
+        } else {
+            Paint.fit(g, tr("arrival_old"), x, y + 110, 0.75F, w, WARN, 0);
+            button(g, tr("split"), x, y + 122, w, 17, ACCENT, in(mx, my, x, y + 122, w, 17), () -> send("arrival", -1));
+        }
         String up = t.getString("up");
         Paint.fit(g, up.isEmpty() ? tr("fed_direct") : tr("fed_by", up), x, y + 156, 0.8F, w, SOFT, 0);
     }
@@ -201,23 +201,6 @@ public final class PanelScreen extends Board {
             if (v >= 0) set.accept(v);
         });
         else Paint.text(g, now, X + W - 9, y + 3.5F, 0.9F, INK, 2);
-    }
-
-    /** Choix du côté de l'arrivée ; le départ est de tous les autres côtés. */
-    void arrival(GuiGraphics g, CompoundTag t, float x, float y, float w, java.util.function.IntConsumer set) { arrival(this, g, t, x, y, w, set); }
-
-    static void arrival(Board b, GuiGraphics g, CompoundTag t, float x, float y, float w, java.util.function.IntConsumer set) {
-        Paint.fit(g, tr("arrival"), x, y, 0.8F, w, SOFT, 0);
-        int in = t.getInt("in"), faces = t.getInt("faces"), n = Integer.bitCount(faces), i = 0;
-        for (int d : new int[]{1, 0, 2, 3, 4, 5}) {
-            if ((faces & 1 << d) == 0) continue;
-            float cw = w / n, cx = x + i++ * cw;
-            boolean sel = (in & 1 << d) != 0;
-            Paint.round(g, cx + 1, y + 11, cw - 2, 15, 5, sel ? ACCENT : FIELD);
-            Paint.fit(g, side(1 << d), cx + cw / 2, y + 14.5F, 0.8F, cw - 4, sel ? INK : SOFT, 1);
-            b.hit(cx, y + 11, cw, 15, () -> set.accept(d));
-        }
-        Paint.fit(g, tr(in == 0 ? "arrival_old" : "departure"), x, y + 31, 0.7F, w, in == 0 ? WARN : SOFT, 0);
     }
 
     private void detail(GuiGraphics g, float mx, float my) {

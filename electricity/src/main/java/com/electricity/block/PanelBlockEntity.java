@@ -62,7 +62,8 @@ public class PanelBlockEntity extends BlockEntity {
         t.putString("name", n.name);
         t.putString("up", n.up == null ? "" : Reseau.name(n.up));
         t.putInt("in", n.in);
-        t.putInt("faces", n.faces);
+        t.putDouble("avail", com.electricity.grid.Solver.available(n));
+        t.putBoolean("fed", n.fed);
         t.putDouble("load", n.board.load);
         t.putDouble("used", n.board.used(n.energy));
         t.putInt("price", n.board.price);
@@ -154,8 +155,7 @@ public class PanelBlockEntity extends BlockEntity {
             }
             case "title" -> n.name = Reseau.clean(t.getString("v"));
             case "arrival" -> {
-                int d = t.getInt("v");
-                if (d >= 0 && d < 6 && (n.faces & 1 << d) != 0) grid.arrival(n, 1 << d);
+                if (getBlockState().getBlock() instanceof com.electricity.grid.GridBlock g) grid.arrival(n, g.arrival(getBlockState()));
             }
             case "limit", "price", "quota", "index", "remote" -> {
                 if (Reseau.manages(p)) Reseau.meter(n, t);

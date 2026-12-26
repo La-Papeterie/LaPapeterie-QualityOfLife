@@ -179,7 +179,7 @@ public class ElectricityMod implements ModInitializer {
             if (!(be.getBlockState().getBlock() instanceof GridBlock g)) return;
             Grid.of(level).later(() -> {
                 if (be.isRemoved() || !level.isLoaded(pos)) return;
-                Node n = Grid.of(level).put(pos, g.kind(), g.faces(be.getBlockState()), g.cable());
+                Node n = Grid.of(level).put(pos, g.kind(), g.faces(be.getBlockState()), g.arrival(be.getBlockState()), g.cable());
                 if (g instanceof CableBlock) CableBlock.refresh(level, pos);
                 // L'alimentation a pu changer pendant que ce chunk était déchargé.
                 if (be instanceof LampBlockEntity lamp) lamp.loaded(n);

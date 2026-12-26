@@ -18,9 +18,9 @@ Un câble trop fin chauffe. Il fume à 95 °C et fond à 160 °C. La couleur dit
 5. Clique sur un câble avec un bloc plein : le mur le cache, il marche toujours.
 ! La tension baisse avec la longueur. Sous 160 V, les appareils s'arrêtent.
 == Poser le tableau
-Un tableau par logement, avec son compteur. Le réseau arrive en haut, le logement part des autres côtés.
+Un tableau par logement, avec son compteur. Vu de face : le réseau entre à gauche ou en haut, le logement sort à droite, au dos ou en bas.
 @ electricity:electric_panel | electricity:cable_25
-1. electricity:cable_25 | Amène le câble d'arrivée au-dessus du tableau. Ce qui est branché avant lui ne compte pas dans ce logement.
+1. electricity:cable_25 | Amène le câble d'arrivée à gauche ou au-dessus du tableau. Ce qui est branché avant lui ne compte pas dans ce logement.
 2. electricity:electric_panel | Ouvre le tableau : chaque circuit a son disjoncteur de 10, 16, 20 ou 32 A.
 3. Pour changer un appareil de circuit, clique sur « » » puis sur le disjoncteur voulu.
 4. Garde le calibre sous ce que le câble supporte : 16 A au plus pour du 1,5 mm².
@@ -44,7 +44,7 @@ Entre deux bâtiments, le courant passe par une ligne aérienne.
 == Postes et immeubles
 Le courant suit toujours le même chemin : usine, poste, tableau général, compteur du client.
 @ electricity:substation | electricity:main_switchboard | electricity:electric_panel
-1. electricity:substation | Pose un poste par quartier et donne-lui un nom. La ligne arrive par le haut.
+1. electricity:substation | Pose un poste par quartier et donne-lui un nom. Branche la ligne du côté marqué 48 kV, le quartier du côté marqué 230 V.
 2. electricity:main_switchboard | Dans un immeuble, le poste alimente le tableau général (TGBT), et le TGBT chaque compteur.
 3. electricity:electric_panel | Une maison peut se brancher directement sur le poste.
 4. Clique sur l'afficheur du compteur : puissance souscrite, prix du kWh, limite de consommation et relevé.

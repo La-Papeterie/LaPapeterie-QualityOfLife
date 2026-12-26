@@ -5,7 +5,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.DoubleTag;
-import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
@@ -47,22 +46,22 @@ final class EquipScreen extends Board {
         Paint.text(g, p.getX() + ", " + p.getY() + ", " + p.getZ(), x, 23, 0.8F, SOFT, 0);
         field(g, "title", t.getString("name"), tr(poste ? "name_post" : "name_board"), x, 35, w, 17, 32, s -> send("title", StringTag.valueOf(s)));
 
-        double load = t.getDouble("load"), max = main.getInt("a") * 230.0, volts = t.getDouble("volts");
+        double load = t.getDouble("load"), max = t.getDouble("avail"), volts = t.getDouble("volts");
         Paint.text(g, PanelScreen.watts(load), x, 60, 1.7F, INK, 0);
-        Paint.text(g, "/ " + PanelScreen.watts(max), x + Paint.width(PanelScreen.watts(load), 1.7F) + 5, 67, 0.9F, SOFT, 0);
+        Paint.text(g, "/ " + tr("available", PanelScreen.watts(max)), x + Paint.width(PanelScreen.watts(load), 1.7F) + 5, 67, 0.9F, SOFT, 0);
         Paint.text(g, Math.round(volts) + " V", x + w, 60, 1.1F, volts < 1 ? SOFT : volts < 200 ? BAD : GOOD, 2);
-        float k = (float) Math.min(1, load / max);
+        float k = max <= 0 ? 0 : (float) Math.min(1, load / max);
         Paint.round(g, x, 80, w, 5, 2.5F, FIELD);
         if (k > 0.01F) Paint.round(g, x, 80, Math.max(5, w * k), 5, 2.5F, k > 0.98F ? BAD : k > 0.8F ? WARN : GOOD);
         String up = t.getString("up");
-        String state = tripped ? tr("equip_tripped") : !on ? tr("equip_off") : volts < 1 ? tr("no_supply", PanelScreen.side(t.getInt("in")))
+        String state = tripped ? tr("equip_tripped") : !on ? tr("equip_off") : volts < 1 ? tr(t.getBoolean("fed") ? "no_power_grid" : "no_supply")
                 : up.isEmpty() ? tr("total", PanelScreen.kwh(t.getDouble("wh"))) : tr("fed_by", up) + " · " + PanelScreen.kwh(t.getDouble("wh"));
         Paint.fit(g, state, x, 90, 0.8F, w, tripped || !on || volts < 1 ? BAD : SOFT, 0);
 
         button(g, tr(on ? "cut_power" : "restore_power"), x, 103, w, 20, on ? 0xFFB3322A : 0xFF23894B, in(mx, my, x, 103, w, 20), () -> send("toggle", null));
 
         int[] ratings = poste ? Panel.POSTE_RATINGS : Panel.TGBT_RATINGS;
-        Paint.text(g, tr("main_rating"), x, 130, 0.8F, SOFT, 0);
+        Paint.text(g, tr("main_rating", PanelScreen.watts(main.getInt("a") * 230.0)), x, 130, 0.8F, SOFT, 0);
         for (int i = 0; i < ratings.length; i++) {
             int a = ratings[i];
             float cw = w / ratings.length;
@@ -71,7 +70,12 @@ final class EquipScreen extends Board {
             Paint.fit(g, a + " A", x + (i + 0.5F) * cw, 144.5F, 0.85F, cw - 4, sel ? INK : SOFT, 1);
             if (t.getBoolean("manage")) hit(x + i * cw, 141, cw, 15, () -> send("limit", DoubleTag.valueOf(a)));
         }
-        PanelScreen.arrival(this, g, t, x, 164, w, d -> send("arrival", IntTag.valueOf(d)));
+        for (int i = 0; i < 2; i++) { // les mêmes marques que sur l'appareil
+            float bx = x + i * (w / 2 + 2), bw = w / 2 - 2;
+            Paint.round(g, bx, 166, bw, 34, 7, FIELD);
+            Paint.text(g, tr(i == 0 ? "in" : "out") + "  " + (i == 1 ? "230 V" : poste ? "48 kV" : "400 V"), bx + 8, 171, 0.9F, i == 0 ? WARN : GOOD, 0);
+            Paint.fit(g, tr(i == 0 ? "side_in_short" : "side_out_short"), bx + 8, 185, 0.72F, bw - 14, SOFT, 0);
+        }
 
         // Ce qu'il alimente
         float cx = 228, cw = 156;
