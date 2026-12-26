@@ -10,6 +10,12 @@ import net.minecraft.world.entity.LivingEntity;
 public final class PersoClientApi {
     private PersoClientApi() {}
 
+    /** Joué une fois, quand un joueur vient de créer son premier personnage. */
+    public static Runnable apresCreation = () -> {};
+
+    /** Faux tant que le joueur n'a pas fini de créer son personnage. */
+    public static boolean arrive() { return ClientHandlers.arrive(); }
+
     /**
      * Ouvre l'éditeur de personnage sur un PNJ (prénom/nom, sexe, morphologie, visage, peau, tenue ; sans état civil ni mail).
      * {@code onSave} reçoit l'apparence au format {@link CharacterData} ; au mod appelant de l'envoyer à son serveur.

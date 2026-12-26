@@ -567,6 +567,7 @@ public class CharacterScreen extends Screen {
         }
         data.clamp();
         com.persomanager.client.ClientNet.save(data);
+        if (firstTime) ClientHandlers.premierEnregistre();
         clearPreview();
         Minecraft.getInstance().setScreen(null);
     }

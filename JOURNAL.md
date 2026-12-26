@@ -2,6 +2,13 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 26/12/2026 - Version 2.29.2 (Bready, avec Claude) : le personnage d'abord, la cinématique ensuite
+
+- **PersoManager 1.17.5, Mobilier 1.5.5.** Arrivée d'un nouveau joueur : l'éditeur de personnage, puis la cinématique dès que le serveur a accepté le personnage, où que soit le joueur. Même chose pour un personnage recréé après une remise à zéro.
+- `ClientHandlers.tick` tient l'ordre chez le joueur ; `PersoClientApi.apresCreation` : ce qu'un autre module joue ensuite. La borne d'accueil attend `PersoClientApi.arrive()` et ne rejoue pas la cinématique lancée ainsi.
+- Si un autre écran a remplacé l'éditeur (mort, pack de ressources), il se rouvre tant que le personnage n'est pas créé.
+- Vérifié : compilation et tests. **Pas essayé en jeu.**
+
 ## 26/12/2026 - Version 2.29.1 (Bready, avec Claude) : titre et affiche des films d'Internet sur les panneaux de salle
 
 - **Multimédia 1.24.1.** Une page web projetée au cinéma (YouTube, navigateur) peut recevoir un titre et une affiche, montrés par les panneaux de la salle à la place de « Projection en direct ». Le programme de toutes les salles montre le titre.

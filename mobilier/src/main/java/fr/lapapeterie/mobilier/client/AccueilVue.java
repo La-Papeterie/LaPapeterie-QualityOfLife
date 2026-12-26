@@ -20,6 +20,7 @@ public final class AccueilVue {
     private AccueilVue() {}
 
     static void init() {
+        com.persomanager.client.PersoClientApi.apresCreation = AccueilVue::joue; // premier personnage créé : la cinématique suit, où qu'il soit
         WorldRenderEvents.AFTER_ENTITIES.register(c -> { // zone visible pendant le réglage
             if (!(Minecraft.getInstance().screen instanceof Reglage r) || c.consumers() == null) return;
             var cam = c.camera().getPosition();
@@ -49,8 +50,9 @@ public final class AccueilVue {
             e.dedans = false;
             return;
         }
+        if (actif()) e.dedans = true; // lancée juste après la création du personnage : la borne ne la rejoue pas
         // déjà vue depuis l'entrée ; ou pas encore le moment (création du personnage, chargement, au volant) : elle attend
-        if (e.dedans || mc.screen != null || mc.getOverlay() != null || mc.player.tickCount < 40 || mc.player.isPassenger() || !mc.player.isAlive() || mc.player.isSpectator()) return;
+        if (e.dedans || !com.persomanager.client.PersoClientApi.arrive() || mc.screen != null || mc.getOverlay() != null || mc.player.tickCount < 40 || mc.player.isPassenger() || !mc.player.isAlive() || mc.player.isSpectator()) return;
         e.dedans = true;
         joue();
     }
