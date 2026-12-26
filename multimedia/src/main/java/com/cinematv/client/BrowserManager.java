@@ -284,6 +284,11 @@ public final class BrowserManager {
             e = create(h, key);
             entries.put(key, e);
         }
+        if (h instanceof ScreenBlockEntity && !h.browserUrl().equals(e.loadedUrl) && com.cinematv.Tnt.commun(h.browserUrl()) != com.cinematv.Tnt.commun(e.loadedUrl)) {
+            close(e); // la télé change d'espace (voir Tnt.commun)
+            e = create(h, key);
+            entries.put(key, e);
+        }
         e.lastUsed = tick;
         sync(e, h);
         return e;
@@ -324,12 +329,13 @@ public final class BrowserManager {
         int[] res = resolution(h);
         String url = MediaUrls.resolve(h.browserUrl());
         // Une télé = sa propre identité YouTube (association avec les téléphones), gardée d'une partie à l'autre
-        WebBrowser browser = h instanceof ScreenBlockEntity s ? Web.createBrowser(url, res[0], res[1], tvProfile(s)) : Web.createBrowser(url, false, res[0], res[1]);
+        WebBrowser browser = h instanceof ScreenBlockEntity s && !com.cinematv.Tnt.commun(h.browserUrl()) ? Web.createBrowser(url, res[0], res[1], tvProfile(s)) : Web.createBrowser(url, false, res[0], res[1]);
         browser.setDevice(WebBrowser.Device.TV); // télés et écrans de cinéma : identité « télé »
         if (h instanceof ScreenBlockEntity s) browser.setTvName(NamedDevice.displayName(s.getLevel(), s.getBlockPos()));
         ResourceLocation tex = new ResourceLocation(CinemaTV.MODID, "browser/" + textureCounter++);
         Minecraft.getInstance().getTextureManager().register(tex, new BrowserTexture(browser.getRenderer()));
         captureAudio(browser);
+        if (com.cinematv.Tnt.de(h.browserUrl()) != null) browser.captureFrames();
         int q = ClientConfig.ECONOMY.get() ? 720 : ClientConfig.QUALITY.get();
         if (h.slot() != 1 && h.slot() != 2) browser.fastVideo(q >= 2160 ? 2160 : q >= 1440 ? 1440 : q >= 1080 ? 1080 : 720); // platines A et B : le son seulement
         if (h instanceof ClubDeviceBlockEntity.CinemaHost c) com.cinematv.client.cinema.CinemaClient.opened(browser, c.computer());
@@ -350,6 +356,7 @@ public final class BrowserManager {
         // Page du cinéma : le gérant navigue librement, seul CinemaWebScreen change l'adresse
         if (!(h instanceof ClubDeviceBlockEntity.WebHost) && !h.browserUrl().equals(e.loadedUrl)) {
             e.loadedUrl = h.browserUrl();
+            if (com.cinematv.Tnt.de(e.loadedUrl) != null) e.browser.captureFrames();
             e.browser.loadURL(MediaUrls.resolve(e.loadedUrl));
         }
         int[] res = resolution(h);
@@ -414,7 +421,10 @@ public final class BrowserManager {
                     DeckLoop.apply(e.browser, d.booth(), d.index);
                     DeckLink.install(e.browser);
                 }
-                if (tick % 40 == 0) followUrl(e, h);
+                boolean tnt = com.cinematv.Tnt.de(e.loadedUrl) != null; // l'adresse reste la chaîne, même pendant une connexion
+                if (tnt && tick % 20 == 0 && h instanceof ScreenBlockEntity s) TntVue.poll(e, s);
+                if (tnt) e.browser.executeInFrames(String.format(Locale.ROOT, PAGE_JS, 1.0));
+                if (tick % 40 == 0 && !tnt) followUrl(e, h);
                 if (tick % 40 == 0 && h instanceof ScreenBlockEntity) com.cinematv.client.cinema.CinemaClient.report(e);
                 if (e.loadedUrl.startsWith("tvos:") && h instanceof ScreenBlockEntity s) TvOs.poll(e, s);
             }

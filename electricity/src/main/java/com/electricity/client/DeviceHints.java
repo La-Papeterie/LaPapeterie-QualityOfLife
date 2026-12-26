@@ -9,6 +9,10 @@ import com.electricity.block.OutletBlockEntity;
 import com.electricity.block.PanelBlock;
 import com.electricity.block.PylonBlock;
 import com.electricity.block.PylonBlockEntity;
+import com.electricity.block.ShutterBlock;
+import com.electricity.block.ShutterBlockEntity;
+import com.electricity.block.ShutterSwitchBlock;
+import com.electricity.block.ShutterSwitchBlockEntity;
 import com.electricity.block.SwitchBlock;
 import com.electricity.block.SwitchBlockEntity;
 import com.electricity.compat.Furniture;
@@ -34,7 +38,8 @@ final class DeviceHints {
     static void init() { Visee.ajoute(v -> Cible.de(text(v))); }
 
     private static String text(Vue v) {
-        BlockPos pos = Furniture.master(v.monde(), v.pos());
+        BlockPos pos = Furniture.master(v.monde(), v.pos()), volet = ShutterBlock.master(v.monde(), pos);
+        if (volet != null) pos = volet;
         BlockState s = v.monde().getBlockState(pos);
         var be = v.monde().getBlockEntity(pos);
         ItemStack held = v.main();
@@ -54,6 +59,13 @@ final class DeviceHints {
             for (long l : links) if (v.monde().getBlockEntity(BlockPos.of(l)) instanceof LampBlockEntity o && o.on) return "Éteindre";
             return "Allumer";
         }
+        if (be instanceof ShutterSwitchBlockEntity sw) {
+            if (sw.links.isEmpty()) return "Aucun volet relié : utilise la mallette";
+            for (long l : sw.links) if (v.monde().getBlockEntity(BlockPos.of(l)) instanceof ShutterBlockEntity o && o.moving()) return "Arrêter le volet";
+            return ShutterSwitchBlock.up(pos, v.point()) ? "Monter le volet" : "Descendre le volet";
+        }
+        if (be instanceof ShutterBlockEntity o) return o.live() ? "Volet : " + Math.round(100 * o.open(0)) + " % ouvert" : !held.isEmpty() ? null : o.moving() ? "Arrêter la manivelle" : "Manivelle (pas de courant)";
+        if (be instanceof OutletBlockEntity o && o.connectable() && held.isEmpty()) return !o.live ? "Prise sans courant" : o.on ? "Couper la prise" : "Mettre la prise en marche";
         if (be instanceof OutletBlockEntity o) return o.live ? "Prise sous tension" : "Prise sans courant";
         if (s.getBlock() instanceof CableBlock) return !s.getValue(CableBlock.COVERED) && held.getItem() instanceof BlockItem i && CableBlock.looks(i.getBlock().defaultBlockState()) ? "Cacher le câble" : null;
         if (s.getBlock() instanceof PanelBlock) return s.is(ElectricityMod.POSTE) ? "Ouvrir le poste" : s.is(ElectricityMod.TGBT) ? "Ouvrir le tableau général" : "Ouvrir le tableau";
@@ -77,8 +89,10 @@ final class DeviceHints {
     private static String tool(Vue v, ItemStack held, BlockPos pos, BlockState s, net.minecraft.world.level.block.entity.BlockEntity be) {
         if (be instanceof SwitchBlockEntity) return "Choisir cet interrupteur";
         if (be instanceof OutletBlockEntity) return "Choisir cette prise";
+        if (be instanceof ShutterSwitchBlockEntity) return "Choisir ce bouton";
         BlockPos sel = ToolCaseItem.selected(held);
         var from = sel == null ? null : v.monde().getBlockEntity(sel);
+        if (be instanceof ShutterBlockEntity sh) return !(from instanceof ShutterSwitchBlockEntity sw) ? "Choisis d'abord un bouton de volet" : sh.run().stream().anyMatch(o -> sw.links.contains(o.getBlockPos().asLong())) ? "Délier du bouton" : "Relier au bouton";
         if (be instanceof LampBlockEntity lamp) {
             if (from instanceof SwitchBlockEntity sw) return sw.links[ToolCaseItem.key(held)].contains(pos.asLong()) ? "Délier de l'interrupteur" : "Relier à l'interrupteur";
             if (from instanceof OutletBlockEntity) return !lamp.style().plugged() ? "Se câble, ne se branche pas" : lamp.outlet == sel.asLong() ? "Débrancher" : "Brancher";

@@ -26,6 +26,7 @@ public class ElectricityClient implements ClientModInitializer {
         CreateClient.init();
         com.electricity.client.bord.BordClient.init();
         BlockEntityRenderers.register(ElectricityMod.OUTLET_ENTITY, ctx -> new OutletRenderer());
+        BlockEntityRenderers.register(ElectricityMod.SHUTTER_ENTITY, ctx -> new ShutterRenderer());
         BlockEntityRenderers.register(ElectricityMod.PYLON_ENTITY, ctx -> new PylonRenderer());
         MenuScreens.register(ElectricityMod.FURNACE_MENU, FurnaceScreen::new);
 

@@ -55,10 +55,22 @@ Corniche LED et bande LED de marche ont leurs LED intégrées (5 W par bloc). Un
 
 La couleur teinte vraiment les murs, sans les traverser. Elle est calculée sur l'image, donc sans dépendre d'un pack de shaders.
 
-## Appli « Ambiance »
+## Appli « Maison connectée » (ancienne « Ambiance »)
 
-À télécharger dans le Store du téléphone, connecté au Wi-Fi d'une box. « Ajouter » trouve les ampoules LED alimentées à moins de 40 blocs de la box. Chaque ampoule appartient à une seule box : les voisins ne la voient pas. Pièces, intensité, couleurs, blancs, fondus et douze scènes. Près de son cinéma ou de sa boîte de nuit, le gérant a aussi l'onglet « Salles » : niveaux de la salle et des allées, rideau, ambiances, couleur et mode des effets de scène.
+À télécharger dans le Store du téléphone, connecté au Wi-Fi d'une box. « Ajouter » trouve les appareils connectés, sous tension, à moins de 40 blocs de la box : ampoules LED, prises connectées, boutons de volet connectés. Chaque appareil appartient à une seule box : les voisins ne le voient pas.
 
+- **Groupes** : le joueur les crée (salon, chambre…) et y range ses appareils. Un groupe s'allume, s'éteint ou se ferme d'un geste.
+- **Horaires** : à une heure, au lever ou au coucher du soleil ; tous les jours ou une fois ; un groupe ou toute la maison. L'appareil doit être chargé à ce moment-là.
+- Intensité, couleurs, blancs, fondus et douze scènes. Près de son cinéma ou de sa boîte de nuit, le gérant a aussi l'onglet « Salles ».
+- **Lumi** : « allume la lumière du salon », « mets la chambre en bleu », « ferme les volets à moitié », « coupe la prise de la cuisine », « ferme les volets tous les soirs à 22 heures ». Sans pièce précisée, elle agit là où l'on se trouve.
+- L'identifiant de l'appli reste `ambiance` (enregistré dans les téléphones). Groupes et horaires : `electricity_maison`, par dimension.
+
+## Volets et prises
+
+- **Volet roulant** : à poser dehors, contre le haut de la fenêtre ou sur le linteau. Il descend jusqu'au rebord (8 blocs au plus). Des volets côte à côte de même hauteur n'en font qu'un. Il lui faut un câble ; sans courant, un clic à main vide actionne la manivelle.
+- Chaque case entièrement couverte arrête toute la lumière, celle du ciel comprise. Toute ouverture de 0 à 100 % est possible.
+- **Bouton de volet** : haut, bas, un appui pendant la course arrête. À relier avec la mallette (bouton, puis volet), sur la même installation. **Bouton connecté** : même usage, par radio jusqu'à 40 blocs, et visible dans l'appli.
+- **Prise connectée** : se coupe à la main, dans l'appli ou par Lumi, avec tout ce qui y est branché. La prise simple ne change pas.
 ## Cinéma et boîte de nuit (Quality of Life)
 
 - Nos luminaires suivent la régie : fondu au noir au début du film, pause, générique. Ils restent alimentés par le réseau et gardent leur couleur.

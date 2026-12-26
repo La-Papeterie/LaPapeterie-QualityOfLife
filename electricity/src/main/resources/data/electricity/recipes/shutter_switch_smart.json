@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "ingredients": [
+  {
+   "item": "electricity:shutter_switch"
+  },
+  {
+   "item": "minecraft:redstone"
+  },
+  {
+   "item": "minecraft:comparator"
+  }
+ ],
+ "result": {
+  "item": "electricity:shutter_switch_smart",
+  "count": 1
+ }
+}

@@ -68,6 +68,11 @@ public class ElectricityMod implements ModInitializer {
     public static final Block OUTLET = block("outlet", new OutletBlock(plastic()));
     public static final Block SWITCH = block("switch_single", new SwitchBlock(plastic(), false));
     public static final Block SWITCH_DOUBLE = block("switch_double", new SwitchBlock(plastic(), true));
+    public static final Block OUTLET_SMART = block("outlet_smart", new OutletBlock.Smart(plastic()));
+    public static final Block SHUTTER_SWITCH = block("shutter_switch", new ShutterSwitchBlock(plastic(), false));
+    public static final Block SHUTTER_SWITCH_SMART = block("shutter_switch_smart", new ShutterSwitchBlock(plastic(), true));
+    public static final Block SHUTTER = block("roller_shutter", new ShutterBlock(shutter()));
+    public static final Block SHUTTER_PART = Registry.register(BuiltInRegistries.BLOCK, id("roller_shutter_part"), new ShutterBlock.Part(shutter().noLootTable()));
     static {
         for (LampStyle s : LampStyle.values()) LAMPS.put(s, block(s.id, lamp(Properties.of().mapColor(MapColor.METAL).strength(0.5F).sound(SoundType.LANTERN).noOcclusion().lightLevel(b -> b.getValue(LampBlock.LEVEL)), s)));
         for (Bulb b : Bulb.values()) if (b != Bulb.NONE) BULBS.put(b, item(b.id, new BulbItem(new Item.Properties(), b)));
@@ -99,7 +104,9 @@ public class ElectricityMod implements ModInitializer {
     public static final BlockEntityType<CableBlockEntity> CABLE_ENTITY = entity("cable", CableBlockEntity::new, CABLES.values().toArray(Block[]::new));
     public static final BlockEntityType<LampBlockEntity> LAMP_ENTITY = entity("lamp", LampBlockEntity::new, LAMPS.values().toArray(Block[]::new));
     public static final BlockEntityType<SwitchBlockEntity> SWITCH_ENTITY = entity("switch", SwitchBlockEntity::new, SWITCH, SWITCH_DOUBLE);
-    public static final BlockEntityType<OutletBlockEntity> OUTLET_ENTITY = entity("outlet", OutletBlockEntity::new, OUTLET);
+    public static final BlockEntityType<OutletBlockEntity> OUTLET_ENTITY = entity("outlet", OutletBlockEntity::new, OUTLET, OUTLET_SMART);
+    public static final BlockEntityType<ShutterBlockEntity> SHUTTER_ENTITY = entity("roller_shutter", ShutterBlockEntity::new, SHUTTER);
+    public static final BlockEntityType<ShutterSwitchBlockEntity> SHUTTER_SWITCH_ENTITY = entity("shutter_switch", ShutterSwitchBlockEntity::new, SHUTTER_SWITCH, SHUTTER_SWITCH_SMART);
     public static final BlockEntityType<PanelBlockEntity> PANEL_ENTITY = entity("panel", PanelBlockEntity::new, PANEL, TGBT, POSTE);
     public static final BlockEntityType<ElectricFurnaceBlockEntity> FURNACE_ENTITY = entity("furnace", ElectricFurnaceBlockEntity::new, FURNACE);
     public static final BlockEntityType<DynamoBlockEntity> DYNAMO_ENTITY = entity("dynamo", DynamoBlockEntity::new, DYNAMO);
@@ -116,7 +123,7 @@ public class ElectricityMod implements ModInitializer {
     public static final BlockEntityType<BorneEntity> BORNE_ENTITY = entity("dock_charger", BorneEntity::new, BORNE);
     public static final MenuType<FurnaceMenu> FURNACE_MENU = Registry.register(BuiltInRegistries.MENU, id("furnace"), new MenuType<>(FurnaceMenu::new, FeatureFlags.VANILLA_SET));
 
-    public static final SoundEvent CLICK = sound("click"), BREAKER = sound("breaker"), CORNE = sound("horn"), CONTACT_ON = sound("power_on"), CONTACT_OFF = sound("power_off"), MOTEUR = sound("motor");
+    public static final SoundEvent CLICK = sound("click"), BREAKER = sound("breaker"), CORNE = sound("horn"), CONTACT_ON = sound("power_on"), CONTACT_OFF = sound("power_off"), MOTEUR = sound("motor"), VOLET = sound("shutter");
 
     /** Écume du sillage. */
     public static final net.minecraft.core.particles.SimpleParticleType ECUME = Registry.register(BuiltInRegistries.PARTICLE_TYPE, id("wake"), net.fabricmc.fabric.api.particle.v1.FabricParticleTypes.simple(true));
@@ -126,6 +133,10 @@ public class ElectricityMod implements ModInitializer {
     private static LampBlock lamp(Properties p, LampStyle s) { return s.strip() ? new StripBlock(p, s) : new LampBlock(p, s); }
 
     private static Properties metal() { return Properties.of().mapColor(MapColor.METAL).strength(2.5F, 6).sound(SoundType.METAL).noOcclusion(); }
+
+    private static Properties shutter() {
+        return metal().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false).isRedstoneConductor((s, l, p) -> false).isValidSpawn((s, l, p, t) -> false);
+    }
 
     private static Properties plastic() { return Properties.of().mapColor(MapColor.SNOW).strength(0.5F).sound(SoundType.STONE).noOcclusion(); }
 
@@ -160,6 +171,7 @@ public class ElectricityMod implements ModInitializer {
         ServerTickEvents.END_WORLD_TICK.register(level -> {
             Grid.of(level).tick();
             LampBlockEntity.tick(level);
+            if (level.getGameTime() % 20 == 0) com.electricity.maison.Maison.de(level).tick(level);
             if (level.getGameTime() % 10 == 0) for (ServerPlayer p : level.players()) if (seesGrid(p)) Net.view(p);
         });
         // Un bloc arrivé sans être posé (copie de monde, structure) rejoint le réseau à son chargement.

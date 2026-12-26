@@ -275,6 +275,63 @@ asset('switch_double', cadre() + fond + group([box(8.06, 5.72, 15.06, 10.28, 10.
       + group([box(5.72, 5.72, 15.06, 7.94, 10.28, 15.6, 'plastique', 0.14), lathe((6.83, 6.3, 15.07), FRONT, [(0.13, 0), (0.13, 0.03), (0, 0.04)], 'orange', 10)], 'b'), 256, view={'c': (8, 8, 15.4), 'span': 7.6, 'pitch': 14, 'yaw': 28}, derive={'a': POSES, 'b': POSES})
 
 
+# ================================================================== maison connectée
+def ondes(x, y, z, m='plastique_gris', k=1.0):
+    """Petit symbole sans fil : un point et deux arcs, en léger relief."""
+    pts = lambda r: [(x + k * r * math.cos(a), y + k * r * math.sin(a), z) for a in np.linspace(math.radians(45), math.radians(135), 7)]
+    return [lathe((x, y, z + 0.02), FRONT, [(0.09 * k, 0), (0.09 * k, 0.05), (0, 0.06)], m, 10)] + [tube(pts(r), 0.045 * k, m, 6) for r in (0.27, 0.48)]
+
+
+def fleche(y, haut, m='plastique_gris'):
+    """Triangle de la touche, vers le haut ou vers le bas."""
+    s = 1 if haut else -1
+    V = [(8 - 0.5, y - s * 0.28, 15.04), (8 + 0.5, y - s * 0.28, 15.04), (8, y + s * 0.42, 15.04)]
+    V += [(a, b, 15.2) for a, b, _ in V]
+    return Part(V, [(0, 1, 2), (3, 5, 4), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)], m, 30)
+
+
+def commande(connecte):
+    out = cadre() + fond + [box(5.72, 8.08, 15.08, 10.28, 10.28, 15.7, 'plastique', 0.16), box(5.72, 5.72, 15.08, 10.28, 7.92, 15.7, 'plastique', 0.16), fleche(9.15, True), fleche(6.85, False)]
+    return out + (ondes(9.55, 5.98, 15.05, k=0.8) + group([lathe((6.25, 6.2, 15.07), FRONT, [(0.13, 0), (0.13, 0.03), (0, 0.04)], 'vert_led', 12)], 'led') if connecte else [])
+
+
+VUE = {'c': (8, 8, 15.4), 'span': 7.6, 'pitch': 14, 'yaw': 28}
+asset('shutter_switch', commande(False), 256, view=VUE)
+asset('shutter_switch_smart', commande(True), 256, view=VUE)
+# Prise connectée : anneau gris autour du puits, bouton marche/arrêt et voyant dans les coins du bas
+prise_c = prise + [ring_plate(circle(8, 8, 2.14, 64), circle(8, 8, 1.98, 64), 15.3, 15.06, 'plastique_gris', 0.04), lathe((6.02, 6.02, 15.14), FRONT, [(0.24, 0), (0.24, 0.10), (0.18, 0.14), (0, 0.14)], 'plastique_gris', 16)] + ondes(9.98, 9.72, 15.09, k=0.6)
+prise_c += group([lathe((9.98, 6.02, 15.12), FRONT, [(0.12, 0), (0.12, 0.05), (0, 0.06)], 'vert_led', 12)], 'led')
+asset('outlet_smart', prise_c, 256, view=VUE)
+
+# Volet roulant : coffre, coulisses, une lame et la lame finale. Le jeu empile les lames (ShutterRenderer).
+coffre = [profil([(16, 10.9), (12.1, 10.9), (10.75, 12.0), (10.6, 12.3), (10.6, 15.65), (10.9, 15.95), (16, 15.95)], 'blanc_mat', smooth=30),
+          profil([(10.62, 12.55), (10.52, 12.6), (10.52, 12.7), (10.62, 12.75)], 'plastique_gris')]
+
+
+def coulisse(x0, x1):
+    f = x1 if x0 < 8 else x0  # la gorge regarde l'intérieur
+    return [box(x0, 0, 15.25, x1, 16, 16, 'blanc_mat', 0.05), box(x0, 0, 13.35, x1, 16, 14.05, 'blanc_mat', 0.08), box(min(x0, x1) if x0 < 8 else x1 - 0.35, 0, 14, x0 + 0.35 if x0 < 8 else x1, 16, 15.3, 'blanc_mat', 0),
+            box(f - 0.16, 0, 14.03, f + 0.02 if x0 < 8 else f + 0.16, 16, 14.12, 'caoutchouc', 0)]
+
+
+BAS = 4.0  # hauteur où la lame est cuite, loin de l'ombre du coffre
+lame = [profil([(14.92, BAS + 0.02), (14.62, BAS + 0.0), (14.36, BAS + 0.16), (14.24, BAS + 0.5), (14.36, BAS + 0.84), (14.62, BAS + 0.98), (14.92, BAS + 0.98), (15.02, BAS + 0.5)], 'blanc_mat', smooth=50)]
+finale = [profil([(15.1, BAS - 1.35), (14.2, BAS - 1.35), (14.05, BAS - 1.2), (14.05, BAS - 0.15), (14.2, BAS), (15.1, BAS)], 'blanc_mat', smooth=30), profil([(14.95, BAS - 1.6), (14.35, BAS - 1.6), (14.35, BAS - 1.35), (14.95, BAS - 1.35)], 'caoutchouc')]
+
+
+def descend(d):
+    return lambda v: (v[0], v[1] - d / 16, *v[2:])
+
+
+asset('roller_shutter', coffre + group(coulisse(0, 1.1), 'gauche') + group(coulisse(14.9, 16), 'droite') + group(lame, 'lame') + group(finale, 'finale'), 512, view=False, suite=True, derive={'lame': [('', descend(BAS))], 'finale': [('', descend(BAS - 1.6))]})
+if ONLY and 'roller_shutter' in ONLY or not ONLY:  # icône : un volet à moitié fermé
+    vu = coffre + coulisse(0, 1.1) + coulisse(14.9, 16) + [move(p, dy=k - BAS) for k in range(5, 11) for p in lame] + [move(p, dy=5 - BAS) for p in finale]
+    s_ = reset()
+    img_ = bpy.data.images.new('icone', 64, 64, alpha=False)
+    build(vu, 'icone', img_)
+    icon(s_, 'roller_shutter', (8, 8, 14), 23, 28, 16)
+
+
 def module(x, y, w=1.5, on=True, manette='bleu', z=13.6):
     """Disjoncteur modulaire : corps, nez, manette, vis de borne."""
     out = [box(x, y - 1.55, z, x + w - 0.05, y + 1.55, 15.2, 'plastique', 0.05), box(x, y - 0.75, z - 0.42, x + w - 0.05, y + 0.75, z + 0.1, 'plastique', 0.06)]

@@ -298,13 +298,17 @@ public class WebBrowser implements Page {
         send(method, params, null);
     }
 
-    private void send(String method, JsonObject params, Consumer<JsonObject> reply) {
+    private void send(String method, JsonObject params, Consumer<JsonObject> reply) { send(method, params, reply, null); }
+
+    /** @param session cadre d'un autre site inclus dans la page (voir captureFrames), ou null. */
+    private void send(String method, JsonObject params, Consumer<JsonObject> reply, String session) {
         if (closed) return;
         int id = ids.incrementAndGet();
         if (reply != null) replies.put(id, reply);
         JsonObject m = new JsonObject();
         m.addProperty("id", id);
         m.addProperty("method", method);
+        if (session != null) m.addProperty("sessionId", session);
         m.add("params", params == null ? new JsonObject() : params);
         String txt = m.toString();
         synchronized (queue) {
@@ -352,6 +356,15 @@ public class WebBrowser implements Page {
         }
         String method = m.has("method") ? m.get("method").getAsString() : "";
         JsonObject p = m.has("params") ? m.getAsJsonObject("params") : new JsonObject();
+        if (method.equals("Target.attachedToTarget")) {
+            attached(p.get("sessionId").getAsString(), p.getAsJsonObject("targetInfo").get("type").getAsString());
+            return;
+        }
+        if (method.equals("Target.detachedFromTarget")) {
+            frames.remove(p.get("sessionId").getAsString());
+            return;
+        }
+        if (m.has("sessionId") && !method.equals("Runtime.bindingCalled")) return; // navigation d'un cadre : ce n'est pas celle de la page
         switch (method) {
             case "Page.screencastFrame" -> {
                 send("Page.screencastFrameAck", o("sessionId", p.get("sessionId").getAsInt()));
@@ -548,6 +561,41 @@ public class WebBrowser implements Page {
         send("Runtime.addBinding", o("name", "__mmAudio"));
         send("Page.addScriptToEvaluateOnNewDocument", o("source", AUDIO_JS));
         executeJavaScript(AUDIO_JS, "", 0);
+    }
+
+    /** Cadres d'autres sites (lecteurs vidéo inclus dans une page), chacun dans son processus. */
+    private final java.util.Set<String> frames = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private volatile boolean framed;
+
+    /** Capture aussi le son des lecteurs inclus d'un autre site : sans cela, il sortirait du navigateur, hors du jeu. */
+    public void captureFrames() {
+        if (framed) return;
+        framed = true;
+        send("Target.setAutoAttach", o("autoAttach", true, "waitForDebuggerOnStart", true, "flatten", true));
+    }
+
+    /** Chaque nouveau cadre attend notre feu vert : on y installe la capture avant son premier script. */
+    private void attached(String session, String type) {
+        if (type.equals("iframe")) {
+            frames.add(session);
+            send("Target.setAutoAttach", o("autoAttach", true, "waitForDebuggerOnStart", true, "flatten", true), null, session);
+            send("Page.enable", null, null, session);
+            send("Page.setBypassCSP", o("enabled", true), null, session);
+            send("Runtime.enable", null, null, session);
+            send("Runtime.addBinding", o("name", "__mmAudio"), null, session);
+            send("Page.addScriptToEvaluateOnNewDocument", o("source", AUDIO_JS), null, session);
+        }
+        send("Runtime.runIfWaitingForDebugger", null, null, session);
+    }
+
+    public void executeInFrames(String js) { for (String s : frames) send("Runtime.evaluate", o("expression", js, "userGesture", true), null, s); }
+
+    /** Exécute un script et rend sa valeur (texte), ou null. La réponse arrive sur le fil réseau. */
+    public void evaluate(String js, Consumer<String> then) {
+        send("Runtime.evaluate", o("expression", js, "returnByValue", true, "userGesture", true), r -> {
+            JsonObject v = r.has("result") ? r.getAsJsonObject("result") : null;
+            then.accept(v != null && v.has("value") && v.get("value").isJsonPrimitive() ? v.get("value").getAsString() : null);
+        });
     }
 
     public void loadURL(String u) {

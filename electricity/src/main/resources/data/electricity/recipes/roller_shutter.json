@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "FCF",
+  "NNN",
+  "NNN"
+ ],
+ "key": {
+  "F": {
+   "item": "minecraft:iron_ingot"
+  },
+  "C": {
+   "item": "minecraft:copper_ingot"
+  },
+  "N": {
+   "item": "minecraft:iron_nugget"
+  }
+ },
+ "result": {
+  "item": "electricity:roller_shutter",
+  "count": 2
+ }
+}

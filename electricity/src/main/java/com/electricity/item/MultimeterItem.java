@@ -27,7 +27,8 @@ public class MultimeterItem extends Item {
     @Override
     public InteractionResult useOn(UseOnContext ctx) {
         Level level = ctx.getLevel();
-        BlockPos pos = Furniture.master(level, ctx.getClickedPos());
+        BlockPos pos = Furniture.master(level, ctx.getClickedPos()), volet = com.electricity.block.ShutterBlock.master(level, pos);
+        if (volet != null) pos = volet;
         if (!(level.getBlockState(pos).getBlock() instanceof GridBlock) && !Furniture.is(level, pos)) return InteractionResult.PASS;
         if (level instanceof ServerLevel sl && ctx.getPlayer() instanceof ServerPlayer p) {
             Node n = Grid.of(sl).get(pos);

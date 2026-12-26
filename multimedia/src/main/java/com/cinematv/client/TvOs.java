@@ -14,7 +14,7 @@ import java.util.Locale;
 /**
  * OS des vraies télés : une page HTML locale (assets/multimedia/tvos/index.html) affichée sur la télé
  * et pilotée par la télécommande. La page demande une action en changeant son ancre :
- * #play=&lt;fichier&gt; (Papeflix) ou #open=&lt;adresse&gt; (applis web).
+ * #play=&lt;fichier&gt; (Papeflix) ou #open=&lt;adresse&gt; (applis web), #tnt=&lt;numéro&gt; (chaîne).
  */
 public final class TvOs {
     private static String lastVideos = "";
@@ -40,8 +40,14 @@ public final class TvOs {
             if (MediaCache.get().list().isEmpty()) MediaCache.get().refresh();
         }
         e.browser.executeJavaScript("window.tvSetVideos && tvSetVideos(" + videos + ");", e.browser.getURL(), 0);
+        e.browser.executeJavaScript("window.tvSetChaines && tvSetChaines(" + TntVue.json() + ");", e.browser.getURL(), 0);
         String u = e.browser.getURL();
         if (u == null) return;
+        int k = u.indexOf("#tnt=");
+        if (k >= 0) {
+            ClientHooks.send(s, "tnt:" + u.substring(k + 5), s.getWidth(), s.getHeight(), s.getVolume(), true);
+            return;
+        }
         int i = u.indexOf("#play=");
         int j = u.indexOf("#open=");
         if (i >= 0) {

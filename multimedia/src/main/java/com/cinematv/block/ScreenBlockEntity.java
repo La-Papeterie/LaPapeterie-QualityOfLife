@@ -206,6 +206,7 @@ public class ScreenBlockEntity extends BlockEntity implements NamedDevice, Brows
             return n == null ? "" : "media:" + n;
         }
         if (lower.matches("tvos:[a-z]{0,16}")) return lower; // OS de la télé (page locale)
+        if (com.cinematv.Tnt.de(lower) != null) return lower; // chaîne de la TNT
         if (!lower.startsWith("http://") && !lower.startsWith("https://")) return "";
         return url;
     }

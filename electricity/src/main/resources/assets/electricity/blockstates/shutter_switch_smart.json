@@ -1,0 +1,74 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "facing": "north"
+   },
+   "apply": {
+    "model": "electricity:mesh/shutter_switch_smart"
+   }
+  },
+  {
+   "when": {
+    "facing": "north"
+   },
+   "apply": {
+    "model": "electricity:glow/shutter_switch_smart_led--led_vert"
+   }
+  },
+  {
+   "when": {
+    "facing": "east"
+   },
+   "apply": {
+    "model": "electricity:mesh/shutter_switch_smart",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east"
+   },
+   "apply": {
+    "model": "electricity:glow/shutter_switch_smart_led--led_vert",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south"
+   },
+   "apply": {
+    "model": "electricity:mesh/shutter_switch_smart",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south"
+   },
+   "apply": {
+    "model": "electricity:glow/shutter_switch_smart_led--led_vert",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west"
+   },
+   "apply": {
+    "model": "electricity:mesh/shutter_switch_smart",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west"
+   },
+   "apply": {
+    "model": "electricity:glow/shutter_switch_smart_led--led_vert",
+    "y": 270
+   }
+  }
+ ]
+}

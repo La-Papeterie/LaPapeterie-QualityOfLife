@@ -38,7 +38,7 @@ public final class ClientHooks {
             mc.player.displayClientMessage(net.minecraft.network.chat.Component.literal("Télé liée introuvable ou trop loin"), true);
     }
 
-    private static ScreenBlockEntity nearestScreen(BlockPos from) {
+    public static ScreenBlockEntity nearestScreen(BlockPos from) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return null;
         ScreenBlockEntity best = null;

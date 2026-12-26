@@ -1,5 +1,6 @@
 package com.cinematv.client.gui;
 
+import com.cinematv.Tnt;
 import com.cinematv.block.ScreenBlockEntity;
 import com.cinematv.client.BrowserManager;
 import com.cinematv.client.ClientHooks;
@@ -15,7 +16,7 @@ import java.util.List;
 public class RemoteScreen extends Screen {
     private record Key(int x, int y, int w, int h, String label, int color, Runnable action) {}
 
-    private static final int W = 96, H = 250;
+    private static final int W = 96, H = 268;
     private final ScreenBlockEntity be;
     private final List<Key> keys = new ArrayList<>();
     private int left, top, savedVolume = 50;
@@ -38,7 +39,7 @@ public class RemoteScreen extends Screen {
         key(x + W - 22, y + 8, 14, 14, "⌂", 0xFF424242, () -> go("tvos:home"));
         for (int i = 0; i < 10; i++) {
             int d = i == 9 ? 0 : i + 1, c = i == 9 ? 1 : i % 3, r = i / 3;
-            key(x + 12 + c * 25, y + 30 + r * 18, 22, 15, String.valueOf(d), 0xFF2A2A2A, () -> webKey(GLFW.GLFW_KEY_0 + d));
+            key(x + 12 + c * 25, y + 30 + r * 18, 22, 15, String.valueOf(d), 0xFF2A2A2A, () -> chiffre(d));
         }
         key(x + 62, y + 84, 22, 15, "⌨", 0xFF1565C0, this::keyboard);
         int cx = x + W / 2, cy = y + 128;
@@ -53,10 +54,14 @@ public class RemoteScreen extends Screen {
         key(x + 64, ry, 24, 15, "🔇", 0xFF2A2A2A, this::mute);
         key(x + 8, ry + 18, 38, 15, "VOL+", 0xFF2A2A2A, () -> volume(1));
         key(x + 50, ry + 18, 38, 15, "VOL-", 0xFF2A2A2A, () -> volume(-1));
-        key(x + 8, ry + 40, 38, 13, "PAPEFLIX", 0xFFE50914, () -> go("tvos:papeflix"));
-        key(x + 50, ry + 40, 38, 13, "YouTube", 0xFFFFFFFF, () -> go("https://www.youtube.com/tv"));
-        key(x + 8, ry + 56, 38, 13, "Twitch", 0xFF9146FF, () -> go("https://www.twitch.tv"));
-        key(x + 50, ry + 56, 38, 13, "Accueil", 0xFF1565C0, () -> go("tvos:home"));
+        key(x + 8, ry + 36, 38, 15, "P+", 0xFF2A2A2A, () -> zappe(1));
+        key(x + 50, ry + 36, 38, 15, "P-", 0xFF2A2A2A, () -> zappe(-1));
+        key(x + 8, ry + 58, 25, 13, "PAPEFLIX", 0xFFE50914, () -> go("tvos:papeflix"));
+        key(x + 35, ry + 58, 26, 13, "YouTube", 0xFFFFFFFF, () -> go("https://www.youtube.com/tv"));
+        key(x + 63, ry + 58, 25, 13, "Twitch", 0xFF9146FF, () -> go("https://www.twitch.tv"));
+        key(x + 8, ry + 74, 25, 13, "TNT", 0xFF2F6BFF, () -> go("tvos:tnt"));
+        key(x + 35, ry + 74, 26, 13, "M6+", 0xFFE4003A, () -> go("https://www.m6.fr/"));
+        key(x + 63, ry + 74, 25, 13, "TF1+", 0xFF1F3FD1, () -> go("https://www.tf1.fr/"));
     }
 
     private void key(int x, int y, int w, int h, String label, int color, Runnable action) {
@@ -70,6 +75,31 @@ public class RemoteScreen extends Screen {
     private boolean onOs() {
         return be.getUrl().startsWith("tvos:");
     }
+
+    /** Numéro de chaîne en train d'être tapé. */
+    private String tape = "";
+    private int tapeTicks;
+
+    /** Sur l'OS ou une chaîne, un chiffre compose un numéro ; ailleurs il va à la page (code, recherche). */
+    private void chiffre(int d) {
+        if (!be.isPowered()) return;
+        if (!onOs() && Tnt.de(be.getUrl()) == null) {
+            webKey(GLFW.GLFW_KEY_0 + d);
+            return;
+        }
+        if (tape.isEmpty() && d == 0) return;
+        tape += d;
+        tapeTicks = 24;
+        if (tape.length() == 2 || d > 2) compose(); // aucune chaîne au-delà de 25
+    }
+
+    private void compose() {
+        Tnt.Chaine c = Tnt.numero(Integer.parseInt(tape));
+        tape = "";
+        if (c != null) go("tnt:" + c.numero());
+    }
+
+    private void zappe(int pas) { go("tnt:" + Tnt.voisine(Tnt.de(be.getUrl()), pas).numero()); }
 
     /** Flèches / OK : menus de l'OS, sinon touches clavier pour la page web. */
     private void nav(String osKey, int glfw) {
@@ -101,6 +131,7 @@ public class RemoteScreen extends Screen {
         var e = entry();
         if (e == null) return;
         if (onOs()) com.cinematv.client.TvOs.key(e, "back");
+        else if (Tnt.de(be.getUrl()) != null) go("tvos:tnt");
         else if (be.getUrl().startsWith("media:")) go("tvos:papeflix");
         else if (be.getUrl().contains("youtube.com/tv") && !"tv".equals(lastYtBack())) webKey(GLFW.GLFW_KEY_ESCAPE); // YouTube TV gère son propre « retour »
         else if (e.browser.canGoBack()) e.browser.goBack();
@@ -114,7 +145,7 @@ public class RemoteScreen extends Screen {
         if (url.startsWith("tvos:") && onOs() && e != null)
             e.browser.executeJavaScript("window.tvGo && tvGo('" + url.substring(5) + "');", e.browser.getURL(), 0);
         ClientHooks.send(be, url, be.getWidth(), be.getHeight(), be.getVolume(), true);
-        if (!url.startsWith("tvos:")) keyboard();
+        if (!url.startsWith("tvos:") && !url.startsWith("tnt:")) keyboard();
     }
 
     /** Page web : petite recopie de l'écran pour utiliser clavier et souris. */
@@ -151,6 +182,8 @@ public class RemoteScreen extends Screen {
             case GLFW.GLFW_KEY_RIGHT -> nav("right", k);
             case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER -> nav("ok", GLFW.GLFW_KEY_ENTER);
             case GLFW.GLFW_KEY_BACKSPACE -> back();
+            case GLFW.GLFW_KEY_PAGE_UP -> zappe(1);
+            case GLFW.GLFW_KEY_PAGE_DOWN -> zappe(-1);
             default -> { return super.keyPressed(k, scan, mods); }
         }
         return true;
@@ -173,6 +206,7 @@ public class RemoteScreen extends Screen {
 
     @Override
     public void tick() {
+        if (!tape.isEmpty() && --tapeTicks <= 0) compose();
         if (pressedTicks > 0 && --pressedTicks == 0) pressed = null;
         if (be.isRemoved()) onClose();
     }
@@ -191,13 +225,15 @@ public class RemoteScreen extends Screen {
             g.fill(k.x, k.y + off, k.x + k.w, k.y + k.h + off, hover ? brighten(k.color) : k.color);
             int txt = k.color == 0xFFFFFFFF ? 0xFFE62117 : 0xFFFFFFFF;
             g.pose().pushPose();
-            float s = font.width(k.label) > k.w - 2 ? 0.6f : 1f;
+            float s = Math.min(font.width(k.label) > k.w - 2 ? 0.6f : 1f, (k.w - 2f) / font.width(k.label));
             g.pose().translate(k.x + k.w / 2f, k.y + off + k.h / 2f - 4 * s + 0.5f, 0);
             g.pose().scale(s, s, 1);
             g.drawCenteredString(font, k.label, 0, 0, txt);
             g.pose().popPose();
         }
         g.drawCenteredString(font, "CINEMATV", cx, top + H - 14, 0xFF777777);
+        Tnt.Chaine ch = Tnt.de(be.getUrl());
+        if (!tape.isEmpty() || ch != null && be.isPowered()) g.drawCenteredString(font, tape.isEmpty() ? ch.numero() + "  " + ch.nom() : tape + "_", cx, top + 104, 0xFF7FB2FF);
         g.drawCenteredString(font, (be.isPowered() ? "● " : "○ ") + "Vol " + be.getVolume(), cx, top + H + 4,
                 be.isPowered() ? 0xFF7CFC7C : 0xFFAAAAAA);
     }

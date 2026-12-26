@@ -3,6 +3,9 @@ package com.electricity.item;
 import com.electricity.block.CableBlock;
 import com.electricity.block.LampBlockEntity;
 import com.electricity.block.OutletBlockEntity;
+import com.electricity.block.ShutterBlock;
+import com.electricity.block.ShutterBlockEntity;
+import com.electricity.block.ShutterSwitchBlockEntity;
 import com.electricity.block.SwitchBlock;
 import com.electricity.block.SwitchBlockEntity;
 import com.electricity.compat.Cinema;
@@ -52,21 +55,26 @@ public class ToolCaseItem extends Item {
     @Override
     public InteractionResult useOn(UseOnContext ctx) {
         Level level = ctx.getLevel();
-        BlockPos pos = Furniture.master(level, ctx.getClickedPos());
+        BlockPos pos = Furniture.master(level, ctx.getClickedPos()), volet = ShutterBlock.master(level, pos);
+        if (volet != null) pos = volet;
         BlockState s = level.getBlockState(pos);
         ItemStack stack = ctx.getItemInHand();
         Player p = ctx.getPlayer();
         if (p == null) return InteractionResult.PASS;
         var be = level.getBlockEntity(pos);
         boolean pc = Cinema.computer(be);
-        boolean known = pc || Cinema.isOld(s) || be instanceof SwitchBlockEntity || be instanceof OutletBlockEntity || be instanceof LampBlockEntity || Furniture.appliance(be) || s.getBlock() instanceof CableBlock && s.getValue(CableBlock.COVERED);
+        boolean known = pc || Cinema.isOld(s) || be instanceof SwitchBlockEntity || be instanceof ShutterSwitchBlockEntity || be instanceof ShutterBlockEntity || be instanceof OutletBlockEntity || be instanceof LampBlockEntity || Furniture.appliance(be) || s.getBlock() instanceof CableBlock && s.getValue(CableBlock.COVERED);
         if (!known) return InteractionResult.PASS;
         if (!(level instanceof ServerLevel sl)) return InteractionResult.SUCCESS;
         if (be instanceof SwitchBlockEntity sw) {
             int k = ((SwitchBlock) s.getBlock()).key(s, pos, ctx.getClickLocation());
             select(stack, pos, k);
             tell(p, "msg.electricity.link.switch", ChatFormatting.AQUA, k + 1, sw.links[k].size());
-        } else if (be instanceof OutletBlockEntity) {
+        } else if (be instanceof ShutterSwitchBlockEntity sw) {
+            select(stack, pos, 0);
+            tell(p, "msg.electricity.shutter.switch", ChatFormatting.AQUA, sw.links.size());
+        } else if (be instanceof ShutterBlockEntity sh) shutter(sl, p, stack, sh);
+        else if (be instanceof OutletBlockEntity) {
             select(stack, pos, 0);
             tell(p, "msg.electricity.link.outlet", ChatFormatting.AQUA);
         } else if (pc) {
@@ -95,6 +103,27 @@ public class ToolCaseItem extends Item {
             tell(p, on ? "msg.electricity.link.appliance" : "msg.electricity.link.appliance.off", on ? ChatFormatting.GREEN : ChatFormatting.YELLOW);
             sl.playSound(null, pos, SoundEvents.TRIPWIRE_CLICK_ON, SoundSource.BLOCKS, 0.4F, 1.6F);
         }
+    }
+
+    /** Relie un volet au bouton choisi, ou l'en retire. Des volets côte à côte ne comptent que pour un. */
+    private static void shutter(ServerLevel sl, Player p, ItemStack stack, ShutterBlockEntity sh) {
+        BlockPos from = selected(stack);
+        if (from == null || !sl.isLoaded(from) || !(sl.getBlockEntity(from) instanceof ShutterSwitchBlockEntity sw)) {
+            tell(p, "msg.electricity.shutter.first", ChatFormatting.GOLD);
+            return;
+        }
+        boolean had = false;
+        for (ShutterBlockEntity o : sh.run()) had |= sw.links.remove(o.getBlockPos().asLong());
+        if (had) tell(p, "msg.electricity.shutter.removed", ChatFormatting.YELLOW, sw.links.size());
+        else if (!sw.reaches(sl, sh)) {
+            tell(p, sw.connectable() ? "msg.electricity.shutter.far" : "msg.electricity.shutter.not_wired", ChatFormatting.RED);
+            return;
+        } else {
+            sw.links.add(sh.getBlockPos().asLong());
+            tell(p, "msg.electricity.shutter.added", ChatFormatting.GREEN, sw.links.size());
+        }
+        sw.sync();
+        sl.playSound(null, sh.getBlockPos(), SoundEvents.TRIPWIRE_CLICK_ON, SoundSource.BLOCKS, 0.4F, 1.6F);
     }
 
     private static void link(ServerLevel sl, Player p, ItemStack stack, LampBlockEntity lamp) {

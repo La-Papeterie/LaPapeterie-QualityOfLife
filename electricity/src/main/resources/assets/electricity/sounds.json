@@ -5,6 +5,12 @@
    "electricity:motor"
   ]
  },
+ "shutter": {
+  "subtitle": "subtitles.electricity.shutter",
+  "sounds": [
+   "electricity:shutter"
+  ]
+ },
  "horn": {
   "subtitle": "subtitles.electricity.horn",
   "sounds": [

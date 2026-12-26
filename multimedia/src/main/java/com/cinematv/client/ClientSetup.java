@@ -5,6 +5,7 @@ import com.cinematv.CinemaTV;
 public final class ClientSetup implements net.fabricmc.api.ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        TeleLumi.init();
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientBlockEntityEvents.BLOCK_ENTITY_UNLOAD.register((be, world) -> {
             if (be instanceof com.cinematv.block.ClubDeviceBlockEntity c) c.onChunkUnloaded();
         });

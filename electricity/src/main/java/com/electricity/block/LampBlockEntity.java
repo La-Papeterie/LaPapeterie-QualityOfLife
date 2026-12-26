@@ -16,7 +16,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Luminaire : ampoule vissée, réglages, alimentation et connexion à la box. */
-public class LampBlockEntity extends Synced implements PowerUser {
+public class LampBlockEntity extends Synced implements PowerUser, com.electricity.maison.Connecte {
     /** Luminaires chargés côté serveur (recherche par le téléphone). */
     public static final Set<GlobalPos> LOADED = ConcurrentHashMap.newKeySet();
     public static final int MIN_K = 2000, MAX_K = 6500, MAX_FADE = 400;
@@ -65,6 +65,42 @@ public class LampBlockEntity extends Synced implements PowerUser {
 
     /** Apparence transmise au modèle du chunk. */
     public record Look(Bulb bulb, boolean lit, int rgb, float power) {}
+
+    // ---------------------------------------------------------------- box
+    @Override public boolean connectable() { return bulb.smart; }
+    @Override public String genre() { return "lamp"; }
+    @Override public long box() { return box; }
+    @Override public int gen() { return gen; }
+    @Override public String groupe() { return room; }
+    @Override public boolean alimente() { return volts >= Solver.MIN_VOLTS; }
+    @Override public boolean principal() { return first(); }
+    @Override public void regle(CompoundTag t) { apply(t); }
+
+    @Override
+    public void associe(long box, int gen) {
+        for (LampBlockEntity l : run()) {
+            l.box = box;
+            l.gen = gen;
+            l.sync();
+        }
+    }
+
+    @Override
+    public CompoundTag info() {
+        CompoundTag c = new CompoundTag();
+        c.putString("style", style().id);
+        c.putString("name", name);
+        c.putString("room", room);
+        c.putBoolean("on", on);
+        c.putBoolean("colored", colored);
+        c.putInt("bri", bri);
+        c.putInt("rgb", rgb);
+        c.putInt("k", kelvin);
+        c.putInt("fi", fadeIn);
+        c.putInt("fo", fadeOut);
+        if (cinema != null) c.putInt("dim", Math.round(dim * 100));
+        return c;
+    }
 
     public boolean live() { return bulb != Bulb.NONE && volts >= Solver.MIN_VOLTS; }
 
@@ -193,6 +229,7 @@ public class LampBlockEntity extends Synced implements PowerUser {
 
     public static void clear() {
         LOADED.clear();
+        com.electricity.maison.Connecte.LOADED.clear();
         FADING.clear();
     }
 
@@ -299,13 +336,17 @@ public class LampBlockEntity extends Synced implements PowerUser {
     @Override
     public void setLevel(Level l) {
         super.setLevel(l);
-        if (!l.isClientSide) LOADED.add(GlobalPos.of(l.dimension(), worldPosition));
+        if (l.isClientSide) return;
+        LOADED.add(GlobalPos.of(l.dimension(), worldPosition));
+        com.electricity.maison.Connecte.LOADED.add(GlobalPos.of(l.dimension(), worldPosition));
     }
 
     @Override
     public void setRemoved() {
         super.setRemoved();
-        if (level != null && !level.isClientSide) LOADED.remove(GlobalPos.of(level.dimension(), worldPosition));
+        if (level == null || level.isClientSide) return;
+        LOADED.remove(GlobalPos.of(level.dimension(), worldPosition));
+        com.electricity.maison.Connecte.LOADED.remove(GlobalPos.of(level.dimension(), worldPosition));
     }
 
     /** Au chargement : reprend la tension du réseau, qui a pu changer entre-temps. */

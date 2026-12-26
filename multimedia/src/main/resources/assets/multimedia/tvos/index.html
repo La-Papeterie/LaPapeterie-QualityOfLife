@@ -34,8 +34,8 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#000;color:#fff;
 #home .hero h1{font-size:120px;font-weight:700;line-height:1.05;transition:opacity .3s,transform .3s}
 #home .hero p{font-size:38px;opacity:.75;margin-top:24px;transition:opacity .3s}
 #home .hero.swap h1,#home .hero.swap p{opacity:0;transform:translateX(-30px)}
-#home .apps{position:absolute;left:96px;bottom:150px;display:flex;gap:44px}
-.app{width:300px;height:190px;border-radius:26px;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:700;
+#home .apps{position:absolute;left:96px;bottom:150px;display:flex;gap:34px;transition:transform .3s}
+.app{flex:0 0 260px;width:260px;height:190px;border-radius:26px;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:700;
   transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,outline-color .25s;outline:6px solid transparent;outline-offset:6px;
   box-shadow:0 20px 40px rgba(0,0,0,.5)}
 .app.f{transform:scale(1.14) translateY(-14px);outline-color:#fff;box-shadow:0 30px 70px rgba(0,0,0,.7)}
@@ -79,6 +79,16 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#000;color:#fff;
 #pf .soon p{font-size:46px;opacity:.85;animation:pulse 2.4s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.45}}
 #pf.empty .soon{display:flex}#pf .soon{top:120px}#pf.empty .rows,#pf.empty .info,#pf.empty .heroimg{display:none}
+/* ---------- TNT ---------- */
+#tnt{background:radial-gradient(circle at 20% 0,#1b2a55,#070a14 65%)}
+#tnt h1{position:absolute;left:96px;top:52px;font-size:64px}
+#tnt .clock{position:absolute;right:96px;top:60px;font-size:52px;font-weight:300}
+#tnt .grid{position:absolute;left:96px;right:96px;top:170px;display:grid;grid-template-columns:repeat(5,1fr);gap:26px}
+.ch{height:142px;border-radius:20px;padding:20px 24px;position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s;box-shadow:0 12px 26px #0007}
+.ch b{font-size:52px;opacity:.95}.ch span{position:absolute;left:24px;bottom:18px;font-size:32px;font-weight:700}
+.ch i{position:absolute;right:20px;top:22px;font-size:21px;font-style:normal;opacity:.8}
+.ch.f{transform:scale(1.08);box-shadow:0 0 0 6px #fff,0 20px 50px #000;z-index:2}
+#tnt .hint{position:absolute;bottom:36px;left:0;right:0;text-align:center;font-size:27px;opacity:.55}
 </style></head><body>
 <div id="boot" class="view"><div class="ring"></div><div class="name">Cinema<b>TV</b></div></div>
 
@@ -87,6 +97,8 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#000;color:#fff;
   <div class="hero"><h1></h1><p></p></div>
   <div class="apps"></div>
   <div class="hint">◀ ▶ choisir   ·   OK ouvrir</div></div>
+
+<div id="tnt" class="view"><h1>Télévision</h1><div class="clock"></div><div class="grid"></div><div class="hint">Tape le numéro sur la télécommande, ou choisis avec les flèches. « Compte » : compte gratuit demandé par la chaîne.</div></div>
 
 <div id="pfi" class="view"><div class="beam"></div><div class="logo">PAPEFLIX</div></div>
 
@@ -99,10 +111,14 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#000;color:#fff;
 </div>
 <script>
 var APPS=[
+ {n:"TNT",c:"linear-gradient(135deg,#2f6bff,#122a7a)",bg:"radial-gradient(circle at 30% 40%,#16307a,#070a14 70%)",d:"Les chaînes de la télévision en direct",go:function(){show("tnt")}},
  {n:"Papeflix",c:"linear-gradient(135deg,#e50914,#5a0005)",bg:"radial-gradient(circle at 30% 40%,#7a0a10,#070a14 70%)",d:"Films et séries du serveur",go:function(){show("pfi")}},
  {n:"YouTube",c:"linear-gradient(135deg,#ff3030,#b00)",bg:"radial-gradient(circle at 30% 40%,#5a1010,#070a14 70%)",d:"Vidéos, clips et musique",url:"https://www.youtube.com/tv"},
  {n:"Twitch",c:"linear-gradient(135deg,#9146ff,#4b1fa3)",bg:"radial-gradient(circle at 30% 40%,#38206a,#070a14 70%)",d:"Le direct",url:"https://www.twitch.tv"},
  {n:"Dailymotion",c:"linear-gradient(135deg,#0a6cff,#003c8f)",bg:"radial-gradient(circle at 30% 40%,#10306a,#070a14 70%)",d:"Vidéos et actualités",url:"https://www.dailymotion.com"},
+ {n:"M6+",c:"linear-gradient(135deg,#e4003a,#5a0017)",bg:"radial-gradient(circle at 30% 40%,#5a0a20,#070a14 70%)",d:"M6, W9, Gulli et 6ter : direct et replay",url:"https://www.m6.fr/"},
+ {n:"TF1+",c:"linear-gradient(135deg,#2f55ff,#0b1a66)",bg:"radial-gradient(circle at 30% 40%,#14247a,#070a14 70%)",d:"TF1, TMC, TFX et LCI : direct et replay",url:"https://www.tf1.fr/"},
+ {n:"France TV",c:"linear-gradient(135deg,#e0322f,#5a1010)",bg:"radial-gradient(circle at 30% 40%,#5a1414,#070a14 70%)",d:"Les chaînes de France Télévisions, direct et replay",url:"https://www.france.tv/"},
  {n:"Internet",c:"linear-gradient(135deg,#2bb673,#0d5c37)",bg:"radial-gradient(circle at 30% 40%,#0f4a30,#070a14 70%)",d:"Naviguer sur le web",url:"https://www.google.com"}
 ];
 var zone="nav",ti=0,TABS=["Accueil","Films","Séries"];
@@ -113,6 +129,7 @@ function show(v){
   view=v;var el=document.getElementById(v);el.classList.add("on");void el.offsetWidth;el.classList.add("go");
   if(v=="boot"){chime([523,659,784,1047]);setTimeout(function(){if(view=="boot")show("home")},3000)}
   if(v=="home")renderHome();
+  if(v=="tnt")renderTnt();
   if(v=="pfi"){tadum();setTimeout(function(){if(view=="pfi")show("pf")},2700)}
   if(v=="pf"){r=0;c=0;ti=0;zone="nav";renderPf()}
 }
@@ -129,9 +146,19 @@ function click(){try{tone(1400,0,.06,.06,"square")}catch(e){}}
 function renderHome(){
   var box=$("#home .apps");box.innerHTML="";
   APPS.forEach(function(a,i){var d=document.createElement("div");d.className="app"+(i==hf?" f":"");d.style.background=a.c;d.textContent=a.n;box.appendChild(d)});
+  box.style.transform="translateX("+(-Math.max(0,hf-4)*294)+"px)";
   var h=$("#home .hero");h.classList.add("swap");
   setTimeout(function(){h.querySelector("h1").textContent=APPS[hf].n;h.querySelector("p").textContent=APPS[hf].d;h.classList.remove("swap")},150);
   $("#home .bg").style.background=APPS[hf].bg;
+}
+/* TNT */
+var chaines=[],cf=0;
+window.tvSetChaines=function(l){if(chaines.length)return;chaines=l;if(view=="tnt")renderTnt()};
+function renderTnt(){
+  var box=$("#tnt .grid");box.innerHTML="";
+  chaines.forEach(function(c,i){var d=document.createElement("div");d.className="ch"+(i==cf?" f":"");d.style.background="linear-gradient(135deg,"+c.c+",#0b0e18)";
+    var b=document.createElement("b"),t=document.createElement("span");b.textContent=c.n;t.textContent=c.t;d.appendChild(b);d.appendChild(t);
+    if(c.k){var k=document.createElement("i");k.textContent="Compte";d.appendChild(k)}box.appendChild(d)});
 }
 /* Papeflix */
 function tile(v){var d=document.createElement("div");d.className="tile";var hh=0;for(var i=0;i<v.t.length;i++)hh=(hh*31+v.t.charCodeAt(i))|0;
@@ -174,6 +201,10 @@ window.tvKey=function(k){
     if(k=="left"){hf=(hf+APPS.length-1)%APPS.length;renderHome()}
     else if(k=="right"){hf=(hf+1)%APPS.length;renderHome()}
     else if(k=="ok"){var a=APPS[hf];if(a.go)a.go();else location.hash="open="+encodeURIComponent(a.url)}
+  }else if(view=="tnt"){
+    var n=chaines.length;if(k=="back"){show("home");return}if(!n)return;
+    if(k=="ok"){location.hash="tnt="+chaines[cf].n;return}
+    cf=(cf+(k=="left"?-1:k=="right"?1:k=="up"?-5:5)+n)%n;renderTnt();
   }else if(view=="pf"){
     if(k=="back"){show("home");return}
     if(zone=="nav"){
@@ -187,9 +218,9 @@ window.tvKey=function(k){
     focusPf(false);
   }else if(view=="pfi"&&k=="back")show("home");
 };
-setInterval(function(){var d=new Date();$("#home .clock").textContent=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)},1000);
-window.tvGo=function(h){if(h=="papeflix"){if(view!="pf"&&view!="pfi")show("pfi")}else if(h=="home"||h==""){show("home")}else show("boot")};
-window.addEventListener("hashchange",function(){var h=location.hash.slice(1);if(h=="home"||h=="papeflix")tvGo(h)});
+setInterval(function(){var d=new Date();document.querySelectorAll(".clock").forEach(function(e){e.textContent=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)})},1000);
+window.tvGo=function(h){if(h=="tnt")show("tnt");else if(h=="papeflix"){if(view!="pf"&&view!="pfi")show("pfi")}else if(h=="home"||h==""){show("home")}else show("boot")};
+window.addEventListener("hashchange",function(){var h=location.hash.slice(1);if(h=="home"||h=="papeflix"||h=="tnt")tvGo(h)});
 var start=location.hash.slice(1);
-if(start=="papeflix")show("pfi");else if(start=="home")show("home");else show("boot");
+if(start=="papeflix")show("pfi");else if(start=="tnt")show("tnt");else if(start=="home")show("home");else show("boot");
 </script></body></html>

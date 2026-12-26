@@ -336,9 +336,9 @@ createdeco:.*_lamp
 lapapeterie_mobilier:(lanterne|borne_jardin)
 lapapeterie_parc:lampion
 -- Ampoules et interrupteurs
-electricity:(.*bulb.*|switch_.*)
+electricity:(.*bulb.*|switch_.*|shutter_switch.*|roller_shutter)
 refurbished_furniture:.*_lightswitch
-+electricity:outlet
++electricity:(outlet|outlet_smart)
 -- Torches, lanternes et bougies
 minecraft:(torch|soul_torch|lantern|soul_lantern|end_rod|campfire|soul_campfire|candle|.*_candle|redstone_lamp)
 lapapeterie_mobilier:bougies
@@ -359,7 +359,7 @@ minecraft:(bucket|cauldron)
 electricity:(cable_.*|pylon_.*|pole_.*|line_anchor|overhead_line)
 createaddition:(connector|.*_connector|spool|.*_spool|.*_wire|redstone_relay)
 -- Tableau, prises et mesures
-electricity:(substation|main_switchboard|electric_panel|outlet|multimeter)
+electricity:(substation|main_switchboard|electric_panel|outlet|outlet_smart|multimeter)
 -- Production et batteries
 electricity:(dynamo|solar_panel|battery)
 refurbished_furniture:.*_electricity_generator

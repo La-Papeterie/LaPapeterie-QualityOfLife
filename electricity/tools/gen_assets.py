@@ -88,7 +88,7 @@ al += 60 * np.clip(1 - b / 3, 0, 1)
 Image.fromarray(np.dstack([np.full((V, V), 226), np.full((V, V), 240), np.full((V, V), 246), np.clip(al, 0, 255)]).astype(np.uint8), 'RGBA').save(A + 'textures/block/glass.png')
 
 # Bateaux : voyants teintés par le jeu, feux de navigation, écume du sillage
-for nom, c in (('voyant', (255, 255, 255)), ('led_blanc', (255, 250, 236)), ('led_rouge', (255, 58, 44))):
+for nom, c in (('trou', (24, 26, 28)), ('shutter_debris', (222, 222, 218)), ('voyant', (255, 255, 255)), ('led_blanc', (255, 250, 236)), ('led_rouge', (255, 58, 44))):
     Image.new('RGB', (16, 16), c).save(A + 'textures/block/' + nom + '.png')
 V = 128
 yy, xx = (np.mgrid[0:V, 0:V] + 0.5) / V * 2 - 1
@@ -133,6 +133,18 @@ f = np.fft.rfft(np.random.default_rng(31).normal(size=len(t)))
 q = np.fft.rfftfreq(len(t), 1 / SR)
 x += np.fft.irfft(f * np.exp(-((q - 420) / 330) ** 2), len(t)) * 1.6
 ecrit('motor', x, 0.55)
+# Moteur de volet : ronflement grave et cliquetis des lames, une seconde sans raccord
+t = np.arange(SR) / SR
+x = sum(a * np.sin(2 * np.pi * f * t + k) for k, (f, a) in enumerate(((100, .55), (200, .32), (300, .22), (400, .10), (700, .05))))
+f = np.fft.rfft(np.random.default_rng(41).normal(size=len(t)))
+q = np.fft.rfftfreq(len(t), 1 / SR)
+x += np.fft.irfft(f * np.exp(-((q - 900) / 700) ** 2), len(t)) * 0.9
+rng = np.random.default_rng(42)
+for k in range(8):
+    i, n = int(SR * (k + 0.2 + rng.random() * 0.15) / 8), int(SR * 0.03)
+    u = np.arange(n) / SR
+    x[i:i + n] += (np.sin(2 * np.pi * (1500 + 250 * rng.random()) * u) + rng.normal(size=n) * 0.7) * np.exp(-u * 190) * 0.55
+ecrit('shutter', x, 0.45)
 # Corne : deux trompes désaccordées, attaque et relâche douces
 t = np.arange(int(SR * 1.6)) / SR
 x = sum(np.sin(2 * np.pi * f0 * h * t + h) / h ** 1.15 * (1 if h % 2 else .7) for f0 in (147, 185.5) for h in range(1, 14))
@@ -142,7 +154,7 @@ for nom, a, b, dur in (('power_on', 160, 620, 1.1), ('power_off', 520, 90, 0.8))
     t = np.arange(int(SR * dur)) / SR
     p = 2 * np.pi * np.cumsum(a + (b - a) * (t / dur) ** 0.6) / SR
     ecrit(nom, (np.sin(p) + .35 * np.sin(2 * p) + .12 * np.sin(5 * p)) * np.clip(t / 0.06, 0, 1) * np.clip((dur - t) / (dur * 0.6), 0, 1) ** 1.6, 0.4)
-save(A + 'sounds.json', {'motor': {'subtitle': 'subtitles.electricity.motor', 'sounds': [ID + 'motor']}, 'horn': {'subtitle': 'subtitles.electricity.horn', 'sounds': [ID + 'horn']}, 'power_on': {'subtitle': 'subtitles.electricity.power', 'sounds': [ID + 'power_on']}, 'power_off': {'subtitle': 'subtitles.electricity.power', 'sounds': [ID + 'power_off']}, 'click': {'subtitle': 'subtitles.electricity.click', 'sounds': [ID + 'click1', ID + 'click2']}, 'breaker': {'subtitle': 'subtitles.electricity.breaker', 'sounds': [ID + 'breaker1']}})
+save(A + 'sounds.json', {'motor': {'subtitle': 'subtitles.electricity.motor', 'sounds': [ID + 'motor']}, 'shutter': {'subtitle': 'subtitles.electricity.shutter', 'sounds': [ID + 'shutter']}, 'horn': {'subtitle': 'subtitles.electricity.horn', 'sounds': [ID + 'horn']}, 'power_on': {'subtitle': 'subtitles.electricity.power', 'sounds': [ID + 'power_on']}, 'power_off': {'subtitle': 'subtitles.electricity.power', 'sounds': [ID + 'power_off']}, 'click': {'subtitle': 'subtitles.electricity.click', 'sounds': [ID + 'click1', ID + 'click2']}, 'breaker': {'subtitle': 'subtitles.electricity.breaker', 'sounds': [ID + 'breaker1']}})
 
 # ================================================================ blockstates
 Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
@@ -177,6 +189,12 @@ for n in ('substation', 'main_switchboard'): morceaux(n, [({}, 'mesh/' + n), ({}
 morceaux('electric_panel', [({}, 'mesh/electric_panel'), ({}, 'mesh/electric_panel_marques--marques'), ({}, 'glass/electric_panel_verre')])
 morceaux('switch_single', [({}, 'mesh/switch_single'), ({'a': 'true'}, 'mesh/switch_single_a_on--switch_single'), ({'a': 'false'}, 'mesh/switch_single_a_off--switch_single')])
 morceaux('switch_double', [({}, 'mesh/switch_double')] + [({t: v}, f'mesh/switch_double_{t}_{p}--switch_double') for t in 'ab' for v, p in (('true', 'on'), ('false', 'off'))])
+morceaux('outlet_smart', [({}, 'mesh/outlet_smart'), ({'plugged': 'true'}, 'mesh/plug'), ({'lit': 'false'}, 'mesh/outlet_smart_led--trou'), ({'lit': 'true'}, 'glow/outlet_smart_led--led_vert')])
+morceaux('shutter_switch', [({}, 'mesh/shutter_switch')])
+morceaux('shutter_switch_smart', [({}, 'mesh/shutter_switch_smart'), ({}, 'glow/shutter_switch_smart_led--led_vert')])
+# Volet : dessiné par ShutterRenderer ; ce modèle vide ne donne que ses débris.
+for n in ('roller_shutter', 'roller_shutter_part'): etat(n, {'variants': {'': ap('block/roller_shutter')}})
+save(A + 'models/block/roller_shutter.json', {'textures': {'particle': ID + 'block/shutter_debris'}})
 morceaux('battery', [({}, 'mesh/battery'), ({}, 'mesh/battery_seg--battery')] + [({'charge': '|'.join(map(str, range(k, 6)))}, f'glow/battery_seg{k}--led_vert') for k in range(1, 6)])
 morceaux('electric_furnace', [({}, 'mesh/electric_furnace'), ({'lit': 'false'}, 'mesh/electric_furnace_vitre--electric_furnace'), ({'lit': 'true'}, 'glow/electric_furnace_chaud--four_chaud')])
 etat('dynamo', {'variants': {'facing=north': ap('mesh/dynamo'), 'facing=south': ap('mesh/dynamo', 180), 'facing=east': ap('mesh/dynamo', 90), 'facing=west': ap('mesh/dynamo', 270), 'facing=up': ap('mesh/dynamo', 0, 270), 'facing=down': ap('mesh/dynamo', 0, 90)}})
@@ -195,7 +213,7 @@ PYLONES = ['pylon_giant', 'pylon_lattice', 'pylon_tube', 'pole_concrete', 'pole_
 for n in PYLONES + ['pylon_part']: save(A + f'blockstates/{n}.json', {'variants': {'': {'model': ID + 'pylon'}}})
 
 # ================================================================ objets
-BLOCS = ['dynamo', 'solar_panel', 'battery'] + CABLES + ['substation', 'main_switchboard', 'electric_panel', 'outlet', 'switch_single', 'switch_double'] + LAMPES + RUBANS + ['electric_furnace'] + PYLONES + BATEAU
+BLOCS = ['dynamo', 'solar_panel', 'battery'] + CABLES + ['substation', 'main_switchboard', 'electric_panel', 'outlet', 'switch_single', 'switch_double', 'outlet_smart', 'shutter_switch', 'shutter_switch_smart', 'roller_shutter'] + LAMPES + RUBANS + ['electric_furnace'] + PYLONES + BATEAU
 MAIN = ['led_bulb', 'halogen_bulb_warm', 'halogen_bulb_cool', 'multimeter', 'tool_case', 'overhead_line']
 for n in BLOCS:
     save(A + f'models/item/{n}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': ID + 'item/' + n}})
@@ -240,6 +258,10 @@ forme('substation', ['FCF', 'KBK', 'SSS'], {'F': 'iron_block', 'C': 'copper_bloc
 forme('outlet', [' Q ', 'QCQ', ' Q '], {'Q': Q, 'C': CU}, 4)
 forme('switch_single', ['Q', 'C', 'Q'], {'Q': Q, 'C': CU}, 2)
 melange('switch_double', [ID + 'switch_single', ID + 'switch_single'])
+melange('outlet_smart', [ID + 'outlet', RS, 'comparator'])
+forme('shutter_switch', ['QCQ', 'Q Q'], {'Q': Q, 'C': CU}, 2)
+melange('shutter_switch_smart', [ID + 'shutter_switch', RS, 'comparator'])
+forme('roller_shutter', ['FCF', 'NNN', 'NNN'], {'F': FER, 'C': CU, 'N': PEP}, 2)
 forme('electric_furnace', ['FFF', 'CRC', 'FVF'], {'F': FER, 'C': CU, 'R': RS, 'V': V_})
 forme('ceiling_light', ['FCF', 'VVV'], {'F': FER, 'C': CU, 'V': V_}, 2)
 forme('ceiling_spot', ['C', 'F', 'V'], {'C': CU, 'F': FER, 'V': V_}, 3)
@@ -339,6 +361,12 @@ T = {
     'tooltip.electricity.marine_battery': ('Charge: %s %% (%s kWh)', 'Charge : %s %% (%s kWh)'),
     'tooltip.electricity.outboard_motor': ('%s hp, %s km/h at most', '%s ch, %s km/h au plus'), 'tooltip.electricity.shaft_motor': ('%s hp, %s RPM at most, %s SU', '%s ch, %s tr/min au plus, %s SU'),
     'subtitles.electricity.motor': ('Electric motor whirs', 'Moteur électrique'), 'subtitles.electricity.horn': ('Fog horn', 'Corne de brume'), 'subtitles.electricity.power': ('Dashboard powers up or down', 'Tableau de bord'),
+    'block.electricity.outlet_smart': ('Smart Outlet', 'Prise connectée'), 'block.electricity.shutter_switch': ('Shutter Button', 'Bouton de volet'), 'block.electricity.shutter_switch_smart': ('Smart Shutter Button', 'Bouton de volet connecté'),
+    'block.electricity.roller_shutter': ('Roller Shutter', 'Volet roulant'), 'block.electricity.roller_shutter_part': ('Roller Shutter', 'Volet roulant'), 'subtitles.electricity.shutter': ('Shutter rolls', 'Volet roulant'),
+    'msg.electricity.shutter.none': ('No shutter linked: use the tool case', 'Aucun volet relié : clique sur ce bouton puis sur le volet, mallette en main'), 'msg.electricity.shutter.dead': ('The shutter has no power', "Le volet n'a pas de courant : amène-lui un câble"),
+    'msg.electricity.shutter.switch': ('Button chosen, %s linked shutter(s). Click shutters to link them.', 'Bouton choisi, %s volet(s) relié(s). Clique sur les volets à relier.'), 'msg.electricity.shutter.first': ('Click a shutter button first', "Clique d'abord sur un bouton de volet"),
+    'msg.electricity.shutter.added': ('Shutter linked (%s)', 'Volet relié (%s)'), 'msg.electricity.shutter.removed': ('Shutter unlinked (%s)', 'Volet délié (%s)'), 'msg.electricity.shutter.far': ('Too far: 40 blocks at most', 'Trop loin : 40 blocs au plus'),
+    'msg.electricity.shutter.not_wired': ('This shutter is not wired to the same installation', "Ce volet n'est pas câblé sur la même installation que le bouton"),
     'gui.electricity.oven': ('%s V   %s W', '%s V   %s W'),
 }
 T.update({k: v for k, v in json.load(open('tools/textes_ecrans.json', encoding='utf-8')).items()} if os.path.exists('tools/textes_ecrans.json') else {})

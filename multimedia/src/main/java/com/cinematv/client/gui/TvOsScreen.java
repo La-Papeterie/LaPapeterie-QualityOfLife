@@ -22,9 +22,13 @@ public class TvOsScreen extends Screen {
     private record App(String name, int color, String url) {}
 
     private static final App[] APPS = {
+            new App("TNT", 0xFF2F6BFF, "tnt:1"),
             new App("YouTube", 0xFFE62117, "https://www.youtube.com/tv"),
             new App("Twitch", 0xFF9146FF, "https://www.twitch.tv"),
             new App("Dailymotion", 0xFF0066DC, "https://www.dailymotion.com"),
+            new App("M6+", 0xFFE4003A, "https://www.m6.fr/"),
+            new App("TF1+", 0xFF1F3FD1, "https://www.tf1.fr/"),
+            new App("France TV", 0xFFE0322F, "https://www.france.tv/"),
             new App("Navigateur", 0xFF2E7D32, "https://www.google.com"),
             new App("Papeflix", 0xFFE50914, "papeflix:"),
             new App("Radio", 0xFFF57C00, "radio:"),
@@ -53,7 +57,7 @@ public class TvOsScreen extends Screen {
                 .bounds(cx + 94, 52, 56, 20).build());
 
         // Grille d'applis
-        int tileW = 96, tileH = 44, gap = 6, cols = 3;
+        int gap = 6, cols = Math.max(3, Math.min(5, (width - 20) / 102)), tileW = 96, tileH = Math.min(44, (height - 122) / ((APPS.length + 1 + cols) / cols) - gap);
         int gridW = cols * tileW + (cols - 1) * gap;
         int gx = cx - gridW / 2, gy = 86;
         for (int i = 0; i < APPS.length; i++) {
@@ -83,6 +87,11 @@ public class TvOsScreen extends Screen {
     }
 
     private void launch(App app) {
+        if (app.url.startsWith("tnt:")) { // grille des chaînes, puis la télécommande
+            ClientHooks.send(be, "tvos:tnt", be.getWidth(), be.getHeight(), be.getVolume(), true);
+            minecraft.setScreen(new RemoteScreen(be));
+            return;
+        }
         if ("media:".equals(app.url)) {
             minecraft.setScreen(new MediaLibraryScreen(this, url -> {
                 ClientHooks.send(be, url, be.getWidth(), be.getHeight(), be.getVolume(), true);

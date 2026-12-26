@@ -98,6 +98,19 @@ public final class Lumi {
 
     private static final java.util.concurrent.ConcurrentLinkedQueue<Runnable> PENDING = new java.util.concurrent.ConcurrentLinkedQueue<>();
 
+    /** Commandes ajoutées par un autre module : phrase sans accents (vrai si elle est pour lui), et expressions à reconnaître. */
+    private record Module(java.util.function.Predicate<String> ordre, java.util.function.Supplier<java.util.List<String>> phrases) {}
+
+    private static final java.util.List<Module> MODULES = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    public static void module(java.util.function.Predicate<String> ordre, java.util.function.Supplier<java.util.List<String>> phrases) { MODULES.add(new Module(ordre, phrases)); }
+
+    /** Réponse de Lumi, affichée et dite. */
+    public static void dis(String texte) { reply(texte); }
+
+    /** Phrase en minuscules, sans accents ni ponctuation. */
+    public static String simple(String s) { return plain(s); }
+
     static void onGame(Runnable r) {
         PENDING.add(r);
     }
@@ -584,6 +597,7 @@ public final class Lumi {
                 add.accept(v.replace("{x}", " ")); // la phrase entière : bien mieux reconnue qu'en morceaux
                 for (String part : v.split("[{]x[}]")) add.accept(part);
             }
+        for (Module m : MODULES) m.phrases().get().forEach(add);
         for (String[] v : vocab()) {
             add.accept(v[0]);
             if (!v[1].isEmpty()) add.accept(v[1]);
@@ -655,6 +669,7 @@ public final class Lumi {
             if (f.matches(".*plus proche.*") && c.matches(".*(meteo|sur de).*")) c = f;
         }
         if (LumiCerveau.ville(c) || freeText != null && LumiCerveau.ville(plain(freeText))) return;
+        for (Module x : MODULES) if (x.ordre().test(c) || freeText != null && x.ordre().test(plain(freeText))) return;
         if (LumiCerveau.livre(freeText != null ? freeText : cmd)) return;
         if (castCmd(c)) return;
         // phrase de Lumi Studio à peu près reconnue (un mot mal entendu, un article en trop…)
