@@ -303,6 +303,23 @@ prise_c = prise + [ring_plate(circle(8, 8, 2.14, 64), circle(8, 8, 1.98, 64), 15
 prise_c += group([lathe((9.98, 6.02, 15.12), FRONT, [(0.12, 0), (0.12, 0.05), (0, 0.06)], 'vert_led', 12)], 'led')
 asset('outlet_smart', prise_c, 256, view=VUE)
 
+# Compteur d'eau, posé dans un tuyau : l'eau va du nord au sud, le cadran regarde vers le haut ; le jeu l'oriente (EauRenderer)
+def axe_z(z0, z1, r, m, seg=24): return tube([(8, 8, z0), (8, 8, z1)], r, m, seg)
+
+
+compteur = [axe_z(0, 16, 1.5, 'cuivre'), axe_z(2.6, 13.4, 1.95, 'laiton')]
+for z0, z1 in ((1.0, 2.8), (13.2, 15.0)):  # écrous à six pans
+    compteur.append(tube([(8, 8, z0), (8, 8, z1)], 2.75, 'laiton', 6))
+compteur += [lathe((8, 6.0, 8), UP, [(0, 0), (2.6, 0), (3.5, 0.7), (3.7, 1.6), (3.7, 3.2), (3.95, 3.35), (3.95, 3.9), (3.6, 4.0)], 'laiton', 48),
+             lathe((8, 9.9, 8), UP, [(3.75, 0), (3.75, 1.5), (3.5, 1.72), (3.1, 1.72), (3.1, 1.45), (0, 1.45)], 'bleu', 48),
+             lathe((8, 11.36, 8), UP, [(3.08, 0), (0, 0.01)], 'cadran', 48)]
+compteur += [box(5.9, 11.36, 6.6, 10.1, 11.42, 7.75, 'noir', 0), box(5.8, 11.37, 6.5, 10.2, 11.40, 7.85, 'plastique_gris', 0)]
+compteur += [box(7.93 + 2.2 * math.sin(k * math.pi / 5) - 0.05, 11.36, 9.2 + 0.9 * math.cos(k * math.pi / 5) - 0.05, 7.93 + 2.2 * math.sin(k * math.pi / 5) + 0.05, 11.4, 9.2 + 0.9 * math.cos(k * math.pi / 5) + 0.05, 'noir', 0) for k in range(10)]
+# Vanne d'arrêt en aval : la poignée est un groupe à part, tournée par le jeu
+compteur += [lathe((8, 9.4, 12.6), UP, [(0.7, 0), (0.7, 1.3), (0.45, 1.4), (0.45, 1.8), (0, 1.8)], 'laiton', 16)]
+manette = group([box(7.45, 11.1, 12.1, 8.55, 11.45, 15.4, 'rouge', 0.12), lathe((8, 11.0, 12.6), UP, [(0.6, 0), (0.6, 0.6), (0.3, 0.7), (0, 0.7)], 'inox', 12)], 'manette')
+asset('water_meter', compteur + manette, 512, (), {'c': (8, 8.6, 8), 'span': 19, 'pitch': 38, 'yaw': 52})
+
 # Volet roulant : coffre, coulisses, une lame et la lame finale. Le jeu empile les lames (ShutterRenderer).
 coffre = [profil([(16, 10.9), (12.1, 10.9), (10.75, 12.0), (10.6, 12.3), (10.6, 15.65), (10.9, 15.95), (16, 15.95)], 'blanc_mat', smooth=30),
           profil([(10.62, 12.55), (10.52, 12.6), (10.52, 12.7), (10.62, 12.75)], 'plastique_gris')]

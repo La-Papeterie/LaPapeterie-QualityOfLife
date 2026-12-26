@@ -78,6 +78,7 @@ final class Icones {
         TRACES.put("poubelle", "M5 7h14M9 7V4h6v3M7 7l1 13h8l1 -13M10 11v5M14 11v5");
         TRACES.put("pont", "M3 16h18M3 16c4 -9 14 -9 18 0M8 11v5M12 9.5v6.5M16 11v5M5 16v4M19 16v4");
         TRACES.put("tunnel", "M4 20V12a8 8 0 0 1 16 0v8M8 20v-7a4 4 0 0 1 8 0v7M2 20h20");
+        TRACES.put("goutte", "M12 3c4 4.8 6.5 8 6.5 11.5a6.5 6.5 0 0 1 -13 0c0 -3.5 2.5 -6.7 6.5 -11.5z");
         TRACES.put("eclair", "M13 3L5 14h6l-1 7l8 -11h-6z");
         TRACES.put("usine", "M3 20V10l6 4v-4l6 4V5h4v15zM8 17h.1M12 17h.1M16 17h.1");
         TRACES.put("immeuble", "M6 21V4h12v17M3 21h18M9.5 8h.1M14.5 8h.1M9.5 12h.1M14.5 12h.1M9.5 16h.1M14.5 16h.1");

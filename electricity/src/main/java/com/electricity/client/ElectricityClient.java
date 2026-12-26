@@ -26,6 +26,7 @@ public class ElectricityClient implements ClientModInitializer {
         CreateClient.init();
         com.electricity.client.bord.BordClient.init();
         BlockEntityRenderers.register(ElectricityMod.OUTLET_ENTITY, ctx -> new OutletRenderer());
+        if (com.electricity.eau.Eau.LIQUIDS) BlockEntityRenderers.register(com.electricity.eau.Eau.ENTITE, ctx -> new EauRenderer());
         BlockEntityRenderers.register(ElectricityMod.SHUTTER_ENTITY, ctx -> new ShutterRenderer());
         BlockEntityRenderers.register(ElectricityMod.PYLON_ENTITY, ctx -> new PylonRenderer());
         MenuScreens.register(ElectricityMod.FURNACE_MENU, FurnaceScreen::new);
@@ -55,6 +56,7 @@ public class ElectricityClient implements ClientModInitializer {
             }
             case "lamp" -> mc.setScreen(new LampScreen(BlockPos.of(t.getLong("pos"))));
             case "reseau" -> ReseauWin.recoit(t);
+            case "eau" -> EauWin.recoit(t);
             case "incident" -> { // visible seulement devant un ordinateur
                 if (!(mc.screen instanceof com.minephone.client.pc.ComputerScreen)) return;
                 com.minephone.client.ClientEco.lastMsg = "Réseau électrique · " + t.getString("n") + "\n" + t.getString("t");

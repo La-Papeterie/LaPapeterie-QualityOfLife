@@ -65,6 +65,15 @@ La couleur teinte vraiment les murs, sans les traverser. Elle est calculée sur 
 - **Lumi** : « allume la lumière du salon », « mets la chambre en bleu », « ferme les volets à moitié », « coupe la prise de la cuisine », « ferme les volets tous les soirs à 22 heures ». Sans pièce précisée, elle agit là où l'on se trouve.
 - L'identifiant de l'appli reste `ambiance` (enregistré dans les téléphones). Groupes et horaires : `electricity_maison`, par dimension.
 
+## Compteurs d'eau (avec Liquids+)
+
+- **Compteur d'eau** (`water_meter`) : à poser sur le tuyau d'arrivée de chaque logement, avant le premier robinet. Il s'aligne sur le tuyau et trouve seul le sens de l'eau. Un clic à main vide ouvre ou ferme sa vanne.
+- Il compte tout ce qui coule derrière lui : robinets, douches, éviers, baignoires, appareils du mobilier. Un compteur placé devant d'autres devient un compteur général.
+- Un robinet débite 12 L/min. Comme l'électricité, le volume suit l'heure du monde : une seconde de jeu compte pour 72.
+- **Logiciel « Réseau d'eau »** (Store de l'ordinateur, Espaces Professionnels) : carte, liste et historique ; couper ou remettre l'eau à distance, même loin du logement ; relevé, prix du m³, limite, alerte de fuite. Réservé aux administrateurs et aux entreprises MineBusiness de type « Eau ». Rien n'est débité automatiquement.
+- Limites : l'eau tirée au tuyau d'arrosage n'est comptée que comme un robinet ouvert. Sur un serveur dédié, une arrivée faite seulement d'eau simulée ne se voit pas : le compteur la croit présente.
+- Données dans `electricity_eau`, par dimension. Rien n'est changé dans Liquids+ : fermé, le compteur se détache de ses tuyaux (`com.electricity.eau`).
+
 ## Volets et prises
 
 - **Volet roulant** : à poser dehors, contre le haut de la fenêtre ou sur le linteau. Il descend jusqu'au rebord (8 blocs au plus). Des volets côte à côte de même hauteur n'en font qu'un. Il lui faut un câble ; sans courant, un clic à main vide actionne la manivelle.

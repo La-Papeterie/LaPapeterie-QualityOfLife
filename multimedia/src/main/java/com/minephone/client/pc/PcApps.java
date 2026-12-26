@@ -22,6 +22,7 @@ public final class PcApps {
             new App("store", "Store", "Système", "sac", 0xFF5B8DEF, 0xFF7C3AED, "", true, false),
             new App("gps", "GPS Studio", PRO, "cible", 0xFF34C77B, 0xFF0E8F5B, "Routes, ponts, tunnels, adresses et quêtes sur la carte.", false, false),
             new App("reseau", "Réseau électrique", PRO, "eclair", 0xFFFBBF24, 0xFFD9660B, "Postes, TGBT et compteurs en direct, avec les coupures.", false, false),
+            new App("eau", "Réseau d'eau", PRO, "goutte", 0xFF38BDF8, 0xFF0369A1, "Compteurs d'eau des logements : litres, coupures et relevés.", false, false),
             new App("quetes", "Quêtes", PRO, "coche", 0xFFF59E0B, 0xFFB45309, "Les missions données aux nouveaux joueurs.", false, true),
             new App("lumi", "Lumi Studio", PRO, "discussion", 0xFFB06CF5, 0xFF6D3BD1, "Apprends de nouvelles demandes à Lumi.", false, false),
             new App("bank", "CréditCraft", "Argent", "banque", 0xFF2FA37C, 0xFF0B6B4F, "Ta banque : comptes, virements et cartes.", false, false),

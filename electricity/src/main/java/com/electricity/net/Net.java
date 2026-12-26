@@ -64,6 +64,7 @@ public final class Net {
             case "bord" -> com.electricity.bord.Flotte.handle(p, t);
             case "etabli" -> com.electricity.bord.EtabliEntity.handle(p, t);
             case "reseau" -> com.electricity.grid.Reseau.handle(p, t);
+            case "eau" -> com.electricity.eau.ReseauEau.handle(p, t);
             case "hue" -> Phone.handle(p, t);
             default -> {}
         }

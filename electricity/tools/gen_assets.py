@@ -88,7 +88,7 @@ al += 60 * np.clip(1 - b / 3, 0, 1)
 Image.fromarray(np.dstack([np.full((V, V), 226), np.full((V, V), 240), np.full((V, V), 246), np.clip(al, 0, 255)]).astype(np.uint8), 'RGBA').save(A + 'textures/block/glass.png')
 
 # Bateaux : voyants teintés par le jeu, feux de navigation, écume du sillage
-for nom, c in (('trou', (24, 26, 28)), ('shutter_debris', (222, 222, 218)), ('voyant', (255, 255, 255)), ('led_blanc', (255, 250, 236)), ('led_rouge', (255, 58, 44))):
+for nom, c in (('trou', (24, 26, 28)), ('shutter_debris', (222, 222, 218)), ('laiton_debris', (196, 150, 80)), ('voyant', (255, 255, 255)), ('led_blanc', (255, 250, 236)), ('led_rouge', (255, 58, 44))):
     Image.new('RGB', (16, 16), c).save(A + 'textures/block/' + nom + '.png')
 V = 128
 yy, xx = (np.mgrid[0:V, 0:V] + 0.5) / V * 2 - 1
@@ -193,6 +193,8 @@ morceaux('outlet_smart', [({}, 'mesh/outlet_smart'), ({'plugged': 'true'}, 'mesh
 morceaux('shutter_switch', [({}, 'mesh/shutter_switch')])
 morceaux('shutter_switch_smart', [({}, 'mesh/shutter_switch_smart'), ({}, 'glow/shutter_switch_smart_led--led_vert')])
 # Volet : dessiné par ShutterRenderer ; ce modèle vide ne donne que ses débris.
+etat('water_meter', {'variants': {'': ap('block/water_meter')}})
+save(A + 'models/block/water_meter.json', {'textures': {'particle': ID + 'block/laiton_debris'}})
 for n in ('roller_shutter', 'roller_shutter_part'): etat(n, {'variants': {'': ap('block/roller_shutter')}})
 save(A + 'models/block/roller_shutter.json', {'textures': {'particle': ID + 'block/shutter_debris'}})
 morceaux('battery', [({}, 'mesh/battery'), ({}, 'mesh/battery_seg--battery')] + [({'charge': '|'.join(map(str, range(k, 6)))}, f'glow/battery_seg{k}--led_vert') for k in range(1, 6)])
@@ -213,7 +215,7 @@ PYLONES = ['pylon_giant', 'pylon_lattice', 'pylon_tube', 'pole_concrete', 'pole_
 for n in PYLONES + ['pylon_part']: save(A + f'blockstates/{n}.json', {'variants': {'': {'model': ID + 'pylon'}}})
 
 # ================================================================ objets
-BLOCS = ['dynamo', 'solar_panel', 'battery'] + CABLES + ['substation', 'main_switchboard', 'electric_panel', 'outlet', 'switch_single', 'switch_double', 'outlet_smart', 'shutter_switch', 'shutter_switch_smart', 'roller_shutter'] + LAMPES + RUBANS + ['electric_furnace'] + PYLONES + BATEAU
+BLOCS = ['dynamo', 'solar_panel', 'battery'] + CABLES + ['substation', 'main_switchboard', 'electric_panel', 'outlet', 'switch_single', 'switch_double', 'outlet_smart', 'shutter_switch', 'shutter_switch_smart', 'roller_shutter', 'water_meter'] + LAMPES + RUBANS + ['electric_furnace'] + PYLONES + BATEAU
 MAIN = ['led_bulb', 'halogen_bulb_warm', 'halogen_bulb_cool', 'multimeter', 'tool_case', 'overhead_line']
 for n in BLOCS:
     save(A + f'models/item/{n}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': ID + 'item/' + n}})
@@ -261,6 +263,7 @@ melange('switch_double', [ID + 'switch_single', ID + 'switch_single'])
 melange('outlet_smart', [ID + 'outlet', RS, 'comparator'])
 forme('shutter_switch', ['QCQ', 'Q Q'], {'Q': Q, 'C': CU}, 2)
 melange('shutter_switch_smart', [ID + 'shutter_switch', RS, 'comparator'])
+forme('water_meter', [' V ', 'CRC', ' C '], {'V': V_, 'C': CU, 'R': RS}, 2)
 forme('roller_shutter', ['FCF', 'NNN', 'NNN'], {'F': FER, 'C': CU, 'N': PEP}, 2)
 forme('electric_furnace', ['FFF', 'CRC', 'FVF'], {'F': FER, 'C': CU, 'R': RS, 'V': V_})
 forme('ceiling_light', ['FCF', 'VVV'], {'F': FER, 'C': CU, 'V': V_}, 2)
@@ -303,6 +306,10 @@ forme('nav_light', ['F', 'V', 'F'], {'F': FER, 'V': 'glowstone'}, 3)
 forme('ship_floater', ['FAF', 'BVB', 'FAF'], {'F': FER, 'A': 'create:andesite_alloy', 'B': 'barrel', 'V': 'create:fluid_valve'})
 forme('ballast_pump', ['FCF', 'TPT', 'FRF'], {'F': FER, 'C': CU, 'T': 'create:fluid_pipe', 'P': 'create:mechanical_pump', 'R': RS})
 forme('tool_case', [' F ', 'JCJ', 'FCF'], {'F': FER, 'J': 'yellow_dye', 'C': CU})
+
+for f in ('recipes/water_meter', 'loot_tables/blocks/water_meter'): # sans Liquids+, le bloc n'existe pas
+    q = json.load(open(D + f'electricity/{f}.json', encoding='utf-8'))
+    save(D + f'electricity/{f}.json', {'fabric:load_conditions': [{'condition': 'fabric:all_mods_loaded', 'values': ['flowcraft']}], **q})
 
 # ================================================================ textes
 T = {
@@ -362,6 +369,7 @@ T = {
     'tooltip.electricity.outboard_motor': ('%s hp, %s km/h at most', '%s ch, %s km/h au plus'), 'tooltip.electricity.shaft_motor': ('%s hp, %s RPM at most, %s SU', '%s ch, %s tr/min au plus, %s SU'),
     'subtitles.electricity.motor': ('Electric motor whirs', 'Moteur électrique'), 'subtitles.electricity.horn': ('Fog horn', 'Corne de brume'), 'subtitles.electricity.power': ('Dashboard powers up or down', 'Tableau de bord'),
     'block.electricity.outlet_smart': ('Smart Outlet', 'Prise connectée'), 'block.electricity.shutter_switch': ('Shutter Button', 'Bouton de volet'), 'block.electricity.shutter_switch_smart': ('Smart Shutter Button', 'Bouton de volet connecté'),
+    'block.electricity.water_meter': ('Water Meter', "Compteur d'eau"), 'msg.electricity.water.cut': ('Water cut by the water company', "Eau coupée par le service des eaux"), 'msg.electricity.water.quota': ('Water limit reached', "Limite d'eau atteinte : vois avec le service des eaux"),
     'block.electricity.roller_shutter': ('Roller Shutter', 'Volet roulant'), 'block.electricity.roller_shutter_part': ('Roller Shutter', 'Volet roulant'), 'subtitles.electricity.shutter': ('Shutter rolls', 'Volet roulant'),
     'msg.electricity.shutter.none': ('No shutter linked: use the tool case', 'Aucun volet relié : clique sur ce bouton puis sur le volet, mallette en main'), 'msg.electricity.shutter.dead': ('The shutter has no power', "Le volet n'a pas de courant : amène-lui un câble"),
     'msg.electricity.shutter.switch': ('Button chosen, %s linked shutter(s). Click shutters to link them.', 'Bouton choisi, %s volet(s) relié(s). Clique sur les volets à relier.'), 'msg.electricity.shutter.first': ('Click a shutter button first', "Clique d'abord sur un bouton de volet"),

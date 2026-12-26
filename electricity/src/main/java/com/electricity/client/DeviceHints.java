@@ -65,12 +65,25 @@ final class DeviceHints {
             return ShutterSwitchBlock.up(pos, v.point()) ? "Monter le volet" : "Descendre le volet";
         }
         if (be instanceof ShutterBlockEntity o) return o.powered() ? "Volet : " + Math.round(100 * o.open(0)) + " % ouvert" : !held.isEmpty() ? null : o.moving() ? "Arrêter la manivelle" : "Manivelle (pas de courant)";
+        if (com.electricity.eau.Eau.LIQUIDS && s.is(com.electricity.eau.Eau.COMPTEUR)) return eau(be, held);
         if (be instanceof OutletBlockEntity o && o.connectable() && held.isEmpty()) return !o.live ? "Prise sans courant" : o.on ? "Couper la prise" : "Mettre la prise en marche";
         if (be instanceof OutletBlockEntity o) return o.live ? "Prise sous tension" : "Prise sans courant";
         if (s.getBlock() instanceof CableBlock) return !s.getValue(CableBlock.COVERED) && held.getItem() instanceof BlockItem i && CableBlock.looks(i.getBlock().defaultBlockState()) ? "Cacher le câble" : null;
         if (s.getBlock() instanceof PanelBlock) return s.is(ElectricityMod.POSTE) ? "Ouvrir le poste" : s.is(ElectricityMod.TGBT) ? "Ouvrir le tableau général" : "Ouvrir le tableau";
         if (s.getBlock() instanceof ElectricFurnaceBlock) return "Ouvrir le four";
         return s.getBlock() instanceof BatteryBlock ? "Voir la charge" : null;
+    }
+
+    /** À part : ces classes n'existent qu'avec Liquids+. */
+    private static String eau(net.minecraft.world.level.block.entity.BlockEntity be, ItemStack held) {
+        if (!(be instanceof com.electricity.eau.CompteurEauEntity c)) return null;
+        String l = String.format("%,.0f L", c.litres);
+        return switch (c.raison) {
+            case "reseau" -> l + " · coupé par le service des eaux";
+            case "limite" -> l + " · limite atteinte";
+            case "vanne" -> held.isEmpty() ? l + " · ouvrir la vanne" : l + " · vanne fermée";
+            default -> l + (c.debit > 0 ? String.format(" · %.0f L/min", c.debit) : "") + (held.isEmpty() ? " · fermer la vanne" : "");
+        };
     }
 
     private static String lamp(Vue v, LampBlockEntity lamp, ItemStack held) {

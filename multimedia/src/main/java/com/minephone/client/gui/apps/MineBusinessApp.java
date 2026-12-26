@@ -30,7 +30,7 @@ public class MineBusinessApp extends App {
     private final TextField member = new TextField("Pseudo du joueur à ajouter");
     private final TextField reason = new TextField("Motif (facultatif)");
     private final TextField addr = new TextField("Adresse (rechercher dans le GPS)");
-    private static final String[] TYPES = {"cinema", "club", "energie", ""}, TYPE_NAMES = {"Cinéma", "Boîte de nuit", "Électricité", "Autre"};
+    private static final String[] TYPES = {"cinema", "club", "energie", "eau", ""}, TYPE_NAMES = {"Cinéma", "Boîte de nuit", "Électricité", "Eau", "Autre"};
     private int type = TYPES.length - 1;
     /** Adresse choisie : label, x, y, z et, pour un lieu du GPS, son identifiant (place). */
     private CompoundTag addrSel;

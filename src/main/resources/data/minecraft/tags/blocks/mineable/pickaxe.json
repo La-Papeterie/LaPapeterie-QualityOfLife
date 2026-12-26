@@ -86,6 +86,7 @@
     "electricity:pylon_tube",
     "electricity:pole_concrete",
     "electricity:pole_wood",
-    "electricity:line_anchor"
+    "electricity:line_anchor",
+    {"id": "electricity:water_meter", "required": false}
   ]
 }

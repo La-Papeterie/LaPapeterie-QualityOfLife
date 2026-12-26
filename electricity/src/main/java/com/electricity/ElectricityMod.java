@@ -164,6 +164,7 @@ public class ElectricityMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        if (com.electricity.eau.Eau.LIQUIDS) com.electricity.eau.Eau.init();
         fr.lapapeterie.qualityoflife.Onglet.ajoute(out -> ITEMS.values().forEach(out::accept));
         BlockStressValues.IMPACTS.register(DYNAMO, () -> DynamoBlockEntity.STRESS);
         Net.init();

@@ -287,7 +287,51 @@ public class Apercu {
             else for (int i = 0; i < 200; i++) r.recoit(reseau(i));
             return r;
         }
+        if (nom.startsWith("eau")) {
+            var r = new com.electricity.client.EauPc(new com.electricity.client.ReseauPc.Monde() {
+                public double[] moi() { return new double[]{0, 0}; }
+                public void envoie(CompoundTag c) { ENVOIS.add(c.toString()); }
+            });
+            if (nom.equals("eau-vide")) r.recoit(new CompoundTag());
+            else for (int i = 0; i < 200; i++) r.recoit(eau(i));
+            return r;
+        }
         return new GpsStudio(monde());
+    }
+
+    static CompoundTag eau(int s) {
+        CompoundTag t = new CompoundTag();
+        net.minecraft.nbt.ListTag l = new net.minecraft.nbt.ListTag(), h = new net.minecraft.nbt.ListTag();
+        String[] n = {"Résidence du Port", "Appartement 1", "Appartement 2", "Appartement 10", "Maison de Léa", "Boulangerie", "Garage"}, c = {"", "", "reseau", "", "", "limite", "vanne"};
+        for (int i = 0; i < n.length; i++) {
+            CompoundTag e = new CompoundTag();
+            e.putLong("p", net.minecraft.core.BlockPos.asLong(i * 34 - 90, 64, (i * 53) % 110 - 50));
+            if (i > 0 && i < 4) e.putLong("up", net.minecraft.core.BlockPos.asLong(-90, 64, -50));
+            e.putString("n", n[i]);
+            e.putString("cut", c[i]);
+            boolean coule = c[i].isEmpty() && i != 3 && s % 60 > i * 6;
+            e.putDouble("d", coule ? 12 + 7 * i : 0);
+            e.putInt("o", coule ? 1 + i % 3 : 0);
+            e.putDouble("l", 1240.0 * (i + 1) * (i + 2) * 3 + s);
+            e.putDouble("u", 830.0 * (i + 1) + s);
+            e.putInt("prix", 400);
+            e.putDouble("max", i == 5 ? 4000 : 0);
+            e.putBoolean("ok", i != 3);
+            e.putBoolean("fuite", i == 4);
+            l.add(e);
+        }
+        String[][] x = {{"fuite", "Maison de Léa", "L'eau coule sans arrêt : robinet oublié ou fuite"}, {"limite", "Boulangerie", "Limite atteinte : 4 m³"}, {"reseau", "Appartement 2", "Eau coupée à distance par Bready"}, {"ouvert", "Appartement 1", "Eau remise par Bready"}};
+        for (int i = 0; i < x.length; i++) {
+            CompoundTag e = new CompoundTag();
+            e.putString("k", x[i][0]);
+            e.putString("n", x[i][1]);
+            e.putString("t", x[i][2]);
+            e.putLong("ts", 1798300000000L - i * 5400000L);
+            h.add(e);
+        }
+        t.put("list", l);
+        t.put("log", h);
+        return t;
     }
 
     public static void main(String[] a) throws Exception {
