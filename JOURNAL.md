@@ -15,6 +15,10 @@ Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de c
 - Outil : `tools/apercu_pc/apercu.sh` dessine ces logiciels et ces sites hors du jeu, avec des données inventées (`faux/`).
 - Livre d'électricien : une double page de plus (page 6), **muette** tant que Bready n'a pas réenregistré `narration/electricien.txt` ; les pistes suivantes sont décalées.
 - Vérifié : compilation, 62 tests, aperçus hors du jeu. **Rien n'a été essayé en jeu.**
+- **Câbles** (`Encastre`) : multimètre à gauche et câble à droite, on pose le câble dans un bloc déjà en place. Toutes les apparences : dalle, barrière, vitre, air, blocs de mods. Propriété `loose` ajoutée à `CableBlock`, `Cover` et `CoverData` dans sa sauvegarde.
+- **Lumi, réveil** (`com.minephone.lumi.Reveil`) : « Lumi » doit ouvrir la phrase et l'écoute libre ne doit pas avoir entendu un autre mot. 1 réveil pour rien sur 380 phrases de synthèse, 72 appels entendus sur 72. À l'ancienne règle : 14 pour rien sur 140.
+- **Lumi, voix** (`Voix`) : Piper reste ouvert, une phrase commence en 0,2 s au lieu de 2 s. **GPS** (`Annonces`) : distances d'annonce selon la vitesse, texte calculé au moment de parler, annonce dépassée jamais dite, arrivée qui coupe le reste.
+- **Lumi, réponses** (`LumiCerveau`) : solde, mails, amendes, permis, emploi, livres de formation, sites de la ville. Autres questions : l'IA locale de MineColonies si le serveur l'a (`lumi_ask`, `lumi_answer`). « Recherche sur Internet : … » interroge Wikipédia et DuckDuckGo depuis le PC du joueur.
 
 ## 25/12/2026 - Version 2.28.0 (Bready, avec Claude) : noir complet, films 4K HDR, plan 3D du son
 

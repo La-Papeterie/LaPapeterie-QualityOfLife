@@ -41,6 +41,8 @@
  "tooltip.electricity.main_switchboard": "Tableau général d'un immeuble, avant les compteurs.",
  "tooltip.electricity.electric_panel": "Un par logement, avec son compteur.",
  "tooltip.electricity.sides": "Entrée à gauche et en haut, sortie à droite, au dos et en bas.",
+ "msg.electricity.inside.no": "Impossible de passer un câble dans ce bloc",
+ "tooltip.electricity.cable": "Multimètre en main gauche : passe dans le bloc visé. Accroupi : invisible, devant.",
  "tooltip.electricity.multimeter": "En main : montre le réseau. Clic : mesure.",
  "tooltip.electricity.tool_case.1": "En main : montre le réseau à travers les murs",
  "tooltip.electricity.tool_case.2": "Interrupteur, puis lampes : les relie",

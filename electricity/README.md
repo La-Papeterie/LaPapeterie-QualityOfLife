@@ -39,6 +39,7 @@ Installation électrique réaliste en 230 V : production avec Create ou le solei
 - **Disjoncteurs** : 10, 16, 20 ou 32 A. Un circuit qui dépasse son calibre saute tout de suite, seul. Le général du compteur saute si le reste dépasse encore la puissance souscrite : elle n'est jamais franchie. Un poste ou un TGBT supporte un léger dépassement quelques secondes.
 - **Câbles** : ils chauffent si le disjoncteur est trop gros pour leur section. Ils fument à 95 °C et fondent à 160 °C ; le mur qui les cachait reste en place.
 - **Outils** : multimètre et mallette montrent le réseau à travers les murs, coloré par circuit, avec le sens du courant.
+- **Câble dans un bloc déjà posé** : multimètre en main gauche, câble en main droite, clic sur le bloc. Le câble prend l'apparence de n'importe quel bloc (dalle, barrière, vitre, bloc d'un mod), ou devient invisible dans l'air (accroupi). Le multimètre le montre ; casser le bloc avec le multimètre en main retire le câble et rend le bloc. Exclus : portes, lits, coffres, machines, blocs lumineux.
 - **Temps** : l'énergie suit l'heure du monde (un tick = 3,6 s).
 - Le réseau est sauvegardé à part : le courant traverse les chunks déchargés. Une dynamo déchargée garde sa dernière puissance.
 

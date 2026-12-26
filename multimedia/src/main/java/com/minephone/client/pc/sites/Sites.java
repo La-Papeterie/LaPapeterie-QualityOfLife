@@ -59,7 +59,7 @@ public final class Sites {
         };
     }
 
-    private static List<Entree> cherche(String q) {
+    public static List<Entree> cherche(String q) {
         String b = q.toLowerCase();
         List<Entree> l = new ArrayList<>();
         for (Entree e : TOUS) {

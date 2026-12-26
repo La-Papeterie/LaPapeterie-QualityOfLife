@@ -13,7 +13,9 @@ public class LumiApp extends App {
             "« Lumi, envoie un message à Léa : j'arrive »",
             "« Lumi, mets Daft Punk »",
             "« Lumi, emmène-moi à la mairie »",
-            "« Lumi, monte le son » / « baisse le son »",
+            "« Lumi, quel est mon solde ? »",
+            "« Lumi, à quoi sert un disjoncteur ? »",
+            "« Lumi, recherche sur Internet : … »",
             "« Lumi ? » … « Oui ? »"};
 
     @Override

@@ -25,7 +25,6 @@ import java.util.Arrays;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Texte du viseur pour le réseau électrique : ce que font les outils et les clics. À inscrire avant les autres : la mallette passe devant les appareils. */
@@ -41,6 +40,11 @@ final class DeviceHints {
         ItemStack held = v.main();
         BlockPos pylon = held.is(ElectricityMod.LINE) ? PylonBlock.base(v.monde(), pos) : null;
         if (pylon != null) return line(v, held, pylon);
+        if (com.electricity.block.Encastre.ready(v.joueur())) {
+            boolean seen = s.getBlock() instanceof CableBlock && !s.getValue(CableBlock.COVERED);
+            if (v.joueur().isShiftKeyDown()) return seen ? "Rendre le câble invisible" : "Câble invisible, devant";
+            return seen ? null : s.getBlock() instanceof CableBlock ? "Câble déjà dans ce bloc" : CableBlock.looks(s) ? "Passer le câble dans ce bloc" : null;
+        }
         if (held.is(ElectricityMod.MULTIMETER)) return s.getBlock() instanceof GridBlock || Furniture.appliance(be) ? "Mesurer" : null;
         if (held.is(ElectricityMod.TOOL_CASE)) return tool(v, held, pos, s, be);
         if (be instanceof LampBlockEntity lamp) return lamp(v, lamp, held);
@@ -51,8 +55,7 @@ final class DeviceHints {
             return "Allumer";
         }
         if (be instanceof OutletBlockEntity o) return o.live ? "Prise sous tension" : "Prise sans courant";
-        if (s.getBlock() instanceof CableBlock) return !s.getValue(CableBlock.COVERED) && held.getItem() instanceof BlockItem i && !(i.getBlock() instanceof EntityBlock)
-                && i.getBlock().defaultBlockState().isCollisionShapeFullBlock(v.monde(), pos) ? "Cacher le câble" : null;
+        if (s.getBlock() instanceof CableBlock) return !s.getValue(CableBlock.COVERED) && held.getItem() instanceof BlockItem i && CableBlock.looks(i.getBlock().defaultBlockState()) ? "Cacher le câble" : null;
         if (s.getBlock() instanceof PanelBlock) return s.is(ElectricityMod.POSTE) ? "Ouvrir le poste" : s.is(ElectricityMod.TGBT) ? "Ouvrir le tableau général" : "Ouvrir le tableau";
         if (s.getBlock() instanceof ElectricFurnaceBlock) return "Ouvrir le four";
         return s.getBlock() instanceof BatteryBlock ? "Voir la charge" : null;

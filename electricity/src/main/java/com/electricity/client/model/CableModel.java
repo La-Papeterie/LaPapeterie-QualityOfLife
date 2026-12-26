@@ -1,6 +1,7 @@
 package com.electricity.client.model;
 
 import com.electricity.block.CableBlock;
+import com.electricity.block.CableBlockEntity;
 import com.electricity.block.CablePath;
 import com.electricity.block.CablePath.Arm;
 import com.electricity.grid.CableType;
@@ -61,12 +62,29 @@ final class CableModel extends Models.Fixed implements FabricBakedModel {
     @Override
     public void emitBlockQuads(BlockAndTintGetter view, BlockState s, BlockPos pos, Supplier<RandomSource> random, RenderContext ctx) {
         if (hidden(s)) {
-            if (((FabricBlockView) view).getBlockEntityRenderData(pos) instanceof BlockState shown) cover(shown, view, pos, random, ctx);
+            if (((FabricBlockView) view).getBlockEntityRenderData(pos) instanceof CableBlockEntity.Look l) cover(l.state(), l.entity() == null ? view : new Posed(view, pos, l), pos, random, ctx);
             return;
         }
         List<Arm> arms = CablePath.arms(view, pos, s);
         emit(cables(s, arms), sprite, ctx.getEmitter());
         if (arms.size() > 2) emit(junction(s), box, ctx.getEmitter());
+    }
+
+    /** Le monde comme si le bloc montré y était vraiment posé, avec son entité : les blocs décoratifs des mods y lisent leurs matières. */
+    private record Posed(BlockAndTintGetter w, BlockPos at, CableBlockEntity.Look l) implements BlockAndTintGetter {
+        @Override public float getShade(Direction d, boolean shade) { return w.getShade(d, shade); }
+        @Override public net.minecraft.world.level.lighting.LevelLightEngine getLightEngine() { return w.getLightEngine(); }
+        @Override public int getBlockTint(BlockPos p, net.minecraft.world.level.ColorResolver r) { return w.getBlockTint(p, r); }
+        @Override public int getBrightness(net.minecraft.world.level.LightLayer k, BlockPos p) { return w.getBrightness(k, p); }
+        @Override public int getRawBrightness(BlockPos p, int dark) { return w.getRawBrightness(p, dark); }
+        @Override public net.minecraft.world.level.block.entity.BlockEntity getBlockEntity(BlockPos p) { return p.equals(at) ? l.entity() : w.getBlockEntity(p); }
+        @Override public BlockState getBlockState(BlockPos p) { return p.equals(at) ? l.state() : w.getBlockState(p); }
+        @Override public net.minecraft.world.level.material.FluidState getFluidState(BlockPos p) { return w.getFluidState(p); }
+        @Override public int getHeight() { return w.getHeight(); }
+        @Override public int getMinBuildHeight() { return w.getMinBuildHeight(); }
+        @Override public Object getBlockEntityRenderData(BlockPos p) { return p.equals(at) ? ((net.fabricmc.fabric.api.blockview.v2.RenderDataBlockEntity) l.entity()).getRenderData() : ((FabricBlockView) w).getBlockEntityRenderData(p); }
+        @Override public boolean hasBiomes() { return ((FabricBlockView) w).hasBiomes(); }
+        @Override public net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> getBiomeFabric(BlockPos p) { return ((FabricBlockView) w).getBiomeFabric(p); }
     }
 
     /** Bloc montré, avec son propre modèle et dans sa propre couche (verre teinté compris). */

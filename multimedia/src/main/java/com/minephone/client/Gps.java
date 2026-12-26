@@ -6,6 +6,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 
+import com.minephone.lumi.Annonces;
 import java.util.*;
 
 /**
@@ -28,7 +29,11 @@ public final class Gps {
     /** Adresses partagées (configurées sur l'ordinateur, appli Gestion GPS). */
     public static final List<net.minecraft.nbt.CompoundTag> PLACES = new ArrayList<>();
     public static boolean admin;
-    private static long lastPlan, lastSpoken;
+    private static long lastPlan, lastSpoken, lastRecalc;
+    /** Vitesse du joueur (blocs par seconde) et sa dernière place. */
+    private static double vitesse, ax, az;
+    /** Ce qu'il faudrait dire en ce moment ; null : virage passé. Lu par la voix quand elle est libre, donc toujours à jour. */
+    private static volatile String consigne;
     private static String spokenKey = "";
     private static int straightRest; // distance à vol d'oiseau au-delà de la zone calculée
 
@@ -59,6 +64,7 @@ public final class Gps {
         destName = name == null || name.isBlank() ? x + ", " + z : name;
         active = true;
         spokenKey = "";
+        vitesse = 0;
         plan();
         XaeroBridge.setDestination(destX, destY, destZ, destName);
         say("Itinéraire calculé. " + distanceText(remaining()) + ", environ " + durationText(remaining()) + ".");
@@ -66,6 +72,8 @@ public final class Gps {
 
     public static void stop() {
         active = false;
+        consigne = null;
+        Lumi.VOIX.tais("gps", true);
         ROUTE.clear();
         ROUTE_WAYS.clear();
         toll = 0;
@@ -387,10 +395,13 @@ public final class Gps {
         var mc = Minecraft.getInstance();
         if (mc.player == null || ROUTE.isEmpty()) return;
         double px = mc.player.getX(), pz = mc.player.getZ();
-        if (Math.hypot(destX - px, destZ - pz) < 8) {
-            say("Vous êtes arrivé à destination.");
+        vitesse = Annonces.lisse(vitesse, Math.hypot(px - ax, pz - az));
+        ax = px;
+        az = pz;
+        if (Annonces.arrive(Math.hypot(destX - px, destZ - pz), vitesse)) {
             ClientPhone.notify("gps", "GPS", "Vous êtes arrivé : " + destName);
-            stop();
+            stop(); // les consignes en attente ne valent plus rien
+            say("Vous êtes arrivé à destination.");
             return;
         }
         // Point le plus proche, en avançant
@@ -404,13 +415,23 @@ public final class Gps {
                 best = i;
             }
         }
+        // Très vite, ou après une téléportation : on se retrouve peut-être plus loin sur le trajet
+        if (bd > 14) for (int i = nearest; i < ROUTE.size(); i++) {
+            double d = Math.hypot(ROUTE.get(i)[0] - px, ROUTE.get(i)[1] - pz);
+            if (d < 10) {
+                bd = d;
+                best = i;
+                break;
+            }
+        }
         nearest = best;
         long now = System.currentTimeMillis();
         // Hors itinéraire : nouveau calcul
         Roads.Way onWay = currentWay();
         if (bd > 14 + (onWay == null ? 0 : onWay.width / 2.0) && now - lastPlan > 3000) {
             plan();
-            say("Recalcul de l'itinéraire.");
+            if (now - lastRecalc > 12000) say("Recalcul de l'itinéraire.");
+            lastRecalc = now;
             return;
         }
         // Zone calculée bientôt épuisée (destination lointaine) : on prolonge.
@@ -428,13 +449,32 @@ public final class Gps {
             lastKind = kind;
         }
         int[] t = nextTurn();
-        if (t == null) return;
-        int d = distTo(t[0]);
-        String key = t[0] + ":" + (d < 40 ? "near" : d < 130 ? "mid" : "far");
-        if (!key.equals(spokenKey) && (d < 40 || d < 130)) {
-            spokenKey = key;
-            if (now - lastSpoken > 1500) say(instruction(t, d));
+        if (t == null) {
+            consigne = null;
+            return;
         }
+        double d = distTo(t[0]);
+        int etape = Annonces.etape(d, vitesse);
+        // Repéré par sa place : un nouveau calcul ne fait pas répéter la même consigne
+        int[] at = ROUTE.get(Math.min(t[0], ROUTE.size() - 1));
+        String key = at[0] / 6 + ":" + at[1] / 6 + ":";
+        consigne = etape == 0 ? null : spoken(consigne(t, d));
+        if (etape > 0 && !spokenKey.equals(key + etape) && !spokenKey.equals(key + 2)) {
+            spokenKey = key + etape;
+            lastSpoken = now;
+            if (voice) Lumi.VOIX.annonce("gps", () -> consigne, etape == 2);
+        }
+    }
+
+    /** Consigne du virage, et du suivant s'il vient juste après. */
+    private static String consigne(int[] t, double d) {
+        String s = Annonces.tout(d, vitesse) && t[1] != 2 ? instruction(t, 0) : instruction(t, Math.max(15, Annonces.dite(d, vitesse)));
+        int i = TURNS.indexOf(t) + 1;
+        if (i <= 0 || i >= TURNS.size() || t[1] == 2 || TURNS.get(i)[1] == 2) return s;
+        int[] n = TURNS.get(i);
+        if (distTo(n[0]) - d > Math.max(30, vitesse * 3)) return s;
+        String suite = instruction(n, 0);
+        return s + ", puis " + suite.substring(suite.indexOf(", ") + 2);
     }
 
     public static int[] nextTurn() {
@@ -499,8 +539,9 @@ public final class Gps {
     public static void say(String text) {
         if (!voice) return;
         lastSpoken = System.currentTimeMillis();
-        // voix de Lumi (Piper), au volume « Médias » du téléphone ; la musique baisse pendant l'annonce
-        Lumi.say(spoken(text), null);
+        // voix de Lumi, au volume « Médias » du téléphone ; la musique baisse pendant l'annonce
+        String s = spoken(text);
+        Lumi.VOIX.annonce("gps", () -> s, true);
     }
 
     /** « 330 m » → « 330 mètres », « 1,2 km » → « 1,2 kilomètres » : la voix lit les unités en entier. */

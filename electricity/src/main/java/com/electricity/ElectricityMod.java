@@ -59,8 +59,8 @@ public class ElectricityMod implements ModInitializer {
     public static final Block SOLAR_PANEL = block("solar_panel", new SolarPanelBlock(metal()));
     public static final Block BATTERY = block("battery", new BatteryBlock(metal()));
     static {
-        for (CableType c : CableType.values()) CABLES.put(c, block(c.id, new CableBlock(Properties.of().mapColor(MapColor.COLOR_BLACK).strength(0.4F, 2).sound(SoundType.WOOL).noOcclusion()
-                .isValidSpawn((s, l, p, t) -> false).isRedstoneConductor((s, l, p) -> s.getValue(CableBlock.COVERED)).isSuffocating((s, l, p) -> s.getValue(CableBlock.COVERED)).isViewBlocking((s, l, p) -> s.getValue(CableBlock.COVERED)), c)));
+        for (CableType c : CableType.values()) CABLES.put(c, block(c.id, new CableBlock(Properties.of().mapColor(MapColor.COLOR_BLACK).strength(0.4F, 2).sound(SoundType.WOOL).noOcclusion().dynamicShape()
+                .isValidSpawn((s, l, p, t) -> false).isRedstoneConductor((s, l, p) -> CableBlock.solid(s)).isSuffocating((s, l, p) -> CableBlock.solid(s)).isViewBlocking((s, l, p) -> CableBlock.solid(s)), c)));
     }
     public static final Block PANEL = block("electric_panel", new PanelBlock(metal()));
     public static final Block TGBT = block("main_switchboard", new PanelBlock(metal(), Node.Kind.TGBT));
@@ -189,11 +189,16 @@ public class ElectricityMod implements ModInitializer {
         });
         // Un appareil ouvrirait son menu ou sa télécommande avant que la mallette n'agisse.
         net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.addPhaseOrdering(id("outils"), net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE);
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register(id("outils"), com.electricity.block.Encastre::use);
         net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register(id("outils"), (p, level, hand, hit) -> {
             ItemStack s = p.getItemInHand(hand);
             if (p.isSpectator() || !(s.is(TOOL_CASE) || s.is(MULTIMETER)) || !Furniture.appliance(level.getBlockEntity(Furniture.master(level, hit.getBlockPos())))) return net.minecraft.world.InteractionResult.PASS;
             return s.useOn(new net.minecraft.world.item.context.UseOnContext(p, hand, hit));
         });
+        // Après les protections de zone : elles ont le dernier mot.
+        var breaks = net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.BEFORE;
+        breaks.addPhaseOrdering(net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE, id("cable"));
+        breaks.register(id("cable"), (level, p, pos, s, be) -> com.electricity.block.Encastre.breaks(level, p, pos, s));
         ServerChunkEvents.CHUNK_LOAD.register((level, chunk) -> Grid.of(level).later(() -> Grid.of(level).check(chunk)));
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> LampBlockEntity.clear());
     }

@@ -41,6 +41,8 @@
  "tooltip.electricity.main_switchboard": "Main board of a building, before the meters.",
  "tooltip.electricity.electric_panel": "One per home, with its own meter.",
  "tooltip.electricity.sides": "Input on the left and top, output on the right, back and bottom.",
+ "msg.electricity.inside.no": "This block cannot hold a cable",
+ "tooltip.electricity.cable": "Multimeter in the left hand: goes into the block you aim at. Sneaking: invisible, in front of it.",
  "tooltip.electricity.multimeter": "Held: shows the grid. Click: measures.",
  "tooltip.electricity.tool_case.1": "Held: shows the grid through walls",
  "tooltip.electricity.tool_case.2": "Switch, then lights: links them",

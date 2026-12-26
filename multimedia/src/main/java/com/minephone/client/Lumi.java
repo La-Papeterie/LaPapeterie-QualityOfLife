@@ -1,17 +1,16 @@
 package com.minephone.client;
 
 import com.minephone.MinePhone;
+import com.minephone.lumi.Reveil;
+import com.minephone.lumi.Voix;
 import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
 import com.minephone.network.Net;
 
 import javax.sound.sampled.AudioFormat;
 import javax.sound.sampled.AudioSystem;
-import javax.sound.sampled.SourceDataLine;
 import javax.sound.sampled.TargetDataLine;
-import java.io.File;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -28,6 +27,7 @@ import java.util.zip.ZipInputStream;
  * Lumi, l'assistante vocale du téléphone. Tout est hors ligne :
  * reconnaissance vocale Vosk (modèle français inclus dans le jar), voix Piper (voix neuronale « siwis », Windows),
  * voix du système en secours ailleurs. Écoute « Lumi » quand un téléphone est dans l'inventaire.
+ * Le réveil, la voix, le savoir et les recherches sont dans {@code com.minephone.lumi} ; les questions libres, dans {@link LumiCerveau}.
  */
 public final class Lumi {
     private Lumi() {}
@@ -47,14 +47,13 @@ public final class Lumi {
 
     private static volatile boolean want, pushToTalk;
     private static volatile long awaitUntil;
-    private static volatile boolean speaking;
 
     /** Lumi parle ou écoute une demande : la musique est baissée (sans pause). */
     public static boolean ducking() {
-        return speaking || System.currentTimeMillis() < awaitUntil || pendAt > 0;
+        return VOIX.parle() || System.currentTimeMillis() < awaitUntil || pendAt > 0;
     }
     private static Thread worker;
-    private static Path dir;
+    private static volatile Path dir;
     private static final Random RND = new Random();
 
     // ---------- Côté jeu (thread client) ----------
@@ -77,6 +76,7 @@ public final class Lumi {
         }
         Runnable r;
         while ((r = PENDING.poll()) != null) r.run();
+        LumiCerveau.tick();
         Music.tick();
         Cast.tick();
         if (want && gramTick-- <= 0) {
@@ -98,11 +98,11 @@ public final class Lumi {
 
     private static final java.util.concurrent.ConcurrentLinkedQueue<Runnable> PENDING = new java.util.concurrent.ConcurrentLinkedQueue<>();
 
-    private static void onGame(Runnable r) {
+    static void onGame(Runnable r) {
         PENDING.add(r);
     }
 
-    private static void show(String st, String h, String a) {
+    static void show(String st, String h, String a) {
         state = st;
         if (h != null) heard = h;
         if (a != null) answer = a;
@@ -197,6 +197,7 @@ public final class Lumi {
         try {
             show("loading", "", "Préparation de Lumi…");
             Path d = dir();
+            VOIX.prepare();
             System.setProperty("jna.encoding", "UTF-8"); // Vosk renvoie de l'UTF-8 (accents)
             org.vosk.LibVosk.setLogLevel(org.vosk.LogLevel.WARNINGS);
             org.vosk.Model model = new org.vosk.Model(d.resolve("model").toString());
@@ -216,6 +217,10 @@ public final class Lumi {
             }
             String gram = grammar;
             org.vosk.Recognizer recG = gram == null ? null : new org.vosk.Recognizer(model, RATE, gram);
+            if (recG != null) recG.setWords(true);
+            // Les deux écoutes ne reçoivent pas toujours le même son : retard de chacune sur l'horloge commune (s).
+            double temps = 0, retardF = 0, retardG = 0;
+            int amorce = 0; // extraits de suite qui semblent commencer par « Lumi »
             StringBuilder fAcc = new StringBuilder();
             long gramCheck = 0;
             AudioFormat fmt = new AudioFormat(RATE, 16, 1, true, false);
@@ -243,7 +248,7 @@ public final class Lumi {
                         quiet = 0;
                         buf = b;
                         n = b.length;
-                    } else if (quiet++ < 6 || pendAt > 0 || wakeAt > 0) { // et tant qu'une demande attend sa fin de phrase // Voice Chat n'envoie rien dans les silences : on en ajoute pour finir la phrase
+                    } else if (quiet++ < 6 || pendAt > 0) { // et tant qu'une demande attend sa fin de phrase // Voice Chat n'envoie rien dans les silences : on en ajoute pour finir la phrase
                         buf = new byte[3200];
                         n = buf.length;
                     } else {
@@ -272,6 +277,8 @@ public final class Lumi {
                             org.vosk.Recognizer r2 = new org.vosk.Recognizer(model, RATE, ng);
                             if (recG != null) recG.close();
                             recG = r2;
+                            recG.setWords(true);
+                            retardG = temps;
                             gram = ng;
                         } catch (Throwable ex) {
                             MinePhone.LOGGER.warn("Lumi : vocabulaire refusé ({})", ex.toString());
@@ -279,32 +286,29 @@ public final class Lumi {
                         }
                     }
                 }
-                if (speaking) {
+                double duree = n / 2.0 / RATE;
+                if (VOIX.parle()) {
                     // pendant qu'elle parle, seul « Lumi » compte : il coupe sa phrase et elle réécoute
                     rec.reset();
                     if (recE != null) recE.reset();
                     fAcc.setLength(0);
                     fW.clear();
                     eW.clear();
+                    retardF += duree;
+                    temps += duree;
                     if (recG != null) {
                         boolean end = recG.acceptWaveForm(buf, n);
                         String pg = utf8(text(end ? recG.getResult() : recG.getPartialResult(), end ? "text" : "partial"));
-                        if (wakeEnd(pg.toLowerCase()) >= 0) {
-                            cancelSpeech = true;
+                        // sa propre voix, dans les haut-parleurs, ne doit pas la couper
+                        amorce = Reveil.debut(pg, "") && !plain(VOIX.texte).matches(".*\\b(lumi|lumiere|lui|mis).*") ? amorce + 1 : 0;
+                        if (amorce >= 2) {
+                            amorce = 0;
+                            VOIX.stop();
                             recG.reset();
-                            wakeAt = 0;
                             awaitUntil = System.currentTimeMillis() + 7000;
                             show("listening", "", "Je t'écoute…");
                         }
-                    }
-                    continue;
-                }
-                // « Lumi » seul : on laisse 1,3 s pour enchaîner avant de répondre « Oui ? »
-                if (wakeAt > 0 && System.currentTimeMillis() > wakeAt) {
-                    wakeAt = 0;
-                    String r = RND.nextInt(3) == 0 ? "Hum ?" : "Oui ?";
-                    show("listening", "", r);
-                    say(r, () -> awaitUntil = System.currentTimeMillis() + 7000);
+                    } else retardG += duree;
                     continue;
                 }
                 long sum = 0;
@@ -316,23 +320,27 @@ public final class Lumi {
                 boolean awaiting = System.currentTimeMillis() < awaitUntil;
                 if (!awaiting && pushToTalk) pushToTalk = false;
                 if (awaiting && !state.equals("listening")) state = "listening";
-                if (!awaiting && state.equals("listening")) {
+                if (!awaiting && amorce < 3 && state.equals("listening")) {
                     show("idle", null, "");
                 }
                 if (pendAt > 0 && System.currentTimeMillis() - pendAt > pauseFor(pG + " " + pF) && !talking) {
                     String a = pG.toString().trim(), b = pF.toString().trim();
-                    boolean aw = pAwait;
+                    boolean aw = pAwait, woke = pWoke;
+                    double sg = sur(pGW), sf = sur(pFW);
                     pG.setLength(0);
                     pF.setLength(0);
                     heardFr = new java.util.ArrayList<>(pFW);
                     heardEn = new java.util.ArrayList<>(pEW);
                     pFW.clear();
                     pEW.clear();
+                    pGW.clear();
+                    pWoke = false;
                     pAwait = false;
                     pendAt = 0;
-                    hear(a, b, aw);
+                    hear(a, b, aw, woke, sg, sf);
                     continue;
                 }
+                temps += duree;
                 boolean fEnd = rec.acceptWaveForm(buf, n);
                 boolean gEnd = recG != null && recG.acceptWaveForm(buf, n);
                 if (recE != null && recE.acceptWaveForm(buf, n)) eW.addAll(voskWords(recE.getResult()));
@@ -343,7 +351,7 @@ public final class Lumi {
                     if (!tf.isEmpty()) fAcc.append(fAcc.length() > 0 ? " " : "").append(tf);
                 }
                 if (gEnd || (recG == null && fEnd)) {
-                    String tg = recG == null ? "" : utf8(text(recG.getResult())).replace("[unk]", "").replaceAll("\\s+", " ").trim();
+                    java.util.List<W> curG = recG == null ? new java.util.ArrayList<>() : voskWords(recG.getResult());
                     if (recG != null) {
                         String fin = rec.getFinalResult();
                         fW.addAll(voskWords(fin));
@@ -356,18 +364,30 @@ public final class Lumi {
                     java.util.List<W> curF = new java.util.ArrayList<>(fW), curE = new java.util.ArrayList<>(eW);
                     fW.clear();
                     eW.clear();
-                    // hors demande en cours, seule une phrase contenant « Lumi » compte (chanter ou parler ne la réveille pas)
-                    boolean called = awaiting || pendAt > 0 || wakeEnd(tg.toLowerCase()) >= 0 || wakeEnd(tf.toLowerCase()) >= 0;
-                    String said = tf.isEmpty() ? tg : tf;
-                    if (!called && !said.isEmpty()) for (var l : LISTENERS) try { if (l.test(said)) break; } catch (Throwable ignored) {}
-                    if (called && (!tg.isEmpty() || !tf.isEmpty())) {
-                        MinePhone.LOGGER.info("Lumi entend : « {} » (vocabulaire) / « {} » (libre)", tg, tf);
+                    // hors demande en cours, seule une phrase qui commence par « Lumi » compte : les deux écoutes doivent être d'accord
+                    double reveil = Reveil.cherche(mots(curG, retardG), mots(curF, retardF));
+                    boolean called = awaiting || pendAt > 0 || reveil >= 0;
+                    if (!called && !tf.isEmpty()) for (var l : LISTENERS) try { if (l.test(tf)) break; } catch (Throwable ignored) {}
+                    if (!called && amorce > 0 && state.equals("listening")) show("idle", "", "");
+                    amorce = 0;
+                    if (called && (!curG.isEmpty() || !tf.isEmpty())) {
+                        if (reveil >= 0) { // la demande est ce qui suit « Lumi »
+                            double fg = reveil - retardG, ff = reveil - retardF;
+                            curG.removeIf(w -> w.e() <= fg + .02);
+                            curF.removeIf(w -> (w.s() + w.e()) / 2 <= ff);
+                        }
+                        curG.removeIf(w -> w.w().equals("[unk]"));
+                        String tg = phrase(curG);
+                        if (reveil >= 0) tf = phrase(curF);
+                        MinePhone.LOGGER.info("Lumi entend{} : « {} » (vocabulaire) / « {} » (libre)", reveil >= 0 ? " son nom" : "", tg, tf);
                         // on attend la fin de la phrase : une pause plus longue avant d'agir
                         pG.append(pG.length() > 0 ? " " : "").append(tg);
                         pF.append(pF.length() > 0 ? " " : "").append(tf);
+                        pGW.addAll(curG);
                         pFW.addAll(curF);
                         pEW.addAll(curE);
                         pAwait |= awaiting;
+                        pWoke |= reveil >= 0;
                         pendAt = System.currentTimeMillis();
                         awaitUntil = Math.max(awaitUntil, pendAt + 3000);
                     }
@@ -375,16 +395,17 @@ public final class Lumi {
                     String p = utf8(text(rec.getPartialResult(), "partial"));
                     String pg = recG == null ? "" : utf8(text(recG.getPartialResult(), "partial")).replace("[unk]", "").trim();
                     if (!awaiting) {
-                        // « Lumi » repéré en cours de phrase : on écoute la suite comme une commande
-                        if (wakeEnd(p.toLowerCase()) >= 0 || wakeEnd(pg.toLowerCase()) >= 0) {
-                            awaitUntil = System.currentTimeMillis() + 3000;
-                            show("listening", pg.isEmpty() ? p : pg, "");
+                        // « Lumi » semble dit : elle le montre, mais n'agit qu'une fois la phrase finie et vérifiée
+                        amorce = Reveil.debut(pg, p) ? amorce + 1 : 0;
+                        if (amorce == 3) show("listening", "", "");
+                        if (amorce >= 3) {
+                            heard = p;
+                            shownAt = System.currentTimeMillis();
                         }
                     } else if (p.isEmpty() && pg.isEmpty()) {
                         talking = false;
                     } else {
                         talking = true;
-                        wakeAt = 0; // il continue de parler : pas de « Oui ? »
                         heard = pg.length() >= p.length() / 2 && !pg.isEmpty() ? pg : p;
                         if (pendAt > 0) pendAt = System.currentTimeMillis();
                         shownAt = System.currentTimeMillis();
@@ -404,9 +425,16 @@ public final class Lumi {
     record W(String w, double s, double e, double c) {}
 
     private static final java.util.List<W> fW = new java.util.ArrayList<>(), eW = new java.util.ArrayList<>();
-    private static final java.util.List<W> pFW = new java.util.ArrayList<>(), pEW = new java.util.ArrayList<>();
+    private static final java.util.List<W> pFW = new java.util.ArrayList<>(), pEW = new java.util.ArrayList<>(), pGW = new java.util.ArrayList<>();
     /** Mots de la dernière demande : écoute libre française et écoute anglaise. */
     static volatile java.util.List<W> heardFr = java.util.List.of(), heardEn = java.util.List.of();
+
+    private static java.util.List<Reveil.Mot> mots(java.util.List<W> l, double retard) { return l.stream().map(w -> new Reveil.Mot(w.w(), w.s() + retard, w.e() + retard, w.c())).toList(); }
+
+    private static String phrase(java.util.List<W> l) { return String.join(" ", l.stream().map(W::w).toList()); }
+
+    /** Assurance moyenne d'une écoute. */
+    private static double sur(java.util.List<W> l) { return l.stream().mapToDouble(W::c).average().orElse(0); }
 
     private static final Pattern WORD = Pattern.compile("\"conf\"\\s*:\\s*([0-9.]+)\\s*,\\s*\"end\"\\s*:\\s*([0-9.]+)\\s*,\\s*\"start\"\\s*:\\s*([0-9.]+)\\s*,\\s*\"word\"\\s*:\\s*\"(.*?)\"");
 
@@ -475,55 +503,31 @@ public final class Lumi {
         }
     }
 
-    private static boolean wakeWord(String w) {
-        w = w.replaceFirst("^[ld]'", "");
-        if (w.length() < 3 || w.length() > 7) return false;
-        if (w.startsWith("lumi") || w.startsWith("loumi") || w.startsWith("lumy") || w.matches("h?umi[eh]?s?")) return true;
-        return w.length() <= 5 && lev(w, "lumi") <= 1 && !w.equals("lui") && !w.equals("lumière".substring(0, 3));
-    }
+    private static String afterWake(String t) { return t.replaceFirst("^((dis|dit|hey|ok) )?(lumi|l'umih)\\b[ ,?]*", "").trim(); }
 
-    /** Position juste après le mot « Lumi » (approché) dans les 4 premiers mots, ou -1. */
-    static int wakeEnd(String t) {
-        String[] ws = t.split(" ");
-        int pos = 0;
-        for (int i = 0; i < ws.length && i < 4; i++) {
-            String w = ws[i];
-            if (wakeWord(w)) return pos + w.length();
-            if (i + 1 < ws.length && wakeWord(w + ws[i + 1])) return pos + w.length() + 1 + ws[i + 1].length();
-            pos += w.length() + 1;
-        }
-        return -1;
-    }
-
-    private static final Pattern WAKE = Pattern.compile("\\b(dis |dit |hey |h[eé] |ok )?(lumi|lumie|lumis|lumy|loumi|lou mi|lu mi|l'humi|humi|lumière|l'umi|lu mie)\\b");
-
-    private static String afterWake(String t) {
-        int we = wakeEnd(t);
-        return (we >= 0 ? t.substring(we) : t).replaceFirst("^[ ,?]+", "").trim();
-    }
-
-    private static void hear(String rawG, String rawF, boolean awaiting) {
-        String g = rawG.toLowerCase(), f = rawF.toLowerCase();
-        boolean woke = wakeEnd(g) >= 0 || wakeEnd(f) >= 0;
-        if (!awaiting && !woke) return;
+    /** @param woke « Lumi » vient d'être dit ; {@code sg}, {@code sf} : assurance de chaque écoute. */
+    private static void hear(String rawG, String rawF, boolean awaiting, boolean woke, double sg, double sf) {
         awaitUntil = 0;
         pushToTalk = false;
-        String cg = filler(afterWake(g)), cf = filler(afterWake(f));
-        // « Lumi ? » tout seul → « Oui ? »
-        // la reconnaissance guidée n'a entendu que « Lumi » : la libre a sûrement mal compris le nom
-        if (cg.isEmpty() && (!awaiting || cf.isEmpty())) {
-            wake();
+        String cg = filler(rawG.toLowerCase()), cf = filler(rawF.toLowerCase());
+        if (cg.isEmpty() && (cf.isEmpty() || woke && sf < .6 && cf.split(" ").length < 3)) { // « Lumi » seul, et peut-être un bruit
+            if (woke) wake();
             return;
         }
-        String cmd = cg.isEmpty() ? cf : cg;
-        show("thinking", rawG.isEmpty() ? rawF : rawG, "…");
-        String free = cf;
+        // Une question libre sort en miettes de l'écoute guidée : on suit alors l'écoute libre, et l'autre sert de secours.
+        boolean libre = cg.isEmpty() || !cf.isEmpty() && (sg < .72 && sf > sg || cf.matches("(recherche|cherche|c'est|qu'est|qui|que|quoi|quand|pourquoi|comment|combien|est-ce|quel|quelle|explique|parle|raconte).*") && sf > .6 && cf.split(" ").length > 2);
+        String cmd = libre ? cf : cg;
+        autre = libre ? cg : null;
+        show("thinking", cmd, "…");
         onGame(() -> {
-            freeText = free;
+            freeText = cf;
             command(cmd);
             freeText = null;
         });
     }
+
+    /** Ce qu'a compris l'autre écoute, à essayer si la première ne donne rien. */
+    private static volatile String autre;
 
     /** Retire les mots qui n'apportent rien (« dis », « est-ce que », « s'il te plaît »). */
     private static String filler(String t) {
@@ -540,7 +544,7 @@ public final class Lumi {
     private static int gramTick;
 
     private static final String[] PHRASES = {
-            "dis lumi", "lumi", "hey lumi", "ok lumi", "oui", "non", "merci", "merci beaucoup", "annule", "laisse tomber", "rien",
+            "dis lumi", "lumi", "hey lumi", "ok lumi", "recherche", "recherche sur internet", "cherche sur internet", "sur l'intranet", "mon solde", "quel est mon solde", "combien j'ai sur mon compte", "mes amendes", "mes mails", "lis mes mails", "les offres d'emploi", "mon permis", "oui", "non", "merci", "merci beaucoup", "annule", "laisse tomber", "rien",
             "appelle", "appeler", "téléphone à", "passe un appel à", "compose le numéro",
             "envoie un message à", "envoie un texto à", "envoie un sms à", "écris à", "dis à", "pour dire", "pour lui dire", "que", "qu'il", "qu'elle",
             "mets", "met", "joue", "lance", "mets moi", "de la musique", "la musique", "la chanson", "du", "de", "des", "sur youtube music", "sur youtube",
@@ -594,35 +598,34 @@ public final class Lumi {
     }
 
     private static final StringBuilder pG = new StringBuilder(), pF = new StringBuilder();
-    private static boolean pAwait, talking;
+    private static boolean pAwait, pWoke, talking;
     private static volatile long pendAt;
 
     /** Pause à attendre avant d'agir : plus longue si la phrase semble inachevée (« mets », « de », « à »…). */
     private static long pauseFor(String t) {
         String c = plain(t);
         if (c.matches(".*\\b(mets|met|joue|lance|de|du|des|a|au|vers|chez|que|dire|appelle|message|ecris|la|le|les|et)$")) return 1500;
-        if (wakeEnd(c) >= 0 && afterWake(c).isEmpty()) return 900;
-        return 650;
+        if (c.isEmpty()) return 900; // « Lumi » seul : il va peut-être enchaîner
+        return 600;
     }
 
-    private static volatile long wakeAt;
-    private static volatile boolean cancelSpeech;
-
     private static void wake() {
-        show("listening", "", "");
-        // « Lumi » seul (ou cru entendu) : elle écoute 3 s en silence, sans répondre « Oui ? »
-        awaitUntil = System.currentTimeMillis() + 3000;
-        wakeAt = 0;
+        show("listening", "", "Oui ?");
+        awaitUntil = System.currentTimeMillis() + 5000;
     }
 
     // ---------- Commandes (thread client) ----------
 
-    private static String plain(String s) {
+    static String plain(String s) {
         return Normalizer.normalize(s.toLowerCase(), Normalizer.Form.NFD).replaceAll("\\p{M}", "").replaceAll("[^a-z0-9 ]", " ")
                 .replaceAll("\\s+", " ").trim();
     }
 
+    /** Demande telle qu'entendue au départ, avant les essais successifs. */
+    private static String derniere = "";
+
     static void command(String cmd) {
+        if (freeText != null) derniere = plain(freeText).split(" ").length >= plain(cmd).split(" ").length ? freeText : cmd;
         String c = plain(cmd);
         Matcher m;
         if (nextCommand != null) {
@@ -632,6 +635,7 @@ public final class Lumi {
             else reply("D'accord.");
             return;
         }
+        if (freeText != null && LumiCerveau.recherche(freeText) || LumiCerveau.recherche(cmd)) return;
         c = c.replaceFirst("^(oui|non|ben|bah|euh) ", "");
         cmd = cmd.replaceFirst("(?i)^(oui|non|ben|bah|euh) ", "");
         c = fixVocab(c);
@@ -649,6 +653,8 @@ public final class Lumi {
             if (f.matches(lv) && (!c.matches(lv) || f.matches(".*plus proche.*") || f.split(" ").length > c.split(" ").length)) c = f;
             if (f.matches(".*plus proche.*") && c.matches(".*(meteo|sur de).*")) c = f;
         }
+        if (LumiCerveau.ville(c) || freeText != null && LumiCerveau.ville(plain(freeText))) return;
+        if (LumiCerveau.livre(freeText != null ? freeText : cmd)) return;
         if (castCmd(c)) return;
         // phrase de Lumi Studio à peu près reconnue (un mot mal entendu, un article en trop…)
         if (fuzzyCustom(c) || (freeText != null && fuzzyCustom(plain(freeText)))) return;
@@ -855,7 +861,8 @@ public final class Lumi {
             }
             if (c.matches(".*\\b(sais faire|sait faire|tu fais quoi|peux faire|que fais tu|aide moi|tes fonctions|t es capable)\\b.*")) {
                 reply("Je peux appeler ou envoyer un message à tes contacts, lancer de la musique sur YouTube Music, "
-                        + "te guider avec le GPS, régler le volume, allumer la lampe, et te dire l'heure ou la date. Dis « Lumi » puis ta demande !");
+                        + "te guider avec le GPS, régler le volume, lire tes mails et ton solde, ou répondre à tes questions sur la ville. "
+                        + "Pour chercher sur le web, dis : recherche sur Internet, puis ta question.");
                 return;
             }
             if (freeText != null && !plain(freeText).equals(c) && !freeText.isBlank()) {
@@ -864,9 +871,13 @@ public final class Lumi {
                 command(f);
                 return;
             }
-            // pas compris : peut-être une fausse alerte (« hey », une chanson…) → elle ne dit rien
-            MinePhone.LOGGER.info("Lumi : pas compris « {} », ignoré", cmd);
-            show("idle", null, "");
+            if (autre != null && !autre.isBlank()) {
+                String a = autre;
+                autre = null;
+                command(a);
+                return;
+            }
+            LumiCerveau.question(derniere);
         }
     }
 
@@ -1587,7 +1598,7 @@ public final class Lumi {
         return Character.toUpperCase(part.charAt(0)) + part.substring(1);
     }
 
-    private static boolean needPhone() {
+    static boolean needPhone() {
         if (ClientPhone.id == null || !ClientPhone.unlocked) {
             reply("Ouvre et déverrouille ton téléphone une première fois, puis redemande-moi.");
             return true;
@@ -1718,7 +1729,7 @@ public final class Lumi {
     }
 
     /** Pose une question et écoute la réponse suivante (sans redire « Lumi »). */
-    private static void ask(String q, java.util.function.Consumer<String> then) {
+    static void ask(String q, java.util.function.Consumer<String> then) {
         nextCommand = then;
         show("speaking", null, q);
         say(q, () -> {
@@ -1728,7 +1739,7 @@ public final class Lumi {
     }
 
     /** L'appli nécessaire est-elle installée ? Sinon Lumi propose de la télécharger (réponse oui / non). */
-    private static void needApp(String id, Runnable then) {
+    static void needApp(String id, Runnable then) {
         if (ClientPhone.id == null) {
             needPhone();
             return;
@@ -1768,89 +1779,27 @@ public final class Lumi {
         reply("C'est parti pour " + name + ".");
     }
 
-    private static void reply(String text) {
+    static void reply(String text) {
         show("speaking", null, text);
         say(text, null);
     }
 
     // ---------- Voix ----------
 
-    private static final java.util.concurrent.ExecutorService VOICE = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
-        Thread t = new Thread(r, "MinePhone-Lumi-voix");
-        t.setDaemon(true);
-        return t;
+    /** Volume « Médias » du téléphone. */
+    static final Voix VOIX = new Voix(() -> windows() ? dir : null, () -> Math.min(1f, ClientPhone.mediaGain() * 1.4f) * ClientBt.hostFactor(), text -> {
+        try {
+            com.mojang.text2speech.Narrator.getNarrator().say(text, true);
+            Thread.sleep(Math.min(6000, 400 + text.length() * 60L));
+        } catch (Throwable ignored) {}
     });
 
-    /** Fait parler Lumi (voix Piper), puis lance « after » (sur le thread de la voix). */
+    /** Fait parler Lumi, puis lance « after » (sur le thread de la voix). */
     public static void say(String text, Runnable after) {
-        VOICE.submit(() -> {
-            speaking = true;
-            try {
-                if (!piper(text)) {
-                    try {
-                        com.mojang.text2speech.Narrator.getNarrator().say(text, true);
-                    } catch (Throwable ignored) {}
-                    Thread.sleep(Math.min(6000, 400 + text.length() * 60L));
-                }
-            } catch (Throwable ignored) {
-            } finally {
-                speaking = false;
-                if (state.equals("speaking")) state = want ? "idle" : "off";
-                if (after != null) after.run();
-            }
+        VOIX.dis(text, () -> {
+            if (state.equals("speaking")) state = want ? "idle" : "off";
+            if (after != null) after.run();
         });
-    }
-
-    private static boolean piper(String text) {
-        try {
-            if (!windows()) return false;
-            Path d = dir();
-            File exe = d.resolve("piper.exe").toFile();
-            if (!exe.exists()) return false;
-            ProcessBuilder pb = new ProcessBuilder(exe.getAbsolutePath(), "--model", d.resolve("voice.onnx").toString(),
-                    "--output_raw", "--length_scale", "0.95", "--sentence_silence", "0.15", "-q");
-            pb.directory(d.toFile());
-            pb.redirectError(ProcessBuilder.Redirect.DISCARD);
-            Process p = pb.start();
-            try (OutputStream o = p.getOutputStream()) {
-                o.write(text.replace('\n', ' ').replace("«", "").replace("»", "").getBytes(StandardCharsets.UTF_8));
-                o.write('\n');
-            }
-            AudioFormat f = new AudioFormat(22050f, 16, 1, true, false);
-            SourceDataLine out = AudioSystem.getSourceDataLine(f);
-            out.open(f, 22050);
-            out.start();
-            byte[] b = new byte[4410];
-            try (InputStream in = p.getInputStream()) {
-                int n;
-                cancelSpeech = false;
-                while ((n = in.read(b)) > 0) {
-                    if (cancelSpeech) {
-                        p.destroy();
-                        out.stop();
-                        out.flush();
-                        out.close();
-                        return true;
-                    }
-                    if ((n & 1) == 1) n--;
-                    // volume « Médias » du téléphone, relu en continu (boutons de volume pendant qu'elle parle)
-                    float vol = Math.min(1f, ClientPhone.mediaGain() * 1.4f) * ClientBt.hostFactor();
-                    for (int i = 0; i + 1 < n; i += 2) {
-                        int s = Math.max(-32768, Math.min(32767, (int) ((short) ((b[i] & 0xFF) | (b[i + 1] << 8)) * vol)));
-                        b[i] = (byte) s;
-                        b[i + 1] = (byte) (s >> 8);
-                    }
-                    out.write(b, 0, n);
-                }
-            }
-            out.drain();
-            out.close();
-            p.waitFor();
-            return true;
-        } catch (Throwable t) {
-            MinePhone.LOGGER.warn("Voix de Lumi indisponible : {}", t.toString());
-            return false;
-        }
     }
 
     // ---------- YouTube Music en arrière-plan ----------
