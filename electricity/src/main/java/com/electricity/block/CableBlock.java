@@ -198,6 +198,8 @@ public class CableBlock extends Block implements EntityBlock, GridBlock {
     /** Peut servir d'apparence : tout bloc dessiné par un modèle, quelle que soit sa forme. Pas un bloc double, qui éclaire ou qui a une fonction. */
     public static boolean looks(BlockState s) {
         if (s.getRenderShape() != RenderShape.MODEL || s.getLightEmission() > 0 || s.isSignalSource() || !s.getFluidState().isEmpty() && s.getBlock() instanceof LiquidBlock) return false;
+        // Un câble ne doit pas avaler un tuyau, un robinet… de Liquids+.
+        if (net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getNamespace().equals("flowcraft")) return false;
         if (s.getBlock() instanceof GridBlock || s.is(BlockTags.DOORS) || s.is(BlockTags.TRAPDOORS) || s.is(BlockTags.FENCE_GATES) || s.is(BlockTags.BEDS) || s.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) return false;
         return !(s.getBlock() instanceof EntityBlock e) || !works(e, s);
     }
