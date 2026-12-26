@@ -131,7 +131,7 @@ public class PanelBlockEntity extends BlockEntity {
         t.putBoolean("on", b.on);
         t.putBoolean("tr", b.tripped);
         t.putDouble("i", b.load);
-        t.putDouble("h", b.heat);
+        if (b.tripped) t.putDouble("pk", b.peak);
         return t;
     }
 
@@ -151,6 +151,7 @@ public class PanelBlockEntity extends BlockEntity {
             case "toggle" -> {
                 if (n.kind.distributes()) grid.cut(n, !n.board.main.closed());
                 else b.set(!b.on);
+                if (!b.on) grid.signal(com.electricity.grid.Incidents.parMain(n, c, p.getGameProfile().getName(), false));
                 level.playSound(null, worldPosition, ElectricityMod.BREAKER, SoundSource.BLOCKS, 0.6F, b.on ? 1.1F : 0.95F);
             }
             case "title" -> n.name = Reseau.clean(t.getString("v"));

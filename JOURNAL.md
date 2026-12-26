@@ -9,10 +9,12 @@ Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de c
 - **Electricity** : poste, TGBT, compteur par logement (`Node.in` : côtés de l'arrivée ; 0 pour un ancien tableau, qui marche comme avant). Abonnement, prix du kWh, limite, relevé. Rien n'est débité automatiquement. Ligne en haute tension avant un poste (`Node.high`) ; un poste ou un TGBT disjoncte avant que ses câbles fondent.
 - **Ordinateur** : Store (`PcApps`, `Store`), application « Réseau électrique » (`ReseauPc`, `Reseau`), type d'entreprise « energie ». **Les ordinateurs déjà posés n'ont plus que les applications de base** : reprendre les autres dans le Store, avec le Wi-Fi.
 - **Entrée et sortie marquées** sur le poste, le TGBT et le compteur (48 kV ou 400 V, 230 V). Courant à sens unique (`Node.fed`). Les écrans montrent la puissance que le réseau peut vraiment donner (`Solver.available`).
+- **Disjoncteurs** : le circuit en faute saute le premier et tout de suite ; la puissance souscrite n'est jamais dépassée. **Une installation existante dont un circuit était déjà trop chargé sautera à la mise à jour.** Chaque coupure est notée avec sa cause (`Incidents`, 60 dernières, dans la sauvegarde `electricity_grid`) et signalée aux gestionnaires devant un ordinateur (paquet « incident »).
+- **Étiquettes nettes** : planche `marques.png` posée par-dessus la cuisson ; textures du poste, du TGBT et du compteur deux fois plus fines.
 - **Tout l'ordinateur refait** avec le moteur lissé des menus : bureau, barre des tâches, menu Démarrer, fenêtres redimensionnables, Paramètres, Bloc-notes, Photos, Chrome, Lumi Studio, navigateur et tous les sites (`client/pc/`, `client/pc/sites/`). `Planche` : un logiciel ; `Page` : un site ; `Vitre` : l'affichage en jeu ; `Jeu` : tout ce qui touche à Minecraft. **Le navigateur du téléphone utilise les mêmes sites.** Les cartes d'identité et permis dessinés changent aussi (`Papiers`). Retiré : `Win`, `Pc`, le réglage « Police lisse » de l'ordinateur.
 - Outil : `tools/apercu_pc/apercu.sh` dessine ces logiciels et ces sites hors du jeu, avec des données inventées (`faux/`).
 - Livre d'électricien : une double page de plus (page 6), **muette** tant que Bready n'a pas réenregistré `narration/electricien.txt` ; les pistes suivantes sont décalées.
-- Vérifié : compilation, 60 tests, aperçus hors du jeu. **Rien n'a été essayé en jeu.**
+- Vérifié : compilation, 62 tests, aperçus hors du jeu. **Rien n'a été essayé en jeu.**
 
 ## 25/12/2026 - Version 2.28.0 (Bready, avec Claude) : noir complet, films 4K HDR, plan 3D du son
 

@@ -54,6 +54,13 @@ public class ElectricityClient implements ClientModInitializer {
             }
             case "lamp" -> mc.setScreen(new LampScreen(BlockPos.of(t.getLong("pos"))));
             case "reseau" -> ReseauWin.recoit(t);
+            case "incident" -> { // visible seulement devant un ordinateur
+                if (!(mc.screen instanceof com.minephone.client.pc.ComputerScreen)) return;
+                com.minephone.client.ClientEco.lastMsg = "Réseau électrique · " + t.getString("n") + "\n" + t.getString("t");
+                com.minephone.client.ClientEco.lastMsgAt = System.currentTimeMillis();
+                mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(ElectricityMod.BREAKER, 0.8F, 0.7F));
+                ReseauWin.incident();
+            }
             case "bord" -> com.electricity.client.bord.BordClient.receive(t);
             case "hue" -> { if (com.electricity.compat.Phone.LOADED) com.electricity.compat.PhoneClient.receive(t); }
             default -> {}

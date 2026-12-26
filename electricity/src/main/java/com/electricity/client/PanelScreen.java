@@ -137,7 +137,7 @@ public final class PanelScreen extends Board {
         Paint.text(g, watts(load) + " / " + tr("available", watts(max)), X + 9, 24, 0.95F, INK, 0);
         Paint.round(g, X + 9, 35, W - 18, 4, 2, FIELD);
         if (k > 0.01F) Paint.round(g, X + 9, 35, Math.max(4, (W - 18) * k), 4, 2, k > 0.98F ? BAD : k > 0.8F ? WARN : GOOD);
-        String cut = t.getString("cut"), line = !cut.isEmpty() ? tr("cut_" + cut) : t.getDouble("volts") < 1 ? tr(t.getInt("in") == 0 || t.getBoolean("fed") ? "no_power_grid" : "no_supply")
+        String cut = t.getString("cut"), line = cut.equals("main") && breaker(-1).getBoolean("tr") ? tr("cut_over", watts(breaker(-1).getDouble("pk") * 230), watts(breaker(-1).getInt("a") * 230.0)) : !cut.isEmpty() ? tr("cut_" + cut) : t.getDouble("volts") < 1 ? tr(t.getInt("in") == 0 || t.getBoolean("fed") ? "no_power_grid" : "no_supply")
                 : tr("used", kwh(t.getDouble("used")), euros(t.getDouble("used") / 1000 * t.getInt("price")));
         Paint.fit(g, line, X + 9, 43.5F, 0.8F, W - 18, cut.isEmpty() && t.getDouble("volts") >= 1 ? SOFT : BAD, 0);
     }
@@ -223,7 +223,7 @@ public final class PanelScreen extends Board {
         float k = (float) Math.min(1, amps / b.getInt("a"));
         Paint.round(g, X + 9, y + 52, W - 18, 4, 2, FIELD);
         if (k > 0.01F) Paint.round(g, X + 9, y + 52, Math.max(4, (W - 18) * k), 4, 2, k >= 1 ? BAD : k > 0.8F ? WARN : GOOD);
-        String state = b.getBoolean("tr") ? tr("tripped") : !b.getBoolean("on") ? tr("off") : tr("load", String.format("%.1f", amps), b.getInt("a"));
+        String state = b.getBoolean("tr") ? b.contains("pk") ? tr("tripped_at", String.format("%.1f", b.getDouble("pk")), b.getInt("a")) : tr("tripped") : !b.getBoolean("on") ? tr("off") : tr("load", String.format("%.1f", amps), b.getInt("a"));
         Paint.fit(g, moving != 0 ? tr("choose") : state, X + 9, y + 59, 0.8F, W - 18, moving != 0 ? ACCENT : b.getBoolean("tr") ? BAD : SOFT, 0);
 
         List<CompoundTag> list = devices(circuit);

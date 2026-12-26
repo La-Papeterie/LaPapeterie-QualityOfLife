@@ -196,5 +196,7 @@
  "gui.electricity.side_in_short": "à gauche, en haut",
  "gui.electricity.side_out_short": "à droite, au dos, en bas",
  "gui.electricity.in": "Entrée",
- "gui.electricity.out": "Sortie"
+ "gui.electricity.out": "Sortie",
+ "gui.electricity.tripped_at": "Disjoncté : %s A sur %s A",
+ "gui.electricity.cut_over": "Trop de puissance : %s pour %s souscrits"
 }

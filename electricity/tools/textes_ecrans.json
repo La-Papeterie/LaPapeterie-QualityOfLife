@@ -278,5 +278,13 @@
  "gui.electricity.out": [
   "Output",
   "Sortie"
+ ],
+ "gui.electricity.tripped_at": [
+  "Tripped: %s A on %s A",
+  "Disjoncté : %s A sur %s A"
+ ],
+ "gui.electricity.cut_over": [
+  "Too much power: %s, subscribed %s",
+  "Trop de puissance : %s pour %s souscrits"
  ]
 }

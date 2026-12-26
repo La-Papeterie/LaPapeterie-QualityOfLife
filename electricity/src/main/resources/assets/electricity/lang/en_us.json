@@ -196,5 +196,7 @@
  "gui.electricity.side_in_short": "left, top",
  "gui.electricity.side_out_short": "right, back, bottom",
  "gui.electricity.in": "Input",
- "gui.electricity.out": "Output"
+ "gui.electricity.out": "Output",
+ "gui.electricity.tripped_at": "Tripped: %s A on %s A",
+ "gui.electricity.cut_over": "Too much power: %s, subscribed %s"
 }

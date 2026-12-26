@@ -25,7 +25,7 @@ Un tableau par logement, avec son compteur. Vu de face : le réseau entre à gau
 3. Pour changer un appareil de circuit, clique sur « » » puis sur le disjoncteur voulu.
 4. Garde le calibre sous ce que le câble supporte : 16 A au plus pour du 1,5 mm².
 ! Un disjoncteur trop gros ne protège plus rien : c'est le câble qui fond.
-? Ça saute aussitôt ? Court-circuit ou très forte surcharge. Ça saute après quelques secondes ? Trop d'appareils sur ce circuit.
+? Un circuit saute ? Trop d'appareils dessus : l'écran donne le courant demandé. Le général saute ? La puissance souscrite est trop petite.
 == Éclairer et brancher
 Les appareils muraux se raccordent par leur dos, les plafonniers par le dessus.
 @ electricity:led_bulb | electricity:switch_single | electricity:outlet | electricity:ceiling_light

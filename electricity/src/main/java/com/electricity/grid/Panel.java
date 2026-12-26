@@ -1,6 +1,6 @@
 package com.electricity.grid;
 
-/** Tableau électrique : disjoncteur général et douze disjoncteurs divisionnaires. */
+/** Tableau électrique : disjoncteur général et douze disjoncteurs divisionnaires. Un compteur ne dépasse jamais ses calibres. */
 public final class Panel {
     public static final int CIRCUITS = 12;
     public static final int[] RATINGS = {10, 16, 20, 32};
@@ -16,6 +16,8 @@ public final class Panel {
         /** Bilame : 0 froid, 1 déclenche. */
         public double heat;
         public double load;
+        /** Courant qui l'a fait sauter (A). */
+        public double peak;
 
         Breaker(String name, int amps) {
             this.name = name;
@@ -24,27 +26,30 @@ public final class Panel {
 
         public boolean closed() { return on && !tripped; }
 
-        /**
-         * Courbe C : déclenchement magnétique immédiat au-delà de 7 fois le calibre, thermique au-delà de 1,13 fois.
-         * @return vrai si le disjoncteur vient de déclencher
-         */
+        /** Coupe tout de suite si le courant dépasse le calibre. Vrai s'il vient de sauter. */
+        boolean over(double current) {
+            load = current;
+            if (!closed() || current <= amps * 1.005) return false;
+            trip(current);
+            return true;
+        }
+
+        /** Poste et tableau général : supportent un dépassement un court moment, pour laisser sauter le compteur en faute. */
         boolean heatUp(double current, double seconds) {
             load = current;
-            if (!closed()) {
-                heat = Math.max(0, heat - seconds / 20);
-                return false;
-            }
             double r = current / amps;
-            if (r > 1.13) heat += (r * r - 1) * seconds / 12;
+            if (closed() && r > 1.13) heat += (r * r - 1) * seconds / 12;
             else heat = Math.max(0, heat - seconds / 20);
-            if (r > 7 || heat >= 1) {
-                heat = 0;
-                tripped = true;
-                on = false;
-                load = 0;
-                return true;
-            }
-            return false;
+            if (!closed() || r <= 7 && heat < 1) return false;
+            trip(current);
+            return true;
+        }
+
+        private void trip(double current) {
+            heat = load = 0;
+            peak = current;
+            tripped = true;
+            on = false;
         }
 
         public void set(boolean on) {

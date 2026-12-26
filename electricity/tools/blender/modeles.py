@@ -7,6 +7,7 @@ Sorties : assets/electricity/meshes/<nom>.mesh, textures/block/<nom>.png, textur
 """
 import math, os, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import json
 import bpy
 import numpy as np
 from formes import *
@@ -427,6 +428,26 @@ def save(img, name, size):
     img.save()
 
 
+MARQUES = ('substation', 'main_switchboard', 'electric_panel')
+
+
+def marques(name, parts):
+    """Étiquettes reprises en pleine résolution, un cheveu devant celles de la cuisson : maillage <nom>_marques, texture « marques »."""
+    ou, quads = json.load(open('tools/blender/etiquettes/marques.json')), []
+    for p in parts:
+        if not str(p.mat).startswith('img:'):
+            continue
+        nom = os.path.basename(p.mat)[:-4]
+        if nom not in ou:
+            continue
+        u0, v0, u1, v1 = ou[nom]
+        P = [np.array(c, float) for c in p.v]
+        n = np.cross(P[1] - P[0], P[3] - P[0])
+        n /= np.linalg.norm(n)
+        quads.append([(*((c + n * 0.04) / 16), u0 + (u1 - u0) * u, v1 - (v1 - v0) * v, *n) for c, (u, v) in zip(P, p.uv)])
+    write(A + 'meshes/' + name + '_marques.mesh', quads)
+
+
 def asset(name, parts, size=256, walls=('mur',), view=None, glass=None, lit=None, derive=None, suite=False, sculpte=None):
     """Tout le trajet d'un modèle. lit : force des sources, pour une deuxième texture <nom>_on.
     derive : {groupe: [(suffixe, fonction)]} : poses d'une pièce mobile, faites après la cuisson.
@@ -456,6 +477,8 @@ def asset(name, parts, size=256, walls=('mur',), view=None, glass=None, lit=None
         os.remove(path)
         for suffix, f in poses:
             write(path.replace('.mesh', suffix + '.mesh'), [[f(c) for c in q] for q in quads])
+    if name in MARQUES:
+        marques(name, parts)
     if glass:
         write(A + 'meshes/' + name + '_verre.mesh', glass)
     v = view or {}

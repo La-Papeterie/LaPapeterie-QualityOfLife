@@ -21,6 +21,12 @@ public final class ReseauWin extends PlancheWin {
         ouverte = new WeakReference<>((ReseauPc) planche);
     }
 
+    /** Une coupure vient d'arriver : la fenêtre se met à jour sans attendre. */
+    static void incident() {
+        ReseauPc p = ouverte.get();
+        if (p != null) p.presse();
+    }
+
     static void recoit(CompoundTag t) {
         ReseauPc p = ouverte.get();
         if (p != null) p.recoit(t);

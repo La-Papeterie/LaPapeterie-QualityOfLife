@@ -1,19 +1,74 @@
 {
- "variants": {
-  "facing=north": {
-   "model": "electricity:mesh/main_switchboard"
+ "multipart": [
+  {
+   "when": {
+    "facing": "north"
+   },
+   "apply": {
+    "model": "electricity:mesh/main_switchboard"
+   }
   },
-  "facing=east": {
-   "model": "electricity:mesh/main_switchboard",
-   "y": 90
+  {
+   "when": {
+    "facing": "north"
+   },
+   "apply": {
+    "model": "electricity:mesh/main_switchboard_marques--marques"
+   }
   },
-  "facing=south": {
-   "model": "electricity:mesh/main_switchboard",
-   "y": 180
+  {
+   "when": {
+    "facing": "east"
+   },
+   "apply": {
+    "model": "electricity:mesh/main_switchboard",
+    "y": 90
+   }
   },
-  "facing=west": {
-   "model": "electricity:mesh/main_switchboard",
-   "y": 270
+  {
+   "when": {
+    "facing": "east"
+   },
+   "apply": {
+    "model": "electricity:mesh/main_switchboard_marques--marques",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south"
+   },
+   "apply": {
+    "model": "electricity:mesh/main_switchboard",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south"
+   },
+   "apply": {
+    "model": "electricity:mesh/main_switchboard_marques--marques",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west"
+   },
+   "apply": {
+    "model": "electricity:mesh/main_switchboard",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west"
+   },
+   "apply": {
+    "model": "electricity:mesh/main_switchboard_marques--marques",
+    "y": 270
+   }
   }
- }
+ ]
 }

@@ -30,6 +30,8 @@ public final class Solver {
         void power(Node load);
         void tripped(Node panel, int circuit);
         void burned(Node cable);
+        /** Un compteur vient d'atteindre sa limite de consommation. */
+        default void quota(Node panel) {}
     }
 
     // ---------------------------------------------------------------- forme du réseau
@@ -256,6 +258,8 @@ public final class Solver {
         java.util.Map<Long, Node> boards = new java.util.HashMap<>();
         for (Node p : net.panels) boards.put(p.pos, p);
 
+        protect(net, boards, events);
+
         // Demande
         double demand = 0;
         List<Node> served = new ArrayList<>();
@@ -380,9 +384,11 @@ public final class Solver {
             for (double a : amps) sum += a;
             b.volts = p.volts;
             b.load = sum * p.volts;
+            boolean under = b.quota > 0 && b.used(p.energy) < b.quota;
             p.energy += b.load * hours;
-            for (int i = 0; i < Panel.CIRCUITS; i++) if (b.circuits[i].heatUp(amps[i], seconds)) events.tripped(p, i);
-            if (b.main.heatUp(sum, seconds)) events.tripped(p, -1);
+            if (under && b.used(p.energy) >= b.quota) events.quota(p);
+            for (int i = 0; i < Panel.CIRCUITS; i++) b.circuits[i].load = amps[i];
+            b.main.load = sum;
         }
         // Postes et tableaux généraux : ce que consomment tous les compteurs qui en dépendent
         for (Node d : net.posts) d.out = 0;
@@ -414,6 +420,26 @@ public final class Solver {
         Node best = null;
         for (Node c : n.near) if (c != null && c.parent == n && c.flow < 0 && (best == null || c.flow < best.flow)) best = c;
         return best;
+    }
+
+    /** Compteurs : le circuit en faute saute d'abord ; le général seulement si le reste dépasse encore la puissance souscrite. Avant toute distribution : la limite n'est jamais franchie. */
+    private static void protect(Net net, java.util.Map<Long, Node> boards, Events events) {
+        if (net.sources.stream().allMatch(s -> s.watts < 1) && net.batteries.stream().allMatch(b -> b.energy <= 1)) return;
+        java.util.Map<Node, double[]> wanted = new java.util.HashMap<>();
+        for (Node l : net.loads) {
+            Node p = boards.get(l.panel);
+            if (p == null || !p.fed || !l.reached || !p.board.cut(p.energy).isEmpty() || !p.board.circuits[l.circuit].closed()) continue;
+            wanted.computeIfAbsent(p, k -> new double[Panel.CIRCUITS])[l.circuit] += l.watts / VOLTS;
+        }
+        for (var e : wanted.entrySet()) {
+            Panel b = e.getKey().board;
+            double sum = 0;
+            for (int i = 0; i < Panel.CIRCUITS; i++) {
+                if (b.circuits[i].over(e.getValue()[i])) events.tripped(e.getKey(), i);
+                else sum += e.getValue()[i];
+            }
+            if (b.main.over(sum)) events.tripped(e.getKey(), -1);
+        }
     }
 
     private static void power(Node l, double volts, Events events) {

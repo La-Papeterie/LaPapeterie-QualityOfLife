@@ -32,6 +32,8 @@ public final class ReseauPc extends Planche {
         int x, y, z, amps, prix, sources;
         double w, max, dispo, volts, wh, depuis, quota, reserve = -1;
         boolean saute;
+        /** Circuits qui ont sauté : c, n, a, pk. */
+        List<CompoundTag> circuits = List.of();
         final List<Equip> enfants = new ArrayList<>();
         final java.util.Set<Integer> reseaux = new java.util.HashSet<>();
 
@@ -40,7 +42,7 @@ public final class ReseauPc extends Planche {
         double limite() { return centrale() ? max : dispo; }
         double charge() { return limite() <= 0 ? 0 : w / limite(); }
         boolean alimente() { return centrale() ? max > 0 : volts > 100 && coupe.isEmpty(); }
-        int couleur() { return !coupe.isEmpty() ? ROUGE : !alimente() ? PALE : charge() > .9 ? ORANGE : VERT; }
+        int couleur() { return !coupe.isEmpty() ? ROUGE : !alimente() ? PALE : !circuits.isEmpty() || charge() > .9 ? ORANGE : VERT; }
         String etat() {
             if (centrale()) return max > 0 ? "En production" : "À l'arrêt";
             if (saute) return "Disjoncté";
@@ -48,7 +50,7 @@ public final class ReseauPc extends Planche {
                 case "remote" -> "Coupé par le réseau";
                 case "quota" -> "Limite atteinte";
                 case "main" -> "Coupé";
-                default -> volts > 100 ? charge() > .9 ? "Presque saturé" : "Alimenté" : "Sans courant";
+                default -> volts > 100 ? !circuits.isEmpty() ? circuits.get(0).getString("n") + " disjoncté" + (circuits.size() > 1 ? " +" + (circuits.size() - 1) : "") : charge() > .9 ? "Presque saturé" : "Alimenté" : "Sans courant";
             };
         }
         String icone() { return switch (genre) { case "CENTRALE" -> "usine"; case "POSTE" -> "poste"; case "TGBT" -> "immeuble"; default -> "maison"; }; }
@@ -56,7 +58,7 @@ public final class ReseauPc extends Planche {
         String quoi() { return switch (genre) { case "CENTRALE" -> "Centrale"; case "POSTE" -> "Poste électrique"; case "TGBT" -> "Tableau général"; default -> "Compteur"; }; }
     }
 
-    private static final String[] ONGLETS = {"Carte", "Schéma", "Compteurs"};
+    private static final String[] ONGLETS = {"Carte", "Schéma", "Compteurs", "Incidents"};
     private static final int HAUTE = 0xFFFFC83D, POINTS = 240;
 
     private final Monde m;
@@ -65,6 +67,7 @@ public final class ReseauPc extends Planche {
     private final List<Equip> tous = new ArrayList<>();
     private final Map<Long, Equip> par = new HashMap<>();
     private List<long[]> fils = List.of();
+    private List<CompoundTag> incidents = List.of();
     /** Puissances des dernières minutes, une par seconde ; -1 : production, -2 : consommation. */
     private final Map<Long, ArrayDeque<Float>> passe = new HashMap<>();
     private long choisi;
@@ -80,11 +83,13 @@ public final class ReseauPc extends Planche {
 
     // ================================================================ serveur
 
-    private void demande(String op, double val, boolean lignes) {
+    private void demande(String op, double val, boolean lignes) { demande(op, choisi, val, lignes); }
+
+    private void demande(String op, long pos, double val, boolean lignes) {
         CompoundTag t = new CompoundTag();
         if (op != null) {
             t.putString("op", op);
-            t.putLong("p", choisi);
+            t.putLong("p", pos);
             t.putDouble("v", val);
         }
         t.putBoolean("lines", lignes);
@@ -95,6 +100,9 @@ public final class ReseauPc extends Planche {
     public void tic() {
         if (++tics % 20 == 0 && !refuse) demande(null, 0, tics % 100 == 0);
     }
+
+    /** Demande l'état au prochain instant. */
+    void presse() { tics = 18; }
 
     public void recoit(CompoundTag t) {
         recu = true;
@@ -143,6 +151,7 @@ public final class ReseauPc extends Planche {
             e.quota = c.getDouble("quota");
             e.coupe = c.getString("cut");
             e.saute = c.getBoolean("tr");
+            e.circuits = c.getList("cs", Tag.TAG_COMPOUND).stream().map(g2 -> (CompoundTag) g2).toList();
             if (e.compteur()) conso += e.w;
             tous.add(e);
             par.put(e.pos, e);
@@ -165,6 +174,7 @@ public final class ReseauPc extends Planche {
             fils = new ArrayList<>();
             for (Tag g : t.getList("wires", Tag.TAG_LONG_ARRAY)) fils.add(((LongArrayTag) g).getAsLongArray());
         }
+        incidents = t.getList("log", Tag.TAG_COMPOUND).stream().map(g -> (CompoundTag) g).toList();
         note(-1, prod);
         note(-2, conso);
         for (Equip e : tous) note(e.pos, e.w);
@@ -218,7 +228,7 @@ public final class ReseauPc extends Planche {
         v.y = Y + 150;
         v.w = W - 24 - 404;
         v.h = H - 162;
-        if (refuse || onglet == 2) return;
+        if (refuse || onglet >= 2) return;
         if (onglet == 1) {
             c.trait(new float[]{v.x, v.y + v.h / 2, v.x + v.w, v.y + v.h / 2}, v.h, PANNEAU);
             c.cadre(v.x, v.y, v.w, v.h);
@@ -290,15 +300,22 @@ public final class ReseauPc extends Planche {
             t.centre("Il faut appartenir à une entreprise de type Électricité, ou être administrateur.", X + W / 2, Y + H / 2 + 38, 19, 400, DOUX);
             return;
         }
-        onglets("onglet", ONGLETS, onglet, X + 320, Y + 14, 40, i -> {
+        float droite = onglets("onglet", ONGLETS, onglet, X + 320, Y + 14, 40, i -> {
             onglet = i;
             table.zero();
         });
+        int ouverts = 0;
+        for (Equip e : tous) if (e.coupe.equals("main") || e.coupe.equals("quota") || !e.circuits.isEmpty()) ouverts++;
+        if (ouverts > 0) { // équipements coupés en ce moment
+            t.disque(droite - 8, Y + 16, 13, ROUGE);
+            t.centre(ouverts > 99 ? "99" : String.valueOf(ouverts), droite - 8, Y + 16, 14, 600, 0xFFFFFFFF);
+        }
         pastille(recu ? "En direct" : "Connexion…", X + W - 14, Y + 34, recu ? VERT : ORANGE);
         chiffres();
         if (onglet == 0) carte();
         else if (onglet == 1) boites();
-        else compteurs();
+        else if (onglet == 2) compteurs();
+        else incidents();
         panneauDroit();
     }
 
@@ -543,6 +560,67 @@ public final class ReseauPc extends Planche {
         if (l.isEmpty()) t.centre("Aucun compteur", v.x + w / 2, haut + 70, 20, 400, DOUX);
     }
 
+    // ================================================================ incidents
+
+    /** Ce disjoncteur est-il encore coupé ? */
+    private boolean ouvert(CompoundTag i) {
+        Equip e = par.get(i.getLong("p"));
+        int c = i.getInt("c");
+        if (e == null || e.centrale() || i.getString("k").equals("cable")) return false;
+        if (i.getString("k").equals("quota")) return e.coupe.equals("quota");
+        return c < 0 ? e.coupe.equals("main") || e.coupe.equals("remote") : e.circuits.stream().anyMatch(o -> o.getInt("c") == c);
+    }
+
+    private void arme(long pos, int c) { demande(c < 0 ? "cut" : "arme", pos, c < 0 ? 1 : c, false); }
+
+    private void incidents() {
+        t.entre(v.x, v.y, v.w, v.h);
+        ui.defile("table", table, v.x + v.w - 10, v.y, v.h, incidents.size() * 112);
+        java.util.Set<String> vus = new java.util.HashSet<>(); // seule la dernière coupure d'un disjoncteur peut être encore ouverte
+        for (int n = 0; n < incidents.size(); n++) {
+            CompoundTag i = incidents.get(n);
+            long pos = i.getLong("p");
+            int c = i.getInt("c");
+            boolean ouvert = vus.add(pos + "/" + c) && ouvert(i);
+            float y = v.y + n * 112 - table.pos, w = v.w - 18, x = v.x;
+            if (y > v.y + v.h || y < v.y - 112) continue;
+            String k = i.getString("k");
+            int teinte = !ouvert ? PALE : k.equals("main") || k.equals("distance") ? BLEU : k.equals("quota") ? ORANGE : ROUGE;
+            t.rond(x, y, w, 104, 12, BORD);
+            t.rond(x + 1, y + 1, w - 2, 102, 11, PANNEAU);
+            t.rond(x + 10, y + 16, 5, 72, 2.5f, teinte);
+            t.rond(x + 30, y + 28, 48, 48, 13, Toile.voile(teinte, .18f));
+            t.icone(switch (k) { case "main", "distance" -> "personne"; case "quota" -> "amende"; case "cable" -> "croix"; case "abonnement", "general" -> "immeuble"; default -> "eclair"; }, x + 54, y + 52, 27, 2, teinte);
+            Equip e = par.get(pos);
+            Equip u = e == null || e.up == 0 ? null : par.get(e.up);
+            float tw = w - 116 - (ouvert ? 270 : 150);
+            String qui = (e == null ? i.getString("n") : e.nom) + (c < 0 ? "" : " · " + circuit(e, c, i));
+            t.texte(t.coupe(qui, 19, 600, tw), x + 96, y + 26, 19, 600, TEXTE);
+            t.texte(t.coupe(i.getString("t"), 17, 500, tw), x + 96, y + 51, 17, 500, ouvert ? teinte : DOUX);
+            t.texte(t.coupe(i.getString("d") + (u == null ? "" : (i.getString("d").isEmpty() ? "" : " · ") + "alimenté par " + u.nom), 15, 400, tw), x + 96, y + 76, 15, 400, DOUX);
+            t.droite(com.minephone.client.pc.Jeu.dateHeure(i.getLong("ts")), x + w - 20, y + 24, 15, 400, PALE);
+            if (e != null) bouton("iv" + n, "Voir", x + w - (ouvert ? 218 : 104), y + 46, 84, 40, 1, () -> {
+                prends(e);
+                montre(e);
+            });
+            if (ouvert) bouton("ia" + n, k.equals("quota") ? "Relever" : "Réarmer", x + w - 126, y + 46, 106, 40, 0, () -> {
+                if (k.equals("quota")) demande("index", pos, 0, false);
+                else arme(pos, c);
+            });
+            else if (e == null) t.droite("Réparer sur place", x + w - 20, y + 66, 15, 500, DOUX);
+        }
+        t.sort();
+        if (incidents.isEmpty()) {
+            t.icone("coche", v.x + v.w / 2, v.y + v.h / 2 - 50, 64, 2, VERT);
+            t.centre("Aucune coupure", v.x + v.w / 2, v.y + v.h / 2 + 14, 24, 600, TEXTE);
+        }
+    }
+
+    private static String circuit(Equip e, int c, CompoundTag i) {
+        if (e != null) for (CompoundTag o : e.circuits) if (o.getInt("c") == c) return o.getString("n");
+        return i.getString("cn").isEmpty() ? "Circuit " + (c + 1) : i.getString("cn");
+    }
+
     // ================================================================ panneau de droite
 
     private void panneauDroit() {
@@ -630,6 +708,18 @@ public final class ReseauPc extends Planche {
         y = ligne("Tension", Math.round(e.volts) + " V", x, y, w);
         if (!e.compteur()) y = ligne("Logements derrière", String.valueOf(feuilles(e, 0)), x, y, w);
         y = ligne("Total distribué", kwh(e.wh), x, y, w) + 6;
+        for (CompoundTag c : e.circuits) { // circuits à réarmer
+            int n = c.getInt("c");
+            t.rond(x, y, w, 62, 10, Toile.voile(ORANGE, .16f));
+            t.texte(t.coupe(c.getString("n") + " disjoncté", 18, 600, w - 140), x + 14, y + 21, 18, 600, TEXTE);
+            t.texte(String.format("%.1f A sur %d A", c.getDouble("pk"), c.getInt("a")), x + 14, y + 44, 15, 400, DOUX);
+            bouton("arme" + n, "Réarmer", x + w - 112, y + 11, 100, 40, 0, () -> arme(e.pos, n));
+            y += 70;
+        }
+        for (CompoundTag i : incidents) if (i.getLong("p") == e.pos && i.getInt("c") < 0) { // cause de la dernière coupure générale
+            if (ouvert(i)) y = texte(i.getString("t") + (i.getString("d").isEmpty() ? "" : ". " + i.getString("d")), x, y, w, ROUGE) + 6;
+            break;
+        }
         // Coupure, en deux temps
         boolean marche = e.coupe.isEmpty() || e.coupe.equals("quota");
         int n = feuilles(e, 0);

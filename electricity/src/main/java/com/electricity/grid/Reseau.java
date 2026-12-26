@@ -78,7 +78,12 @@ public final class Reseau {
                         n.board.remote = !on;
                         if (on) n.board.main.set(true);
                     }
+                    if (!on) g.signal(Incidents.parMain(n, -1, p.getGameProfile().getName(), true));
                     ElectricityMod.LOGGER.info("Réseau : {} {} par {}", name(n), on ? "remis" : "coupé", p.getGameProfile().getName());
+                }
+                case "arme" -> { // un seul circuit
+                    int c = t.getInt("v");
+                    if (n.kind == Node.Kind.PANEL && c >= 0 && c < Panel.CIRCUITS) n.board.circuits[c].set(true);
                 }
                 case "title" -> n.name = clean(t.getString("n"));
                 default -> meter(n, t);
@@ -123,6 +128,16 @@ public final class Reseau {
                 e.putDouble("quota", n.board.quota);
                 e.putString("cut", n.board.cut(n.energy));
                 e.putBoolean("tr", n.board.main.tripped);
+                ListTag sautes = new ListTag();
+                for (int c = 0; c < Panel.CIRCUITS; c++) if (n.board.circuits[c].tripped) {
+                    CompoundTag s = new CompoundTag();
+                    s.putInt("c", c);
+                    s.putString("n", Incidents.circuit(n.board, c));
+                    s.putInt("a", n.board.circuits[c].amps);
+                    s.putDouble("pk", n.board.circuits[c].peak);
+                    sautes.add(s);
+                }
+                if (!sautes.isEmpty()) e.put("cs", sautes);
             } else {
                 e.putDouble("w", n.output);
                 e.putDouble("max", n.kind == Node.Kind.BATTERY ? Solver.BATTERY_WATTS : n.watts);
@@ -131,6 +146,9 @@ public final class Reseau {
             list.add(e);
         }
         out.put("list", list);
+        ListTag log = new ListTag();
+        log.addAll(g.incidents);
+        out.put("log", log);
         if (lines) out.put("wires", wires);
         com.electricity.net.Net.toPlayer(p, "reseau", out);
     }

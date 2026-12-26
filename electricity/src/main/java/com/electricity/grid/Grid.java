@@ -350,7 +350,9 @@ public final class Grid extends SavedData implements Solver.Events {
 
     @Override
     public void tripped(Node panel, int circuit) {
+        CompoundTag incident = Incidents.trip(panel, circuit); // lu maintenant : les charges changent dès que ça coupe
         after.add(() -> {
+            signal(incident);
             BlockPos p = BlockPos.of(panel.pos);
             if (panel.kind.distributes() && nodes.get(panel.pos) == panel) split(panel);
             if (!level.isLoaded(p)) return;
@@ -364,9 +366,27 @@ public final class Grid extends SavedData implements Solver.Events {
         after.add(() -> {
             BlockPos p = BlockPos.of(cable.pos);
             if (nodes.get(cable.pos) != cable) return;
+            signal(Incidents.burned(cable));
             if (level.isLoaded(p)) CableBlock.burn(level, p);
             else cable.temp = Solver.BURN - 5;
         });
+    }
+
+    @Override
+    public void quota(Node panel) {
+        CompoundTag i = Incidents.of(panel, -1, "quota", "Limite de " + Math.round(panel.board.quota / 1000) + " kWh atteinte", "Un nouveau relevé ou une limite plus haute remet le courant.");
+        after.add(() -> signal(i));
+    }
+
+    /** Dernières coupures, la plus récente en premier. */
+    public final java.util.ArrayDeque<CompoundTag> incidents = new java.util.ArrayDeque<>();
+
+    /** Note une coupure et la signale aux gestionnaires du réseau. */
+    public void signal(CompoundTag i) {
+        incidents.addFirst(i);
+        while (incidents.size() > 60) incidents.removeLast();
+        setDirty();
+        for (var p : level.getServer().getPlayerList().getPlayers()) if (Reseau.manages(p)) com.electricity.net.Net.toPlayer(p, "incident", i.copy());
     }
 
     // ---------------------------------------------------------------- vue du réseau, contrôle au chargement
@@ -428,6 +448,9 @@ public final class Grid extends SavedData implements Solver.Events {
             list.add(t);
         }
         tag.put("nodes", list);
+        ListTag log = new ListTag();
+        log.addAll(incidents);
+        tag.put("incidents", log);
         tag.putLongArray("cables", cables);
         tag.putByteArray("types", types);
         return tag;
@@ -452,6 +475,7 @@ public final class Grid extends SavedData implements Solver.Events {
         t.putInt("a", b.amps);
         t.putBoolean("on", b.on);
         t.putBoolean("tr", b.tripped);
+        if (b.tripped) t.putDouble("pk", b.peak);
         return t;
     }
 
@@ -460,6 +484,7 @@ public final class Grid extends SavedData implements Solver.Events {
         b.amps = Math.max(1, t.getInt("a"));
         b.on = t.getBoolean("on");
         b.tripped = t.getBoolean("tr");
+        b.peak = t.getDouble("pk");
     }
 
     private static Grid load(ServerLevel level, CompoundTag tag) {
@@ -506,6 +531,7 @@ public final class Grid extends SavedData implements Solver.Events {
             }
             g.add(n);
         }
+        for (Tag i : tag.getList("incidents", Tag.TAG_COMPOUND)) g.incidents.add((CompoundTag) i);
         for (Node n : g.nodes.values()) g.link(n);
         g.pending.addAll(g.nodes.values());
         return g;

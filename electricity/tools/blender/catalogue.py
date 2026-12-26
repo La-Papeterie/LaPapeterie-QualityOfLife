@@ -300,7 +300,7 @@ def coffret():
     return out
 
 
-asset('electric_panel', coffret(), 512, view={'c': (8, 8, 14), 'span': 18.5, 'pitch': 10, 'yaw': 28}, glass=pane((13.7, 1.3, 12.72), (2.3, 1.3, 12.72), (2.3, 14.7, 12.72), (13.7, 14.7, 12.72)))
+asset('electric_panel', coffret(), 1024, view={'c': (8, 8, 14), 'span': 18.5, 'pitch': 10, 'yaw': 28}, glass=pane((13.7, 1.3, 12.72), (2.3, 1.3, 12.72), (2.3, 14.7, 12.72), (13.7, 14.7, 12.72)))
 
 
 
@@ -368,8 +368,8 @@ def ring_cadre(x0, y0, x1, y1, z0, z1, m):
     return [box(x0, y0, z0, x1, y0 + 0.45, z1, m, 0.08), box(x0, y1 - 0.45, z0, x1, y1, z1, m, 0.08), box(x0, y0, z0, x0 + 0.45, y1, z1, m, 0.08), box(x1 - 0.45, y0, z0, x1, y1, z1, m, 0.08)]
 
 
-asset('substation', poste(), 1024, ('sol',), {'c': (8, 12.5, 8), 'span': 46, 'pitch': 20, 'yaw': 32})
-asset('main_switchboard', tgbt(), 512, view={'c': (8, 8, 11), 'span': 21.5, 'pitch': 12, 'yaw': 28})
+asset('substation', poste(), 2048, ('sol',), {'c': (8, 12.5, 8), 'span': 46, 'pitch': 20, 'yaw': 32})
+asset('main_switchboard', tgbt(), 1024, view={'c': (8, 8, 11), 'span': 21.5, 'pitch': 12, 'yaw': 28})
 
 # ================================================================== production et stockage
 pan = [box(0.1, 1.75, 0.1, 15.9, 3.3, 15.9, 'alu', 0.12), decal((0.55, 3.32, 15.45), (15.45, 3.32, 15.45), (15.45, 3.32, 0.55), (0.55, 3.32, 0.55), E_ + 'cellules.png')]

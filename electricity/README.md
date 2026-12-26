@@ -31,12 +31,12 @@ Installation électrique réaliste en 230 V : production avec Create ou le solei
 - **Le câble d'arrivée et ceux du logement ne doivent pas se toucher** : deux câbles voisins se rejoignent toujours.
 - **Puissance** : avant un poste, la ligne est en haute tension (48 kV) et suffit à tout un quartier. Après lui, un câble de 25 mm² porte 100 A, soit 23 kW : un par immeuble, trois départs par poste. Trop chargé, le poste ou le TGBT disjoncte avant que ses câbles fondent.
 - **Tableaux posés avant cette version** : ils marchent comme avant, sans séparation. Le bouton « Séparer entrée et sortie » de leur écran les convertit.
-- **Réseau électrique**, application de l'ordinateur (Store, Espaces Professionnels) : carte, schéma et compteurs en direct, coupures et réglages à distance, dans le monde où l'on se trouve. Réservée aux administrateurs et aux entreprises de type « Électricité ».
+- **Réseau électrique**, application de l'ordinateur (Store, Espaces Professionnels) : carte, schéma et compteurs en direct, incidents avec leur cause (circuit, appareils, puissance), réarmement, coupures et réglages à distance, dans le monde où l'on se trouve. Réservée aux administrateurs et aux entreprises de type « Électricité ».
 
 ## Comportement
 
 - **Tension** : elle baisse avec la longueur des câbles, et quand la demande dépasse la production. Sous 160 V, les appareils s'arrêtent.
-- **Disjoncteurs** : 10, 16, 20 ou 32 A. Ils sautent selon la surcharge : tout de suite au-delà de sept fois leur calibre, en quelques secondes ou dizaines de secondes sinon.
+- **Disjoncteurs** : 10, 16, 20 ou 32 A. Un circuit qui dépasse son calibre saute tout de suite, seul. Le général du compteur saute si le reste dépasse encore la puissance souscrite : elle n'est jamais franchie. Un poste ou un TGBT supporte un léger dépassement quelques secondes.
 - **Câbles** : ils chauffent si le disjoncteur est trop gros pour leur section. Ils fument à 95 °C et fondent à 160 °C ; le mur qui les cachait reste en place.
 - **Outils** : multimètre et mallette montrent le réseau à travers les murs, coloré par circuit, avec le sens du courant.
 - **Temps** : l'énergie suit l'heure du monde (un tick = 3,6 s).

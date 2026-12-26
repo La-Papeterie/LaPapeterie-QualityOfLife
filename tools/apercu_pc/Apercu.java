@@ -172,6 +172,14 @@ public class Apercu {
                 l.add(c);
             }
         }
+        CompoundTag c0 = null, tg = null;
+        for (Tag g : l) { CompoundTag c = (CompoundTag) g; if (c.getString("n").equals("Appartement 3")) c0 = c; if (c.getString("n").equals("Tour du Port")) tg = c; }
+        c0.put("cs", liste(nbt("c", 2, "n", "Four", "a", 32, "pk", 0)));
+        c0.getList("cs", 10).getCompound(0).putDouble("pk", 32.9);
+        t.put("log", liste(nbt("ts", 1L, "p", c0.getLong("p"), "c", 2, "cn", "Four", "k", "circuit", "n", "Appartement 3", "t", "Trop d'appareils : 32,9 A sur 32 A", "d", "3 fours (7,6 kW)"),
+                nbt("ts", 1L, "p", tg.getLong("p"), "c", -1, "k", "general", "n", "Tour du Port", "t", "Trop de puissance : 27,4 kW pour 23,0 kW", "d", "Appartement 9 (7,2 kW), Appartement 6 (6,8 kW), Appartement 7 (5,1 kW)"),
+                nbt("ts", 1L, "p", 5L, "c", -1, "k", "cable", "n", "Câble", "t", "Un câble a fondu : 48,0 A sur 24 A", "d", "En 12, 64, -20. Il faut une section plus grosse."),
+                nbt("ts", 1L, "p", c0.getLong("p"), "c", -1, "k", "abonnement", "n", "Appartement 3", "t", "Puissance souscrite dépassée : 7,7 kW pour 6,0 kW", "d", "Four (5,0 kW), Prises (2,3 kW)")));
         t.put("list", l);
         t.put("wires", f);
         return t;

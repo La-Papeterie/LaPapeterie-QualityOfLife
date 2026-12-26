@@ -192,6 +192,7 @@ class SolverTest {
         assertEquals(12, trunk.get(0).amps, 0.5);
         assertTrue(a.live && b.live);
         b.circuit = 1;
+        panel.board.circuits[1].amps = 32;
         run(net, 1);
         assertEquals(24, trunk.get(0).amps, 1);
     }
@@ -459,7 +460,7 @@ class SolverTest {
             cable(poste, side, p, UP);
         }
         Net net = Solver.build(dyn);
-        for (Node l : net.loads) l.circuit = net.loads.indexOf(l) % 7;
+        for (Node l : net.loads) l.circuit = 1 + net.loads.indexOf(l) % 7;
         run(net, 120);
         assertTrue(c.high);
         assertTrue(poste.out > 60000, "" + poste.out);
@@ -488,6 +489,42 @@ class SolverTest {
         run(Solver.build(v.dyn), 3);
         assertEquals(6000, Solver.available(v.tgbt), 10);
         assertEquals(6000 - 2000, Solver.available(v.p1), 10);
+    }
+
+    @Test
+    void theFaultyCircuitTripsFirstAndAtOnce() {
+        Ville v = new Ville();
+        v.p2.board.main.amps = 26; // 6 kVA
+        Node four = node(Kind.FURNACE), lampe = node(Kind.LAMP);
+        four.watts = 7600;
+        lampe.watts = 100;
+        v.p2.near = java.util.Arrays.copyOf(v.p2.near, 8);
+        cable(v.p2, 6, four, 1);
+        cable(v.p2, 7, lampe, 1);
+        v.l2.watts = 0;
+        Net net = Solver.build(v.dyn);
+        Solver.solve(net, 0.2, 0.004, log);
+        assertTrue(events.contains("trip 2"), "le circuit Four");
+        assertFalse(events.contains("trip -1"), "le reste du logement garde son courant");
+        assertEquals(7600 / 230.0, v.p2.board.circuits[2].peak, 0.1);
+        run(net, 1);
+        assertTrue(lampe.live);
+        assertFalse(four.live);
+    }
+
+    @Test
+    void theSubscribedPowerIsNeverExceeded() {
+        Ville v = new Ville();
+        v.p2.board.main.amps = 26;
+        Node four = node(Kind.FURNACE);
+        four.watts = 5000;
+        v.p2.near = java.util.Arrays.copyOf(v.p2.near, 7);
+        cable(v.p2, 6, four, 1); // 5 kW et 2 kW : aucun circuit en faute, mais plus que 6 kVA
+        Net net = Solver.build(v.dyn);
+        Solver.solve(net, 0.2, 0.004, log);
+        assertTrue(events.contains("trip -1"));
+        assertEquals(0, v.p2.energy, 0.001);
+        assertFalse(v.l2.live);
     }
 
     @Test

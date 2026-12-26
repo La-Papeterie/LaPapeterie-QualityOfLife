@@ -13,6 +13,14 @@
     "facing": "north"
    },
    "apply": {
+    "model": "electricity:mesh/electric_panel_marques--marques"
+   }
+  },
+  {
+   "when": {
+    "facing": "north"
+   },
+   "apply": {
     "model": "electricity:glass/electric_panel_verre"
    }
   },
@@ -22,6 +30,15 @@
    },
    "apply": {
     "model": "electricity:mesh/electric_panel",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east"
+   },
+   "apply": {
+    "model": "electricity:mesh/electric_panel_marques--marques",
     "y": 90
    }
   },
@@ -40,6 +57,15 @@
    },
    "apply": {
     "model": "electricity:mesh/electric_panel",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south"
+   },
+   "apply": {
+    "model": "electricity:mesh/electric_panel_marques--marques",
     "y": 180
    }
   },
@@ -58,6 +84,15 @@
    },
    "apply": {
     "model": "electricity:mesh/electric_panel",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west"
+   },
+   "apply": {
+    "model": "electricity:mesh/electric_panel_marques--marques",
     "y": 270
    }
   },

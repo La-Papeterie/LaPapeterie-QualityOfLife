@@ -151,4 +151,16 @@ os.makedirs(B, exist_ok=True)
 vitre(B + 'four_chaud.png', True)
 im, d = image(16, 16, (70, 235, 130))
 im.save(B + 'led_vert.png')
+
+# Planche nette des étiquettes : posée par-dessus la cuisson, à pleine résolution (modeles.py, MARQUES)
+import json
+PLACES = {'entree48': (0, 0), 'entree400': (544, 0), 'sortie230': (1088, 0), 'danger': (1632, 0), 'poste': (0, 544), 'compteur': (672, 544), 'mesure': (1632, 544), 'reperes': (0, 808), 'tgbt': (1056, 808)}
+planche, ou = Image.new('RGB', (2048, 1024), (225, 225, 221)), {}
+for nom, (x, y) in PLACES.items():
+    e = Image.open(OUT + nom + '.png').convert('RGB')
+    planche.paste(e.resize((e.width + 32, e.height + 32)), (x, y))  # bord étiré : rien ne déborde de loin
+    planche.paste(e, (x + 16, y + 16))
+    ou[nom] = [(x + 16) / 2048, (y + 16) / 1024, (x + 16 + e.width) / 2048, (y + 16 + e.height) / 1024]
+planche.save(B + 'marques.png')
+json.dump(ou, open(OUT + 'marques.json', 'w'), indent=1)
 print('ok')
