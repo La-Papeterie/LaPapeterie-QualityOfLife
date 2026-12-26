@@ -50,7 +50,7 @@ Un seul mod, un seul jar. Il réunit six mods La Papeterie, qui n'existent plus 
 - **MineChats** (snaps, stories, flammes, carte des amis), **MineGram** (publications, commentaires, messages privés) et **MineMail**.
 - **Store** avec notes et avis, navigateurs Safari et Chrome, YouTube, YouTube Music, Notes, Calculatrice, Boussole, Calendrier, Météo et trois jeux.
 - **GPS** : adresses, lieux, itinéraire en voiture ou à pied, guidage vocal, mini-carte, limitations de vitesse et péages.
-- **Lumi**, l'assistante vocale qui fonctionne hors ligne : appels, messages dictés, musique, GPS, météo, calculs. Elle lit ton solde, tes mails, tes amendes et les offres d'emploi, et répond aux questions sur la ville avec les livres de formation. « Lumi, recherche sur l'intranet : … » cherche dans les sites de la ville ; « Lumi, recherche sur Internet : … » cherche sur le vrai Internet (Wikipédia et DuckDuckGo, résultats dans Chrome). Rien ne part sur Internet sans cette phrase.
+- **Lumi**, l'assistante vocale qui fonctionne hors ligne : appels, messages dictés, musique, GPS, météo, calculs. Elle lit ton solde, tes mails, tes amendes et les offres d'emploi, et répond aux questions sur la ville avec les livres de formation. « Lumi, recherche sur l'intranet : … » cherche dans les sites de la ville ; « Lumi, recherche sur Internet : … » cherche sur le vrai Internet (Wikipédia, et DuckDuckGo quand il accepte) ; sans réponse sûre, elle le dit et propose les résultats dans Chrome. Rien ne part sur Internet sans cette phrase.
 
 **Ordinateur et internet**
 - **Store de l'ordinateur** : seules les applications de base sont installées ; les autres se prennent par catégorie, dont « Espaces Professionnels » (GPS Studio, Réseau électrique, Quêtes, Lumi Studio).

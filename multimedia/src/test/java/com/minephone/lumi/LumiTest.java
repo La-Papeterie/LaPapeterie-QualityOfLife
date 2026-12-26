@@ -55,7 +55,10 @@ class LumiTest {
         }
         assertFalse(Annonces.arrive(25, 4));
         assertTrue(Annonces.arrive(25, 40));
-        assertEquals(0, Annonces.lisse(10, 300)); // téléportation
+        double v = 0;
+        for (int i = 0; i < 16; i++) v = Annonces.lisse(v, 10, .25); // 40 blocs/s, vu tous les 5 ticks
+        assertEquals(40, v, 1);
+        assertEquals(0, Annonces.lisse(10, 300, .25)); // téléportation
     }
 
     private static Savoir livres() throws Exception {
@@ -78,6 +81,20 @@ class LumiTest {
         }
         var l = s.cherche("qui a gagné la coupe du monde de football", 1);
         assertTrue(l.isEmpty() || l.get(0).score() < .6);
+    }
+
+    @Test
+    void neVolePasLesTrajets() {
+        for (String q : List.of("quel est le garage le plus proche", "comment aller a la mairie", "comment je vais a la banque", "quelle heure est il")) assertFalse(Savoir.explication(q), q);
+        assertTrue(Savoir.explication("comment reparer un pneu creve"));
+    }
+
+    @Test
+    void neLitPasUneReponseACote() {
+        var w = List.of(new Recherche.Page("Wikipédia", "Président de la République française", "Le président de la République française est le chef de l'État en France."));
+        assertEquals(Recherche.FLOU, Recherche.reponse("qui est le président de la France", w));
+        assertEquals(Recherche.FLOU, Recherche.reponse("combien de pattes a un cloporte", w));
+        assertTrue(Recherche.reponse("qui est Gustave Eiffel", List.of(new Recherche.Page("Wikipédia", "Gustave Eiffel", "Gustave Eiffel est un ingénieur."))).contains("ingénieur"));
     }
 
     @Test

@@ -21,6 +21,9 @@ public final class Recherche {
 
     private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).followRedirects(HttpClient.Redirect.NORMAL).build();
 
+    /** Pas de réponse sûre : mieux vaut le dire que lire une phrase à côté. */
+    static final String FLOU = "J'ai trouvé des pages, mais pas de réponse sûre. Dis : montre-moi les résultats, pour les ouvrir dans Chrome.";
+
     private Recherche() {}
 
     private static String code(String s) { return URLEncoder.encode(s, StandardCharsets.UTF_8); }
@@ -102,6 +105,8 @@ public final class Recherche {
                 mieux = pages.get(i);
             }
         }
+        // Ni « qui est » (la définition ne donne pas le nom), ni un texte qui ne contient pas les mots de la question
+        if (racines.isEmpty() || note < racines.size() * .7 || q.toLowerCase().matches("(comment|qui (est|a|sont)) .*") && mieux.site.equals("Wikipédia") && !Savoir.plat(mieux.titre).equals(Savoir.plat(q).replaceFirst("^qui (est|sont) ", ""))) return FLOU;
         String r = Savoir.extrait(q, mieux.texte, 230);
         return (mieux.site.isEmpty() ? "" : "D'après " + mieux.site + " : ") + r;
     }

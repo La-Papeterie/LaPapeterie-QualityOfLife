@@ -139,7 +139,7 @@ final class LumiCerveau {
     /** Solde, amendes, permis, mails, emploi. {@code c} : phrase sans accents. */
     static boolean ville(String c) {
         if (ORDRE.matcher(c).matches()) return false;
-        if (c.matches(".*\\b(solde|mon compte|argent sur|combien (j ai )?d argent|combien il me reste)\\b.*")) eco(() -> {
+        if (c.matches(".*\\b(solde|mon compte|argent sur|combien (j ai )?d argent|combien il me reste (d argent|de sous|d euros|sur))\\b.*")) eco(() -> {
             Lumi.reply(ClientEco.bank.isEmpty() ? "Tu n'as pas encore de compte en banque." : "Tu as " + argent(ClientEco.balance()) + " sur ton compte.");
         });
         else if (c.matches(".*\\b(mes|mon|combien|j ai|d|des|une)\\b.*\\b(amendes?|amandes?|contraventions?)\\b.*")) eco(() -> {
@@ -211,7 +211,7 @@ final class LumiCerveau {
 
     /** « Comment… », « à quoi sert… » : réponse immédiate si un livre de la ville en parle clairement. */
     static boolean livre(String q) {
-        if (!Lumi.plain(q).matches("^(comment|pourquoi|a quoi|qu est ce|c est quoi|explique|quand|que faire|quoi faire|que faut il|quel|quelle)\\b.*")) return false;
+        if (!Savoir.explication(Lumi.plain(q))) return false;
         var l = savoir().cherche(q, 1);
         if (l.isEmpty() || l.get(0).score() < .85 || Savoir.nombre(q) < 2) return false;
         repond(q, Savoir.extrait(q, l.get(0).passage().texte(), 230));

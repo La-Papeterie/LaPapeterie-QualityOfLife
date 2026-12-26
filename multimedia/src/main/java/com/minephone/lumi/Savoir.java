@@ -66,6 +66,11 @@ public final class Savoir {
         return r;
     }
 
+    /** « Comment… », « à quoi sert… » : une question pour les livres, pas un trajet à lancer. {@code q} sans accents. */
+    public static boolean explication(String q) {
+        return q.matches("^(comment|pourquoi|a quoi|qu est ce|c est quoi|explique|quand|que faire|quoi faire|que faut il|quel|quelle)\\b.*") && !q.matches(".*\\b(plus proche|comment (je |on |tu |peut on )?(vais|va|aller|se rendre|rejoindre)|heure|meteo|temps)\\b.*");
+    }
+
     /** Nombre de mots utiles d'une question. */
     public static int nombre(String q) { return racines(q).size(); }
 

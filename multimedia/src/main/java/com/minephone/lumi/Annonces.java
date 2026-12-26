@@ -19,6 +19,10 @@ public final class Annonces {
     /** Arrivé : à pied à 8 blocs, plus loin en voiture rapide. */
     public static boolean arrive(double distance, double vitesse) { return distance < Math.max(8, Math.min(30, vitesse * .7)); }
 
-    /** Vitesse lissée, d'après le déplacement d'un tick ; une téléportation ne compte pas. */
-    public static double lisse(double avant, double pas) { return pas > 8 ? 0 : avant * .85 + pas * 20 * .15; }
+    /** Vitesse lissée, d'après le chemin fait en {@code dt} secondes ; une téléportation ou une longue pause ne compte pas. */
+    public static double lisse(double avant, double chemin, double dt) {
+        if (dt <= 0) return avant;
+        if (dt > 1.5 || chemin / dt > 150) return 0;
+        return avant + (chemin / dt - avant) * (1 - Math.exp(-dt / .6));
+    }
 }

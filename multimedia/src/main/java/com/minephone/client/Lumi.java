@@ -367,6 +367,7 @@ public final class Lumi {
                     // hors demande en cours, seule une phrase qui commence par « Lumi » compte : les deux écoutes doivent être d'accord
                     double reveil = Reveil.cherche(mots(curG, retardG), mots(curF, retardF));
                     boolean called = awaiting || pendAt > 0 || reveil >= 0;
+                    if (!called && curG.stream().anyMatch(w -> w.w().equals("lumi"))) MinePhone.LOGGER.info("Lumi : pas appelée, entendu {} / {}", curG, curF);
                     if (!called && !tf.isEmpty()) for (var l : LISTENERS) try { if (l.test(tf)) break; } catch (Throwable ignored) {}
                     if (!called && amorce > 0 && state.equals("listening")) show("idle", "", "");
                     amorce = 0;

@@ -32,6 +32,7 @@ public final class Gps {
     private static long lastPlan, lastSpoken, lastRecalc;
     /** Vitesse du joueur (blocs par seconde) et sa dernière place. */
     private static double vitesse, ax, az;
+    private static long vu;
     /** Ce qu'il faudrait dire en ce moment ; null : virage passé. Lu par la voix quand elle est libre, donc toujours à jour. */
     private static volatile String consigne;
     private static String spokenKey = "";
@@ -395,7 +396,9 @@ public final class Gps {
         var mc = Minecraft.getInstance();
         if (mc.player == null || ROUTE.isEmpty()) return;
         double px = mc.player.getX(), pz = mc.player.getZ();
-        vitesse = Annonces.lisse(vitesse, Math.hypot(px - ax, pz - az));
+        long ici = System.nanoTime();
+        vitesse = Annonces.lisse(vitesse, Math.hypot(px - ax, pz - az), (ici - vu) / 1e9); // appelé un tick sur cinq
+        vu = ici;
         ax = px;
         az = pz;
         if (Annonces.arrive(Math.hypot(destX - px, destZ - pz), vitesse)) {

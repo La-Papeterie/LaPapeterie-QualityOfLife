@@ -169,7 +169,7 @@ public final class Voix {
             for (int i = 0; i < l.size() && !coupe; i++) {
                 byte[] son = cache.get(l.get(i));
                 if (son == null) {
-                    if (!attend(noms.get(i))) return i > 0;
+                    if (!attend(noms.get(i))) return i > 0 || coupe; // coupée : surtout ne pas la faire dire par la voix de secours
                     son = echantillons(Files.readAllBytes(dit.resolve(noms.get(i))));
                     if (l.get(i).length() < 45) cache.put(l.get(i), son);
                 }
