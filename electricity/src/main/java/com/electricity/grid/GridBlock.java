@@ -21,6 +21,9 @@ public interface GridBlock {
 
     static int bit(Direction d) { return 1 << d.ordinal(); }
 
+    /** Arrivée d'un équipement qu'on vient de poser : par le haut. 0 pour ce qui n'a pas deux bornes. */
+    static int arrival(Node.Kind k) { return k == Node.Kind.PANEL || k.distributes() ? bit(Direction.UP) : 0; }
+
     /** Un câble se raccorde-t-il au voisin situé du côté d ? */
     static boolean accepts(BlockGetter level, BlockPos cable, Direction d) {
         BlockPos p = cable.relative(d);

@@ -53,7 +53,7 @@ final class DeviceHints {
         if (be instanceof OutletBlockEntity o) return o.live ? "Prise sous tension" : "Prise sans courant";
         if (s.getBlock() instanceof CableBlock) return !s.getValue(CableBlock.COVERED) && held.getItem() instanceof BlockItem i && !(i.getBlock() instanceof EntityBlock)
                 && i.getBlock().defaultBlockState().isCollisionShapeFullBlock(v.monde(), pos) ? "Cacher le câble" : null;
-        if (s.getBlock() instanceof PanelBlock) return "Ouvrir le tableau";
+        if (s.getBlock() instanceof PanelBlock) return s.is(ElectricityMod.POSTE) ? "Ouvrir le poste" : s.is(ElectricityMod.TGBT) ? "Ouvrir le tableau général" : "Ouvrir le tableau";
         if (s.getBlock() instanceof ElectricFurnaceBlock) return "Ouvrir le four";
         return s.getBlock() instanceof BatteryBlock ? "Voir la charge" : null;
     }

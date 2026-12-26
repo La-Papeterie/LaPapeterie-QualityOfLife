@@ -36,7 +36,7 @@ import java.util.UUID;
  * {@code EconomyAPI.deposit(accountId, cents, label)}, mais la vente n'apparaîtra alors pas dans « Ventes ».
  */
 public final class BusinessApi {
-    /** Une entreprise acceptée. {@code account} : UUID de son compte bancaire. {@code type} : "cinema", "club" ou "". */
+    /** Une entreprise acceptée. {@code account} : UUID de son compte bancaire. {@code type} : "cinema", "club", "energie" ou "". */
     public record Business(String id, String name, String activity, UUID owner, List<UUID> members, UUID account, String type) {}
 
     private BusinessApi() {}

@@ -288,6 +288,71 @@ def coffret():
 
 asset('electric_panel', coffret(), 512, view={'c': (8, 8, 14), 'span': 18.5, 'pitch': 10, 'yaw': 28}, glass=pane((13.7, 1.3, 12.72), (2.3, 1.3, 12.72), (2.3, 14.7, 12.72), (13.7, 14.7, 12.72)))
 
+
+
+def persienne(x0, x1, y0, y1, z, n, mat, dedans=1):
+    """Grille à lames inclinées sur une face avant (dedans = 1) ou arrière (-1)."""
+    out = [box(x0, y0, z + 0.25 * dedans - 0.02, x1, y1, z + 0.25 * dedans + 0.02, 'trou', 0)]
+    p = (y1 - y0) / n
+    for k in range(n):
+        y = y0 + p * k
+        V = [(x, y_, z_) for x in (x0, x1) for y_, z_ in ((y + p * 0.95, z + 0.22 * dedans), (y + p * 0.18, z - 0.18 * dedans), (y + p * 0.02, z - 0.18 * dedans), (y + p * 0.80, z + 0.22 * dedans))]
+        out.append(Part(V, [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], mat, 30))
+    return out
+
+
+def poste():
+    """Poste de transformation compact : socle et toit en béton, caisson vert, deux portes à persiennes."""
+    v, b = 'vert_poste', 'beton'
+    out = [box(-7, 0, -3, 23, 2.4, 19, b, 0.35), box(-6.2, 2.3, -2.2, 22.2, 23.4, 18.2, v, 0.25)]
+    out += [box(-7.6, 23.2, -3.8, 23.6, 24.6, 19.8, b, 0.4), box(-6.6, 24.5, -2.8, 22.6, 26.0, 18.8, b, 0.9)]
+    for x0, x1 in ((-5.4, 7.75), (8.25, 21.4)):  # portes
+        out += [box(x0, 3.2, -2.75, x1, 22.4, -2.1, v, 0.18), box(x0 + 0.9, 4.2, -2.86, x1 - 0.9, 9.6, -2.6, v, 0.08), box(x0 + 0.9, 16.0, -2.86, x1 - 0.9, 21.4, -2.6, v, 0.08)]
+        out += persienne(x0 + 1.5, x1 - 1.5, 4.7, 9.1, -2.86, 7, v) + persienne(x0 + 1.5, x1 - 1.5, 16.5, 20.9, -2.86, 7, v)
+        g = x0 - 0.15 if x0 < 0 else x1 + 0.15
+        out += [lathe((g, y, -2.75), UP, [(0.34, 0), (0.34, 1.5), (0, 1.51)], 'inox', 12) for y in (5.0, 12.0, 19.0)]
+    out += [box(7.0, 11.2, -3.05, 7.6, 14.0, -2.7, 'noir_mat', 0.1), tube([(7.3, 11.7, -3.0), (7.3, 11.9, -3.5), (7.3, 13.3, -3.5), (7.3, 13.5, -3.0)], 0.17, 'inox', 10), lathe((7.3, 10.7, -2.76), FRONT, [(0.32, 0), (0.32, 0.12), (0.12, 0.13), (0, 0.05)], 'laiton', 14)]
+    out += [face(9.6, 10.8, 20.0, 14.6, -2.77, 'poste'), face(-3.0, 10.7, 1.4, 15.1, -2.77, 'danger')]
+    for x in (-5.0, 9.5):  # aération arrière
+        out += [Part([(a, y, c) for a, y, c in p.v], [tuple(reversed(f)) for f in p.f], p.mat, p.smooth) for p in persienne(x, x + 11.5, 15.5, 21.0, 18.2, 7, v, -1)]
+    # Arrivée de la ligne, par le toit : trois isolateurs autour du câble
+    out += [lathe((8, 25.9, 8), UP, [(3.0, 0), (3.0, 0.35), (2.7, 0.5), (0, 0.5)], 'inox', 28)]
+    for k in range(3):
+        a = 2 * math.pi * k / 3 + math.pi / 2
+        c = (8 + 1.75 * math.cos(a), 26.3, 8 + 1.75 * math.sin(a))
+        out.append(lathe(c, UP, [(0.62, 0), (0.62, 0.25), (0.34, 0.4), (0.72, 0.62), (0.34, 0.86), (0.66, 1.08), (0.3, 1.3), (0.18, 1.7), (0, 1.72)], 'emaille_vert', 18, 50))
+    out += [box(x, 24.9, z, x + 0.9, 26.5, z + 0.9, 'inox', 0.15) for x in (-5.6, 20.7) for z in (-1.8, 16.9)]  # anneaux de levage
+    return out
+
+
+def tgbt():
+    """Tableau général basse tension : armoire d'acier, disjoncteur général, départs derrière une vitre, centrale de mesure."""
+    m = 'gris_armoire'
+    out = [box(0.3, 0, 6.6, 15.7, 1.0, 16, 'noir_mat', 0.1), box(0.2, 0.9, 6.2, 15.8, 16, 16, m, 0.18)]
+    out += [box(0.7, 1.4, 5.75, 15.3, 15.5, 6.3, m, 0.14)]                                  # porte
+    out += [box(1.4, 9.6, 5.6, 6.6, 14.7, 5.85, 'noir_mat', 0.08), box(2.6, 10.6, 5.1, 5.4, 13.7, 5.7, 'noir', 0.12)]  # disjoncteur général
+    out += [box(3.55, 11.2, 4.45, 4.45, 13.1, 5.2, 'rouge', 0.14), face(1.6, 14.0, 6.4, 14.6, 5.58, 'tgbt')]
+    out += [box(9.3, 10.6, 5.55, 13.9, 14.7, 5.85, 'noir_mat', 0.1), face(9.7, 10.9, 13.5, 14.4, 5.54, 'mesure')]
+    out += [box(1.5, 2.6, 5.72, 14.5, 8.9, 5.80, 'trou', 0)]                                    # fond de la fenêtre des départs
+    for r in range(2):
+        out += [box(1.8, 6.95 - r * 3.0, 5.55, 14.2, 7.15 - r * 3.0, 5.7, 'alu', 0.02)]
+        for k in range(8):
+            x = 2.0 + k * 1.52
+            out += [box(x, 5.95 - r * 3.0, 5.30, x + 1.36, 8.15 - r * 3.0, 5.72, 'plastique', 0.06), box(x + 0.42, 6.7 - r * 3.0, 4.98, x + 0.94, 7.4 - r * 3.0, 5.35, 'noir' if (k + r) % 5 else 'bleu', 0.05)]
+    out += ring_cadre(1.2, 2.3, 14.8, 9.2, 4.75, 5.8, m)
+    out += [lathe((x, 1.95, 5.75), FRONT, [(0.24, 0), (0.24, 0.1), (0, 0.16)], c, 14) for x, c in ((2.0, 'vert_led'), (3.0, 'orange'), (4.0, 'rouge'))]
+    out += [box(14.65, 9.5, 5.2, 15.05, 11.6, 5.8, 'noir_mat', 0.1), face(7.05, 10.4, 8.85, 12.2, 5.74, 'danger')]
+    out += [lathe((8, 15.9, 11), UP, [(3.1, 0), (3.1, 0.1), (2.2, 0.1)], 'inox', 28)] + [vis(x, 15.95, z, UP, 0.24) for x in (1.2, 14.8) for z in (7.4, 14.8)]
+    return out
+
+
+def ring_cadre(x0, y0, x1, y1, z0, z1, m):
+    return [box(x0, y0, z0, x1, y0 + 0.45, z1, m, 0.08), box(x0, y1 - 0.45, z0, x1, y1, z1, m, 0.08), box(x0, y0, z0, x0 + 0.45, y1, z1, m, 0.08), box(x1 - 0.45, y0, z0, x1, y1, z1, m, 0.08)]
+
+
+asset('substation', poste(), 1024, ('sol',), {'c': (8, 12.5, 8), 'span': 46, 'pitch': 20, 'yaw': 32})
+asset('main_switchboard', tgbt(), 512, view={'c': (8, 8, 11), 'span': 21.5, 'pitch': 12, 'yaw': 28})
+
 # ================================================================== production et stockage
 pan = [box(0.1, 1.75, 0.1, 15.9, 3.3, 15.9, 'alu', 0.12), decal((0.55, 3.32, 15.45), (15.45, 3.32, 15.45), (15.45, 3.32, 0.55), (0.55, 3.32, 0.55), E_ + 'cellules.png')]
 pan += [box(x, 0.0, 0.1, x + 1.0, 1.2, 15.9, 'alu', 0.1) for x in (2.6, 12.4)] + [box(x - 0.2, 1.1, z, x + 1.2, 1.85, z + 1.0, 'inox', 0.08) for x in (2.6, 12.4) for z in (1.2, 13.8)]

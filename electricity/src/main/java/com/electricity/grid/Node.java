@@ -10,7 +10,11 @@ public final class Node {
         /** Ruban lumineux : consomme et laisse passer le courant vers le ruban voisin. */
         STRIP(true),
         /** Support de ligne aérienne : relié de loin à d'autres supports. */
-        PYLON(true);
+        PYLON(true),
+        /** Poste électrique : reçoit la ligne et dessert un quartier. */
+        POSTE(true),
+        /** Tableau général d'un immeuble : entre le poste et les compteurs. */
+        TGBT(true);
 
         /** Le courant traverse-t-il cet élément pour aller vers ses voisins ? */
         public final boolean conducts;
@@ -19,8 +23,8 @@ public final class Node {
 
         public boolean source() { return this == DYNAMO || this == SOLAR; }
         public boolean load() { return this == LAMP || this == OUTLET || this == FURNACE || this == FURNITURE || this == STRIP; }
-        /** Bout de ligne : ne fait pas partie de l'arbre entre sources et tableaux. */
-        boolean leaf() { return !conducts; }
+        /** Poste ou tableau général : une arrivée, des départs, un disjoncteur qui coupe tout ce qui suit. */
+        public boolean distributes() { return this == POSTE || this == TGBT; }
     }
 
     public static final long NONE = Long.MIN_VALUE;
@@ -43,6 +47,12 @@ public final class Node {
     public int circuit;
     public String name = "";
     public Panel board;
+    /** Poste, tableau général ou tableau : côtés de l'arrivée, un bit par direction ; les autres côtés sont des départs. 0 : ancien tableau, tout mélangé. */
+    public int in;
+    /** Poste ou tableau général qui l'alimente, ou null. */
+    public Node up;
+    /** Poste ou tableau général : puissance qui en sort (W). */
+    public double out;
 
     // Résultats du calcul
     /** Voisins : un par direction, puis, pour un support de ligne, un par ligne aérienne. */
@@ -58,6 +68,8 @@ public final class Node {
     /** Puissance fournie (+) ou absorbée (-) par une source ou une batterie. */
     public double output;
     List<Node> path = List.of();
+    /** Un tableau de ce réseau atteint cet appareil. */
+    boolean reached;
     /** Sens du courant pour l'affichage : le voisin vers lequel il va. */
     public Node toward;
     double drop, flow, share;
@@ -69,7 +81,23 @@ public final class Node {
         this.kind = kind;
         this.faces = faces;
         if (kind == Kind.PANEL) board = new Panel();
+        if (kind.distributes()) {
+            board = new Panel();
+            board.main.amps = kind == Kind.POSTE ? Panel.POSTE_AMPS : Panel.TGBT_AMPS;
+        }
     }
+
+    /** Le courant passe-t-il ? Un poste ou un tableau général coupé sépare le réseau en deux. */
+    public boolean conducts() { return kind.conducts && (!kind.distributes() || board.main.closed()); }
+
+    /** Bout de ligne : ne fait pas partie de l'arbre entre sources et tableaux. */
+    boolean leaf() { return !conducts(); }
+
+    /** Équipement qui sépare son arrivée de ses départs. */
+    public boolean splits() { return in != 0; }
+
+    /** Ce côté est-il un départ ? */
+    public boolean departs(int side) { return in == 0 || side >= 6 || (in & 1 << side) == 0; }
 
     public double ohms() {
         return kind == Kind.CABLE ? cable.ohms() : 0.0004;

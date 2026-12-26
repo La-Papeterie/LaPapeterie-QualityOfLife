@@ -4,6 +4,7 @@ import com.electricity.ElectricityMod;
 import com.electricity.grid.Grid;
 import com.electricity.grid.Node;
 import com.electricity.grid.Panel;
+import com.electricity.grid.Reseau;
 import com.electricity.net.Net;
 import java.util.HashSet;
 import java.util.Set;
@@ -18,7 +19,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Écran du tableau : envoie l'état aux joueurs qui le regardent et applique leurs commandes. Les réglages sont dans la grille. */
+/** Écran d'un tableau, d'un tableau général ou d'un poste : envoie l'état aux joueurs qui le regardent et applique leurs commandes. Les réglages sont dans la grille. */
 public class PanelBlockEntity extends BlockEntity {
     private static final double REACH = 8;
     private final Set<ServerPlayer> viewers = new HashSet<>();
@@ -43,7 +44,7 @@ public class PanelBlockEntity extends BlockEntity {
     public void tripped(int circuit) {
         Node n = node();
         if (n == null) return;
-        String name = circuit < 0 ? n.board.main.name : label(n.board, circuit);
+        String name = n.kind.distributes() ? Reseau.name(n) : circuit < 0 ? n.board.main.name : label(n.board, circuit);
         for (var p : level.players()) if (p.distanceToSqr(worldPosition.getCenter()) < 32 * 32) p.displayClientMessage(Component.translatable("msg.electricity.tripped", name).withStyle(ChatFormatting.RED), true);
     }
 
@@ -57,14 +58,38 @@ public class PanelBlockEntity extends BlockEntity {
         t.putBoolean("open", open);
         t.putDouble("volts", n.board.volts);
         t.putDouble("wh", n.energy);
+        t.putString("kind", n.kind.name());
+        t.putString("name", n.name);
+        t.putString("up", n.up == null ? "" : Reseau.name(n.up));
+        t.putInt("in", n.in);
+        t.putInt("faces", n.faces);
+        t.putDouble("load", n.board.load);
+        t.putDouble("used", n.board.used(n.energy));
+        t.putInt("price", n.board.price);
+        t.putDouble("quota", n.board.quota);
+        t.putString("cut", n.board.cut(n.energy));
+        t.putBoolean("manage", Reseau.manages(p));
+        if (n.kind.distributes()) {
+            t.put("main", breaker(n.board.main));
+            ListTag l = new ListTag();
+            for (Node o : Reseau.children(Grid.of((ServerLevel) level), n)) {
+                CompoundTag d = new CompoundTag();
+                d.putString("name", Reseau.name(o));
+                d.putString("kind", o.kind.name());
+                d.putDouble("w", o.board.load);
+                d.putBoolean("live", o.board.volts > 100 && o.board.cut(o.energy).isEmpty());
+                l.add(d);
+            }
+            t.put("children", l);
+            Net.toPlayer(p, "panel", t);
+            return;
+        }
         t.put("main", breaker(n.board.main));
         ListTag l = new ListTag();
         for (Panel.Breaker b : n.board.circuits) l.add(breaker(b));
         t.put("circuits", l);
-        ListTag devices = new ListTag(), sources = new ListTag();
+        ListTag devices = new ListTag();
         if (n.net != null) {
-            t.putDouble("demand", n.net.demand);
-            t.putDouble("supply", n.net.supply);
             t.putDouble("netVolts", n.net.volts);
             java.util.Set<Node> done = new java.util.HashSet<>();
             for (Node o : n.net.loads) if (o.panel == n.pos && done.add(o)) {
@@ -78,20 +103,9 @@ public class PanelBlockEntity extends BlockEntity {
                 d.putDouble("v", o.volts);
                 devices.add(d);
             }
-            for (Node o : n.net.sources) sources.add(source(o, o.watts));
-            for (Node o : n.net.batteries) sources.add(source(o, o.energy * com.electricity.grid.Solver.BATTERY_WH / o.capacity));
         }
         t.put("devices", devices);
-        t.put("sources", sources);
         Net.toPlayer(p, "panel", t);
-    }
-
-    private static CompoundTag source(Node o, double max) {
-        CompoundTag d = new CompoundTag();
-        d.putString("kind", o.kind.name());
-        d.putDouble("w", o.output);
-        d.putDouble("max", max);
-        return d;
     }
 
     private CompoundTag base(Node o) {
@@ -134,8 +148,17 @@ public class PanelBlockEntity extends BlockEntity {
                 return;
             }
             case "toggle" -> {
-                b.set(!b.on);
+                if (n.kind.distributes()) grid.cut(n, !n.board.main.closed());
+                else b.set(!b.on);
                 level.playSound(null, worldPosition, ElectricityMod.BREAKER, SoundSource.BLOCKS, 0.6F, b.on ? 1.1F : 0.95F);
+            }
+            case "title" -> n.name = Reseau.clean(t.getString("v"));
+            case "arrival" -> {
+                int d = t.getInt("v");
+                if (d >= 0 && d < 6 && (n.faces & 1 << d) != 0) grid.arrival(n, 1 << d);
+            }
+            case "limit", "price", "quota", "index", "remote" -> {
+                if (Reseau.manages(p)) Reseau.meter(n, t);
             }
             case "amps" -> {
                 for (int a : Panel.RATINGS) if (c >= 0 && a == t.getInt("v")) b.amps = a;

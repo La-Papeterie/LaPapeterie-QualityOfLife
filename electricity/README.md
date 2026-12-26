@@ -9,7 +9,7 @@ Installation électrique réaliste en 230 V : production avec Create ou le solei
 1. **Produire.** Dynamo : 24 W par tour/minute, de 8 à 256 tr/min, pour 8 unités de contrainte par tour/minute. Panneau solaire : 220 W en plein soleil, moins le matin, le soir et sous la pluie.
 2. **Stocker.** Batterie murale : 10 kWh, 5 kW. Batteries et panneaux solaires voisins se raccordent entre eux.
 3. **Câbler.** Un clic avec un bloc plein cache le câble : il prend l'apparence du bloc. Les appareils muraux se raccordent par leur dos, les plafonniers par le dessus.
-4. **Protéger.** Un tableau par logement, n'importe où sur le réseau. Il trouve seul les appareils ; clique sur « » » puis sur un disjoncteur pour en changer un de circuit.
+4. **Protéger.** Un tableau par logement : l'arrivée en haut, le logement sur les autres côtés. Il trouve seul ses appareils ; clique sur « » » puis sur un disjoncteur pour en changer un de circuit.
 5. **Éclairer.** Visse une ampoule dans chaque luminaire, y compris ceux du module Mobilier. Avec la mallette, clique sur l'interrupteur puis sur ses lampes. Pour une lampe à poser, clique sur la prise puis sur la lampe (6 blocs au plus).
 
 | Câble | Couleur | Courant admissible | Usage |
@@ -18,6 +18,18 @@ Installation électrique réaliste en 230 V : production avec Create ou le solei
 | 2,5 mm² | Rouge | 24 A | Prises |
 | 6 mm² | Marron | 40 A | Four |
 | 25 mm² | Torsade des trois | 100 A | Arrivée, entre les sources et le tableau |
+
+## Une ville : usine, poste, TGBT, compteur
+
+1. **Poste électrique** : reçoit la ligne aérienne, porte un nom et alimente un quartier. Il peut desservir des maisons directement.
+2. **Tableau général (TGBT)** : entre le poste et les compteurs d'un immeuble.
+3. **Compteur** : le tableau du logement. Il ne compte que ce qui est branché après lui. Un appareil branché avant n'est pas alimenté.
+
+- L'arrivée est en haut au départ. Elle se change dans l'écran de chaque appareil ; tous les autres côtés sont des départs.
+- **Réglages du compteur** (clic sur l'afficheur) : puissance souscrite de 3 à 36 kVA, prix du kWh, limite de consommation qui coupe le logement, relevé. Le montant s'affiche, **rien n'est débité tout seul**.
+- Couper un poste ou un TGBT coupe tout ce qui suit.
+- **Tableaux posés avant cette version** : ils marchent comme avant, sans séparation. Choisir le côté de l'arrivée dans leur écran suffit à les convertir.
+- **Réseau électrique**, application de l'ordinateur (Store, Espaces Professionnels) : carte, schéma et compteurs en direct, coupures et réglages à distance, dans le monde où l'on se trouve. Réservée aux administrateurs et aux entreprises de type « Électricité ».
 
 ## Comportement
 

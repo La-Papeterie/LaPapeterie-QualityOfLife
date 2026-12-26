@@ -196,6 +196,8 @@ public class ComputerScreen extends Screen {
                 if (top() instanceof GpsAdminWin s) s.quetes(); // la fenêtre déjà ouverte est repassée devant
             }
             case "lumi" -> open(new LumiStudioWin());
+            case "store" -> open(new StoreWin(this));
+            case "reseau" -> open(new com.electricity.client.ReseauWin());
             case "network" -> {
                 SettingsWin s = new SettingsWin();
                 s.page = "network";
@@ -538,7 +540,7 @@ public class ComputerScreen extends Screen {
         g.fillGradient(0, ty, width, height, dark() ? 0xD8262A33 : 0xDCF6F7FA, dark() ? 0xE8181A20 : 0xE8E6E8EE);
         g.fill(0, ty, width, ty + 1, dark() ? 0x30FFFFFF : 0x60FFFFFF);
         g.fill(0, ty - 1, width, ty, 0x22000000);
-        List<String> pinned = List.of("start", "browser", "photos", "settings", "notepad");
+        List<String> pinned = List.of("start", "browser", "photos", "settings", "notepad", "store");
         List<Object> items = new ArrayList<>(pinned);
         for (Win w : wins) if (!pinned.contains(appId(w))) items.add(w);
         int iw = 22, total = items.size() * iw, sx = (width - total) / 2;
@@ -598,14 +600,13 @@ public class ComputerScreen extends Screen {
             g.fillGradient(mxs + 3, mys + 1, mxs + mw - 3, mys + 40, (Pc.accent() & 0xFFFFFF) | 0x22000000, 0);
             Pc.outline(g, mxs, mys, mw, mh, dark() ? 0x30FFFFFF : 0x20000000);
             Pc.text(g, "Épinglé", mxs + 14, mys + 12, fg());
-            String[][] apps = {{"browser", "Navigateur"}, {"chrome", "Chrome"}, {"settings", "Paramètres"}, {"notepad", "Bloc-notes"},
-                    {"photos", "Photos"}, {"bank", "CréditCraft"}, {"gps", "Gestion GPS"}, {"lumi", "Lumi Studio"}, {"quetes", "Quêtes"}};
-            for (int i = 0; i < apps.length - (com.minephone.client.Gps.admin ? 0 : 1); i++) { // la dernière est pour les admins
+            List<PcApps.App> apps = PcApps.menu(set, com.minephone.client.Gps.admin);
+            for (int i = 0; i < apps.size(); i++) {
                 int ax = mxs + 14 + (i % 5) * ((mw - 28) / 5), ay = mys + 28 + (i / 5) * 40;
                 if (Ui.in(mx, my, ax, ay - 2, (mw - 28) / 5, 34)) Pc.round(g, ax, ay - 2, (mw - 28) / 5 - 2, 34, 5, dark() ? 0x22FFFFFF : 0x14000000);
-                Pc.icon(g, apps[i][0], ax + 10, ay, 18);
-                Pc.scaled(g, Pc.clip(apps[i][1], 60), ax + 2, ay + 22, 0.7f, fg());
-                String id = apps[i][0];
+                Pc.icon(g, apps.get(i).id(), ax + 10, ay, 18);
+                Pc.scaled(g, Pc.clip(apps.get(i).nom(), 60), ax + 2, ay + 22, 0.7f, fg());
+                String id = apps.get(i).id();
                 hit(ax, ay - 2, (mw - 28) / 5, 34, () -> openApp(id));
             }
             g.fill(mxs, mys + mh - 26, mxs + mw, mys + mh - 25, sep());

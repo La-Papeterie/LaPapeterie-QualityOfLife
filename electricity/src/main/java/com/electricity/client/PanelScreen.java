@@ -10,7 +10,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
 
-/** Tableau ouvert : disjoncteurs à gauche, détail du circuit choisi et ses appareils à droite. */
+/** Tableau ouvert : disjoncteurs à gauche ; à droite le logement et son compteur, puis le circuit choisi ou les réglages du compteur. */
 public final class PanelScreen extends Board {
     private static final float X = 240, W = 176;
     private static final int[] RATINGS = {10, 16, 20, 32};
@@ -19,6 +19,8 @@ public final class PanelScreen extends Board {
     private int circuit, scroll;
     /** Appareil en cours de déplacement vers un autre circuit (0 : aucun). */
     private long moving;
+    /** Réglages du compteur à la place du circuit. */
+    private boolean meter;
 
     PanelScreen(CompoundTag t) {
         super("block.electricity.electric_panel", 418, 236);
@@ -32,7 +34,7 @@ public final class PanelScreen extends Board {
 
     void update(CompoundTag t) { this.t = t; }
 
-    private static String tr(String k, Object... a) { return I18n.get("gui.electricity." + k, a); }
+    static String tr(String k, Object... a) { return I18n.get("gui.electricity." + k, a); }
 
     private CompoundTag breaker(int i) { return i < 0 ? t.getCompound("main") : t.getList("circuits", Tag.TAG_COMPOUND).getCompound(i); }
 
@@ -78,8 +80,8 @@ public final class PanelScreen extends Board {
 
         // Compteur
         Paint.image(g, "meter", 76, 19, 100, 54, 0xFFFFFFFF);
-        double load = 0;
-        for (Tag x : t.getList("devices", Tag.TAG_COMPOUND)) load += ((CompoundTag) x).getDouble("w");
+        double load = t.getDouble("load");
+        hit(76, 19, 100, 54, () -> meter = !meter);
         Paint.text(g, String.format("%,.2f", t.getDouble("wh") / 1000), 156, 28, 1.15F, 0xFF1A2018, 2);
         Paint.text(g, "kWh", 86, 30.5F, 0.72F, 0xFF1A2018, 0);
         Paint.text(g, String.format("%.0f V", t.getDouble("volts")), 86, 43, 0.82F, 0xFF1A2018, 0);
@@ -107,6 +109,7 @@ public final class PanelScreen extends Board {
                 }
                 circuit = c;
                 scroll = 0;
+                meter = false;
             });
             // La manette seule coupe ou enclenche.
             if (moving == 0) hit(x + 3, y + 20, 21, 17, () -> {
@@ -114,8 +117,9 @@ public final class PanelScreen extends Board {
                 send("toggle", c);
             });
         }
-        supply(g, load);
-        detail(g, mx, my);
+        home(g, mx, my, load);
+        if (meter) settings(g, mx, my);
+        else detail(g, mx, my);
     }
 
     private static void lamp(GuiGraphics g, float x, float y, int c) {
@@ -123,32 +127,97 @@ public final class PanelScreen extends Board {
         Paint.round(g, x - 1.9F, y - 1.9F, 3.8F, 3.8F, 1.9F, c);
     }
 
-    /** Production et réserve du réseau. */
-    private void supply(GuiGraphics g, double load) {
+    /** Le logement : nom, puissance consommée sur la puissance souscrite, consommation depuis le relevé. */
+    private void home(GuiGraphics g, float mx, float my, double load) {
         Paint.round(g, X, 0, W, 56, 9, CARD);
-        double demand = t.getDouble("demand"), supply = t.getDouble("supply"), volts = t.getDouble("netVolts");
-        Paint.text(g, tr("supply"), X + 9, 6, 0.8F, SOFT, 0);
-        Paint.text(g, String.format("%.0f V", volts), X + W - 9, 5, 1, volts < 1 ? SOFT : volts < 200 ? BAD : volts < 220 ? WARN : GOOD, 2);
-        Paint.text(g, watts(Math.min(demand, supply)) + " / " + watts(supply), X + 9, 17, 1.05F, INK, 0);
-        float k = supply <= 0 ? 0 : (float) Math.min(1, demand / supply);
-        Paint.round(g, X + 9, 30, W - 18, 5, 2.5F, FIELD);
-        if (k > 0) Paint.round(g, X + 9, 30, Math.max(5, (W - 18) * k), 5, 2.5F, k > 0.98F ? BAD : k > 0.8F ? WARN : GOOD);
-        double sun = 0, spin = 0, bat = 0, stored = 0;
-        int n = 0;
-        for (Tag x : t.getList("sources", Tag.TAG_COMPOUND)) {
-            CompoundTag s = (CompoundTag) x;
-            switch (s.getString("kind")) {
-                case "SOLAR" -> sun += s.getDouble("w");
-                case "DYNAMO" -> spin += s.getDouble("w");
-                default -> {
-                    bat += s.getDouble("w");
-                    stored += s.getDouble("max");
-                    n++;
-                }
-            }
+        field(g, "title", t.getString("name"), tr("home"), X + 6, 5, W - 66, 15, 32, s -> send("title", -1, with(s)));
+        button(g, tr(meter ? "circuits" : "meter"), X + W - 56, 5, 50, 15, meter ? ACCENT : FIELD, in(mx, my, X + W - 56, 5, 50, 15), () -> meter = !meter);
+        double max = breaker(-1).getInt("a") * 230.0;
+        float k = (float) Math.min(1, load / max);
+        Paint.text(g, watts(load) + " / " + watts(max), X + 9, 24, 0.95F, INK, 0);
+        Paint.round(g, X + 9, 35, W - 18, 4, 2, FIELD);
+        if (k > 0.01F) Paint.round(g, X + 9, 35, Math.max(4, (W - 18) * k), 4, 2, k > 0.98F ? BAD : k > 0.8F ? WARN : GOOD);
+        String cut = t.getString("cut"), line = !cut.isEmpty() ? tr("cut_" + cut) : t.getDouble("volts") < 1 ? tr("no_supply", side(t.getInt("in")))
+                : tr("used", kwh(t.getDouble("used")), euros(t.getDouble("used") / 1000 * t.getInt("price")));
+        Paint.fit(g, line, X + 9, 43.5F, 0.8F, W - 18, cut.isEmpty() && t.getDouble("volts") >= 1 ? SOFT : BAD, 0);
+    }
+
+    static String kwh(double wh) { return String.format("%,.1f kWh", wh / 1000); }
+
+    static String euros(double cents) { return String.format("%,.2f €", cents / 100); }
+
+    /** Côtés d'un masque : « haut », « nord »… */
+    static String side(int mask) {
+        for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) if ((mask & 1 << d.ordinal()) != 0) return tr("side_" + d.getName());
+        return tr("side_any");
+    }
+
+    /** Nombre écrit par un joueur ; -1 si ce n'en est pas un. */
+    static double number(String s) {
+        try {
+            double v = Double.parseDouble(s.replaceAll("[^0-9,.]", "").replace(',', '.'));
+            return Double.isFinite(v) ? v : -1;
+        } catch (NumberFormatException e) {
+            return -1;
         }
-        String line = n == 0 ? tr("sources", watts(sun), watts(spin)) : tr("sources_battery", watts(sun), watts(spin), Math.round(stored / n / 100), bat < -1 ? "+" : bat > 1 ? "−" : "", watts(Math.abs(bat)));
-        Paint.fit(g, t.getList("sources", Tag.TAG_COMPOUND).isEmpty() ? tr("no_source") : line, X + 9, 41, 0.8F, W - 18, SOFT, 0);
+    }
+
+    private static CompoundTag with(double v) { return with("v", net.minecraft.nbt.DoubleTag.valueOf(v)); }
+
+    private void settings(GuiGraphics g, float mx, float my) {
+        float y = 62, w = W - 18, x = X + 9;
+        boolean mine = t.getBoolean("manage");
+        Paint.round(g, X, y, W, 236 - y, 9, CARD);
+        Paint.fit(g, tr(mine ? "subscribed" : "locked"), x, y + 8, 0.8F, w, mine ? SOFT : WARN, 0);
+        int amps = breaker(-1).getInt("a");
+        int[] kva = com.electricity.grid.Panel.ABONNEMENTS;
+        for (int i = 0; i < kva.length; i++) {
+            int v = kva[i];
+            float cw = w / kva.length;
+            boolean sel = Math.round(v * 1000 / 230.0) == amps;
+            Paint.round(g, x + i * cw + 1, y + 19, cw - 2, 15, 5, sel ? ACCENT : FIELD);
+            Paint.text(g, "" + v, x + (i + 0.5F) * cw, y + 22.5F, 0.9F, sel ? INK : SOFT, 1);
+            if (mine) hit(x + i * cw, y + 19, cw, 15, () -> send("limit", -1, with((double) v)));
+        }
+        double quota = t.getDouble("quota"), used = t.getDouble("used");
+        row(g, "price", String.format("%.2f €", t.getInt("price") / 100.0), y + 41, mine, v -> send("price", -1, with(Math.round(v * 100))));
+        row(g, "quota", quota > 0 ? String.format("%.0f kWh", quota / 1000) : tr("none"), y + 60, mine, v -> send("quota", -1, with(v)));
+        if (quota > 0) {
+            float k = (float) Math.min(1, used / quota);
+            Paint.round(g, x, y + 79, w, 4, 2, FIELD);
+            Paint.round(g, x, y + 79, Math.max(4, w * k), 4, 2, k >= 1 ? BAD : k > 0.8F ? WARN : GOOD);
+        }
+        Paint.fit(g, tr("used", kwh(used), euros(used / 1000 * t.getInt("price"))), x, y + 90, 0.8F, w - 66, INK, 0);
+        if (mine) button(g, tr("reading"), x + w - 62, y + 86, 62, 15, FIELD, in(mx, my, x + w - 62, y + 86, 62, 15), () -> send("index", -1));
+        arrival(g, t, x, y + 108, w, v -> send("arrival", -1, with("v", net.minecraft.nbt.IntTag.valueOf(v))));
+        String up = t.getString("up");
+        Paint.fit(g, up.isEmpty() ? tr("fed_direct") : tr("fed_by", up), x, y + 156, 0.8F, w, SOFT, 0);
+    }
+
+    private void row(GuiGraphics g, String id, String now, float y, boolean edit, java.util.function.DoubleConsumer set) {
+        Paint.fit(g, tr(id), X + 9, y + 3.5F, 0.85F, 96, SOFT, 0);
+        if (edit) field(g, id, now, "0", X + W - 70, y, 61, 15, 10, s -> {
+            double v = s.isEmpty() ? 0 : number(s);
+            if (v >= 0) set.accept(v);
+        });
+        else Paint.text(g, now, X + W - 9, y + 3.5F, 0.9F, INK, 2);
+    }
+
+    /** Choix du côté de l'arrivée ; le départ est de tous les autres côtés. */
+    void arrival(GuiGraphics g, CompoundTag t, float x, float y, float w, java.util.function.IntConsumer set) { arrival(this, g, t, x, y, w, set); }
+
+    static void arrival(Board b, GuiGraphics g, CompoundTag t, float x, float y, float w, java.util.function.IntConsumer set) {
+        Paint.fit(g, tr("arrival"), x, y, 0.8F, w, SOFT, 0);
+        int in = t.getInt("in"), faces = t.getInt("faces"), n = Integer.bitCount(faces), i = 0;
+        for (int d : new int[]{1, 0, 2, 3, 4, 5}) {
+            if ((faces & 1 << d) == 0) continue;
+            float cw = w / n, cx = x + i++ * cw;
+            boolean sel = (in & 1 << d) != 0;
+            Paint.round(g, cx + 1, y + 11, cw - 2, 15, 5, sel ? ACCENT : FIELD);
+            Paint.fit(g, side(1 << d), cx + cw / 2, y + 14.5F, 0.8F, cw - 4, sel ? INK : SOFT, 1);
+            b.hit(cx, y + 11, cw, 15, () -> set.accept(d));
+        }
+        Paint.fit(g, tr(in == 0 ? "arrival_old" : "departure"), x, y + 31, 0.7F, w, in == 0 ? WARN : SOFT, 0);
     }
 
     private void detail(GuiGraphics g, float mx, float my) {

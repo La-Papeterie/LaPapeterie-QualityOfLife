@@ -173,6 +173,7 @@ for n in CABLES:
     etat(n, {'variants': {'': ap('cable/' + n)}})
 etat('solar_panel', {'variants': {f'facing={f}': ap('mesh/solar_panel', y) for f, y in Y.items()}})
 morceaux('outlet', [({}, 'mesh/outlet'), ({'plugged': 'true'}, 'mesh/plug')])
+for n in ('substation', 'main_switchboard'): etat(n, {'variants': {f'facing={f}': ap('mesh/' + n, y) for f, y in Y.items()}})
 morceaux('electric_panel', [({}, 'mesh/electric_panel'), ({}, 'glass/electric_panel_verre')])
 morceaux('switch_single', [({}, 'mesh/switch_single'), ({'a': 'true'}, 'mesh/switch_single_a_on--switch_single'), ({'a': 'false'}, 'mesh/switch_single_a_off--switch_single')])
 morceaux('switch_double', [({}, 'mesh/switch_double')] + [({t: v}, f'mesh/switch_double_{t}_{p}--switch_double') for t in 'ab' for v, p in (('true', 'on'), ('false', 'off'))])
@@ -194,7 +195,7 @@ PYLONES = ['pylon_giant', 'pylon_lattice', 'pylon_tube', 'pole_concrete', 'pole_
 for n in PYLONES + ['pylon_part']: save(A + f'blockstates/{n}.json', {'variants': {'': {'model': ID + 'pylon'}}})
 
 # ================================================================ objets
-BLOCS = ['dynamo', 'solar_panel', 'battery'] + CABLES + ['electric_panel', 'outlet', 'switch_single', 'switch_double'] + LAMPES + RUBANS + ['electric_furnace'] + PYLONES + BATEAU
+BLOCS = ['dynamo', 'solar_panel', 'battery'] + CABLES + ['substation', 'main_switchboard', 'electric_panel', 'outlet', 'switch_single', 'switch_double'] + LAMPES + RUBANS + ['electric_furnace'] + PYLONES + BATEAU
 MAIN = ['led_bulb', 'halogen_bulb_warm', 'halogen_bulb_cool', 'multimeter', 'tool_case', 'overhead_line']
 for n in BLOCS:
     save(A + f'models/item/{n}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': ID + 'item/' + n}})
@@ -234,6 +235,8 @@ forme('dynamo', ['FCF', 'CAC', 'FIF'], {'F': FER, 'C': CU, 'A': 'create:shaft', 
 forme('solar_panel', ['VVV', 'LRL', 'FFF'], {'V': V_, 'L': 'lapis_lazuli', 'R': RS, 'F': FER}, 2)
 forme('battery', ['FCF', 'RBR', 'FCF'], {'F': FER, 'C': CU, 'R': RS, 'B': 'redstone_block'})
 forme('electric_panel', ['QFQ', 'RCR', 'QFQ'], {'Q': Q, 'F': FER, 'R': RS, 'C': CU})
+forme('main_switchboard', ['FFF', 'PRP', 'FBF'], {'F': FER, 'P': ID + 'electric_panel', 'R': RS, 'B': 'redstone_block'})
+forme('substation', ['FCF', 'KBK', 'SSS'], {'F': 'iron_block', 'C': 'copper_block', 'K': ID + 'cable_25', 'B': 'redstone_block', 'S': 'smooth_stone'})
 forme('outlet', [' Q ', 'QCQ', ' Q '], {'Q': Q, 'C': CU}, 4)
 forme('switch_single', ['Q', 'C', 'Q'], {'Q': Q, 'C': CU}, 2)
 melange('switch_double', [ID + 'switch_single', ID + 'switch_single'])
@@ -285,6 +288,7 @@ T = {
     'block.electricity.dynamo': ('Dynamo', 'Dynamo'), 'block.electricity.solar_panel': ('Solar Panel (220 W)', 'Panneau solaire (220 W)'), 'block.electricity.battery': ('Wall Battery (10 kWh)', 'Batterie murale (10 kWh)'),
     'block.electricity.cable_1_5': ('Cable 1.5 mm² (16 A)', 'Câble 1,5 mm² (16 A)'), 'block.electricity.cable_2_5': ('Cable 2.5 mm² (24 A)', 'Câble 2,5 mm² (24 A)'),
     'block.electricity.cable_6': ('Cable 6 mm² (40 A)', 'Câble 6 mm² (40 A)'), 'block.electricity.cable_25': ('Supply Cable 25 mm² (100 A)', "Câble d'arrivée 25 mm² (100 A)"),
+    'block.electricity.substation': ('Power Substation', 'Poste électrique'), 'block.electricity.main_switchboard': ('Main Switchboard', 'Tableau général (TGBT)'),
     'block.electricity.electric_panel': ('Electrical Panel', 'Tableau électrique'), 'block.electricity.outlet': ('Wall Outlet', 'Prise murale'), 'block.electricity.switch_single': ('Light Switch', 'Interrupteur'), 'block.electricity.switch_double': ('Double Light Switch', 'Interrupteur double'),
     'block.electricity.electric_furnace': ('Electric Oven', 'Four électrique'),
     'block.electricity.ceiling_light': ('Opal Ceiling Light', 'Plafonnier opale'), 'block.electricity.ceiling_spot': ('Ceiling Spot', 'Spot de plafond'), 'block.electricity.track_spots': ('Track Spots', 'Rail de trois spots'),
@@ -296,6 +300,7 @@ T = {
     'item.electricity.multimeter': ('Multimeter', 'Multimètre'), 'item.electricity.tool_case': ("Electrician's Case", "Mallette d'électricien"),
     'tooltip.electricity.led_bulb': ('9 W, any colour, 2,000 to 6,500 K, dimmable', '9 W, toutes les couleurs, 2 000 à 6 500 K, variable'), 'tooltip.electricity.halogen_bulb_warm': ('42 W, 2,800 K', '42 W, 2 800 K'), 'tooltip.electricity.halogen_bulb_cool': ('42 W, 4,300 K', '42 W, 4 300 K'),
     'tooltip.electricity.bulb': ('Right-click a light to fit it', 'Clic droit sur un luminaire pour la visser'),
+    'tooltip.electricity.substation': ('Receives the power line and supplies a district.', 'Reçoit la ligne et alimente un quartier.'), 'tooltip.electricity.main_switchboard': ('Main board of a building, before the meters.', 'Tableau général d\'un immeuble, avant les compteurs.'), 'tooltip.electricity.electric_panel': ('One per home, with its own meter.', 'Un par logement, avec son compteur.'), 'tooltip.electricity.sides': ('Supply on top, outputs on the other sides.', 'Arrivée en haut, départs par les autres côtés.'),
     'tooltip.electricity.multimeter': ('Held: shows the grid. Click: measures.', 'En main : montre le réseau. Clic : mesure.'),
     'tooltip.electricity.tool_case.1': ('Held: shows the grid through walls', 'En main : montre le réseau à travers les murs'), 'tooltip.electricity.tool_case.2': ('Switch, then lights: links them', 'Interrupteur, puis lampes : les relie'), 'tooltip.electricity.tool_case.3': ('Outlet, then a standing lamp: plugs it in', 'Prise, puis lampe à poser, télé ou appareil : le branche'),
     'tooltip.electricity.tool_case.4': ('Sneak-click a cinema computer, then lights: links them to the room', "Maj + clic sur l'ordinateur d'un cinéma, puis lampes : les relie à la salle"),
@@ -304,7 +309,7 @@ T = {
     'msg.electricity.need_bulbs': ('This light needs %s bulbs', 'Il faut %s ampoules pour ce luminaire'), 'msg.electricity.tripped': ('Breaker tripped: %s', 'Disjoncteur déclenché : %s'),
     'msg.electricity.battery': ('Battery: %s %% (%s kWh), %s %s W', 'Batterie : %s %% (%s kWh), %s %s W'), 'msg.electricity.charging': ('charging', 'en charge'), 'msg.electricity.discharging': ('supplying', 'fournit'), 'msg.electricity.idle': ('idle', 'au repos'),
     'msg.electricity.isolated': ('Not connected to a grid', 'Hors réseau'), 'msg.electricity.no_panel': ('No electrical panel on this grid', 'Aucun tableau sur ce réseau'),
-    'msg.electricity.meter.cable': ('%s V   %s A / %s A   %s °C', '%s V   %s A / %s A   %s °C'), 'msg.electricity.meter.source': ('%s V   supplies %s W of %s W', '%s V   fournit %s W sur %s W'), 'msg.electricity.meter.panel': ('%s V   meter: %s kWh', '%s V   compteur : %s kWh'),
+    'msg.electricity.meter.cable': ('%s V   %s A / %s A   %s °C', '%s V   %s A / %s A   %s °C'), 'msg.electricity.meter.source': ('%s V   supplies %s W of %s W', '%s V   fournit %s W sur %s W'), 'msg.electricity.meter.equip': ('%s V   supplies %s W   total: %s kWh', '%s V   fournit %s W   total : %s kWh'), 'msg.electricity.meter.panel': ('%s V   meter: %s kWh', '%s V   compteur : %s kWh'),
     'msg.electricity.meter.load': ('%s V   %s A   %s W   circuit %s', '%s V   %s A   %s W   circuit %s'), 'msg.electricity.meter.switch': ('Switch: use the case to link lights', 'Interrupteur : la mallette le relie aux lampes'),
     'msg.electricity.link.switch': ('Switch chosen (key %s), %s linked light(s). Click lights to link them.', 'Interrupteur choisi (touche %s), %s lampe(s) reliée(s). Clique sur des lampes.'), 'msg.electricity.link.outlet': ('Outlet chosen. Click a standing lamp to plug it in.', 'Prise choisie. Clique sur une lampe à poser, une télé ou un appareil pour le brancher.'),
     'msg.electricity.link.first': ('Click a switch or an outlet first', "Clique d'abord sur un interrupteur, une prise ou (Maj) un ordinateur de cinéma"), 'msg.electricity.link.added': ('Light linked (%s)', 'Lampe reliée (%s)'), 'msg.electricity.link.removed': ('Light unlinked (%s left)', 'Lampe retirée (reste %s)'),

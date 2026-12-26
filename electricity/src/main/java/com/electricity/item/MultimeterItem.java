@@ -50,6 +50,7 @@ public class MultimeterItem extends Item {
                     .withStyle(n.amps > n.cable.maxAmps ? ChatFormatting.RED : n.volts < 1 ? ChatFormatting.GRAY : ChatFormatting.GREEN);
             case BATTERY -> BatteryBlock.status(n);
             case DYNAMO, SOLAR -> Component.translatable("msg.electricity.meter.source", v, Math.round(n.output), Math.round(n.watts)).withStyle(ChatFormatting.AQUA);
+            case POSTE, TGBT -> Component.translatable("msg.electricity.meter.equip", v, Math.round(n.out), String.format("%.2f", n.energy / 1000)).withStyle(ChatFormatting.AQUA);
             case PANEL -> Component.translatable("msg.electricity.meter.panel", v, String.format("%.2f", n.energy / 1000)).withStyle(ChatFormatting.AQUA);
             case PYLON -> Component.translatable("msg.electricity.meter.pylon", v, n.lines.size()).withStyle(n.volts < 1 ? ChatFormatting.GRAY : ChatFormatting.GREEN);
             case SWITCH -> Component.translatable("msg.electricity.meter.switch").withStyle(ChatFormatting.AQUA);

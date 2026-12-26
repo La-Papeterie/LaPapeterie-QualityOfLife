@@ -18,11 +18,37 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
-/** Tableau électrique mural. */
+/** Tableau électrique d'un logement, tableau général d'un immeuble ou poste électrique. L'arrivée est en haut, sauf réglage dans son écran. */
 public class PanelBlock extends DeviceBlock implements EntityBlock {
     public PanelBlock(Properties p) { super(p, Node.Kind.PANEL, Mount.WALL, Block.box(1.5, 0.5, 12.2, 14.5, 15.5, 16)); }
 
-    @Override protected Port port(Direction face) { return plate(face, 8, 6.5, 7.5); }
+    /** Poste (dépasse de son bloc) ou tableau général. */
+    public PanelBlock(Properties p, Node.Kind kind) {
+        super(p, kind, Mount.FLOOR, kind == Node.Kind.POSTE ? Block.box(-7, 0, -3, 23, 26, 19) : Block.box(0.2, 0, 5.4, 15.8, 16, 16));
+    }
+
+    @Override
+    public void appendHoverText(net.minecraft.world.item.ItemStack s, net.minecraft.world.level.BlockGetter l, java.util.List<net.minecraft.network.chat.Component> tip, net.minecraft.world.item.TooltipFlag f) {
+        String k = kind() == Node.Kind.POSTE ? "substation" : kind() == Node.Kind.TGBT ? "main_switchboard" : "electric_panel";
+        tip.add(net.minecraft.network.chat.Component.translatable("tooltip.electricity." + k).withStyle(net.minecraft.ChatFormatting.GRAY));
+        tip.add(net.minecraft.network.chat.Component.translatable("tooltip.electricity.sides").withStyle(net.minecraft.ChatFormatting.GRAY));
+    }
+
+    @Override
+    public int faces(BlockState s) { return kind().distributes() ? 63 & ~com.electricity.grid.GridBlock.bit(s.getValue(FACING)) : super.faces(s); }
+
+    @Override
+    protected Port port(Direction face) {
+        if (!kind().distributes()) return plate(face, 8, 6.5, 7.5);
+        double z = kind() == Node.Kind.POSTE ? 8 : 11;
+        return switch (face) {
+            case UP -> Port.at(8, 16, z, 0.1);
+            case DOWN -> Port.at(8, 0, z, 0.1);
+            case SOUTH -> Port.at(8, 8, 16, 0.1);
+            default -> Port.at(8, 8, z, 0.3);
+        };
+    }
+
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState s) { return new PanelBlockEntity(pos, s); }
 
     @Override

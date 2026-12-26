@@ -30,8 +30,8 @@ public class MineBusinessApp extends App {
     private final TextField member = new TextField("Pseudo du joueur à ajouter");
     private final TextField reason = new TextField("Motif (facultatif)");
     private final TextField addr = new TextField("Adresse (rechercher dans le GPS)");
-    private static final String[] TYPES = {"cinema", "club", ""}, TYPE_NAMES = {"Cinéma", "Boîte de nuit", "Autre"};
-    private int type = 2;
+    private static final String[] TYPES = {"cinema", "club", "energie", ""}, TYPE_NAMES = {"Cinéma", "Boîte de nuit", "Électricité", "Autre"};
+    private int type = TYPES.length - 1;
     /** Adresse choisie : label, x, y, z et, pour un lieu du GPS, son identifiant (place). */
     private CompoundTag addrSel;
 
@@ -357,7 +357,7 @@ public class MineBusinessApp extends App {
             // Entreprise créée avant ce choix : le patron le fait une fois ; la mairie peut toujours le corriger
             Ui.small(g, "Type d'entreprise" + (ClientBiz.mod ? "" : " (choix définitif)"), x + 10, cy, w - 20, Ui.sub());
             int cur = java.util.Arrays.asList(TYPES).indexOf(b.getString("type"));
-            segmented(g, TYPE_NAMES, b.getBoolean("typed") || cur < 2 ? cur : -1, x + 8, cy + 9, w - 16, i -> {
+            segmented(g, TYPE_NAMES, b.getBoolean("typed") || cur < TYPES.length - 1 ? cur : -1, x + 8, cy + 9, w - 16, i -> {
                 CompoundTag t = new CompoundTag();
                 t.putString("id", bizId);
                 t.putString("type", TYPES[i]);

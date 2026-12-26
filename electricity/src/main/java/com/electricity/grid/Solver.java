@@ -39,7 +39,7 @@ public final class Solver {
         ArrayDeque<Node> queue = new ArrayDeque<>();
         // Un appareil ne conduit pas : partir d'un voisin qui conduit, sinon il resterait seul.
         Node root = start;
-        if (!start.kind.conducts) for (Node n : start.near) if (n != null && n.kind.conducts) { root = n; break; }
+        if (!start.conducts()) for (Node n : start.near) if (n != null && n.conducts() && (!start.kind.distributes() || enters(n, start))) { root = n; break; }
         if (root.net != null) net.absorbed.add(root.net);
         root.mark = mark;
         root.parent = null;
@@ -54,14 +54,17 @@ public final class Solver {
                 case BATTERY -> net.batteries.add(n);
                 case DYNAMO, SOLAR -> net.sources.add(n);
                 case LAMP, OUTLET, FURNACE, FURNITURE, STRIP -> net.loads.add(n);
+                case POSTE, TGBT -> net.posts.add(n);
                 default -> {}
             }
-            if (!n.kind.conducts) continue;
+            if (!n.conducts()) continue;
             for (Node o : n.near) {
                 if (o == null || o.mark == mark) continue;
+                // Un poste coupé appartient au réseau de son arrivée, pas à celui qu'il alimentait.
+                if (o.kind.distributes() && !o.conducts() && !enters(n, o)) continue;
                 // Un appareil entre deux réseaux reste dans le premier ; s'il était seul (réseau dont il est l'origine), il rejoint celui-ci.
                 if (o.net != null && o.net != net) {
-                    if (o.kind.conducts || o.net.order.get(0) == o) net.absorbed.add(o.net);
+                    if (o.conducts() || o.net.order.get(0) == o) net.absorbed.add(o.net);
                     else if (!net.absorbed.contains(o.net)) continue;
                 }
                 o.mark = mark;
@@ -74,48 +77,129 @@ public final class Solver {
     }
 
     /**
-     * Chemins appareil → tableau ; un appareil dont le tableau n'est pas sur ce réseau prend le plus proche.
-     * Sans aucun tableau (câble coupé), il garde le sien et son circuit : il les retrouve une fois le câble réparé.
+     * Chemins appareil → tableau. Un tableau à deux bornes ne dessert que ce qui est sur ses départs, jusqu'au prochain poste, tableau
+     * général ou tableau : chaque compteur a son logement. Un appareil que son tableau n'atteint plus prend le plus proche.
+     * Si aucun ne l'atteint (câble coupé), il garde le sien et son circuit : il les retrouve une fois le câble réparé.
      */
     public static void assign(Net net) {
-        for (Node l : net.loads) l.path = List.of();
-        if (net.panels.isEmpty()) return;
-        List<Node> orphans = new ArrayList<>();
-        for (Node l : net.loads) if (net.panels.stream().noneMatch(p -> p.pos == l.panel)) orphans.add(l);
+        net.links = null;
+        for (Node l : net.loads) {
+            l.path = List.of();
+            l.reached = false;
+        }
         java.util.Map<Node, List<Node>> best = new java.util.HashMap<>();
-        for (Node p : net.panels) {
-            int mark = ++marks;
-            java.util.Map<Node, Node> from = new java.util.HashMap<>();
-            ArrayDeque<Node> queue = new ArrayDeque<>();
-            p.mark = mark;
-            queue.add(p);
-            while (!queue.isEmpty()) {
-                Node n = queue.poll();
-                for (Node o : n.near) {
-                    if (o == null || o.mark == mark) continue;
-                    o.mark = mark;
-                    from.put(o, n);
-                    if (o.kind.conducts) queue.add(o);
-                    if (o.kind.load() && (o.panel == p.pos || orphans.contains(o))) {
-                        List<Node> path = new ArrayList<>();
-                        for (Node c = from.get(o); c != null && c != p; c = from.get(c)) path.add(c);
-                        if (o.panel == p.pos) o.path = path;
-                        else if (!best.containsKey(o) || path.size() < best.get(o).size()) {
-                            best.put(o, path);
-                            o.path = path;
-                            o.toward = p; // provisoire : tableau retenu
-                        }
-                    }
+        java.util.Map<Node, Node> owner = new java.util.HashMap<>();
+        for (Node p : net.panels) for (var e : reach(p, true).entrySet()) {
+            Node l = e.getKey();
+            if (!l.kind.load()) continue;
+            List<Node> path = e.getValue();
+            boolean mine = l.panel == p.pos, taken = owner.get(l) != null && owner.get(l).pos == l.panel;
+            if (mine || !taken && (!best.containsKey(l) || path.size() < best.get(l).size())) {
+                best.put(l, path);
+                owner.put(l, p);
+            }
+        }
+        for (Node l : net.loads) {
+            Node p = owner.get(l);
+            if (p == null) continue;
+            l.reached = true;
+            l.path = best.get(l);
+            if (l.panel != p.pos) {
+                l.panel = p.pos;
+                l.circuit = Panel.circuitFor(l.kind);
+            }
+        }
+        // Qui alimente qui : du poste au tableau général, puis aux compteurs
+        for (Node n : net.nodes) if (n.board != null) n.up = null;
+        java.util.Map<Node, Integer> far = new java.util.HashMap<>();
+        java.util.Set<Node> posts = new java.util.LinkedHashSet<>(net.posts);
+        for (Node n : net.nodes) for (Node o : n.near) if (o != null && o.kind.distributes()) posts.add(o); // coupé : il est resté dans le réseau d'avant lui
+        for (Node d : posts) for (var e : reach(d, false).entrySet()) {
+            Node n = e.getKey();
+            if (n.net != net || n == d || loops(d, n)) continue;
+            int len = e.getValue().size();
+            if (n.up == null || len < far.getOrDefault(n, Integer.MAX_VALUE)) {
+                n.up = d;
+                far.put(n, len);
+            }
+        }
+    }
+
+    /** n alimente-t-il déjà d ? */
+    private static boolean loops(Node d, Node n) {
+        int k = 0;
+        for (Node u = d; u != null && k++ < 32; u = u.up) if (u == n) return true;
+        return false;
+    }
+
+    /**
+     * Éléments atteints depuis les départs de cet équipement, avec les câbles traversés (du plus proche de l'élément au plus proche de l'équipement).
+     * S'arrête aux autres équipements à deux bornes, qui ne comptent que si on y entre par leur arrivée.
+     */
+    private static java.util.Map<Node, List<Node>> reach(Node from, boolean loads) {
+        int mark = ++marks;
+        java.util.Map<Node, Node> prev = new java.util.HashMap<>();
+        java.util.Map<Node, List<Node>> out = new java.util.HashMap<>();
+        ArrayDeque<Node> queue = new ArrayDeque<>();
+        from.mark = mark;
+        queue.add(from);
+        while (!queue.isEmpty()) {
+            Node n = queue.poll();
+            for (int i = 0; i < n.near.length; i++) {
+                Node o = n.near[i];
+                if (o == null || o.mark == mark || n == from && !n.departs(i)) continue;
+                boolean stop = o.splits() || o.kind.distributes();
+                if (stop && !enters(n, o)) continue;
+                o.mark = mark;
+                prev.put(o, n);
+                if (loads ? o.kind.load() : o.board != null) {
+                    List<Node> path = new ArrayList<>();
+                    for (Node c = n; c != null && c != from; c = prev.get(c)) path.add(c);
+                    out.put(o, path);
                 }
+                if (o.kind.conducts && !stop) queue.add(o);
             }
         }
-        for (Node o : orphans) {
-            if (best.containsKey(o)) {
-                o.panel = o.toward.pos;
-                o.circuit = Panel.circuitFor(o.kind);
-            }
-            o.toward = null;
+        return out;
+    }
+
+    /**
+     * Ce que relient les câbles ordinaires entre les supports de ligne, les sources et les équipements sans rien au-dessus d'eux.
+     * Chaque câble prend l'étiquette du plus proche ; deux étiquettes qui se touchent font une liaison.
+     */
+    static List<Node[]> links(Net net) {
+        if (net.links != null) return net.links;
+        java.util.Map<Node, Node> label = new java.util.HashMap<>();
+        ArrayDeque<Node> queue = new ArrayDeque<>();
+        for (Node n : net.nodes) if (n.kind == Node.Kind.PYLON || n.kind.source() || n.kind == Node.Kind.BATTERY || n.board != null && n.up == null) {
+            label.put(n, n);
+            queue.add(n);
         }
+        java.util.Set<Long> seen = new java.util.HashSet<>();
+        List<Node[]> out = new ArrayList<>();
+        while (!queue.isEmpty()) {
+            Node n = queue.poll(), a = label.get(n);
+            for (int i = 0; i < n.near.length; i++) {
+                Node o = n.near[i];
+                if (o == null || n.kind == Node.Kind.PYLON && o.kind == Node.Kind.PYLON || n.splits() && n.departs(i) || o.splits() && !enters(n, o)) continue;
+                Node b = label.get(o);
+                if (b == null) {
+                    if (o.kind != Node.Kind.CABLE) continue;
+                    label.put(o, a);
+                    queue.add(o);
+                } else if (a != b && !(producer(a) && producer(b)) && seen.add(Math.min(a.pos, b.pos) * 31 + Math.max(a.pos, b.pos))) out.add(new Node[]{a, b});
+            }
+        }
+        return net.links = out;
+    }
+
+    private static boolean producer(Node n) { return n.kind.source() || n.kind == Node.Kind.BATTERY; }
+
+    /** Vient-on de n par l'arrivée de o ? */
+    private static boolean enters(Node n, Node o) {
+        if (!o.splits()) return true;
+        for (int i = 0; i < o.near.length; i++) if (o.near[i] == n && !o.departs(i)) return true;
+        return false;
     }
 
     // ---------------------------------------------------------------- calcul
@@ -140,7 +224,7 @@ public final class Solver {
         List<Node> served = new ArrayList<>();
         for (Node l : net.loads) {
             Node p = boards.get(l.panel);
-            if (p == null || !p.board.main.closed() || !p.board.circuits[l.circuit].closed()) {
+            if (p == null || !l.reached || !p.board.cut(p.energy).isEmpty() || !p.board.circuits[l.circuit].closed()) {
                 power(l, 0, events);
                 continue;
             }
@@ -196,22 +280,25 @@ public final class Solver {
         for (Node n : net.nodes) if (n.kind.source() || n.kind == Node.Kind.BATTERY) n.amps = Math.abs(n.flow);
         for (int i = net.order.size() - 1; i > 0; i--) {
             Node n = net.order.get(i);
-            if (n.kind.leaf()) continue;
+            if (n.leaf()) continue;
             n.parent.flow += n.flow;
         }
         double top = 0;
         for (Node n : net.order) {
-            if (n.kind.leaf()) continue;
+            if (n.leaf()) continue;
             // Le courant monte vers le parent (flow > 0) : le parent est plus bas en tension.
             n.drop = n.parent == null ? 0 : n.parent.drop + n.flow * (n.ohms() + n.parent.ohms()) / 2;
             if ((n.kind.source() || n.kind == Node.Kind.BATTERY) && n.output > 0) top = Math.max(top, n.drop);
         }
         for (Node n : net.nodes) {
-            if (n.kind.leaf() || n.kind.load()) continue;
+            if (n.leaf() || n.kind.load()) {
+                if (n.kind.distributes()) n.volts = net.volts;
+                continue;
+            }
             n.volts = net.volts <= 0 ? 0 : Math.max(0, net.volts - (top - n.drop));
             if (n.kind == Node.Kind.CABLE) {
                 double a = Math.abs(n.flow);
-                for (Node c : n.near) if (c != null && c.parent == n && c.kind.conducts) a = Math.max(a, Math.abs(c.flow));
+                for (Node c : n.near) if (c != null && c.parent == n && c.conducts()) a = Math.max(a, Math.abs(c.flow));
                 if (a > 0.005) {
                     n.amps = a;
                     n.busiest = -1;
@@ -255,9 +342,22 @@ public final class Solver {
             double sum = 0;
             for (double a : amps) sum += a;
             b.volts = p.volts;
-            p.energy += sum * p.volts * hours;
+            b.load = sum * p.volts;
+            p.energy += b.load * hours;
             for (int i = 0; i < Panel.CIRCUITS; i++) if (b.circuits[i].heatUp(amps[i], seconds)) events.tripped(p, i);
             if (b.main.heatUp(sum, seconds)) events.tripped(p, -1);
+        }
+        // Postes et tableaux généraux : ce que consomment tous les compteurs qui en dépendent
+        for (Node d : net.posts) d.out = 0;
+        for (Node p : net.panels) {
+            int k = 0;
+            for (Node u = p.up; u != null && k++ < 32; u = u.up) u.out += p.board.load;
+        }
+        for (Node d : net.posts) {
+            d.board.volts = d.volts;
+            d.board.load = d.out;
+            d.energy += d.out * hours;
+            if (d.board.main.heatUp(d.out / Math.max(1, d.volts), seconds)) events.tripped(d, -1);
         }
         List<Node> burned = new ArrayList<>();
         for (Node c : net.nodes) {

@@ -359,7 +359,7 @@ minecraft:(bucket|cauldron)
 electricity:(cable_.*|pylon_.*|pole_.*|line_anchor|overhead_line)
 createaddition:(connector|.*_connector|spool|.*_spool|.*_wire|redstone_relay)
 -- Tableau, prises et mesures
-electricity:(electric_panel|outlet|multimeter)
+electricity:(substation|main_switchboard|electric_panel|outlet|multimeter)
 -- Production et batteries
 electricity:(dynamo|solar_panel|battery)
 refurbished_furniture:.*_electricity_generator

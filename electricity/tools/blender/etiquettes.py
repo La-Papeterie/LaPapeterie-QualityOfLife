@@ -79,6 +79,24 @@ d.polygon([(128, 48), (218, 208), (38, 208)], fill=(250, 200, 10))
 eclair(d, 78, 92, 104, (20, 20, 20))
 im.save(OUT + 'danger.png')
 
+# poste électrique : plaque émaillée
+im, d = image(640, 220, (238, 240, 238))
+d.rectangle([6, 6, 633, 213], outline=(24, 60, 120), width=8)
+d.text((320, 62), 'POSTE ÉLECTRIQUE', font=police(56, True), fill=(20, 50, 110), anchor='mm')
+d.text((320, 122), '20 kV  /  230 V', font=police(46, True), fill=(30, 32, 36), anchor='mm')
+d.text((320, 176), 'Entrée interdite', font=police(36), fill=(170, 24, 20), anchor='mm')
+im.save(OUT + 'poste.png')
+
+# tableau général : plaque et centrale de mesure
+im, d = image(512, 128, (28, 30, 34))
+d.text((256, 64), 'TGBT', font=police(92, True), fill=(236, 238, 240), anchor='mm')
+im.save(OUT + 'tgbt.png')
+im, d = image(384, 384, (10, 16, 22))
+for k, (a, b) in enumerate((('U', '231 V'), ('I', '148 A'), ('P', '34,2 kW'))):
+    d.text((26, 66 + 116 * k), a, font=police(52, True), fill=(110, 130, 150), anchor='lm')
+    d.text((360, 66 + 116 * k), b, font=ImageFont.truetype('consolab.ttf', 74), fill=(120, 225, 255), anchor='rm')
+im.save(OUT + 'mesure.png')
+
 # marque de la batterie
 im, d = image(512, 160, (212, 212, 207))
 eclair(d, 20, 22, 116, (120, 124, 130))

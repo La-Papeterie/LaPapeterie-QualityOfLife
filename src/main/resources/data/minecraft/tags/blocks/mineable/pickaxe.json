@@ -56,6 +56,8 @@
     "electricity:solar_panel",
     "electricity:battery",
     "electricity:electric_panel",
+    "electricity:main_switchboard",
+    "electricity:substation",
     "electricity:outlet",
     "electricity:switch_single",
     "electricity:switch_double",

@@ -104,6 +104,22 @@ public final class Pc {
                 Ui.roundRect(g, x, y, s, s, (int) (4 * k), 0xFFF0B429);
                 scaled(g, "✔", x + (int) (4 * k), y + (int) (4 * k), k, 0xFF1C2230);
             }
+            case "store" -> {
+                Ui.roundRect(g, x, y, s, s, (int) (4 * k), 0xFF6D5AE6);
+                Ui.roundRect(g, x + (int) (3 * k), y + (int) (6 * k), s - 2 * (int) (3 * k), (int) (7 * k), (int) (1 * k), 0xFFFFFFFF);
+                g.fill(x + (int) (5 * k), y + (int) (3 * k), x + s - (int) (5 * k), y + (int) (4 * k), 0xFFFFFFFF);
+                g.fill(x + (int) (5 * k), y + (int) (3 * k), x + (int) (6 * k), y + (int) (6 * k), 0xFFFFFFFF);
+                g.fill(x + s - (int) (6 * k), y + (int) (3 * k), x + s - (int) (5 * k), y + (int) (6 * k), 0xFFFFFFFF);
+            }
+            case "reseau" -> {
+                Ui.roundRect(g, x, y, s, s, (int) (4 * k), 0xFFE98A12);
+                int h = (int) (10 * k); // un éclair, ligne par ligne
+                for (int i = 0; i < h; i++) {
+                    float v = i / (float) h, a = v < .5f ? 9 - 6 * v / .5f * .7f : 10.5f - 5 * (v - .5f) * 2, b = v < .5f ? 3.2f : 4.2f * (1 - v) + .4f;
+                    int l = x + Math.round((v < .5f ? a - 1 : a - b) * k);
+                    g.fill(l, y + (int) (3 * k) + i, l + Math.max(1, Math.round(b * k)), y + (int) (3 * k) + i + 1, 0xFFFFFFFF);
+                }
+            }
             case "lumi" -> com.minephone.client.gui.Apps.drawIcon(g, "lumi", x, y, s);
             case "gov" -> {
                 g.fill(x, y, x + s / 3, y + s, 0xFF000091);

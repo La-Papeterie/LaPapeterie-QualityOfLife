@@ -63,6 +63,8 @@ public class ElectricityMod implements ModInitializer {
                 .isValidSpawn((s, l, p, t) -> false).isRedstoneConductor((s, l, p) -> s.getValue(CableBlock.COVERED)).isSuffocating((s, l, p) -> s.getValue(CableBlock.COVERED)).isViewBlocking((s, l, p) -> s.getValue(CableBlock.COVERED)), c)));
     }
     public static final Block PANEL = block("electric_panel", new PanelBlock(metal()));
+    public static final Block TGBT = block("main_switchboard", new PanelBlock(metal(), Node.Kind.TGBT));
+    public static final Block POSTE = block("substation", new PanelBlock(metal(), Node.Kind.POSTE));
     public static final Block OUTLET = block("outlet", new OutletBlock(plastic()));
     public static final Block SWITCH = block("switch_single", new SwitchBlock(plastic(), false));
     public static final Block SWITCH_DOUBLE = block("switch_double", new SwitchBlock(plastic(), true));
@@ -98,7 +100,7 @@ public class ElectricityMod implements ModInitializer {
     public static final BlockEntityType<LampBlockEntity> LAMP_ENTITY = entity("lamp", LampBlockEntity::new, LAMPS.values().toArray(Block[]::new));
     public static final BlockEntityType<SwitchBlockEntity> SWITCH_ENTITY = entity("switch", SwitchBlockEntity::new, SWITCH, SWITCH_DOUBLE);
     public static final BlockEntityType<OutletBlockEntity> OUTLET_ENTITY = entity("outlet", OutletBlockEntity::new, OUTLET);
-    public static final BlockEntityType<PanelBlockEntity> PANEL_ENTITY = entity("panel", PanelBlockEntity::new, PANEL);
+    public static final BlockEntityType<PanelBlockEntity> PANEL_ENTITY = entity("panel", PanelBlockEntity::new, PANEL, TGBT, POSTE);
     public static final BlockEntityType<ElectricFurnaceBlockEntity> FURNACE_ENTITY = entity("furnace", ElectricFurnaceBlockEntity::new, FURNACE);
     public static final BlockEntityType<DynamoBlockEntity> DYNAMO_ENTITY = entity("dynamo", DynamoBlockEntity::new, DYNAMO);
     public static final BlockEntityType<PylonBlockEntity> PYLON_ENTITY = entity("pylon", PylonBlockEntity::new, PYLONS.values().toArray(Block[]::new));

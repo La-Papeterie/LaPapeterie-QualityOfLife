@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "electricity:mesh/substation"
+  },
+  "facing=east": {
+   "model": "electricity:mesh/substation",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "electricity:mesh/substation",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "electricity:mesh/substation",
+   "y": 270
+  }
+ }
+}

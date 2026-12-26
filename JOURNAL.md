@@ -2,6 +2,15 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## À publier (Bready, avec Claude) : GPS Studio refait, postes électriques, Store de l'ordinateur
+
+- **Multimédia et Electricity. Serveur et joueurs en même temps** (nouveaux blocs, format des routes, paquet « reseau »). Aucun identifiant ni nom de sauvegarde changé. Nouveaux blocs : `electricity:substation`, `electricity:main_switchboard`.
+- **GPS Studio** : on choisit une route toute prête et on la trace ; départ et arrivée par coordonnées. La route suit le sol (elle partait au niveau 0 quand le terrain n'était pas chargé) ; bouton pour réparer les anciennes. Ponts et tunnels sont des morceaux posés sur une route : les anciennes routes « pont » ou « tunnel » sont converties toutes seules.
+- **Electricity** : poste, TGBT, compteur par logement (`Node.in` : côtés de l'arrivée ; 0 pour un ancien tableau, qui marche comme avant). Abonnement, prix du kWh, limite, relevé. Rien n'est débité automatiquement.
+- **Ordinateur** : Store (`PcApps`, `Store`), application « Réseau électrique » (`ReseauPc`, `Reseau`), type d'entreprise « energie ». **Les ordinateurs déjà posés n'ont plus que les applications de base** : reprendre les autres dans le Store, avec le Wi-Fi.
+- Outil : `tools/apercu_pc/apercu.sh` dessine ces logiciels hors du jeu.
+- Vérifié : compilation, 56 tests, aperçus hors du jeu. **Rien n'a été essayé en jeu.**
+
 ## 25/12/2026 - Version 2.28.0 (Bready, avec Claude) : noir complet, films 4K HDR, plan 3D du son
 
 - **Multimédia 1.23.0, Electricity 1.5.1. Serveur et joueurs en même temps** (`ConfigureVideoScreenPacket` passe de 6 à 5 valeurs ; la lumière des portes se calcule des deux côtés). Aucun identifiant ni nom de sauvegarde changé.

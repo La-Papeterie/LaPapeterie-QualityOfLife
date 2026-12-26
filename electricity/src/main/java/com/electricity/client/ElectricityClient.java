@@ -49,9 +49,11 @@ public class ElectricityClient implements ClientModInitializer {
         switch (t.getString("a")) {
             case "panel" -> {
                 if (mc.screen instanceof PanelScreen s && s.pos == t.getLong("pos")) s.update(t);
-                else if (t.getBoolean("open")) mc.setScreen(new PanelScreen(t));
+                else if (mc.screen instanceof EquipScreen s && s.pos == t.getLong("pos")) s.update(t);
+                else if (t.getBoolean("open")) mc.setScreen(t.getString("kind").equals("PANEL") ? new PanelScreen(t) : new EquipScreen(t));
             }
             case "lamp" -> mc.setScreen(new LampScreen(BlockPos.of(t.getLong("pos"))));
+            case "reseau" -> ReseauWin.recoit(t);
             case "bord" -> com.electricity.client.bord.BordClient.receive(t);
             case "hue" -> { if (com.electricity.compat.Phone.LOADED) com.electricity.compat.PhoneClient.receive(t); }
             default -> {}

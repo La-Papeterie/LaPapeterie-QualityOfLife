@@ -91,7 +91,7 @@ public final class ServerBusiness {
     }
 
     /** Types d'entreprise qui ouvrent un logiciel de gestion ; "" = autre activité. */
-    public static final String CINEMA = "cinema", CLUB = "club";
+    public static final String CINEMA = "cinema", CLUB = "club", ENERGIE = "energie";
 
     /** Type choisi, sinon déduit de l'activité (entreprises créées avant ce choix). */
     public static String type(CompoundTag b) {
@@ -102,7 +102,7 @@ public final class ServerBusiness {
     }
 
     private static String cleanType(String t) {
-        return t.equals(CINEMA) || t.equals(CLUB) ? t : "";
+        return t.equals(CINEMA) || t.equals(CLUB) || t.equals(ENERGIE) ? t : "";
     }
 
     /** Adresse affichée d'une entreprise ("" : créée avant l'adresse obligatoire, pas encore renseignée). */

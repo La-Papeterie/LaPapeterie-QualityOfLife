@@ -228,6 +228,8 @@ public abstract class Planche {
         private boolean tient;
         public float bouge;
 
+        public Vue() {}
+
         public float ex(double wx) { return (float) (x + w / 2 + (wx + 0.5 - cx) * ppb); }
         public float ez(double wz) { return (float) (y + h / 2 + (wz + 0.5 - cz) * ppb); }
         public double mx(float sx) { return cx + (sx - x - w / 2) / ppb; }

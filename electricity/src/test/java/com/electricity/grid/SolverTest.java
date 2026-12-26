@@ -301,4 +301,135 @@ class SolverTest {
         assertEquals(100, dyn.output, 2);
         assertEquals(net, strips.get(19).net);
     }
+
+    // ---------------------------------------------------------------- centrale, poste, tableau général, compteurs
+
+    private static final int UP = 1, DOWN = 0;
+
+    private static void bind(Node a, int sa, Node b, int sb) {
+        a.near[sa] = b;
+        b.near[sb] = a;
+    }
+
+    private Node cable(Node a, int sa, Node b, int sb) {
+        Node c = node(Kind.CABLE);
+        c.cable = CableType.MM25;
+        bind(a, sa, c, 0);
+        bind(c, 1, b, sb);
+        return c;
+    }
+
+    private Node split(Kind k) {
+        Node n = node(k);
+        n.in = 1 << UP;
+        return n;
+    }
+
+    /** Centrale → poste → tableau général → deux logements. */
+    private final class Ville {
+        final Node dyn = node(Kind.DYNAMO), poste = split(Kind.POSTE), tgbt = split(Kind.TGBT), p1 = split(Kind.PANEL), p2 = split(Kind.PANEL), l1 = node(Kind.LAMP), l2 = node(Kind.OUTLET);
+
+        Ville() {
+            dyn.watts = 20000;
+            l1.watts = 100;
+            l2.watts = 2000;
+            cable(dyn, 2, poste, UP);
+            cable(poste, DOWN, tgbt, UP);
+            Node col = cable(tgbt, DOWN, p1, UP); // la même colonne montante dessert les deux compteurs
+            Node suite = node(Kind.CABLE);
+            suite.cable = CableType.MM25;
+            bind(col, 2, suite, 0);
+            bind(suite, 1, p2, UP);
+            cable(p1, DOWN, l1, 1);
+            cable(p2, DOWN, l2, 1);
+        }
+    }
+
+    @Test
+    void eachMeterCountsOnlyItsOwnHome() {
+        Ville v = new Ville();
+        Net net = Solver.build(v.l1);
+        run(net, 5);
+        assertEquals(v.p1.pos, v.l1.panel);
+        assertEquals(v.p2.pos, v.l2.panel);
+        assertTrue(v.l1.live && v.l2.live);
+        assertEquals(100, v.p1.board.load, 3);
+        assertEquals(2000, v.p2.board.load, 30);
+        assertEquals(v.p1.board.load + v.p2.board.load, v.tgbt.out, 0.1);
+        assertEquals(v.tgbt.out, v.poste.out, 0.1);
+        assertEquals(v.tgbt, v.p1.up);
+        assertEquals(v.poste, v.tgbt.up);
+        assertEquals(null, v.poste.up);
+    }
+
+    @Test
+    void cuttingTheMainBoardStopsEveryHomeBehindIt() {
+        Ville v = new Ville();
+        Net net = Solver.build(v.dyn);
+        run(net, 3);
+        v.tgbt.board.main.set(false);
+        for (Node n : net.nodes) n.net = null;
+        Net bas = Solver.build(v.l1), haut = Solver.build(v.dyn); // l'aval d'abord : il ne doit pas garder le tableau coupé
+        assertFalse(haut.nodes.contains(v.l1));
+        assertTrue(haut.nodes.contains(v.tgbt) && v.tgbt.net == haut);
+        assertEquals(v.poste, v.tgbt.up);
+        run(haut, 1);
+        run(bas, 1);
+        assertFalse(v.l1.live || v.l2.live);
+        assertEquals(v.tgbt, v.p1.up, "coupé, il reste celui de ces logements");
+        assertEquals(0, v.p2.board.load, 0.1);
+        v.tgbt.board.main.set(true);
+        for (Node n : haut.nodes) n.net = null;
+        for (Node n : bas.nodes) n.net = null;
+        run(Solver.build(v.dyn), 3);
+        assertTrue(v.l1.live && v.l2.live);
+    }
+
+    @Test
+    void anApplianceBeforeTheMeterIsNotCounted() {
+        Ville v = new Ville();
+        Node pirate = node(Kind.OUTLET);
+        pirate.watts = 500;
+        bind(v.p1.near[UP], 3, pirate, 0);
+        run(Solver.build(v.dyn), 3);
+        assertFalse(pirate.live);
+        assertEquals(100, v.p1.board.load, 3);
+    }
+
+    @Test
+    void quotaAndRemoteCutStopOneHomeOnly() {
+        Ville v = new Ville();
+        v.p2.board.quota = 1000;
+        Net net = Solver.build(v.dyn);
+        for (int i = 0; i < 100; i++) Solver.solve(net, 0.2, 0.01, log); // 2 kW pendant une heure
+        assertEquals("quota", v.p2.board.cut(v.p2.energy));
+        assertEquals(1000, v.p2.energy, 30);
+        assertFalse(v.l2.live);
+        assertTrue(v.l1.live);
+        v.p2.board.index = v.p2.energy; // relevé : le compte repart
+        run(net, 1);
+        assertTrue(v.l2.live);
+        v.p1.board.remote = true;
+        run(net, 1);
+        assertFalse(v.l1.live);
+        assertTrue(v.l2.live);
+    }
+
+    @Test
+    void theMapKnowsWhatFeedsTheSubstation() {
+        Ville v = new Ville();
+        Net net = Solver.build(v.dyn);
+        List<Node[]> l = Solver.links(net);
+        assertEquals(1, l.size(), "la centrale et le poste, rien derrière le poste");
+        assertTrue(java.util.Set.of(l.get(0)).equals(java.util.Set.of(v.dyn, v.poste)));
+    }
+
+    @Test
+    void anOverloadedMainBoardTrips() {
+        Ville v = new Ville();
+        v.tgbt.board.main.amps = 5;
+        run(Solver.build(v.dyn), 60);
+        assertTrue(events.contains("trip -1"));
+        assertFalse(v.tgbt.conducts());
+    }
 }

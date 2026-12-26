@@ -119,7 +119,78 @@ public class Apercu {
         };
     }
 
-    static Planche planche(String nom) { return new GpsStudio(monde()); }
+    static CompoundTag equip(int x, int z, String k, String nom, long up, double w, int amps) {
+        CompoundTag t = new CompoundTag();
+        t.putLong("p", net.minecraft.core.BlockPos.asLong(x, 64, z)); t.putString("k", k); t.putInt("x", x); t.putInt("y", 64); t.putInt("z", z); t.putDouble("w", w); t.putInt("g", x > 300 ? 2 : 1);
+        if (nom == null) { t.putDouble("max", 30000); if (k.equals("BATTERY")) t.putDouble("soc", .72); return t; }
+        t.putString("n", nom); if (up != 0) t.putLong("up", up); t.putDouble("v", 228); t.putInt("a", amps); t.putDouble("wh", 1_812_000 + w * 90); t.putDouble("used", 20_000 + w * 40); t.putInt("price", 22);
+        return t;
+    }
+
+    /** Une petite ville : deux centrales, des pylônes, trois postes, trois TGBT et leurs logements. */
+    static CompoundTag reseau(int pas) {
+        CompoundTag t = new CompoundTag();
+        ListTag l = new ListTag(), f = new ListTag();
+        double k = 1 + .25 * Math.sin(pas / 9.0) + .1 * Math.sin(pas / 2.3);
+        for (int i = 0; i < 6; i++) l.add(equip(-420 + i * 4, -160, i < 4 ? "DYNAMO" : "BATTERY", null, 0, i < 4 ? 14000 * k : 0, 0));
+        l.add(equip(330, -230, "SOLAR", null, 0, 9000, 0));
+        long[] py = new long[7];
+        int[][] pp = {{-400, -150}, {-310, -140}, {-220, -130}, {-130, -120}, {-40, -110}, {60, -120}, {150, -110}};
+        for (int i = 0; i < 7; i++) py[i] = net.minecraft.core.BlockPos.asLong(pp[i][0], 80, pp[i][1]);
+        for (int i = 0; i < 6; i++) f.add(new LongArrayTag(new long[]{py[i], py[i + 1], 1, 0}));
+        f.add(new LongArrayTag(new long[]{py[0], net.minecraft.core.BlockPos.asLong(-420, 64, -160), 1, 1}));
+        String[] postes = {"Poste Centre-ville", "Poste du Port", "Poste des Vignes"};
+        int[][] ps = {{-130, -60}, {60, -70}, {160, -60}};
+        int n = 0;
+        for (int i = 0; i < 3; i++) {
+            CompoundTag p = equip(ps[i][0], ps[i][1], "POSTE", postes[i], 0, 21000 * k - i * 5000, 2000);
+            l.add(p);
+            f.add(new LongArrayTag(new long[]{py[i == 0 ? 3 : i + 4], p.getLong("p"), 1, 1}));
+            if (i < 2) {
+                CompoundTag g = equip(ps[i][0] - 40, ps[i][1] + 90, "TGBT", i == 0 ? "Résidence Bellevue" : "Tour du Port", p.getLong("p"), 11000 * k, 250);
+                if (i == 1) { g.putString("cut", "main"); g.putDouble("w", 0); }
+                l.add(g);
+                for (int j = 0; j < 5; j++) {
+                    CompoundTag c = equip(ps[i][0] - 80 + j * 18, ps[i][1] + 130 + j % 2 * 14, "PANEL", "Appartement " + (++n), g.getLong("p"), i == 1 ? 0 : (900 + j * 1300) * k, 39);
+                    if (i == 1) c.putDouble("v", 0);
+                    if (i == 0 && j == 4) c.putDouble("w", 8600);
+                    l.add(c);
+                }
+            }
+            for (int j = 0; j < 3; j++) {
+                CompoundTag c = equip(ps[i][0] + 50 + j * 22, ps[i][1] + 40 + j * 30, "PANEL", "Maison " + (i * 3 + j + 1), p.getLong("p"), (500 + j * 900) * k, 39);
+                if (i == 2 && j == 1) c.putString("cut", "quota");
+                l.add(c);
+            }
+        }
+        t.put("list", l);
+        t.put("wires", f);
+        return t;
+    }
+
+    static Planche planche(String nom) {
+        if (nom.startsWith("store")) {
+            java.util.Set<String> pris = new java.util.HashSet<>(List.of("gps"));
+            return new com.minephone.client.pc.Store(new com.minephone.client.pc.Store.Poste() {
+                public boolean installee(String id) { return com.minephone.client.pc.PcApps.de(id).base() || pris.contains(id); }
+                public void installe(String id, boolean oui) { ENVOIS.add((oui ? "installe " : "retire ") + id); if (oui) pris.add(id); else pris.remove(id); }
+                public void ouvre(String id) { ENVOIS.add("ouvre " + id); }
+                public boolean enLigne() { return !nom.equals("store-hors"); }
+                public boolean admin() { return true; }
+            });
+        }
+        if (nom.startsWith("reseau")) {
+            var r = new com.electricity.client.ReseauPc(new com.electricity.client.ReseauPc.Monde() {
+                public double[] moi() { return new double[]{0, 0}; }
+                public void envoie(CompoundTag c) { ENVOIS.add(c.toString()); }
+            });
+            if (nom.equals("reseau-non")) { CompoundTag c = new CompoundTag(); c.putBoolean("refused", true); r.recoit(c); }
+            else if (nom.equals("reseau-vide")) r.recoit(new CompoundTag());
+            else for (int i = 0; i < 200; i++) r.recoit(reseau(i));
+            return r;
+        }
+        return new GpsStudio(monde());
+    }
 
     public static void main(String[] a) throws Exception {
         Toile t = new Toile(Toile.class::getResourceAsStream);

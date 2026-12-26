@@ -1,0 +1,29 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "FCF",
+  "KBK",
+  "SSS"
+ ],
+ "key": {
+  "F": {
+   "item": "minecraft:iron_block"
+  },
+  "C": {
+   "item": "minecraft:copper_block"
+  },
+  "K": {
+   "item": "electricity:cable_25"
+  },
+  "B": {
+   "item": "minecraft:redstone_block"
+  },
+  "S": {
+   "item": "minecraft:smooth_stone"
+  }
+ },
+ "result": {
+  "item": "electricity:substation",
+  "count": 1
+ }
+}

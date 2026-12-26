@@ -53,6 +53,7 @@ Un seul mod, un seul jar. Il réunit six mods La Papeterie, qui n'existent plus 
 - **Lumi**, l'assistante vocale qui fonctionne hors ligne : appels, messages dictés, musique, GPS, météo, calculs.
 
 **Ordinateur et internet**
+- **Store de l'ordinateur** : seules les applications de base sont installées ; les autres se prennent par catégorie, dont « Espaces Professionnels » (GPS Studio, Réseau électrique, Quêtes, Lumi Studio).
 - Ordinateur portable à fenêtres, box Wi-Fi, imprimante avec photocopie.
 - Sites de jeu de rôle : banque **CréditCraft**, ANTS et Info.gouv (carte d'identité, permis à points, amendes), messagerie et réseau social.
 - **MineBusiness** : créer une entreprise validée par la mairie, avec son adresse (ajoutée au GPS), son compte bancaire, ses membres et ses ventes.
@@ -133,6 +134,7 @@ Un seul mod, un seul jar. Il réunit six mods La Papeterie, qui n'existent plus 
 
 ### ⚡ Electricity
 
+- **Réseau d'une ville** : centrale, lignes, postes nommés, tableau général d'immeuble, un compteur par logement ; suivi et coupures depuis l'ordinateur.
 - **Production** avec Create ou le soleil, batteries, câbles cachés dans les murs, tableau à disjoncteurs.
 - **Prises, interrupteurs et luminaires** reliés avec la mallette ; éclairage réglable au téléphone.
 - **Lignes aériennes** : cinq pylônes et poteaux, un clic sur chacun tend les fils.

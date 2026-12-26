@@ -3,22 +3,6 @@
   "Light",
   "Luminaire"
  ],
- "gui.electricity.supply": [
-  "Grid supply",
-  "Alimentation du réseau"
- ],
- "gui.electricity.sources": [
-  "Solar %s   Dynamo %s",
-  "Solaire %s   Dynamo %s"
- ],
- "gui.electricity.sources_battery": [
-  "Solar %s   Dynamo %s   Battery %s %% (%s%s)",
-  "Solaire %s   Dynamo %s   Batterie %s %% (%s%s)"
- ],
- "gui.electricity.no_source": [
-  "No source on this grid",
-  "Aucune source sur ce réseau"
- ],
  "gui.electricity.tripped": [
   "Tripped: overload. Remove a device, then switch on.",
   "Déclenché : surcharge. Retire un appareil puis réenclenche."
@@ -138,5 +122,161 @@
  "gui.electricity.cinema": [
   "Cinema room: %s %%",
   "Salle de cinéma : %s %%"
+ ],
+ "gui.electricity.home": [
+  "Name of this home",
+  "Nom du logement"
+ ],
+ "gui.electricity.circuits": [
+  "Circuits",
+  "Circuits"
+ ],
+ "gui.electricity.meter": [
+  "Meter",
+  "Compteur"
+ ],
+ "gui.electricity.used": [
+  "%s since the reading · %s",
+  "%s depuis le relevé · %s"
+ ],
+ "gui.electricity.cut_remote": [
+  "Cut off by the grid operator",
+  "Coupé par le gestionnaire du réseau"
+ ],
+ "gui.electricity.cut_quota": [
+  "Consumption limit reached",
+  "Limite de consommation atteinte"
+ ],
+ "gui.electricity.cut_main": [
+  "Main breaker is off",
+  "Disjoncteur général coupé"
+ ],
+ "gui.electricity.no_supply": [
+  "No power on the supply side: %s",
+  "Pas de courant à l'arrivée : %s"
+ ],
+ "gui.electricity.subscribed": [
+  "Subscribed power (kVA)",
+  "Puissance souscrite (kVA)"
+ ],
+ "gui.electricity.locked": [
+  "Set by the grid operator",
+  "Réglé par le gestionnaire du réseau"
+ ],
+ "gui.electricity.price": [
+  "Price per kWh",
+  "Prix du kWh"
+ ],
+ "gui.electricity.quota": [
+  "Limit since the reading",
+  "Limite depuis le relevé"
+ ],
+ "gui.electricity.none": [
+  "None",
+  "Aucune"
+ ],
+ "gui.electricity.reading": [
+  "New reading",
+  "Relever"
+ ],
+ "gui.electricity.arrival": [
+  "Supply side",
+  "Côté de l'arrivée du réseau"
+ ],
+ "gui.electricity.departure": [
+  "Outputs: every other side.",
+  "Départs : tous les autres côtés."
+ ],
+ "gui.electricity.arrival_old": [
+  "Old panel: choose its supply side.",
+  "Ancien tableau : choisis le côté de son arrivée."
+ ],
+ "gui.electricity.fed_by": [
+  "Supplied by %s",
+  "Alimenté par %s"
+ ],
+ "gui.electricity.fed_direct": [
+  "Supplied directly by the line",
+  "Alimenté directement par la ligne"
+ ],
+ "gui.electricity.name_post": [
+  "Name of the substation",
+  "Nom du poste (ex. Centre-ville)"
+ ],
+ "gui.electricity.name_board": [
+  "Name of the building",
+  "Nom de l'immeuble"
+ ],
+ "gui.electricity.equip_tripped": [
+  "Tripped: too much power",
+  "Disjoncté : trop de puissance"
+ ],
+ "gui.electricity.equip_off": [
+  "Power is cut",
+  "Courant coupé"
+ ],
+ "gui.electricity.total": [
+  "%s in total",
+  "%s au total"
+ ],
+ "gui.electricity.cut_power": [
+  "Cut the power",
+  "Couper le courant"
+ ],
+ "gui.electricity.restore_power": [
+  "Restore the power",
+  "Remettre le courant"
+ ],
+ "gui.electricity.main_rating": [
+  "Main breaker",
+  "Disjoncteur général"
+ ],
+ "gui.electricity.feeds": [
+  "Supplies",
+  "Alimente"
+ ],
+ "gui.electricity.feeds_none": [
+  "Nothing yet",
+  "Rien pour le moment"
+ ],
+ "gui.electricity.kind_POSTE": [
+  "Substation",
+  "Poste"
+ ],
+ "gui.electricity.kind_TGBT": [
+  "Main switchboard",
+  "Tableau général"
+ ],
+ "gui.electricity.kind_PANEL": [
+  "Meter",
+  "Compteur"
+ ],
+ "gui.electricity.side_up": [
+  "top",
+  "haut"
+ ],
+ "gui.electricity.side_down": [
+  "bottom",
+  "bas"
+ ],
+ "gui.electricity.side_north": [
+  "north",
+  "nord"
+ ],
+ "gui.electricity.side_south": [
+  "south",
+  "sud"
+ ],
+ "gui.electricity.side_west": [
+  "west",
+  "ouest"
+ ],
+ "gui.electricity.side_east": [
+  "east",
+  "est"
+ ],
+ "gui.electricity.side_any": [
+  "any side",
+  "tous les côtés"
  ]
 }

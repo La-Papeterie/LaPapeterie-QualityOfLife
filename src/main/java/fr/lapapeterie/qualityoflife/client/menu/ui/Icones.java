@@ -28,6 +28,7 @@ final class Icones {
         TRACES.put("bas", "M7 10l5 5l5 -5");
         TRACES.put("plus", "M12 6v12M6 12h12");
         TRACES.put("moins", "M6 12h12");
+        TRACES.put("banque", "M4 10l8 -5.5l8 5.5zM6.5 10v7M10.2 10v7M13.8 10v7M17.5 10v7M4 19.5h16");
         TRACES.put("croix", "M7 7l10 10M17 7l-10 10");
         TRACES.put("coche", "M5 12.5l4.5 4.5L19 7.5");
         TRACES.put("annuler", "M5 5v5h5M5.5 10A7.5 7.5 0 1 1 4.5 14");

@@ -67,6 +67,7 @@ public final class Grid extends SavedData implements Solver.Events {
             if (n != null) remove(pos);
             n = new Node(k, kind, faces);
             n.cable = cable;
+            n.in = GridBlock.arrival(kind);
             add(n);
         }
         link(n);
@@ -118,7 +119,9 @@ public final class Grid extends SavedData implements Solver.Events {
         for (Direction d : Direction.values()) {
             Node o = nodes.get(p.relative(d).asLong());
             Direction back = d.getOpposite();
-            boolean ok = o != null && (n.faces & GridBlock.bit(d)) != 0 && (o.faces & GridBlock.bit(back)) != 0 && touch(n, o);
+            boolean ok = o != null && (n.faces & GridBlock.bit(d)) != 0 && (o.faces & GridBlock.bit(back)) != 0 && touch(n, o)
+                    // Deux compteurs côte à côte ne se mélangent pas : un départ touche une arrivée, jamais un autre départ.
+                    && !(n.splits() && o.splits() && n.departs(d.ordinal()) == o.departs(back.ordinal()));
             n.near[d.ordinal()] = ok ? o : null;
             if (o != null) o.near[back.ordinal()] = ok ? n : null;
         }
@@ -189,6 +192,36 @@ public final class Grid extends SavedData implements Solver.Events {
             for (Net old : net.absorbed) forget(old);
             net.absorbed.clear();
         }
+    }
+
+    /** Change le côté de l'arrivée d'un poste, d'un tableau général ou d'un tableau. */
+    public void arrival(Node n, int in) {
+        if (n.in == in) return;
+        unlink(n);
+        n.in = in;
+        link(n);
+        pending.add(n);
+        changed();
+    }
+
+    /** Coupe ou remet un poste ou un tableau général : le réseau se sépare ou se rejoint là. */
+    public void cut(Node n, boolean on) {
+        n.board.main.set(on);
+        split(n);
+    }
+
+    private void split(Node n) {
+        if (n.net != null) forget(n.net);
+        for (Node o : n.near) if (o != null && o.net != null) forget(o.net);
+        pending.add(n);
+        changed();
+    }
+
+    /** Postes, tableaux généraux, tableaux, sources, batteries et supports de ligne. */
+    public List<Node> equipment() {
+        List<Node> out = new ArrayList<>();
+        for (Node n : nodes.values()) if (n.board != null || n.kind.source() || n.kind == Node.Kind.BATTERY || n.kind == Node.Kind.PYLON) out.add(n);
+        return out;
     }
 
     /** Un appareil change de circuit ou de puissance : recalcul au prochain tick. */
@@ -316,6 +349,7 @@ public final class Grid extends SavedData implements Solver.Events {
     public void tripped(Node panel, int circuit) {
         after.add(() -> {
             BlockPos p = BlockPos.of(panel.pos);
+            if (panel.kind.distributes() && nodes.get(panel.pos) == panel) split(panel);
             if (!level.isLoaded(p)) return;
             level.playSound(null, p, ElectricityMod.BREAKER, SoundSource.BLOCKS, 0.9F, 0.8F);
             if (level.getBlockEntity(p) instanceof PanelBlockEntity b) b.tripped(circuit);
@@ -387,6 +421,7 @@ public final class Grid extends SavedData implements Solver.Events {
             if (!n.name.isEmpty()) t.putString("n", n.name);
             if (n.live) t.putDouble("v", n.volts);
             if (n.board != null) t.put("b", board(n.board));
+            if (n.in != 0) t.putByte("i", (byte) n.in);
             list.add(t);
         }
         tag.put("nodes", list);
@@ -401,6 +436,10 @@ public final class Grid extends SavedData implements Solver.Events {
         ListTag l = new ListTag();
         for (Panel.Breaker c : b.circuits) l.add(breaker(c));
         t.put("circuits", l);
+        t.putInt("price", b.price);
+        t.putDouble("quota", b.quota);
+        t.putDouble("index", b.index);
+        t.putBoolean("remote", b.remote);
         return t;
     }
 
@@ -447,6 +486,7 @@ public final class Grid extends SavedData implements Solver.Events {
             }
             for (long l : t.getLongArray("l")) n.lines.add(l);
             n.name = t.getString("n");
+            n.in = t.getByte("i") & 63;
             if (t.contains("v")) {
                 n.volts = t.getDouble("v");
                 n.live = true;
@@ -454,6 +494,10 @@ public final class Grid extends SavedData implements Solver.Events {
             if (n.board != null && t.contains("b")) {
                 CompoundTag b = t.getCompound("b");
                 breaker(n.board.main, b.getCompound("main"));
+                if (b.contains("price")) n.board.price = b.getInt("price");
+                n.board.quota = b.getDouble("quota");
+                n.board.index = b.getDouble("index");
+                n.board.remote = b.getBoolean("remote");
                 ListTag l = b.getList("circuits", Tag.TAG_COMPOUND);
                 for (int i = 0; i < Math.min(l.size(), Panel.CIRCUITS); i++) breaker(n.board.circuits[i], l.getCompound(i));
             }

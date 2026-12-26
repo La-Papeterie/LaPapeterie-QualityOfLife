@@ -1,0 +1,26 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "FFF",
+  "PRP",
+  "FBF"
+ ],
+ "key": {
+  "F": {
+   "item": "minecraft:iron_ingot"
+  },
+  "P": {
+   "item": "electricity:electric_panel"
+  },
+  "R": {
+   "item": "minecraft:redstone"
+  },
+  "B": {
+   "item": "minecraft:redstone_block"
+  }
+ },
+ "result": {
+  "item": "electricity:main_switchboard",
+  "count": 1
+ }
+}
