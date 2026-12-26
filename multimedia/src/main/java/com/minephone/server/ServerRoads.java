@@ -1,5 +1,6 @@
 package com.minephone.server;
 
+import com.minephone.gps.Trace;
 import com.minephone.network.Net;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -17,7 +18,8 @@ import java.util.List;
 
 /**
  * Réseau de rues du GPS, tracé à l'outil « Voirie » : des points (nœuds) reliés par des voies (rue, avenue,
- * autoroute…) avec un sens de circulation, une vitesse, un péage éventuel et un ouvrage (pont, tunnel).
+ * autoroute…) avec un sens de circulation, une vitesse et un péage éventuel. Les ponts et les tunnels sont posés
+ * dessus, entre deux distances (clé « ov ») : la route reste une seule et même route.
  * <p>
  * Les nœuds sont en 3D : un pont qui passe au-dessus d'une rue ne crée pas de carrefour, seuls les points
  * cliqués au même endroit (à 2 blocs près en hauteur) sont reliés. Rangé dans PhoneData.eco["gpsRoads"].
@@ -33,7 +35,45 @@ public final class ServerRoads {
         CompoundTag r = d.eco.getCompound("gpsRoads");
         if (!r.contains("nodes")) r.put("nodes", new ListTag());
         if (!r.contains("ways")) r.put("ways", new ListTag());
+        if (!r.getBoolean("ov")) { // avant la 2.29, une route entière était un pont ou un tunnel
+            r.putBoolean("ov", true);
+            for (Tag x : r.getList("ways", Tag.TAG_COMPOUND)) {
+                CompoundTag w = (CompoundTag) x;
+                String k = w.getString("kind");
+                w.remove("kind");
+                if (!k.isEmpty()) ecris(w, List.of(new Trace.Ouvrage(k, 0, longueur(r, w))));
+            }
+        }
         return r;
+    }
+
+    private static int longueur(CompoundTag root, CompoundTag w) {
+        java.util.Map<Long, CompoundTag> by = new java.util.HashMap<>();
+        for (Tag x : root.getList("nodes", Tag.TAG_COMPOUND)) by.put(((CompoundTag) x).getLong("id"), (CompoundTag) x);
+        List<int[]> l = new ArrayList<>();
+        for (long id : w.getLongArray("n")) if (by.get(id) != null) l.add(new int[]{by.get(id).getInt("x"), 0, by.get(id).getInt("z")});
+        return l.size() < 2 ? 0 : (int) Math.ceil(Trace.distances(l)[l.size() - 1]);
+    }
+
+    private static List<Trace.Ouvrage> ouvrages(CompoundTag w) {
+        List<Trace.Ouvrage> l = new ArrayList<>();
+        for (Tag x : w.getList("ov", Tag.TAG_COMPOUND)) {
+            CompoundTag o = (CompoundTag) x;
+            if (l.size() < 40) l.add(new Trace.Ouvrage(o.getString("k"), o.getInt("a"), o.getInt("b")));
+        }
+        return l;
+    }
+
+    private static void ecris(CompoundTag w, List<Trace.Ouvrage> l) {
+        ListTag t = new ListTag();
+        for (Trace.Ouvrage o : l) {
+            CompoundTag c = new CompoundTag();
+            c.putString("k", o.kind());
+            c.putInt("a", o.a());
+            c.putInt("b", o.b());
+            t.add(c);
+        }
+        w.put("ov", t);
     }
 
     static ListTag nodes(PhoneData d) {
@@ -140,13 +180,73 @@ public final class ServerRoads {
         w.putInt("speed", Math.max(5, Math.min(200, t.getInt("speed"))));
         w.putInt("toll", Math.max(0, Math.min(100000, t.getInt("toll"))));
         w.putInt("width", Math.max(0, Math.min(32, t.getInt("width"))));
-        String kind = t.getString("kind");
-        w.putString("kind", kind.equals("pont") || kind.equals("tunnel") ? kind : "");
+        if (t.contains("ov")) ecris(w, ouvrages(t));
+        if (t.contains("model")) w.putString("model", t.getString("model").length() > 24 ? "" : t.getString("model"));
         w.putBoolean("nocar", t.getBoolean("nocar"));
         for (String k : new String[]{"city", "cp", "country"}) {
             String v = t.getString(k).trim();
             w.putString(k, v.length() > 32 ? v.substring(0, 32) : v);
         }
+    }
+
+    /** Surface du sol. Le chunk est chargé s'il le faut : sinon Minecraft répond « tout en bas du monde », et la route passait sous terre. */
+    private static Trace.Sol sol(net.minecraft.server.level.ServerLevel l) {
+        return (x, z) -> l.getChunk(x >> 4, z >> 4).getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+    }
+
+    /** Longueur au-delà de laquelle un tracé est refusé : il ferait charger trop de monde d'un coup. */
+    private static final int LONG = 6000;
+
+    /** Points d'une voie sans ceux ajoutés pour suivre le sol. */
+    private static List<int[]> donnes(PhoneData d, CompoundTag w, boolean surface) {
+        List<int[]> l = new ArrayList<>();
+        for (long id : w.getLongArray("n")) {
+            CompoundTag n = node(d, id);
+            if (n != null && !n.getBoolean("auto")) l.add(new int[]{n.getInt("x"), surface ? Integer.MIN_VALUE : n.getInt("y"), n.getInt("z")});
+        }
+        return l;
+    }
+
+    /** Refait le tracé d'une voie : points donnés, carrefours et ouvrages gardés, le reste suit le sol. */
+    private static boolean trace(PhoneData d, net.minecraft.server.level.ServerLevel level, CompoundTag w, List<int[]> pts) {
+        String dim = w.getString("dim");
+        double[] dist = Trace.distances(pts);
+        if (dist[dist.length - 1] > LONG) return false;
+        List<Trace.Ouvrage> ov = Trace.propres(ouvrages(w), (int) Math.ceil(dist[dist.length - 1]));
+        ecris(w, ov);
+        List<Long> ids = new ArrayList<>();
+        for (Trace.Point p : Trace.pose(pts, ov, sol(level))) {
+            long id;
+            if (p.auto()) {
+                id = addNode(d, dim, p.x(), p.y(), p.z());
+                node(d, id).putBoolean("auto", true);
+            } else {
+                CompoundTag n = near(d, dim, p.x(), p.y(), p.z());
+                if (n != null) n.remove("auto"); // un point de relief devient un carrefour
+                id = n != null ? n.getLong("id") : splitOn(d, dim, p.x(), p.y(), p.z(), w.getLong("id"));
+                if (id == 0) id = addNode(d, dim, p.x(), p.y(), p.z());
+            }
+            if (ids.isEmpty() || ids.get(ids.size() - 1) != id) ids.add(id);
+        }
+        w.putLongArray("n", ids.stream().mapToLong(Long::longValue).toArray());
+        return true;
+    }
+
+    /** Repose une voie sur le sol. Ses carrefours bougent en hauteur avec elle, donc les autres voies y restent reliées. */
+    private static void auSol(PhoneData d, net.minecraft.server.level.ServerLevel level, CompoundTag w) {
+        Trace.Sol sol = sol(level);
+        List<Trace.Ouvrage> ov = ouvrages(w);
+        List<int[]> pts = donnes(d, w, false);
+        if (pts.size() < 2) return;
+        double[] dist = Trace.distances(pts);
+        if (dist[dist.length - 1] > LONG) return;
+        List<int[]> surface = donnes(d, w, true);
+        java.util.Iterator<Trace.Point> it = Trace.pose(surface, Trace.propres(ov, (int) Math.ceil(dist[dist.length - 1])), sol).stream().filter(p -> !p.auto()).iterator();
+        for (long id : w.getLongArray("n")) {
+            CompoundTag n = node(d, id);
+            if (n != null && !n.getBoolean("auto") && it.hasNext()) n.putInt("y", it.next().y());
+        }
+        trace(d, level, w, donnes(d, w, false));
     }
 
     /** Nœuds plus utilisés par aucune voie. */
@@ -179,28 +279,38 @@ public final class ServerRoads {
                 props(w, t);
                 if (pts.size() >= 2) {
                     w.putString("dim", dim);
-                    List<Long> ids = new ArrayList<>();
+                    List<int[]> l = new ArrayList<>();
                     for (Tag x : pts) {
                         CompoundTag pt = (CompoundTag) x;
-                        int px = pt.getInt("x"), pz = pt.getInt("z");
                         // Point tracé sur la carte de l'ordinateur : pas de hauteur, on prend la surface du sol
-                        int py = pt.contains("y") ? pt.getInt("y")
-                                : p.serverLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, px, pz) - 1;
-                        CompoundTag n = near(d, dim, px, py, pz);
-                        long nid = n != null ? n.getLong("id") : splitOn(d, dim, px, py, pz, w.getLong("id"));
-                        if (nid == 0) nid = addNode(d, dim, px, py, pz);
-                        if (ids.isEmpty() || ids.get(ids.size() - 1) != nid) ids.add(nid);
+                        if (l.size() < 400) l.add(new int[]{pt.getInt("x"), pt.contains("y") ? pt.getInt("y") : Integer.MIN_VALUE, pt.getInt("z")});
                     }
-                    w.putLongArray("n", ids.stream().mapToLong(Long::longValue).toArray());
-                    prune(d);
+                    if (!trace(d, p.serverLevel(), w, l)) {
+                        if (!w.contains("n")) ways.remove(w);
+                        p.displayClientMessage(Component.literal("§cRoute trop longue : " + LONG + " blocs au plus, trace-la en plusieurs fois"), true);
+                        return;
+                    }
                     if (t.getBoolean("tool")) clearTool(p);
-                }
+                } else if (t.contains("ov") && w.getString("dim").equals(dim)) trace(d, p.serverLevel(), w, donnes(d, w, false)); // un ouvrage change le profil
+                prune(d);
                 p.displayClientMessage(Component.literal("§a✔ " + label(w) + " enregistrée"), true);
             }
             case "gps_road_del" -> {
                 long id = t.getLong("id");
                 ways.removeIf(x -> ((CompoundTag) x).getLong("id") == id);
                 prune(d);
+            }
+            case "gps_road_sol" -> {
+                long id = t.getLong("id"); // 0 : toutes celles de cette dimension
+                int n = 0;
+                for (Tag x : ways) {
+                    CompoundTag w = (CompoundTag) x;
+                    if (id != 0 && w.getLong("id") != id || !w.getString("dim").equals(dim)) continue;
+                    auSol(d, p.serverLevel(), w);
+                    n++;
+                }
+                prune(d);
+                p.displayClientMessage(Component.literal("§a✔ " + (n > 1 ? n + " routes reposées" : "Route reposée") + " sur le sol"), true);
             }
             case "gps_road_delnode" -> {
                 CompoundTag n = near(d, dim, t.getInt("x"), t.getInt("y"), t.getInt("z"));

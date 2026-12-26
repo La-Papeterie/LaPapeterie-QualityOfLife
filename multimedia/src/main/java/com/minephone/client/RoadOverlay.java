@@ -35,13 +35,11 @@ public final class RoadOverlay {
     }
 
     public static int color(Roads.Way w) {
-        if (w.kind.equals("pont")) return 0xFFFF9800;
-        if (w.kind.equals("tunnel")) return 0xFFB04DFF;
         if (w.toll > 0) return 0xFFFFD600;
         if (!w.carsAllowed()) return 0xFF43D17A;
         return switch (w.type) {
             case "autoroute", "voie rapide" -> 0xFFFF4D4D;
-            case "boulevard", "avenue", "route" -> 0xFF4DA3FF;
+            case "boulevard", "avenue", "route", "départementale", "nationale" -> 0xFF4DA3FF;
             case "chemin", "parking" -> 0xFFB0B0B0;
             default -> 0xFF4DE1FF;
         };
@@ -64,19 +62,18 @@ public final class RoadOverlay {
         for (Roads.Way w : Roads.WAYS) {
             if (!w.dim.equals(dim)) continue;
             int c = color(w);
-            for (int i = 0; i + 1 < w.n.length; i++) {
-                int[] a = Roads.NODES.get(w.n[i]), b = Roads.NODES.get(w.n[i + 1]);
-                if (a == null || b == null) continue;
-                if (Math.hypot(a[0] - px, a[2] - pz) > RANGE && Math.hypot(b[0] - px, b[2] - pz) > RANGE) continue;
-                double ax = a[0] + 0.5, ay = a[1] + 1.1, az = a[2] + 0.5, bx = b[0] + 0.5, by = b[1] + 1.1, bz = b[2] + 0.5;
-                line(vc, m, n, ax, ay, az, bx, by, bz, c);
-                line(vc, m, n, ax, ay + 0.05, az, bx, by + 0.05, bz, c);
+            for (Roads.Morceau t : Roads.morceaux(w)) {
+                if (Math.hypot(t.x0() - px, t.z0() - pz) > RANGE && Math.hypot(t.x1() - px, t.z1() - pz) > RANGE) continue;
+                double ax = t.x0() + 0.5, ay = t.y0() + 1.1, az = t.z0() + 0.5, bx = t.x1() + 0.5, by = t.y1() + 1.1, bz = t.z1() + 0.5;
+                int k = t.kind().equals("pont") ? 0xFFFF9800 : t.kind().equals("tunnel") ? 0xFFB04DFF : c;
+                line(vc, m, n, ax, ay, az, bx, by, bz, k);
+                line(vc, m, n, ax, ay + 0.05, az, bx, by + 0.05, bz, k);
                 if (w.dir != 0) arrows(vc, m, n, ax, ay, az, bx, by, bz, w.dir);
             }
         }
         for (var en : Roads.NODES.entrySet()) {
             int[] a = en.getValue();
-            if (Math.hypot(a[0] - px, a[2] - pz) > RANGE) continue;
+            if (a[3] != 0 || Math.hypot(a[0] - px, a[2] - pz) > RANGE) continue;
             line(vc, m, n, a[0] + 0.5, a[1] + 1, a[2] + 0.5, a[0] + 0.5, a[1] + 1.8, a[2] + 0.5, 0xFFFFFFFF);
         }
         ListTag pts = RoadToolItem.points(st);

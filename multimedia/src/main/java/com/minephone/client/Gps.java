@@ -34,6 +34,15 @@ public final class Gps {
 
     private static int STEP = 2;
     private static Roads.Way lastWay;
+    private static String lastKind = "";
+
+    /** « pont » ou « tunnel » si le trajet passe dessus en ce moment, sinon "". */
+    public static String kind() {
+        Roads.Way w = currentWay();
+        if (w == null || w.ov.isEmpty() || nearest < 0 || nearest >= ROUTE.size()) return "";
+        int[] p = ROUTE.get(nearest);
+        return Roads.kindAt(w, p[0], p[1]);
+    }
     private static final int MAX_SPAN = 600, MAX_NODES = 250000;
 
     private Gps() {}
@@ -410,10 +419,13 @@ public final class Gps {
         if (cw != lastWay) {
             if (cw != null && lastWay != null && now - lastSpoken > 1500) {
                 if (cw.toll > 0 && car) say("Péage : " + cw.toll + " euros.");
-                else if (cw.kind.equals("tunnel")) say("Entrée dans le tunnel" + (cw.name.isBlank() ? "." : " " + cw.name + "."));
-                else if (cw.kind.equals("pont")) say("Vous passez sur " + (cw.name.isBlank() ? "le pont." : cw.name + "."));
             }
             lastWay = cw;
+        }
+        String kind = kind();
+        if (!kind.equals(lastKind)) {
+            if (!kind.isEmpty() && now - lastSpoken > 1500) say(kind.equals("tunnel") ? "Entrée dans le tunnel." : "Vous passez sur un pont.");
+            lastKind = kind;
         }
         int[] t = nextTurn();
         if (t == null) return;

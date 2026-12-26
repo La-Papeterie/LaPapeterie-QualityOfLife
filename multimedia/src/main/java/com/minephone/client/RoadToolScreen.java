@@ -23,7 +23,7 @@ public class RoadToolScreen extends Screen {
     /** Ville, code postal et pays de la dernière voie enregistrée : préremplis pour la suivante. */
     private static String lastCity = "", lastCp = "", lastCountry = "";
     private long editId;
-    private int type, dir, kind, page;
+    private int type, dir, page;
     /** Largeur en blocs (0 : automatique, 6 en double sens, 3 en sens unique). */
     private int roadWidth;
     private static final int[] WIDTHS = {0, 2, 3, 4, 5, 6, 8, 10, 12, 16};
@@ -40,10 +40,6 @@ public class RoadToolScreen extends Screen {
 
     public static String dirLabel(int d) {
         return d == 0 ? "Double sens" : d > 0 ? "Sens unique →" : "Sens unique ←";
-    }
-
-    public static String kindLabel(String k) {
-        return k.equals("pont") ? "Pont" : k.equals("tunnel") ? "Tunnel" : "Aucun";
     }
 
     private List<Roads.Way> list() {
@@ -77,16 +73,12 @@ public class RoadToolScreen extends Screen {
             dir = dir == 0 ? 1 : dir == 1 ? -1 : 0;
             keep();
         }).bounds(lx, 84, 150, 18).build());
-        addRenderableWidget(Button.builder(Component.literal("Ouvrage : " + kindLabel(Roads.KINDS[kind])), b -> {
-            kind = (kind + 1) % Roads.KINDS.length;
-            keep();
-        }).bounds(lx, 106, 96, 18).build());
-        addRenderableWidget(Button.builder(Component.literal("↔ " + (roadWidth == 0 ? "auto" : roadWidth + " blocs")), b -> {
+        addRenderableWidget(Button.builder(Component.literal("Largeur : " + (roadWidth == 0 ? "auto" : roadWidth + " blocs")), b -> {
             int i = 0;
             while (WIDTHS[i] != roadWidth && i + 1 < WIDTHS.length) i++;
             roadWidth = WIDTHS[(i + 1) % WIDTHS.length];
             keep();
-        }).bounds(lx + 100, 106, 50, 18).tooltip(net.minecraft.client.gui.components.Tooltip.create(
+        }).bounds(lx, 106, 150, 18).tooltip(net.minecraft.client.gui.components.Tooltip.create(
                 Component.literal("Largeur de la chaussée : en double sens, le GPS guide sur la voie de droite"))).build());
         speed = new EditBox(font, lx, 128, 40, 18, Component.literal("Vitesse"));
         speed.setMaxLength(3);
@@ -175,7 +167,6 @@ public class RoadToolScreen extends Screen {
         name.setValue(w.name);
         type = Math.max(0, java.util.Arrays.asList(Roads.TYPES).indexOf(w.type));
         dir = w.dir;
-        kind = Math.max(0, java.util.Arrays.asList(Roads.KINDS).indexOf(w.kind));
         roadWidth = w.width;
         speed.setValue(String.valueOf(w.speed));
         speedTouched = true;
@@ -203,7 +194,6 @@ public class RoadToolScreen extends Screen {
         t.putString("name", name.getValue());
         t.putString("type", Roads.TYPES[type]);
         t.putInt("dir", dir);
-        t.putString("kind", Roads.KINDS[kind]);
         t.putInt("speed", num(speed, Roads.defSpeed(Roads.TYPES[type])));
         t.putInt("toll", Math.max(0, num(toll, 0)));
         t.putBoolean("nocar", noCar);
@@ -236,8 +226,8 @@ public class RoadToolScreen extends Screen {
         g.drawString(font, tr, lx, 28, 0xFFFFFF);
         g.drawString(font, "km/h", lx + 44, 133, 0xA0A0A0);
         g.drawString(font, "€ péage", lx + 122, 133, 0xA0A0A0);
-        g.drawString(font, "§7→ = sens où tu as posé les points · Pont/tunnel : clique", lx, 240, 0xFFFFFF);
-        g.drawString(font, "§7sur le tablier ou le sol du tunnel (pas relié au-dessous).", lx, 250, 0xFFFFFF);
+        g.drawString(font, "§7→ = sens où tu as posé les points. Ponts et tunnels :", lx, 240, 0xFFFFFF);
+        g.drawString(font, "§7sur l'ordinateur, GPS Studio, une fois la route tracée.", lx, 250, 0xFFFFFF);
         g.drawString(font, "§7Même nom exact = même rue (plusieurs tracés possibles).", lx, 260, 0xFFFFFF);
         g.drawString(font, "§7Rond-point : boucle fermée, reviens cliquer sur le 1er point.", lx, 270, 0xFFFFFF);
         g.drawString(font, "Voies (" + Roads.WAYS.size() + ")", rx, 28, 0xFFD27F);
@@ -247,7 +237,7 @@ public class RoadToolScreen extends Screen {
             Roads.Way w = ways.get(i);
             g.fill(rx - 3, y + 2, rx - 1, y + 16, RoadOverlay.color(w));
             g.drawString(font, font.plainSubstrByWidth(w.label(), 92), rx, y, 0xFFFFFF);
-            String sub = w.type + (w.dir != 0 ? " · sens unique" : "") + (w.kind.isEmpty() ? "" : " · " + w.kind) + (w.toll > 0 ? " · " + w.toll + "€" : "");
+            String sub = w.type + (w.dir != 0 ? " · sens unique" : "") + (w.ov.isEmpty() ? "" : " · " + w.ov.size() + (w.ov.size() > 1 ? " ouvrages" : " ouvrage")) + (w.toll > 0 ? " · " + w.toll + "€" : "");
             g.pose().pushPose();
             g.pose().scale(0.75f, 0.75f, 1);
             g.drawString(font, font.plainSubstrByWidth(sub, 122), (int) (rx / 0.75f), (int) ((y + 10) / 0.75f), 0x9A9A9A);

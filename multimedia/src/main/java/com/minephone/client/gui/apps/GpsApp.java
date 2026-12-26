@@ -475,7 +475,7 @@ public class GpsApp extends App {
             String key = wy.name.isBlank() ? "#" + wy.id : wy.name + "|" + com.minephone.client.Roads.place(wy);
             if (streets.containsKey(key) && streets.get(key).dist() <= d) continue;
             String kind = Character.toUpperCase(wy.type.charAt(0)) + wy.type.substring(1)
-                    + (wy.kind.isEmpty() ? "" : " · " + wy.kind) + (wy.toll > 0 ? " · péage" : "");
+                    + (wy.toll > 0 ? " · péage" : "");
             streets.put(key, new Dest(wy.label(), join(kind, com.minephone.client.Roads.place(wy), Gps.distanceText((int) d)),
                     0xFF8E8E93, "nav", m[0], m[1] + 1, m[2], d));
         }
@@ -774,7 +774,6 @@ public class GpsApp extends App {
         List<Object[]> labels = new ArrayList<>();
         for (var wy : com.minephone.client.Roads.WAYS) {
             if (!wy.dim.equals(dim)) continue;
-            int col = wy.kind.equals("tunnel") ? 0xC0B04DFF : (com.minephone.client.RoadOverlay.color(wy) & 0x00FFFFFF) | 0xE0000000;
             double bestLen = 0;
             int[] best = null;
             for (int i = 0; i + 1 < wy.n.length; i++) {
@@ -784,8 +783,6 @@ public class GpsApp extends App {
                 int bx = cxs + (int) ((b[0] + 0.5 - px) * ppb), by = cys + (int) ((b[2] + 0.5 - pz) * ppb);
                 if (Math.max(ax, bx) < x || Math.min(ax, bx) > x + w || Math.max(ay, by) < top || Math.min(ay, by) > top + mh) continue;
                 double len = Math.hypot(bx - ax, by - ay);
-                int steps = Math.max(1, (int) len);
-                boolean dash = wy.kind.equals("tunnel");
                 // (plus de tracé des rues : seuls leurs noms sont affichés)
                 int mxp = (ax + bx) / 2, myp = (ay + by) / 2;
                 if (len > bestLen && mxp > x + 10 && mxp < x + w - 10 && myp > top + 6 && myp < top + mh - 6) {
@@ -881,7 +878,7 @@ public class GpsApp extends App {
         Ui.fit(g, "§l" + Gps.durationText(rem).replace("moins d'une minute", "< 1 min"), x + 12, cy + 14, 36, 1f, fg, false);
         Ui.fit(g, Gps.distanceText(rem) + " · " + Gps.eta(), x + 12, cy + 31, w - 24, Ui.SMALL, 0xFF8E8E93, false);
         String info = cur == null ? (Gps.car ? "Voiture" : "À pied")
-                : (cur.kind.equals("pont") ? "Pont · " : cur.kind.equals("tunnel") ? "Tunnel · " : "") + cur.label();
+                : (Gps.kind().equals("pont") ? "Pont · " : Gps.kind().equals("tunnel") ? "Tunnel · " : "") + cur.label();
         if (Gps.toll > 0 && Gps.car) info += " · péage " + Gps.toll + " €";
         Ui.label(g, info, x + 12, cy + 41, w - 24, 0xFF8E8E93);
         // Boutons ronds + Fin

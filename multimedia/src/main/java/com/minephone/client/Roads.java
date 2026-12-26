@@ -1,5 +1,6 @@
 package com.minephone.client;
 
+import com.minephone.gps.Trace;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 
@@ -12,17 +13,18 @@ import java.util.*;
 public final class Roads {
     private Roads() {}
 
-    public static final String[] TYPES = {"rue", "avenue", "boulevard", "allée", "impasse", "chemin", "route", "voie rapide", "autoroute", "parking", "piéton", "rond-point"};
-    public static final String[] KINDS = {"", "pont", "tunnel"};
+    public static final String[] TYPES = {"rue", "avenue", "boulevard", "allée", "impasse", "chemin", "route", "départementale", "nationale", "voie rapide", "autoroute", "parking", "piéton", "rond-point"};
 
     public static final class Way {
         public long id;
-        public String name, type, kind, dim, city = "", cp = "", country = "";
+        public String name, type, model = "", dim, city = "", cp = "", country = "";
         public int dir, speed, toll;
         /** Largeur de la chaussée en blocs (une voie par sens sur une route à double sens). */
         public int width;
         public boolean noCar;
         public long[] n;
+        /** Ponts et tunnels posés sur la route. */
+        public List<Trace.Ouvrage> ov = List.of();
 
         public boolean carsAllowed() {
             return !noCar && !type.equals("piéton");
@@ -46,7 +48,8 @@ public final class Roads {
         return switch (type) {
             case "boulevard" -> 70;
             case "allée", "impasse", "chemin" -> 30;
-            case "route" -> 80;
+            case "route", "départementale" -> 80;
+            case "nationale" -> 90;
             case "voie rapide" -> 110;
             case "autoroute" -> 130;
             case "parking" -> 20;
@@ -61,7 +64,7 @@ public final class Roads {
         WAYS.clear();
         for (Tag x : t.getList("nodes", Tag.TAG_COMPOUND)) {
             CompoundTag n = (CompoundTag) x;
-            NODES.put(n.getLong("id"), new int[]{n.getInt("x"), n.getInt("y"), n.getInt("z")});
+            NODES.put(n.getLong("id"), new int[]{n.getInt("x"), n.getInt("y"), n.getInt("z"), n.getBoolean("auto") ? 1 : 0});
         }
         for (Tag x : t.getList("ways", Tag.TAG_COMPOUND)) {
             CompoundTag c = (CompoundTag) x;
@@ -69,7 +72,10 @@ public final class Roads {
             w.id = c.getLong("id");
             w.name = c.getString("name");
             w.type = c.getString("type").isEmpty() ? "rue" : c.getString("type");
-            w.kind = c.getString("kind");
+            w.model = c.getString("model");
+            List<Trace.Ouvrage> ov = new ArrayList<>();
+            for (Tag o : c.getList("ov", Tag.TAG_COMPOUND)) ov.add(new Trace.Ouvrage(((CompoundTag) o).getString("k"), ((CompoundTag) o).getInt("a"), ((CompoundTag) o).getInt("b")));
+            w.ov = ov;
             w.dim = c.getString("dim");
             w.dir = c.getInt("dir");
             w.speed = c.getInt("speed") > 0 ? c.getInt("speed") : defSpeed(w.type);
@@ -89,7 +95,6 @@ public final class Roads {
         t.putLong("id", w.id);
         t.putString("name", w.name);
         t.putString("type", w.type);
-        t.putString("kind", w.kind);
         t.putInt("dir", w.dir);
         t.putInt("speed", w.speed);
         t.putInt("toll", w.toll);
@@ -184,6 +189,62 @@ public final class Roads {
         if (pl.getBoolean("biz")) return pl.getString("label");
         Way w = pl.contains("way") ? byId(pl.getLong("way")) : null;
         return w == null ? "" : place(w);
+    }
+
+    /** Bout de route sans ouvrage, ou couvert par un seul : position en blocs, distances depuis le début. */
+    public record Morceau(double x0, double y0, double z0, double x1, double y1, double z1, double s0, double s1, String kind) {}
+
+    /** La route découpée à ses points et aux bouts de ses ponts et tunnels. */
+    public static List<Morceau> morceaux(Way w) {
+        List<Morceau> out = new ArrayList<>();
+        double s = 0;
+        for (int i = 0; i + 1 < w.n.length; i++) {
+            int[] a = NODES.get(w.n[i]), b = NODES.get(w.n[i + 1]);
+            if (a == null || b == null) continue;
+            double len = Math.hypot(b[0] - a[0], b[2] - a[2]), e = s + len;
+            TreeSet<Double> cuts = new TreeSet<>(List.of(s, e));
+            for (Trace.Ouvrage o : w.ov) for (double c : new double[]{o.a(), o.b()}) if (c > s && c < e) cuts.add(c);
+            Double from = null;
+            for (double c : cuts) {
+                if (from != null) {
+                    double k0 = (from - s) / len, k1 = (c - s) / len;
+                    out.add(new Morceau(a[0] + (b[0] - a[0]) * k0, a[1] + (b[1] - a[1]) * k0, a[2] + (b[2] - a[2]) * k0,
+                            a[0] + (b[0] - a[0]) * k1, a[1] + (b[1] - a[1]) * k1, a[2] + (b[2] - a[2]) * k1, from, c, Trace.a(w.ov, (from + c) / 2)));
+                }
+                from = c;
+            }
+            s = e;
+        }
+        return out;
+    }
+
+    /** Distance depuis le début de la route du point le plus proche de (x, z). */
+    public static double along(Way w, double x, double z) {
+        double bd = Double.MAX_VALUE, at = 0, s = 0;
+        for (int i = 0; i + 1 < w.n.length; i++) {
+            double[] pr = proj(w, i, x, z);
+            if (pr == null) continue;
+            double l = seglen(w, i), d = Math.hypot(pr[0] - x, pr[1] - z);
+            if (d < bd) {
+                bd = d;
+                at = s + l * pr[3];
+            }
+            s += l;
+        }
+        return at;
+    }
+
+    /** « pont », « tunnel » ou "" à cet endroit de la route. */
+    public static String kindAt(Way w, double x, double z) { return w.ov.isEmpty() ? "" : Trace.a(w.ov, along(w, x, z)); }
+
+    /** Routes de ce monde qui passent sous terre à cause d'un ancien défaut : un point tout en bas du monde. */
+    public static List<Way> enfouies(String dim, int bas) {
+        List<Way> l = new ArrayList<>();
+        for (Way w : WAYS) if (w.dim.equals(dim)) for (long id : w.n) if (NODES.get(id) != null && NODES.get(id)[1] <= bas) {
+            l.add(w);
+            break;
+        }
+        return l;
     }
 
     public static double length(Way w) {

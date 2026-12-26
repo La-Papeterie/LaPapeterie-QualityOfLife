@@ -41,6 +41,18 @@ final class Icones {
         TRACES.put("langue", "M4 6h9M8.5 4v2M11 6c-1 4 -4 7 -7 8M6 9c1 2 4 4 6 5M13 20l4 -10l4 10M14.5 17h5");
         TRACES.put("packs", "M4 8l8 -4l8 4l-8 4zM4 12l8 4l8 -4M4 16l8 4l8 -4");
         TRACES.put("accessibilite", rond(12, 4.5f, 1.5f) + "M5 9l7 1l7 -1M12 10v5M12 15l-3 6M12 15l3 6");
+        TRACES.put("fleche", "M6 4l12 9l-6 1l-2.5 6z");
+        TRACES.put("cible", rond(12, 12, 6) + "M12 3v5M12 16v5M3 12h5M16 12h5");
+        TRACES.put("poubelle", "M5 7h14M9 7V4h6v3M7 7l1 13h8l1 -13M10 11v5M14 11v5");
+        TRACES.put("pont", "M3 16h18M3 16c4 -9 14 -9 18 0M8 11v5M12 9.5v6.5M16 11v5M5 16v4M19 16v4");
+        TRACES.put("tunnel", "M4 20V12a8 8 0 0 1 16 0v8M8 20v-7a4 4 0 0 1 8 0v7M2 20h20");
+        TRACES.put("eclair", "M13 3L5 14h6l-1 7l8 -11h-6z");
+        TRACES.put("usine", "M3 20V10l6 4v-4l6 4V5h4v15zM8 17h.1M12 17h.1M16 17h.1");
+        TRACES.put("immeuble", "M6 21V4h12v17M3 21h18M9.5 8h.1M14.5 8h.1M9.5 12h.1M14.5 12h.1M9.5 16h.1M14.5 16h.1");
+        TRACES.put("maison", "M4 11l8 -7l8 7M6 10v10h12V10M10 20v-6h4v6");
+        TRACES.put("poste", "M4 21V9l8 -4l8 4v12zM12.5 9.5l-3 5h5l-3 5");
+        TRACES.put("mallette", "M4 8h16v11H4zM9 8V5h6v3M4 13h16");
+        TRACES.put("telecharge", "M12 4v11M7.5 11l4.5 4.5l4.5 -4.5M5 20h14");
         TRACES.put("mods", "M5 5h6v6H5zM13 5h6v6h-6zM5 13h6v6H5zM16 13v6M13 16h6");
     }
 
