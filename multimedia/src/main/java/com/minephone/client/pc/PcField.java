@@ -1,7 +1,6 @@
 package com.minephone.client.pc;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import org.lwjgl.glfw.GLFW;
 
@@ -22,29 +21,6 @@ public class PcField {
     public PcField max(int n) {
         maxLen = n;
         return this;
-    }
-
-    public void render(ComputerScreen os, GuiGraphics g, int x, int y, int w, int h) {
-        var font = com.minephone.client.Hd.font();
-        boolean focus = os.focused == this, dark = os.dark() && !os.isEmbedded(); // sur le téléphone, les sites sont toujours clairs
-        int fg = os.isEmbedded() ? 0xFF1C1C1E : os.fg();
-        Pc.round(g, x, y, w, h, 4, dark ? 0xFF2B2B2B : 0xFFFFFFFF);
-        Pc.outline(g, x, y, w, h, focus ? Pc.accent() : (dark ? 0xFF444444 : 0xFFCCCCCC));
-        if (focus) g.fill(x + 2, y + h - 2, x + w - 2, y + h - 1, Pc.accent());
-        String shown = secret ? "•".repeat(value.length()) : value;
-        int ty = y + (h - 8) / 2;
-        if (shown.isEmpty() && !focus) {
-            g.drawString(font, Pc.clip(placeholder, w - 10), x + 5, ty, 0xFF8A8A8A, false);
-        } else {
-            String vis = shown;
-            while (font.width(vis) > w - 12 && !vis.isEmpty()) vis = vis.substring(1);
-            g.drawString(font, vis, x + 5, ty, fg, false);
-            if (focus && (System.currentTimeMillis() / 500) % 2 == 0) {
-                int cx = x + 5 + font.width(vis);
-                g.fill(cx, ty - 1, cx + 1, ty + 9, fg);
-            }
-        }
-        os.hit(x, y, w, h, () -> os.focused = this);
     }
 
     public boolean key(int key) {

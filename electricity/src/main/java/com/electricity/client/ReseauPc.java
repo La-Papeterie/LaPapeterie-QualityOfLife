@@ -378,7 +378,7 @@ public final class ReseauPc extends Planche {
         if (r > 9) t.icone(e.icone(), x, y, r * 1.25f, 2, 0xFFFFFFFF);
         if (!e.compteur() || ici || k > .4f || v.ppb >= 5) {
             float ey = e.genre.equals("TGBT") ? y - r - 48 : y + r + 21; // au-dessus d'un immeuble : ses compteurs sont autour
-            etiquette(e.nom, x, ey, TEXTE);
+            etiquette(e.nom, x, ey, 0xFFFFFFFF);
             if (!e.compteur() || ici || k > .4f) etiquette(e.alimente() ? watts(e.w) : e.etat(), x, ey + 27, e.alimente() ? 0xFFBFD4F2 : 0xFFFFA3A3);
         }
     }
@@ -492,12 +492,12 @@ public final class ReseauPc extends Planche {
             fin = Math.max(fin, b.y + LIGNE);
             if (y < v.y - 60 || y > v.y + v.h) continue;
             float k = ui.anim("s" + e.pos, ui.zone("s" + e.pos, x, y, w, BOITE, () -> prends(e)));
-            t.rond(x, y, w, BOITE, 11, choisi == e.pos ? 0xFFFFFFFF : Toile.melange(BORD, 0xFF52637F, k));
+            t.rond(x, y, w, BOITE, 11, choisi == e.pos ? 0xFFFFFFFF : Toile.melange(BORD, Toile.melange(BORD, TEXTE, .22f), k));
             t.rond(x + 1.5f, y + 1.5f, w - 3, BOITE - 3, 10, Toile.melange(CARTE, CARTE2, k));
             t.rond(x + 8, y + 9, 34, 34, 9, Toile.melange(e.teinte(), 0xFF0B0F16, e.alimente() ? 0 : .6f));
             t.icone(e.icone(), x + 25, y + 26, 22, 2, 0xFFFFFFFF);
             t.texte(t.coupe(e.nom, 17, 600, w - 78), x + 52, y + 17, 17, 600, TEXTE);
-            t.texte(t.coupe(e.alimente() ? watts(e.w) : e.etat(), 15, 400, w - 78), x + 52, y + 37, 15, 400, e.alimente() ? DOUX : 0xFFFFA3A3);
+            t.texte(t.coupe(e.alimente() ? watts(e.w) : e.etat(), 15, 400, w - 78), x + 52, y + 37, 15, 400, e.alimente() ? DOUX : ROUGE);
             t.disque(x + w - 14, y + 17, 5, e.couleur());
         }
         t.rect(v.x, v.y, v.w, 44, CARTE);
@@ -530,14 +530,14 @@ public final class ReseauPc extends Planche {
             float y = haut + i * 52 - table.pos;
             if (y > bas || y < haut - 52) continue;
             float k = ui.anim("l" + e.pos, ui.zone("l" + e.pos, v.x, y, w - 16, 48, () -> prends(e)));
-            t.rond(v.x, y, w - 16, 48, 10, choisi == e.pos ? 0xFF24406B : Toile.melange(PANNEAU, CARTE2, k));
+            t.rond(v.x, y, w - 16, 48, 10, choisi == e.pos ? SELECT : Toile.melange(PANNEAU, CARTE2, k));
             t.disque(v.x + 22, y + 24, 6, e.couleur());
             t.texte(t.coupe(e.nom, 19, 600, c[1] - c[0] - 14), c[0], y + 24, 19, 600, TEXTE);
             t.texte(t.coupe(u == null ? "La ligne" : u.nom, 17, 400, c[2] - c[1] - 14), c[1], y + 24, 17, 400, DOUX);
-            t.texte(e.alimente() ? watts(e.w) : t.coupe(e.etat(), 17, 400, c[3] - c[2] - 12), c[2], y + 17, 17, 500, e.alimente() ? TEXTE : 0xFFFFA3A3);
+            t.texte(e.alimente() ? watts(e.w) : t.coupe(e.etat(), 17, 400, c[3] - c[2] - 12), c[2], y + 17, 17, 500, e.alimente() ? TEXTE : ROUGE);
             jauge(c[2], y + 33, (c[3] - c[2]) * .7f, 5, e.charge(), e.couleur());
             t.texte(kwh(e.depuis), c[3], y + 24, 17, 400, TEXTE);
-            t.texte(euros(e), c[4], y + 24, 17, 600, 0xFF5EEAD4);
+            t.texte(euros(e), c[4], y + 24, 17, 600, 0xFF14B8A6);
         }
         t.sort();
         if (l.isEmpty()) t.centre("Aucun compteur", v.x + w / 2, haut + 70, 20, 400, DOUX);
@@ -558,7 +558,7 @@ public final class ReseauPc extends Planche {
 
     /** Courbe des dernières minutes. */
     private float courbe(long k, int couleur, double plafond, float x, float y, float w, float h) {
-        t.rond(x, y, w, h, 10, 0xFF0F1520);
+        t.rond(x, y, w, h, 10, sombre ? CHAMP : CARTE);
         ArrayDeque<Float> d = passe.get(k);
         if (d == null || d.isEmpty()) return y + h + 14;
         float max = 1;

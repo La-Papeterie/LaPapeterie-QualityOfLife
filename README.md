@@ -54,7 +54,7 @@ Un seul mod, un seul jar. Il réunit six mods La Papeterie, qui n'existent plus 
 
 **Ordinateur et internet**
 - **Store de l'ordinateur** : seules les applications de base sont installées ; les autres se prennent par catégorie, dont « Espaces Professionnels » (GPS Studio, Réseau électrique, Quêtes, Lumi Studio).
-- Ordinateur portable à fenêtres, box Wi-Fi, imprimante avec photocopie.
+- Ordinateur portable à fenêtres, thèmes clair et sombre, box Wi-Fi, imprimante avec photocopie.
 - Sites de jeu de rôle : banque **CréditCraft**, ANTS et Info.gouv (carte d'identité, permis à points, amendes), messagerie et réseau social.
 - **MineBusiness** : créer une entreprise validée par la mairie, avec son adresse (ajoutée au GPS), son compte bancaire, ses membres et ses ventes.
 - **MineTravail** : offres d'emploi de la mairie et des entreprises des joueurs, candidatures, embauches et salaire versé pour chaque jour travaillé.

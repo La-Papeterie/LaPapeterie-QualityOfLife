@@ -2,463 +2,389 @@ package com.minephone.client.pc.sites;
 
 import com.minephone.client.ClientEco;
 import com.minephone.client.ClientJobs;
-import com.minephone.client.pc.BrowserWin;
-import com.minephone.client.pc.ComputerScreen;
-import com.minephone.client.pc.Pc;
+import com.minephone.client.pc.Jeu;
 import com.minephone.client.pc.PcField;
-import net.minecraft.client.gui.GuiGraphics;
+import com.minephone.client.pc.Planche;
+import fr.lapapeterie.qualityoflife.client.menu.ui.Toile;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import net.minecraft.nbt.CompoundTag;
 
 /**
- * minetravail.fr : offres d'emploi de la ville et des entreprises, candidature, mon poste, et gestion des postes de mes
- * entreprises MineBusiness (nom et adresse viennent de MineBusiness). admin.minetravail.fr : espace des agents
- * de la ville (op) pour publier les métiers, traiter les candidatures et gérer les employés.
- * Compte = MineConnect (le même que l'ANTS et Info.gouv).
+ * minetravail.fr : offres d'emploi de la ville et des entreprises, candidature, mon poste, et gestion des postes de mes entreprises MineBusiness
+ * (nom et adresse viennent de MineBusiness). admin.minetravail.fr : espace des agents de la ville (op). Compte : MineConnect.
  */
-public class MineTravailSite implements BrowserWin.Site {
-    static final int INK = 0xFF14213D, TEAL = 0xFF0FA3A3, ORANGE = 0xFFFF7A1A, SOFT = 0xFFF4F7FB, OK = 0xFF2E9E5B, NO = 0xFFD64545;
-    private final boolean adminSite;
-    private final ConnectBox connect = new ConnectBox();
-    private long view; // offre ouverte (0 = liste)
-    private String tab = "offres";
-    private String biz = ""; // entreprise dont je gère les postes ("" = aucune)
-    private long edit = -1; // offre en cours de modification (0 = nouvelle)
-    private final PcField motiv = new PcField("Pourquoi toi ? Tes qualités, tes disponibilités…").max(400),
-            fName = new PcField("Nom du métier (ex. Policier)").max(32), fTag = new PcField("Préfixe affiché (ex. Police)").max(20),
-            fDesc = new PcField("Description du poste, missions, conditions…").max(600), fPlace = new PcField("Lieu (ex. Commissariat)").max(40),
-            fSalary = new PcField("Salaire par jour (€)").max(10), fPlaces = new PcField("Postes (0 = illimité)").max(2);
-    private boolean fOpen = true;
-    private final java.util.Map<Long, PcField> notes = new java.util.HashMap<>();
+final class MineTravailSite extends Page {
+    private static final int NUIT = 0xFF14213D, SARCELLE = 0xFF0FA3A3, ORANGE = 0xFFF26A0F, OK = 0xFF22A35A, NON = 0xFFD64545, ATTENTE = 0xFFD98A00;
+    private final boolean admin;
+    private final Connexion connexion = new Connexion();
+    private long vue; // offre ouverte (0 = liste)
+    private String onglet = "offres", biz = ""; // entreprise dont je gère les postes ("" = aucune)
+    private long modifie = -1; // offre en cours de modification (0 = nouvelle)
+    private final PcField lettre = new PcField("Pourquoi toi ? Tes qualités, tes disponibilités…").max(400), nom = new PcField("Policier").max(32), prefixe = new PcField("Police").max(20),
+            desc = new PcField("Missions, conditions…").max(600), lieu = new PcField("Commissariat").max(40), salaire = new PcField("150").max(10), places = new PcField("0 = illimité").max(2);
+    private boolean publiee = true;
+    private final Map<Long, PcField> notes = new HashMap<>();
 
-    public MineTravailSite(boolean adminSite) {
-        this.adminSite = adminSite;
+    MineTravailSite(boolean admin) {
+        this.admin = admin;
+        places.digits = true;
+        lettre.onEnter = v -> lettre.value += " ";
+        desc.onEnter = v -> desc.value += " ";
     }
 
-    public String title() {
-        return adminSite ? "MineTravail - Espace agents" : "MineTravail - Offres d'emploi";
-    }
+    @Override public String titre() { return admin ? "MineTravail - Espace agents" : "MineTravail - Offres d'emploi"; }
+    @Override public int couleur() { return ORANGE; }
 
     @Override
-    public String icon() {
-        return "minetravail";
-    }
-
-    @Override
-    public void opened(BrowserWin b) {
+    public void ouverte() {
         ClientEco.request();
         ClientJobs.request();
-        fPlaces.digits = true;
     }
 
-    // ------------------------------------------------ mise en page commune
+    private static String argent(long c) { return ClientEco.money(c); }
 
-    private int header(GuiGraphics g, int x, int y, int w) {
-        int hh = adminSite ? 54 : 86;
-        g.fillGradient(x, y, x + w, y + hh, INK, 0xFF1D3557);
-        g.fill(x, y + hh - 3, x + w / 3, y + hh, TEAL);
-        g.fill(x + w / 3, y + hh - 3, x + 2 * w / 3, y + hh, ORANGE);
-        g.fill(x + 2 * w / 3, y + hh - 3, x + w, y + hh, 0xFFFFC300);
-        logo(g, x + 16, y + 12, 1.5f);
-        if (adminSite) Pc.scaled(g, "ESPACE AGENTS DE LA VILLE", x + 16, y + 34, 0.7f, 0xFFFFC300);
+    @Override
+    protected float dessine(float x, float y, float w, float h) {
+        boolean mob = etroit(w);
+        float m = marge(w, 1080), ix = x + m, iw = w - 2 * m, hh = admin ? 118 : mob ? 236 : 206;
+        t.degrade(x, y, w, hh, NUIT, 0xFF1D3557, 0xFF264D78, 0xFF1B3358);
+        t.rect(x, y + hh - 5, w / 3, 5, SARCELLE);
+        t.rect(x + w / 3, y + hh - 5, w / 3, 5, ORANGE);
+        t.rect(x + w * 2 / 3, y + hh - 5, w / 3 + 1, 5, 0xFFFFC300);
+        t.rond(ix, y + 24, 44, 44, 12, 0xFFFF9A4A, 0xFFE86410);
+        t.icone("mallette", ix + 22, y + 46, 27, 2.2f, 0xFFFFFFFF);
+        float f = t.texte("Mine", ix + 58, y + 46, 28, 600, 0xFFFFFFFF);
+        t.texte("Travail", f, y + 46, 28, 600, 0xFFFF9A4A);
+        if (ClientEco.logged() && !mob) t.droite(ClientEco.email, ix + iw, y + 46, 16, 500, 0xFF9FE3C1);
+        if (admin) t.texte("Espace des agents de la ville", ix, y + 90, 18, 500, 0xFFFFC300);
         else {
-            Pc.scaled(g, "§lTrouve ton métier en ville.", x + 16, y + 38, 1.2f, 0xFFFFFFFF);
-            Pc.scaled(g, ClientJobs.published().size() + " offre(s) de la mairie et des entreprises · salaire versé chaque jour sur CréditCraft", x + 16, y + 56, 0.7f, 0xFFB8C4D9);
+            t.texte("Trouve ton métier en ville", ix, y + 114, mob ? 28 : 38, 600, 0xFFFFFFFF);
+            int nb = ClientJobs.published().size();
+            float ty = y + 150;
+            for (String s : t.lignes(nb + (nb > 1 ? " offres" : " offre") + " de la mairie et des entreprises. Le salaire est versé chaque jour sur CréditCraft.", 18, 400, iw)) {
+                t.texte(s, ix, ty, 18, 400, 0xFFC3CFE2);
+                ty += 25;
+            }
         }
-        if (ClientEco.logged()) {
-            String who = "● " + ClientEco.email;
-            Pc.scaled(g, who, x + w - 10 - Pc.font().width(who) * 0.7f, y + 16, 0.7f, 0xFF9FE3C1);
-        }
-        return y + hh;
-    }
-
-    static void logo(GuiGraphics g, int x, int y, float s) {
-        Pc.round(g, x, y, (int) (14 * s), (int) (14 * s), (int) (4 * s), ORANGE);
-        Pc.scaled(g, "§lM", x + 3.5f * s, y + 3.2f * s, s, 0xFFFFFFFF);
-        Pc.scaled(g, "§lMine", x + 18 * s, y + 3 * s, s, 0xFFFFFFFF);
-        Pc.scaled(g, "§lTravail", x + 18 * s + Pc.font().width("§lMine") * s, y + 3 * s, s, ORANGE);
-    }
-
-    private static void chip(GuiGraphics g, String s, int x, int y, int bg, int fg) {
-        int w = Pc.font().width(s) + 8;
-        Pc.round(g, x, y, w, 11, 5, bg);
-        Pc.text(g, s, x + 4, y + 2, fg);
-    }
-
-    private static String money(long c) {
-        return ClientEco.money(c);
-    }
-
-    public int render(BrowserWin b, ComputerScreen os, GuiGraphics g, int x, int y, int w, int viewH) {
-        g.fill(x, y, x + w, y + Math.max(viewH, 400), SOFT);
-        int cy = header(g, x, y, w) + 12, mx = x + 16, mw = w - 32;
+        float cy = y + hh + 28;
         if (!ClientJobs.loaded || !ClientEco.loaded) {
-            Pc.text(g, "Chargement…", mx, cy, Sites.GRAY);
-            return cy - y + 30;
+            t.texte("Chargement…", ix, cy + 14, 18, 400, Planche.DOUX);
+            return cy + 200;
         }
         if (!ClientEco.logged()) {
-            cy = Sites.para(g, "Connecte-toi avec ton compte MineConnect (le même que l'ANTS et Info.gouv) pour "
-                    + (adminSite ? "accéder à l'espace des agents." : "postuler et suivre tes candidatures."), mx, cy, mw, Sites.GRAY) + 6;
-            cy += connect.render(os, g, mx, cy, mw, TEAL, "MineTravail, l'ANTS et Info.gouv") + 10;
-            if (adminSite) return cy - y + 20;
+            cy = connexion.dessine(n, ix, cy, iw, admin ? "l'espace des agents" : "MineTravail : postuler et suivre tes candidatures") + 34;
+            if (admin) return cy;
         }
-        if (adminSite) cy = admin(os, g, mx, cy, mw);
-        else if (!biz.isEmpty()) cy = manage(os, g, mx, cy, mw);
-        else cy = view != 0 ? offerPage(os, g, mx, cy, mw) : home(os, g, mx, cy, mw);
-        cy = Sites.footer(g, x, cy + 10, w, "MineTravail · service de la mairie · " + (adminSite ? "admin.minetravail.fr" : "minetravail.fr"));
-        return cy - y;
+        cy = admin ? agents(ix, cy, iw) : !biz.isEmpty() ? entreprise(ix, cy, iw) : vue != 0 ? offre(ix, cy, Math.min(iw, 860)) : accueil(ix, cy, iw);
+        return pied("MineTravail · Service de la mairie", x, Math.max(cy + 10, y + h - 80), w);
     }
 
-    // ------------------------------------------------ espace public
+    // ---------------------------------------------------------------- public
 
-    private int home(ComputerScreen os, GuiGraphics g, int mx, int cy, int mw) {
+    /** Bandeau à liseré de couleur, avec un bouton à droite ; rend le bas. */
+    private float bandeau(String id, String sur, String titre, String note, int c, String bouton, int genre, Runnable r, float x, float y, float w) {
+        n.bloc(x, y, w, 104);
+        t.rond(x + 12, y + 18, 5, 68, 2.5f, c);
+        float bw = bouton == null ? 0 : t.largeur(bouton, 19, 600) + 40;
+        t.texte(sur, x + 34, y + 25, 14, 600, c);
+        t.texte(t.coupe(titre, 22, 600, w - bw - 70), x + 34, y + 51, 22, 600, Planche.TEXTE);
+        t.texte(t.coupe(note, 16, 400, w - bw - 70), x + 34, y + 79, 16, 400, Planche.DOUX);
+        if (bouton != null) n.bouton(id, bouton, x + w - bw - 20, y + 30, bw, 44, genre, r);
+        return y + 118;
+    }
+
+    private float accueil(float x, float y, float w) {
         for (CompoundTag c : ClientJobs.companies) {
             String id = c.getString("id");
-            long posts = ClientJobs.offers.stream().filter(o -> o.getString("biz").equals(id)).count();
-            long waiting = ClientJobs.apps.stream().filter(a -> a.getString("status").equals("wait") && inCompany(a.getLong("job"), id)).count();
-            Sites.box(g, mx, cy, mw, 46, 0xFFFFFFFF, ORANGE);
-            g.fill(mx, cy, mx + 4, cy + 46, ORANGE);
-            Pc.scaled(g, "MON ENTREPRISE", mx + 12, cy + 7, 0.6f, ORANGE);
-            Pc.scaled(g, "§l" + Pc.clip(c.getString("name"), (int) ((mw - 130) / 1.1f)), mx + 12, cy + 16, 1.1f, INK);
-            String sub = (c.getString("addr").isEmpty() ? "Adresse à renseigner dans MineBusiness" : c.getString("addr")) + " · " + posts + " poste(s) · " + waiting + " candidature(s) à traiter";
-            Pc.scaled(g, Pc.clip(sub, (int) ((mw - 130) / 0.7f)), mx + 12, cy + 31, 0.7f, Sites.GRAY);
-            Sites.btn(os, g, "Gérer les postes", mx + mw - 110, cy + 15, 100, 16, ORANGE, 0xFFFFFFFF, () -> {
-                biz = id;
-                tab = "offres";
-                edit = -1;
-            });
-            cy += 54;
+            long p = ClientJobs.offers.stream().filter(o -> o.getString("biz").equals(id)).count(), a = ClientJobs.apps.stream().filter(o -> o.getString("status").equals("wait") && dans(o.getLong("job"), id)).count();
+            y = bandeau("mt/b" + id, "MON ENTREPRISE", c.getString("name"), (c.getString("addr").isEmpty() ? "Adresse à renseigner dans MineBusiness" : c.getString("addr")) + " · " + p + (p > 1 ? " postes" : " poste") + " · " + a + (a > 1 ? " candidatures" : " candidature") + " à traiter",
+                    ORANGE, "Gérer les postes", 0, () -> {
+                        biz = id;
+                        onglet = "offres";
+                        modifie = -1;
+                    }, x, y, w);
         }
         if (ClientEco.logged() && ClientJobs.myJob.contains("job")) {
             CompoundTag o = ClientJobs.offer(ClientJobs.myJob.getLong("job"));
-            Sites.box(g, mx, cy, mw, 46, 0xFFFFFFFF, TEAL);
-            g.fill(mx, cy, mx + 4, cy + 46, TEAL);
-            Pc.scaled(g, "MON POSTE", mx + 12, cy + 7, 0.6f, TEAL);
-            Pc.scaled(g, "§l" + (o == null ? "Métier" : o.getString("name")), mx + 12, cy + 16, 1.1f, INK);
-            if (o != null) Pc.scaled(g, "#" + o.getString("tag") + " · " + money(o.getLong("salary")) + " par jour travaillé · depuis le "
-                    + com.minephone.client.gui.Ui.dateNum(ClientJobs.myJob.getLong("since")), mx + 12, cy + 31, 0.7f, Sites.GRAY);
-            Sites.btn(os, g, "Démissionner", mx + mw - 90, cy + 15, 80, 16, 0xFFFFE9E9, NO, () -> ClientJobs.send("job_quit", new CompoundTag()));
-            cy += 56;
+            y = bandeau("mt/quitte", "MON POSTE", o == null ? "Métier" : o.getString("name"), o == null ? "" : "#" + o.getString("tag") + " · " + argent(o.getLong("salary")) + " par jour travaillé · depuis le " + Jeu.date(ClientJobs.myJob.getLong("since")),
+                    SARCELLE, "Démissionner", 2, () -> ClientJobs.send("job_quit", new CompoundTag()), x, y, w);
         }
-        Pc.scaled(g, "§lOffres d'emploi", mx, cy, 1.2f, INK);
-        cy += 18;
-        if (ClientJobs.published().isEmpty()) {
-            Sites.box(g, mx, cy, mw, 40, 0xFFFFFFFF, Sites.LINE);
-            Pc.centered(g, "Aucune offre pour le moment. Reviens bientôt !", mx + mw / 2, cy + 16, Sites.GRAY);
-            cy += 50;
+        gros("Offres d'emploi", x, y + 16);
+        y += 46;
+        List<CompoundTag> l = ClientJobs.published();
+        if (l.isEmpty()) {
+            n.bloc(x, y, w, 100);
+            t.centre("Aucune offre pour le moment. Reviens bientôt !", x + w / 2, y + 50, 18, 400, Planche.DOUX);
+            y += 114;
         }
-        int cols = mw > 420 ? 2 : 1, cw = (mw - (cols - 1) * 10) / cols, col = 0, rowH = 92;
-        for (CompoundTag o : ClientJobs.published()) {
-            int cx = mx + col * (cw + 10);
-            card(os, g, o, cx, cy, cw, rowH);
-            if (++col == cols) {
-                col = 0;
-                cy += rowH + 10;
-            }
+        int col = w > 760 ? 2 : 1;
+        float cw = (w - (col - 1) * 18) / col;
+        for (int i = 0; i < l.size(); i++) carte(l.get(i), x + i % col * (cw + 18), y + i / col * 218, cw, 200);
+        y += (l.size() + col - 1) / col * 218;
+        if (!ClientEco.logged() || ClientJobs.myApps.isEmpty()) return y;
+        gros("Mes candidatures", x, y + 24);
+        y += 54;
+        for (int i = ClientJobs.myApps.size() - 1; i >= 0; i--) {
+            CompoundTag a = ClientJobs.myApps.get(i), o = ClientJobs.offer(a.getLong("job"));
+            long id = a.getLong("id");
+            boolean attend = a.getString("status").equals("wait");
+            n.bloc(x, y, w, 64);
+            t.texte(t.coupe(o == null ? "Offre retirée" : o.getString("name"), 18, 600, w - 280), x + 24, y + 32, 18, 600, Planche.TEXTE);
+            etat(a.getString("status"), x + w - (attend ? 250 : 130), y + 32);
+            if (attend) n.bouton("mt/r" + id, "Retirer", x + w - 116, y + 12, 96, 40, 1, () -> {
+                CompoundTag t = new CompoundTag();
+                t.putLong("app", id);
+                ClientJobs.send("job_cancel", t);
+            });
+            y += 74;
         }
-        if (col != 0) cy += rowH + 10;
-        if (ClientEco.logged() && !ClientJobs.myApps.isEmpty()) {
-            cy += 6;
-            Pc.scaled(g, "§lMes candidatures", mx, cy, 1.2f, INK);
-            cy += 18;
-            for (int i = ClientJobs.myApps.size() - 1; i >= 0; i--) {
-                CompoundTag ap = ClientJobs.myApps.get(i);
-                CompoundTag o = ClientJobs.offer(ap.getLong("job"));
-                Sites.box(g, mx, cy, mw, 26, 0xFFFFFFFF, Sites.LINE);
-                Pc.text(g, o == null ? "Offre retirée" : o.getString("name"), mx + 10, cy + 9, INK);
-                String st = ap.getString("status");
-                chip(g, ClientJobs.status(st), mx + mw - 150, cy + 7, st.equals("ok") ? 0xFFDDF5E6 : st.equals("no") ? 0xFFFBE0E0 : 0xFFFFF1D6,
-                        st.equals("ok") ? OK : st.equals("no") ? NO : 0xFFB36B00);
-                if (st.equals("wait")) Sites.btn(os, g, "Retirer", mx + mw - 64, cy + 5, 56, 16, 0xFFEEEEEE, Sites.TEXT, () -> {
-                    CompoundTag t = new CompoundTag();
-                    t.putLong("app", ap.getLong("id"));
-                    ClientJobs.send("job_cancel", t);
-                });
-                cy += 30;
-            }
-        }
-        return cy;
+        return y;
     }
 
-    private void card(ComputerScreen os, GuiGraphics g, CompoundTag o, int x, int y, int w, int h) {
-        g.fill(x + 2, y + 3, x + w + 2, y + h + 3, 0x14000000);
-        Pc.round(g, x, y, w, h, 6, 0xFFFFFFFF);
-        Pc.round(g, x + 10, y + 10, 22, 22, 6, TEAL);
-        Pc.centered(g, "§l" + o.getString("name").substring(0, 1).toUpperCase(), x + 21, y + 17, 0xFFFFFFFF);
-        Pc.scaled(g, "§l" + Pc.clip(o.getString("name"), (int) ((w - 120) / 1.05f)), x + 40, y + 11, 1.05f, INK);
-        Pc.scaled(g, Pc.clip(ClientJobs.where(o), (int) ((w - 50) / 0.7f)), x + 40, y + 24, 0.7f, Sites.GRAY);
-        String sal = money(o.getLong("salary")) + "/jour";
-        chip(g, sal, x + w - Pc.font().width(sal) - 18, y + 10, 0xFFFFEEDD, ORANGE);
-        int ly = y + 40;
-        for (String l : Pc.wrap(o.getString("desc"), (int) ((w - 20) / 0.75f)).stream().limit(3).toList()) {
-            Pc.scaled(g, l, x + 10, ly, 0.75f, 0xFF4A5568);
-            ly += 9;
-        }
-        int places = o.getInt("places"), taken = o.getInt("taken");
-        String left = places == 0 ? "Postes illimités" : Math.max(0, places - taken) + " poste(s) libre(s)";
-        Pc.scaled(g, left, x + 10, y + h - 14, 0.7f, places != 0 && taken >= places ? NO : OK);
-        Sites.btn(os, g, "Voir l'offre ›", x + w - 86, y + h - 20, 76, 14, INK, 0xFFFFFFFF, () -> view = o.getLong("id"));
-        os.hit(x, y, w - 90, h, () -> view = o.getLong("id"));
+    private void etat(String s, float x, float cy) { n.puce(ClientJobs.status(s), x, cy, s.equals("ok") ? OK : s.equals("no") ? NON : ATTENTE); }
+
+    private void carte(CompoundTag o, float x, float y, float w, float h) {
+        long id = o.getLong("id");
+        float k = ui.anim("mt/o" + id, ui.zone("mt/o" + id, x, y, w, h, () -> vue = id));
+        t.ombre(x, y + 4 + 4 * k, w, h, 16, 14 + 8 * k, Toile.voile(0xFF14213D, .1f + .08f * k));
+        t.rond(x, y, w, h, 16, Toile.melange(Planche.BORD, ORANGE, k));
+        t.rond(x + 1, y + 1, w - 2, h - 2, 15, 0xFFFFFFFF);
+        String nom = o.getString("name");
+        t.rond(x + 22, y + 22, 50, 50, 14, 0xFF17B3B3, 0xFF0B7F86);
+        t.centre(nom.isEmpty() ? "?" : nom.substring(0, 1).toUpperCase(), x + 47, y + 47, 26, 600, 0xFFFFFFFF);
+        String s = argent(o.getLong("salary")) + " / jour";
+        float sw = t.largeur(s, 15, 600) + 22;
+        t.texte(t.coupe(nom, 21, 600, w - sw - 120), x + 88, y + 36, 21, 600, Planche.TEXTE);
+        t.texte(t.coupe(ClientJobs.where(o), 15, 400, w - 110), x + 88, y + 61, 15, 400, Planche.DOUX);
+        n.puce(s, x + w - sw - 20, y + 36, ORANGE);
+        List<String> d = t.lignes(o.getString("desc"), 16, 400, w - 44);
+        for (int i = 0; i < Math.min(3, d.size()); i++) t.texte(i == 2 && d.size() > 3 ? t.coupe(d.get(i) + " ……", 16, 400, w - 60) : d.get(i), x + 22, y + 94 + i * 22, 16, 400, 0xFF46536B);
+        int p = o.getInt("places"), pris = o.getInt("taken"), libre = Math.max(0, p - pris);
+        t.texte(p == 0 ? "Postes illimités" : libre + (libre > 1 ? " postes libres" : " poste libre"), x + 22, y + h - 24, 16, 600, p != 0 && libre == 0 ? NON : OK);
+        t.droite("Voir l'offre", x + w - 44, y + h - 24, 16, 600, ORANGE);
+        t.icone("droite", x + w - 30 + 3 * k, y + h - 24, 18, 2.2f, ORANGE);
     }
 
-    private int offerPage(ComputerScreen os, GuiGraphics g, int mx, int cy, int mw) {
-        CompoundTag o = ClientJobs.offer(view);
-        Pc.text(g, "‹ Toutes les offres", mx, cy, TEAL);
-        os.hit(mx, cy - 2, 100, 12, () -> view = 0);
-        cy += 16;
-        if (o == null) {
-            Pc.text(g, "Cette offre n'existe plus.", mx, cy, Sites.GRAY);
-            return cy + 20;
+    private float offre(float x, float y, float w) {
+        CompoundTag o = ClientJobs.offer(vue);
+        n.lien("mt/retour", "Toutes les offres", x, y + 8, 17, () -> vue = 0);
+        y += 34;
+        if (o == null) return n.texte("Cette offre n'existe plus.", x, y, w, Planche.DOUX);
+        List<String> d = t.lignes(o.getString("desc"), 18, 400, w - 64);
+        boolean employe = ClientJobs.myJob.getLong("job") == vue, attend = ClientJobs.myApps.stream().anyMatch(a -> a.getLong("job") == vue && a.getString("status").equals("wait")), postule = ClientEco.logged() && !employe && !attend;
+        float h = 176 + d.size() * 27 + (postule ? 256 : 70);
+        n.bloc(x, y, w, h);
+        t.texte(t.coupe(o.getString("name"), 32, 600, w - 64), x + 32, y + 46, 32, 600, Planche.TEXTE);
+        n.puce("#" + o.getString("tag"), n.puce(argent(o.getLong("salary")) + " par jour", x + 32, y + 88, ORANGE), y + 88, SARCELLE);
+        t.texte(t.coupe(ClientJobs.where(o), 17, 500, w - 64), x + 32, y + 124, 17, 500, Planche.DOUX);
+        float cy = y + 160;
+        for (String s : d) {
+            t.texte(s, x + 32, cy, 18, 400, 0xFF2D3748);
+            cy += 27;
         }
-        int top = cy;
-        Pc.round(g, mx, cy, mw, 10, 0, 0xFFFFFFFF);
-        cy += 12;
-        Pc.scaled(g, "§l" + o.getString("name"), mx + 14, cy, 1.5f, INK);
-        cy += 18;
-        chip(g, money(o.getLong("salary")) + " par jour", mx + 14, cy, 0xFFFFEEDD, ORANGE);
-        chip(g, "#" + o.getString("tag"), mx + 110, cy, 0xFFE0F5F5, TEAL);
-        cy += 17;
-        Pc.text(g, Pc.clip(ClientJobs.where(o), mw - 28), mx + 14, cy, INK);
-        cy += 16;
-        for (String l : Pc.wrap(o.getString("desc"), mw - 28)) {
-            Pc.text(g, l, mx + 14, cy, 0xFF2D3748);
-            cy += 10;
-        }
-        cy += 8;
-        g.fill(mx + 14, cy, mx + mw - 14, cy + 1, Sites.LINE);
-        cy += 10;
-        boolean employed = ClientJobs.myJob.getLong("job") == o.getLong("id");
-        boolean waiting = ClientJobs.myApps.stream().anyMatch(a -> a.getLong("job") == o.getLong("id") && a.getString("status").equals("wait"));
-        if (!ClientEco.logged()) Pc.text(g, "Connecte-toi plus haut pour postuler.", mx + 14, cy, Sites.GRAY);
-        else if (employed) Pc.text(g, "✔ Tu occupes déjà ce poste.", mx + 14, cy, OK);
-        else if (waiting) Pc.text(g, "⏳ Candidature envoyée : la réponse arrivera par MineMail.", mx + 14, cy, 0xFFB36B00);
+        t.rect(x + 32, cy, w - 64, 1, Planche.CARTE2);
+        cy += 32;
+        if (!ClientEco.logged()) t.texte("Connecte-toi plus haut pour postuler.", x + 32, cy, 18, 400, Planche.DOUX);
+        else if (employe) t.texte("Tu occupes déjà ce poste.", x + 32, cy, 18, 500, OK);
+        else if (attend) n.texte("Candidature envoyée : la réponse arrivera par MineMail.", x + 32, cy - 14, w - 64, ATTENTE);
         else {
-            Pc.scaled(g, "§lPostuler", mx + 14, cy, 1f, INK);
-            cy += 14;
-            motiv.render(os, g, mx + 14, cy, mw - 28, 16);
-            cy += 22;
-            Sites.btn(os, g, "Envoyer ma candidature", mx + 14, cy, 140, 18, ORANGE, 0xFFFFFFFF, () -> {
+            t.texte("Postuler", x + 32, cy, 21, 600, Planche.TEXTE);
+            n.zoneTexte("mt/lettre", lettre, x + 32, cy + 22, w - 64, 120, 18);
+            n.bouton("mt/postule", "Envoyer ma candidature", x + 32, cy + 156, 260, 46, 0, () -> {
                 CompoundTag t = new CompoundTag();
                 t.putLong("job", o.getLong("id"));
-                t.putString("text", motiv.value);
+                t.putString("text", lettre.value);
                 ClientJobs.send("job_apply", t);
-                motiv.value = "";
+                lettre.value = "";
             });
-            cy += 8;
         }
-        cy += 18;
-        Sites.box(g, mx, top, mw, cy - top, 0x00FFFFFF, Sites.LINE);
-        return cy + 6;
+        return y + h + 14;
     }
 
-    // ------------------------------------------------ espace agents
+    // ---------------------------------------------------------------- agents et patrons
 
-    private int admin(ComputerScreen os, GuiGraphics g, int mx, int cy, int mw) {
-        if (!ClientJobs.admin) {
-            Sites.box(g, mx, cy, mw, 44, 0xFFFFFFFF, NO);
-            Pc.scaled(g, "§lAccès refusé", mx + 12, cy + 9, 1.1f, NO);
-            Pc.text(g, "Cet espace est réservé aux agents de la ville.", mx + 12, cy + 25, Sites.GRAY);
-            return cy + 54;
-        }
-        return panel(os, g, mx, cy, mw);
+    private float agents(float x, float y, float w) {
+        if (ClientJobs.admin) return gestion(x, y, w);
+        return bandeau("", "ACCÈS REFUSÉ", "Cet espace est réservé aux agents de la ville", "Connecte-toi avec un compte autorisé.", NON, null, 0, null, x, y, w);
     }
 
-    /** Espace patron : les postes d'une de mes entreprises. */
-    private int manage(ComputerScreen os, GuiGraphics g, int mx, int cy, int mw) {
+    /** Patron : les postes d'une de mes entreprises. */
+    private float entreprise(float x, float y, float w) {
         CompoundTag c = ClientJobs.company(biz);
         if (c == null) { // entreprise fermée entre-temps
             biz = "";
-            return cy;
+            return y;
         }
-        Pc.text(g, "‹ Toutes les offres", mx, cy, TEAL);
-        os.hit(mx, cy - 2, 100, 12, () -> {
+        n.lien("mt/retour", "Toutes les offres", x, y + 8, 17, () -> {
             biz = "";
-            edit = -1;
+            modifie = -1;
         });
-        cy += 16;
-        boolean noAddr = c.getString("addr").isEmpty();
-        Sites.box(g, mx, cy, mw, 44, 0xFFFFFFFF, ORANGE);
-        g.fill(mx, cy, mx + 4, cy + 44, ORANGE);
-        Pc.scaled(g, "§l" + c.getString("name"), mx + 12, cy + 7, 1.1f, INK);
-        Pc.scaled(g, Pc.clip(c.getString("act") + (noAddr ? "" : " · " + c.getString("addr")), (int) ((mw - 24) / 0.7f)), mx + 12, cy + 20, 0.7f, Sites.GRAY);
-        Pc.scaled(g, "Salaires payés par le compte de l'entreprise : " + money(c.getLong("bal")) + " disponibles", mx + 12, cy + 31, 0.7f, Sites.GRAY);
-        cy += 52;
-        if (noAddr) {
-            Pc.text(g, "§lAdresse manquante", mx, cy, NO);
-            return Sites.para(g, "Ouvre l'appli MineBusiness sur ton téléphone, choisis ton entreprise, puis « Ajouter » à côté de l'adresse. "
-                    + "Tu pourras ensuite publier tes postes ici.", mx, cy + 14, mw, Sites.GRAY) + 10;
-        }
-        return panel(os, g, mx, cy, mw);
+        boolean sans = c.getString("addr").isEmpty();
+        y = bandeau("", "MON ENTREPRISE", c.getString("name"), c.getString("act") + (sans ? "" : " · " + c.getString("addr")) + " · salaires payés par le compte de l'entreprise : " + argent(c.getLong("bal")) + " disponibles", ORANGE, null, 0, null, x, y + 34, w);
+        if (!sans) return gestion(x, y, w);
+        t.texte("Adresse manquante", x, y + 12, 20, 600, NON);
+        return n.texte("Ouvre MineBusiness sur ton téléphone, choisis ton entreprise, puis « Ajouter » à côté de l'adresse. Tu pourras ensuite publier tes postes ici.", x, y + 34, w, Planche.DOUX);
     }
 
-    private static boolean inCompany(long job, String id) {
+    private static boolean dans(long job, String id) {
         CompoundTag o = ClientJobs.offer(job);
         return o != null && o.getString("biz").equals(id);
     }
 
     /** Lignes à gérer ici : tout pour les agents, seulement mon entreprise pour un patron. */
-    private java.util.List<CompoundTag> scope(java.util.List<CompoundTag> l, String key) {
-        return biz.isEmpty() ? l : l.stream().filter(x -> inCompany(x.getLong(key), biz)).toList();
-    }
+    private List<CompoundTag> miennes(List<CompoundTag> l, String cle) { return biz.isEmpty() ? l : l.stream().filter(o -> dans(o.getLong(cle), biz)).toList(); }
 
-    private int panel(ComputerScreen os, GuiGraphics g, int mx, int cy, int mw) {
-        long waiting = scope(ClientJobs.apps, "job").stream().filter(a -> a.getString("status").equals("wait")).count();
-        String[][] tabs = {{"offres", "Métiers (" + scope(ClientJobs.offers, "id").size() + ")"}, {"cand", "Candidatures (" + waiting + ")"},
-                {"staff", "Employés (" + scope(ClientJobs.staff, "job").size() + ")"}};
-        int bx = mx;
-        for (String[] t : tabs) {
-            int bw = Pc.font().width(t[1]) + 16;
-            boolean sel = tab.equals(t[0]);
-            Sites.btn(os, g, t[1], bx, cy, bw, 18, sel ? INK : 0xFFFFFFFF, sel ? 0xFFFFFFFF : INK, () -> {
-                tab = t[0];
-                edit = -1;
-            });
-            bx += bw + 6;
-        }
-        cy += 28;
-        return switch (tab) {
-            case "cand" -> candidates(os, g, mx, cy, mw);
-            case "staff" -> employees(os, g, mx, cy, mw);
-            default -> edit >= 0 ? editor(os, g, mx, cy, mw) : offers(os, g, mx, cy, mw);
+    private float gestion(float x, float y, float w) {
+        long a = miennes(ClientJobs.apps, "job").stream().filter(o -> o.getString("status").equals("wait")).count();
+        y = onglets("mt", new String[][]{{"offres", "Métiers (" + miennes(ClientJobs.offers, "id").size() + ")"}, {"cand", "Candidatures (" + a + ")"}, {"staff", "Employés (" + miennes(ClientJobs.staff, "job").size() + ")"}}, onglet, x, y, w, o -> {
+            onglet = o;
+            modifie = -1;
+        }) + 6;
+        return switch (onglet) {
+            case "cand" -> candidatures(x, y, w);
+            case "staff" -> employes(x, y, w);
+            default -> modifie >= 0 ? formulaire(x, y, Math.min(w, 860)) : metiers(x, y, w);
         };
     }
 
-    private int offers(ComputerScreen os, GuiGraphics g, int mx, int cy, int mw) {
-        Sites.btn(os, g, "+ Nouveau métier", mx, cy, 110, 18, ORANGE, 0xFFFFFFFF, () -> open(null));
-        cy += 26;
-        for (CompoundTag o : scope(ClientJobs.offers, "id")) {
-            Sites.box(g, mx, cy, mw, 34, 0xFFFFFFFF, Sites.LINE);
-            g.fill(mx, cy, mx + 4, cy + 34, o.getBoolean("open") ? OK : 0xFFAAAAAA);
-            Pc.text(g, "§l" + o.getString("name") + (adminSite && o.contains("company") ? "§r (" + o.getString("company") + ")" : ""), mx + 12, cy + 6, INK);
-            Pc.scaled(g, "#" + o.getString("tag") + " · " + money(o.getLong("salary")) + "/jour · " + o.getInt("taken") + "/"
-                    + (o.getInt("places") == 0 ? "∞" : o.getInt("places")) + " employé(s) · " + (o.getBoolean("open") ? "offre publiée" : "offre masquée"),
-                    mx + 12, cy + 20, 0.7f, Sites.GRAY);
-            Sites.btn(os, g, "Modifier", mx + mw - 136, cy + 9, 60, 16, 0xFFEEF0F5, INK, () -> open(o));
-            Sites.btn(os, g, "Supprimer", mx + mw - 70, cy + 9, 62, 16, 0xFFFFE9E9, NO, () -> {
+    private float metiers(float x, float y, float w) {
+        n.bouton("mt/neuf", "Nouveau métier", x, y, 190, 44, 0, () -> ouvre(null));
+        y += 60;
+        for (CompoundTag o : miennes(ClientJobs.offers, "id")) {
+            long id = o.getLong("id");
+            boolean on = o.getBoolean("open");
+            boolean mob = etroit(w);
+            float tw = mob ? w - 60 : w - 290, by = mob ? y + 74 : y + 19;
+            n.bloc(x, y, w, mob ? 130 : 80);
+            t.rond(x + 12, y + 16, 5, 48, 2.5f, on ? OK : Planche.PALE);
+            t.texte(t.coupe(o.getString("name") + (admin && o.contains("company") ? " (" + o.getString("company") + ")" : ""), 19, 600, tw), x + 34, y + 29, 19, 600, Planche.TEXTE);
+            t.texte(t.coupe("#" + o.getString("tag") + " · " + argent(o.getLong("salary")) + " / jour · " + o.getInt("taken") + (o.getInt("places") == 0 ? "" : " sur " + o.getInt("places")) + (o.getInt("taken") > 1 ? " employés" : " employé") + " · " + (on ? "publiée" : "masquée"), 16, 400, tw), x + 34, y + 54, 16, 400, Planche.DOUX);
+            n.bouton("mt/m" + id, "Modifier", x + w - 242, by, 104, 42, 1, () -> ouvre(o));
+            n.bouton("mt/s" + id, "Supprimer", x + w - 130, by, 112, 42, 2, () -> {
                 CompoundTag t = new CompoundTag();
-                t.putLong("id", o.getLong("id"));
+                t.putLong("id", id);
                 ClientJobs.send("job_delete", t);
             });
-            cy += 40;
+            y += mob ? 140 : 90;
         }
-        return cy;
+        return y;
     }
 
-    private void open(CompoundTag o) {
-        edit = o == null ? 0 : o.getLong("id");
-        fName.value = o == null ? "" : o.getString("name");
-        fTag.value = o == null ? "" : o.getString("tag");
-        fDesc.value = o == null ? "" : o.getString("desc");
-        fPlace.value = o == null ? "" : o.getString("place");
-        fSalary.value = o == null ? "" : String.valueOf(o.getLong("salary") / 100.0).replace(".0", "");
-        fPlaces.value = o == null ? "1" : String.valueOf(o.getInt("places"));
-        fOpen = o == null || o.getBoolean("open");
+    private void ouvre(CompoundTag o) {
+        modifie = o == null ? 0 : o.getLong("id");
+        nom.value = o == null ? "" : o.getString("name");
+        prefixe.value = o == null ? "" : o.getString("tag");
+        desc.value = o == null ? "" : o.getString("desc");
+        lieu.value = o == null ? "" : o.getString("place");
+        salaire.value = o == null ? "" : String.valueOf(o.getLong("salary") / 100.0).replaceFirst("\\.0$", "");
+        places.value = o == null ? "1" : String.valueOf(o.getInt("places"));
+        publiee = o == null || o.getBoolean("open");
     }
 
-    private int editor(ComputerScreen os, GuiGraphics g, int mx, int cy, int mw) {
-        int top = cy;
-        Sites.box(g, mx, cy, mw, 196, 0xFFFFFFFF, Sites.LINE);
-        cy += 10;
-        Pc.scaled(g, "§l" + (edit == 0 ? "Nouveau métier" : "Modifier le métier"), mx + 12, cy, 1.1f, INK);
-        cy += 18;
-        int lw = 110, fw = mw - lw - 24;
-        Object[][] rows = {{"Métier", fName}, {"Préfixe du pseudo", fTag}, {"Lieu", fPlace}, {"Salaire / jour (€)", fSalary}, {"Nombre de postes", fPlaces}, {"Description", fDesc}};
-        CompoundTag mine = ClientJobs.company(biz), old = ClientJobs.offer(edit);
-        String fixed = mine != null ? mine.getString("name") + " · " + mine.getString("addr") : old != null && old.contains("company") ? ClientJobs.where(old) : null;
-        for (Object[] r : rows) {
-            Pc.text(g, (String) r[0], mx + 12, cy + 4, Sites.TEXT);
-            if (r[1] == fPlace && fixed != null) { // repris de MineBusiness
-                Pc.text(g, Pc.clip(fixed, fw), mx + 12 + lw, cy + 4, INK);
-                cy += 18;
-                continue;
-            }
-            ((PcField) r[1]).render(os, g, mx + 12 + lw, cy, fw, 14);
-            cy += 18;
+    private float formulaire(float x, float y, float w) {
+        CompoundTag ma = ClientJobs.company(biz), avant = ClientJobs.offer(modifie);
+        String fixe = ma != null ? ma.getString("name") + " · " + ma.getString("addr") : avant != null && avant.contains("company") ? ClientJobs.where(avant) : null;
+        boolean mob = etroit(w);
+        n.bloc(x, y, w, mob ? 656 : 600);
+        float ix = x + 30, iw = w - 60, d = (iw - 18) / 2;
+        gros(modifie == 0 ? "Nouveau métier" : "Modifier le métier", ix, y + 40);
+        float cy = y + 74;
+        n.champ("mt/nom", "Métier", nom, ix, cy, d);
+        cy = n.champ("mt/tag", "Préfixe du pseudo", prefixe, ix + d + 18, cy, d);
+        String p = (prefixe.value.isBlank() ? nom.value : prefixe.value).replace("#", "");
+        t.texte("Aperçu : ", ix + d + 18, cy + 2, 15, 400, Planche.DOUX);
+        t.texte("#" + p + " - Pseudo", ix + d + 18 + t.largeur("Aperçu : ", 15, 400), cy + 2, 15, 600, 0xFFB36B00);
+        cy += 20;
+        n.champ("mt/salaire", "Salaire par jour (€)", salaire, ix, cy, d);
+        cy = n.champ("mt/places", "Nombre de postes (0 = illimité)", places, ix + d + 18, cy, d);
+        if (fixe == null) cy = n.champ("mt/lieu", "Lieu", lieu, ix, cy, iw);
+        else { // repris de MineBusiness
+            t.texte("Lieu", ix, cy + 9, 16, 400, Planche.DOUX);
+            t.texte(t.coupe(fixe, 18, 500, iw), ix, cy + 38, 18, 500, Planche.TEXTE);
+            cy += 72;
         }
-        String tag = fTag.value.isBlank() ? fName.value : fTag.value;
-        Pc.scaled(g, "Aperçu du pseudo : §6#" + tag.replace("#", "") + " §7- §fPseudo", mx + 12 + lw, cy, 0.75f, Sites.GRAY);
-        g.fill(mx + 10 + lw, cy - 2, mx + 12 + lw + 140, cy + 9, 0x00000000);
-        cy += 14;
-        Sites.btn(os, g, fOpen ? "☑ Offre publiée" : "☐ Offre masquée", mx + 12 + lw, cy, 100, 14, fOpen ? 0xFFDDF5E6 : 0xFFEEEEEE, fOpen ? OK : Sites.TEXT, () -> fOpen = !fOpen);
-        cy += 22;
-        Sites.btn(os, g, "Enregistrer", mx + 12 + lw, cy, 90, 18, TEAL, 0xFFFFFFFF, () -> {
+        t.texte("Description", ix, cy + 9, 16, 400, Planche.DOUX);
+        n.zoneTexte("mt/desc", desc, ix, cy + 22, iw, 120, 17);
+        cy += 160;
+        n.bascule("mt/pub", publiee ? "Offre publiée" : "Offre masquée", publiee, ix, cy + 6, 240, () -> publiee = !publiee);
+        if (mob) cy += 56;
+        n.bouton("mt/annule", "Annuler", ix + iw - 292, cy, 116, 46, 1, () -> modifie = -1);
+        n.bouton("mt/garde", "Enregistrer", ix + iw - 166, cy, 166, 46, 0, () -> {
             CompoundTag t = new CompoundTag();
-            t.putLong("id", edit);
+            t.putLong("id", modifie);
             t.putString("biz", biz);
-            t.putString("name", fName.value);
-            t.putString("tag", fTag.value);
-            t.putString("desc", fDesc.value);
-            t.putString("place", fPlace.value);
-            t.putLong("salary", ClientEco.parse(fSalary.value));
-            int pl = 0;
-            try {
-                pl = Integer.parseInt(fPlaces.value.trim());
-            } catch (NumberFormatException ignored) {}
-            t.putInt("places", pl);
-            t.putBoolean("open", fOpen);
+            t.putString("name", nom.value);
+            t.putString("tag", prefixe.value);
+            t.putString("desc", desc.value);
+            t.putString("place", lieu.value);
+            t.putLong("salary", ClientEco.parse(salaire.value));
+            t.putInt("places", places.value.isBlank() ? 0 : Integer.parseInt(places.value));
+            t.putBoolean("open", publiee);
             ClientJobs.send("job_save", t);
-            edit = -1;
+            modifie = -1;
         });
-        Sites.btn(os, g, "Annuler", mx + 108 + lw, cy, 70, 18, 0xFFEEEEEE, Sites.TEXT, () -> edit = -1);
-        return Math.max(cy + 30, top + 206);
+        return y + (mob ? 676 : 620);
     }
 
-    private int candidates(ComputerScreen os, GuiGraphics g, int mx, int cy, int mw) {
-        var apps = scope(ClientJobs.apps, "job");
-        if (apps.isEmpty()) Pc.text(g, "Aucune candidature.", mx, cy, Sites.GRAY);
-        for (int i = apps.size() - 1; i >= 0; i--) {
-            CompoundTag ap = apps.get(i);
-            CompoundTag o = ClientJobs.offer(ap.getLong("job"));
-            boolean wait = ap.getString("status").equals("wait");
-            var lines = Pc.wrap(ap.getString("text").isEmpty() ? "(pas de message)" : "« " + ap.getString("text") + " »", (int) ((mw - 24) / 0.8f));
-            int h = 34 + lines.size() * 9 + (wait ? 24 : 0);
-            Sites.box(g, mx, cy, mw, h, 0xFFFFFFFF, Sites.LINE);
-            Pc.text(g, "§l" + ap.getString("name"), mx + 12, cy + 7, INK);
-            Pc.scaled(g, "pour " + (o == null ? "offre retirée" : o.getString("name")) + " · " + com.minephone.client.gui.Ui.dateNum(ap.getLong("ts"))
-                    + " · " + ap.getString("email") + (ap.getString("tenue").isEmpty() ? "" : " · " + ap.getString("tenue")), mx + 12, cy + 19, 0.7f, Sites.GRAY);
-            String st = ap.getString("status");
-            chip(g, ClientJobs.status(st), mx + mw - 80, cy + 7, st.equals("ok") ? 0xFFDDF5E6 : st.equals("no") ? 0xFFFBE0E0 : 0xFFFFF1D6,
-                    st.equals("ok") ? OK : st.equals("no") ? NO : 0xFFB36B00);
-            int ly = cy + 31;
-            for (String l : lines) {
-                Pc.scaled(g, l, mx + 12, ly, 0.8f, 0xFF4A5568);
-                ly += 9;
+    private float candidatures(float x, float y, float w) {
+        List<CompoundTag> l = miennes(ClientJobs.apps, "job");
+        if (l.isEmpty()) return n.texte("Aucune candidature.", x, y, w, Planche.DOUX) + 20;
+        for (int i = l.size() - 1; i >= 0; i--) {
+            CompoundTag a = l.get(i), o = ClientJobs.offer(a.getLong("job"));
+            long id = a.getLong("id");
+            boolean attend = a.getString("status").equals("wait");
+            List<String> d = t.lignes(a.getString("text").isEmpty() ? "Pas de message." : "« " + a.getString("text") + " »", 17, 400, w - 52);
+            float h = 88 + d.size() * 25 + (attend ? etroit(w) ? 112 : 62 : 0);
+            n.bloc(x, y, w, h);
+            n.initiale(a.getString("name"), x + 44, y + 40, 21, SARCELLE);
+            t.texte(t.coupe(a.getString("name"), 19, 600, w - 220), x + 78, y + 29, 19, 600, Planche.TEXTE);
+            t.texte(t.coupe("pour " + (o == null ? "une offre retirée" : o.getString("name")) + " · " + Jeu.date(a.getLong("ts")) + " · " + a.getString("email") + (a.getString("tenue").isEmpty() ? "" : " · " + a.getString("tenue")), 15, 400, w - 220), x + 78, y + 53, 15, 400, Planche.DOUX);
+            etat(a.getString("status"), x + w - 124, y + 36);
+            float cy = y + 88;
+            for (String s : d) {
+                t.texte(s, x + 26, cy, 17, 400, 0xFF46536B);
+                cy += 25;
             }
-            if (wait) {
-                PcField note = notes.computeIfAbsent(ap.getLong("id"), k -> new PcField("Message au candidat (facultatif)").max(200));
-                int bw = 70;
-                note.render(os, g, mx + 12, ly + 2, mw - 24 - 2 * (bw + 6), 14);
-                Sites.btn(os, g, "Embaucher", mx + mw - 12 - 2 * bw - 6, ly + 1, bw, 16, OK, 0xFFFFFFFF, () -> decide(ap, true, note));
-                Sites.btn(os, g, "Refuser", mx + mw - 12 - bw, ly + 1, bw, 16, NO, 0xFFFFFFFF, () -> decide(ap, false, note));
+            if (attend) {
+                PcField c = notes.computeIfAbsent(id, k -> new PcField("Message au candidat (facultatif)").max(200));
+                n.champ("mt/n" + id, null, c, x + 26, cy, etroit(w) ? w - 52 : w - 312);
+                if (etroit(w)) cy += 50;
+                n.bouton("mt/oui" + id, "Embaucher", x + w - 276, cy, 130, 40, 0, () -> decide(id, true, c));
+                n.bouton("mt/non" + id, "Refuser", x + w - 136, cy, 110, 40, 2, () -> decide(id, false, c));
             }
-            cy += h + 6;
+            y += h + 12;
         }
-        return cy + 10;
+        return y;
     }
 
-    private void decide(CompoundTag ap, boolean yes, PcField note) {
+    private static void decide(long id, boolean oui, PcField c) {
         CompoundTag t = new CompoundTag();
-        t.putLong("app", ap.getLong("id"));
-        t.putBoolean("accept", yes);
-        t.putString("note", note.value);
+        t.putLong("app", id);
+        t.putBoolean("accept", oui);
+        t.putString("note", c.value);
         ClientJobs.send("job_decide", t);
     }
 
-    private int employees(ComputerScreen os, GuiGraphics g, int mx, int cy, int mw) {
-        var staff = scope(ClientJobs.staff, "job");
-        if (staff.isEmpty()) Pc.text(g, "Personne n'est encore embauché.", mx, cy, Sites.GRAY);
-        for (CompoundTag e : staff) {
-            CompoundTag o = ClientJobs.offer(e.getLong("job"));
-            Sites.box(g, mx, cy, mw, 30, 0xFFFFFFFF, Sites.LINE);
-            Pc.text(g, "§6#" + (o == null ? "?" : o.getString("tag")) + " §7- §0" + e.getString("name"), mx + 12, cy + 6, INK);
-            Pc.scaled(g, (o == null ? "" : money(o.getLong("salary")) + "/jour · ") + "depuis le " + com.minephone.client.gui.Ui.dateNum(e.getLong("since")),
-                    mx + 12, cy + 18, 0.7f, Sites.GRAY);
-            Sites.btn(os, g, "Retirer du poste", mx + mw - 100, cy + 7, 92, 16, 0xFFFFE9E9, NO, () -> {
+    private float employes(float x, float y, float w) {
+        List<CompoundTag> l = miennes(ClientJobs.staff, "job");
+        if (l.isEmpty()) return n.texte("Personne n'est encore embauché.", x, y, w, Planche.DOUX) + 20;
+        for (int i = 0; i < l.size(); i++) {
+            CompoundTag e = l.get(i), o = ClientJobs.offer(e.getLong("job"));
+            boolean mob = etroit(w);
+            n.bloc(x, y, w, mob ? 126 : 76);
+            n.initiale(e.getString("name"), x + 42, y + 38, 20, SARCELLE);
+            float f = t.texte("#" + (o == null ? "?" : o.getString("tag")) + " ", x + 76, y + 27, 18, 600, 0xFFB36B00);
+            t.texte(e.getString("name"), f, y + 27, 18, 600, Planche.TEXTE);
+            t.texte((o == null ? "" : argent(o.getLong("salary")) + " / jour · ") + "depuis le " + Jeu.date(e.getLong("since")), x + 76, y + 51, 15, 400, Planche.DOUX);
+            n.bouton("mt/v" + i, "Retirer du poste", x + w - 186, mob ? y + 70 : y + 17, 166, 42, 2, () -> {
                 CompoundTag t = new CompoundTag();
                 t.putUUID("player", e.getUUID("player"));
                 ClientJobs.send("job_fire", t);
             });
-            cy += 36;
+            y += mob ? 136 : 86;
         }
-        return cy + 10;
+        return y;
     }
 }

@@ -17,9 +17,9 @@ public final class PcApps {
     public static final List<App> TOUTES = List.of(
             new App("browser", "Navigateur", "Système", "site", 0xFF35B6E8, 0xFF1668C7, "", true, false),
             new App("settings", "Paramètres", "Système", "general", 0xFF8B95A5, 0xFF4B5563, "", true, false),
-            new App("notepad", "Bloc-notes", "Système", "nouveautes", 0xFF5BA8F5, 0xFF2F6FC4, "", true, false),
-            new App("photos", "Photos", "Système", "graphismes", 0xFF4FA3E3, 0xFF2E7D5B, "", true, false),
-            new App("store", "Store", "Système", "mallette", 0xFF5B8DEF, 0xFF7C3AED, "", true, false),
+            new App("notepad", "Bloc-notes", "Système", "document", 0xFF5BA8F5, 0xFF2F6FC4, "", true, false),
+            new App("photos", "Photos", "Système", "image", 0xFF4FA3E3, 0xFF2E7D5B, "", true, false),
+            new App("store", "Store", "Système", "sac", 0xFF5B8DEF, 0xFF7C3AED, "", true, false),
             new App("gps", "GPS Studio", PRO, "cible", 0xFF34C77B, 0xFF0E8F5B, "Routes, ponts, tunnels, adresses et quêtes sur la carte.", false, false),
             new App("reseau", "Réseau électrique", PRO, "eclair", 0xFFFBBF24, 0xFFD9660B, "Postes, TGBT et compteurs en direct, avec les coupures.", false, false),
             new App("quetes", "Quêtes", PRO, "coche", 0xFFF59E0B, 0xFFB45309, "Les missions données aux nouveaux joueurs.", false, true),

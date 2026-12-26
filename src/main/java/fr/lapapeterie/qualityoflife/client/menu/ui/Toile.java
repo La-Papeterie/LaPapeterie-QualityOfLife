@@ -352,5 +352,6 @@ public final class Toile {
 
     public void sort() { cadre = cadres.pop(); }
 
-    int[] cadre() { return cadre; }
+    /** Cadre de découpe, en pixels : x0, y0, x1, y1. */
+    public int[] cadre() { return cadre; }
 }

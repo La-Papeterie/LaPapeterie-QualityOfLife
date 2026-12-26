@@ -1,125 +1,122 @@
 package com.minephone.client.pc.sites;
 
 import com.minephone.client.ClientWifi;
-import com.minephone.client.pc.BrowserWin;
-import com.minephone.client.pc.ComputerScreen;
-import com.minephone.client.pc.Pc;
 import com.minephone.client.pc.PcField;
-import net.minecraft.client.gui.GuiGraphics;
+import com.minephone.client.pc.Planche;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 
-/** Interface d'administration de la box (http://192.1.1.18) : connexion, nom du réseau, clé, identifiants. */
-public class BoxSite implements BrowserWin.Site {
-    private static final int ORANGE = 0xFFE8590C, DARK = 0xFF26272B;
-    private final PcField id = new PcField("Identifiant").max(24), pass = new PcField("Mot de passe").max(24);
-    private final PcField ssid = new PcField("Nom du réseau (SSID)").max(24), key = new PcField("Clé Wi-Fi").max(40),
-            newId = new PcField("Nouvel identifiant").max(24), newPass = new PcField("Nouveau mot de passe").max(24);
-    private boolean logged, filled;
-    private String credId = "", credPass = "";
-    private long seenAt;
+/** Interface d'administration de la box (192.1.1.18) : connexion, nom du réseau, clé, identifiants, appareils. */
+final class BoxSite extends Page {
+    private final PcField id = new PcField("Admin").max(24), passe = new PcField("Mot de passe").max(24), ssid = new PcField("Nom du réseau").max(24), cle = new PcField("Clé Wi-Fi").max(40),
+            nId = new PcField("Laisser vide pour ne pas changer").max(24), nPasse = new PcField("Laisser vide pour ne pas changer").max(24);
+    private boolean dedans, rempli;
+    private String cId = "", cPasse = "";
+    private long vu;
 
-    public String title() {
-        return "MineBox - Administration";
+    BoxSite() {
+        passe.secret = nPasse.secret = true;
+        passe.onEnter = v -> connecte();
     }
 
-    private void login(ComputerScreen os) {
-        credId = id.value;
-        credPass = pass.value;
-        request(os, "info");
+    @Override public String titre() { return "MineBox - Administration"; }
+    @Override public int couleur() { return 0xFFE8590C; }
+
+    private void connecte() {
+        cId = id.value;
+        cPasse = passe.value;
+        demande("info");
     }
 
-    private void request(ComputerScreen os, String op) {
+    private void demande(String op) {
+        if (n.ordi() == null) return;
         CompoundTag t = new CompoundTag();
-        t.putLong("pc", os.pos.asLong());
-        t.putString("id", credId);
-        t.putString("pass", credPass);
+        t.putLong("pc", n.ordi().pos.asLong());
+        t.putString("id", cId);
+        t.putString("pass", cPasse);
         t.putString("op", op);
         if (op.equals("set")) {
             t.putString("ssid", ssid.value);
-            t.putString("key", key.value);
-            t.putString("newId", newId.value);
-            t.putString("newPass", newPass.value);
+            t.putString("key", cle.value);
+            t.putString("newId", nId.value);
+            t.putString("newPass", nPasse.value);
         }
-        seenAt = ClientWifi.boxAt;
+        vu = ClientWifi.boxAt;
         ClientWifi.send("box_admin", t);
     }
 
-    public int render(BrowserWin b, ComputerScreen os, GuiGraphics g, int x, int y, int w, int viewH) {
-        CompoundTag info = ClientWifi.box;
-        boolean fresh = ClientWifi.boxAt > seenAt;
-        if (fresh && !info.contains("err") && info.contains("ssid")) {
-            if (!logged || info.contains("ok")) {
-                logged = true;
-                // identifiants éventuellement changés
-                credId = info.getString("id");
-                credPass = info.getString("pass");
-                newId.value = "";
-                newPass.value = "";
+    @Override
+    protected float dessine(float x, float y, float w, float h) {
+        CompoundTag i = ClientWifi.box;
+        boolean neuf = ClientWifi.boxAt > vu;
+        if (neuf && !i.contains("err") && i.contains("ssid")) {
+            if (!dedans || i.contains("ok")) { // identifiants éventuellement changés
+                dedans = true;
+                cId = i.getString("id");
+                cPasse = i.getString("pass");
+                nId.value = nPasse.value = "";
             }
-            if (!filled) {
-                ssid.value = info.getString("ssid");
-                key.value = info.getString("key");
-                filled = true;
+            if (!rempli) {
+                ssid.value = i.getString("ssid");
+                cle.value = i.getString("key");
+                rempli = true;
             }
         }
-        g.fill(x, y, x + w, y + Math.max(viewH, 300), 0xFFF2F3F5);
-        g.fill(x, y, x + w, y + 28, DARK);
-        Pc.scaled(g, "§lMine§6Box", x + 12, y + 9, 1.3f, 0xFFFFFFFF);
-        Pc.scaled(g, "Interface de gestion · 192.1.1.18", x + 70, y + 12, 0.65f, 0xFFB0B0B8);
-        int cy = y + 40, mx = x + 16, mw = Math.min(w - 32, 300);
-        String err = fresh || seenAt > 0 ? info.getString("err") : "";
-        if (!logged) {
-            Sites.box(g, mx, cy, mw, 110, 0xFFFFFFFF, 0xFFDDDDDD);
-            Pc.scaled(g, "§lConnexion", mx + 10, cy + 10, 1.1f, Sites.TEXT);
-            Pc.text(g, "Identifiant", mx + 10, cy + 30, Sites.GRAY);
-            id.render(os, g, mx + 90, cy + 27, mw - 100, 14);
-            Pc.text(g, "Mot de passe", mx + 10, cy + 50, Sites.GRAY);
-            pass.secret = true;
-            pass.onEnter = v -> login(os);
-            pass.render(os, g, mx + 90, cy + 47, mw - 100, 14);
-            if (!err.isEmpty()) Pc.text(g, err, mx + 10, cy + 70, 0xFFC42B1C);
-            Sites.btn(os, g, "Se connecter", mx + mw - 90, cy + 86, 80, 16, ORANGE, 0xFFFFFFFF, () -> login(os));
-            Pc.scaled(g, "Identifiants par défaut : Admin / Admin", mx + 10, cy + 90, 0.6f, Sites.GRAY);
-            return cy - y + 130;
+        float m = marge(w, 760), ix = x + m, iw = w - 2 * m;
+        t.rect(x, y, w, 80, 0xFF1F2229);
+        t.rond(ix, y + 20, 40, 40, 11, 0xFFFF8A3C, 0xFFD94E08);
+        t.icone("wifi", ix + 20, y + 40, 25, 2.3f, 0xFFFFFFFF);
+        float f = t.texte("Mine", ix + 54, y + 34, 24, 600, 0xFFFFFFFF);
+        t.texte("Box", f, y + 34, 24, 600, 0xFFFF9A55);
+        t.texte("Interface de gestion · 192.1.1.18", ix + 54, y + 58, 15, 400, 0xFFAEB4C0);
+        String err = neuf || vu > 0 ? i.getString("err") : "";
+        float cy = y + 110;
+        if (n.ordi() == null) return n.texte("La box se règle depuis un ordinateur relié à son Wi-Fi.", ix, cy, iw, Planche.DOUX) + 200;
+        if (!dedans) {
+            float cw = Math.min(480, iw), cx = x + (w - cw) / 2;
+            n.bloc(cx, cy, cw, 320);
+            gros("Connexion", cx + 28, cy + 38);
+            float b = n.champ("bx/id", "Identifiant", id, cx + 28, cy + 66, cw - 56);
+            b = n.champ("bx/passe", "Mot de passe", passe, cx + 28, b, cw - 56);
+            if (!err.isEmpty()) t.texte(err, cx + 28, b + 6, 16, 500, 0xFFC62828);
+            n.bouton("bx/va", "Se connecter", cx + 28, b + 24, cw - 56, 46, 0, this::connecte);
+            t.centre("Identifiants par défaut : Admin / Admin", cx + cw / 2, b + 92, 15, 400, Planche.DOUX);
+            return cy + 360;
         }
-        // Réseau Wi-Fi
-        Sites.box(g, mx, cy, mw, 86, 0xFFFFFFFF, 0xFFDDDDDD);
-        Pc.scaled(g, "§lRéseau Wi-Fi", mx + 10, cy + 8, 1.05f, Sites.TEXT);
-        Pc.text(g, "Nom (SSID)", mx + 10, cy + 28, Sites.GRAY);
-        ssid.render(os, g, mx + 100, cy + 25, mw - 110, 14);
-        Pc.text(g, "Clé Wi-Fi", mx + 10, cy + 48, Sites.GRAY);
-        key.render(os, g, mx + 100, cy + 45, mw - 110, 14);
-        Pc.scaled(g, "Changer la clé déconnecte les autres appareils.", mx + 10, cy + 70, 0.6f, Sites.GRAY);
-        cy += 94;
-        // Administration
-        Sites.box(g, mx, cy, mw, 66, 0xFFFFFFFF, 0xFFDDDDDD);
-        Pc.scaled(g, "§lCompte administrateur", mx + 10, cy + 8, 1.05f, Sites.TEXT);
-        Pc.text(g, "Identifiant", mx + 10, cy + 28, Sites.GRAY);
-        newId.render(os, g, mx + 100, cy + 25, mw - 110, 14);
-        Pc.text(g, "Mot de passe", mx + 10, cy + 48, Sites.GRAY);
-        newPass.secret = true;
-        newPass.render(os, g, mx + 100, cy + 45, mw - 110, 14);
-        cy += 74;
-        if (!err.isEmpty()) Pc.text(g, err, mx, cy, 0xFFC42B1C);
-        else if (info.contains("ok") && fresh) Pc.text(g, "✔ " + info.getString("ok"), mx, cy, 0xFF2E8B57);
-        Sites.btn(os, g, "Enregistrer", mx + mw - 90, cy - 2, 90, 16, ORANGE, 0xFFFFFFFF, () -> request(os, "set"));
-        cy += 22;
-        // Appareils
-        Pc.scaled(g, "§lAppareils connectés", mx, cy, 1.05f, Sites.TEXT);
-        cy += 14;
-        for (Tag x0 : info.getList("clients", Tag.TAG_COMPOUND)) {
-            CompoundTag c = (CompoundTag) x0;
-            Sites.box(g, mx, cy, mw, 16, 0xFFFFFFFF, 0xFFE5E5E5);
-            Pc.text(g, (c.getString("type").equals("pc") ? "▭ " : "▯ ") + c.getString("name"), mx + 6, cy + 4, Sites.TEXT);
-            cy += 18;
+        n.bloc(ix, cy, iw, 236);
+        t.icone("wifi", ix + 38, cy + 36, 25, 2, Planche.BLEU);
+        t.texte("Réseau Wi-Fi", ix + 62, cy + 36, 21, 600, Planche.TEXTE);
+        float b = n.champ("bx/ssid", "Nom du réseau (SSID)", ssid, ix + 26, cy + 62, iw - 52);
+        b = n.champ("bx/cle", "Clé Wi-Fi", cle, ix + 26, b, iw - 52);
+        t.texte("Changer la clé déconnecte les autres appareils.", ix + 26, b + 6, 15, 400, Planche.DOUX);
+        cy += 252;
+        n.bloc(ix, cy, iw, 212);
+        t.icone("cadenas", ix + 38, cy + 36, 25, 2, Planche.BLEU);
+        t.texte("Compte administrateur", ix + 62, cy + 36, 21, 600, Planche.TEXTE);
+        b = n.champ("bx/nid", "Nouvel identifiant", nId, ix + 26, cy + 62, iw - 52);
+        n.champ("bx/npasse", "Nouveau mot de passe", nPasse, ix + 26, b, iw - 52);
+        cy += 230;
+        if (!err.isEmpty()) t.texte(err, ix, cy + 23, 17, 500, 0xFFC62828);
+        else if (i.contains("ok") && neuf) t.texte(i.getString("ok"), ix, cy + 23, 17, 500, 0xFF1D7A3C);
+        n.bouton("bx/garde", "Enregistrer", ix + iw - 170, cy, 170, 46, 0, () -> demande("set"));
+        cy += 76;
+        gros("Appareils connectés", ix, cy);
+        cy += 28;
+        ListTag l = i.getList("clients", Tag.TAG_COMPOUND);
+        if (l.isEmpty()) t.texte("Aucun appareil", ix, cy + 12, 18, 400, Planche.DOUX);
+        for (Tag g : l) {
+            CompoundTag c = (CompoundTag) g;
+            n.bloc(ix, cy, iw, 54);
+            t.icone(c.getString("type").equals("pc") ? "graphismes" : "telephone", ix + 34, cy + 27, 23, 1.9f, Planche.DOUX);
+            t.texte(c.getString("name"), ix + 62, cy + 27, 18, 500, Planche.TEXTE);
+            n.puce("Connecté", ix + iw - 118, cy + 27, Planche.VERT);
+            cy += 62;
         }
-        if (info.getList("clients", Tag.TAG_COMPOUND).isEmpty()) Pc.text(g, "Aucun appareil", mx, cy, Sites.GRAY);
-        Sites.btn(os, g, "Se déconnecter", mx, cy + 22, 90, 14, DARK, 0xFFFFFFFF, () -> {
-            logged = false;
-            filled = false;
-            pass.value = "";
+        n.bouton("bx/sort", "Se déconnecter", ix, cy + 24, 180, 42, 1, () -> {
+            dedans = rempli = false;
+            passe.value = "";
         });
-        return cy - y + 50;
+        return cy + 110;
     }
 }

@@ -1,6 +1,7 @@
 package com.minephone.client;
 
-import com.minephone.client.pc.sites.GouvSite;
+import com.minephone.client.pc.Papiers;
+import com.minephone.client.pc.Vitre;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -11,6 +12,9 @@ import net.minecraft.network.chat.Component;
 public class IdCardScreen extends Screen {
     private final CompoundTag id;
     private boolean license;
+
+    /** Carte dessinée, sans le pack réaliste. */
+    private Vitre carte;
 
     private IdCardScreen(CompoundTag id) {
         super(Component.literal("Carte d'identité"));
@@ -34,13 +38,8 @@ public class IdCardScreen extends Screen {
             realCard(g);
             return;
         }
-        int w = Math.min(320, width - 40);
-        int h = w * 63 / 100;
-        g.pose().pushPose();
-        if (license) GouvSite.licenseCard(g, id, (width - w) / 2, (height - h) / 2, w);
-        else GouvSite.idCard(g, id, (width - w) / 2, (height - h) / 2, w);
-        g.pose().popPose();
-        g.drawCenteredString(font, "Échap pour fermer", width / 2, (height + h) / 2 + 8, 0xFFAAAAAA);
+        if (carte == null) carte = new Vitre(new Papiers(id, license));
+        carte.rend(g, 0, 0, width, height, mx, my);
     }
 
     /** La même carte qu'en main (texture du pack + photo et texte), en grand ; infos complémentaires dessous. */

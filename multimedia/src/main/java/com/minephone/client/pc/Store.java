@@ -54,7 +54,7 @@ public final class Store extends Planche {
                 cherche.value = "";
                 page.zero();
             })), a = ui.anim("r/" + r[0] + "/a", ici);
-            t.rond(X + 14, y, menu - 28, 48, 11, Toile.melange(Toile.voile(0xFFFFFFFF, .06f * k), 0xFF2A4A7D, a));
+            t.rond(X + 14, y, menu - 28, 48, 11, Toile.melange(Toile.voile(TEXTE, .06f * k), SELECT, a));
             t.icone(r[1], X + 38, y + 24, 24, 2, ici ? 0xFF8CB8FF : DOUX);
             t.texte(r[0], X + 62, y + 24, 19, ici ? 600 : 500, Toile.melange(DOUX, TEXTE, Math.max(a, k)));
             y += 52;
@@ -97,13 +97,13 @@ public final class Store extends Planche {
             });
             if (w > 760) {
                 String[] ids = {"lumi", "gps", "reseau"};
-                for (int i = 0; i < 3; i++) tuile(PcApps.de(ids[i]), x + w - 340 + i * 104, y + 52 + (i == 1 ? -12 : 6), 88);
+                for (int i = 0; i < 3; i++) tuile(t, PcApps.de(ids[i]), x + w - 340 + i * 104, y + 52 + (i == 1 ? -12 : 6), 88);
             }
             y += h + 34;
         }
         if (!p.enLigne()) {
             t.rond(x, y, w, 46, 11, 0x30EF4444);
-            t.texte("Pas de connexion : relie l'ordinateur au Wi-Fi pour installer une application.", x + 18, y + 23, 18, 500, 0xFFFFB4B4);
+            t.texte("Pas de connexion : relie l'ordinateur au Wi-Fi pour installer une application.", x + 18, y + 23, 18, 500, sombre ? 0xFFFFB4B4 : 0xFFB3261E);
             y += 62;
         }
         String avant = null;
@@ -129,17 +129,11 @@ public final class Store extends Planche {
         ui.defile("page", page, X + W - 14, haut + 8, H - 16, y - debut + 26);
     }
 
-    private void tuile(PcApps.App a, float x, float y, float s) {
-        t.ombre(x, y + s * .08f, s, s, s * .24f, s * .2f, 0x60000000);
-        t.rond(x, y, s, s, s * .24f, a.haut(), a.bas());
-        t.icone(a.icone(), x + s / 2, y + s / 2, s * .58f, 2, 0xFFFFFFFF);
-    }
-
     private void carte(PcApps.App a, float x, float y, float w, float h) {
         float k = ui.anim("c/" + a.id(), dans(x, y, w, h));
-        t.rond(x, y, w, h, 16, Toile.melange(BORD, 0xFF47597A, k));
-        t.rond(x + 1, y + 1, w - 2, h - 2, 15, Toile.melange(CARTE, 0xFF222D40, k));
-        tuile(a, x + 20, y + 20, 64);
+        t.rond(x, y, w, h, 16, Toile.melange(BORD, Toile.melange(BORD, TEXTE, .2f), k));
+        t.rond(x + 1, y + 1, w - 2, h - 2, 15, Toile.melange(CARTE, Toile.melange(CARTE, TEXTE, .04f), k));
+        tuile(t, a, x + 20, y + 20, 64);
         t.texte(t.coupe(a.nom(), 22, 600, w - 124), x + 100, y + 40, 22, 600, TEXTE);
         t.texte(a.cat(), x + 100, y + 66, 16, 400, DOUX);
         float ty = y + 98;

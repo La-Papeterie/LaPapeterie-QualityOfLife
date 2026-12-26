@@ -10,8 +10,7 @@ public final class StoreWin extends PlancheWin {
 
             @Override
             public void installe(String id, boolean oui) {
-                PcApps.installe(pc.set, id, oui);
-                pc.save();
+                pc.installe(id, oui);
             }
 
             @Override public void ouvre(String id) { pc.openApp(id); }

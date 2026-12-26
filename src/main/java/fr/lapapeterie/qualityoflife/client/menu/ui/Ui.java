@@ -30,6 +30,8 @@ public final class Ui {
     /** Bruit de clic. */
     public Runnable son = () -> {};
     public boolean main;
+    /** Couleur des barres de défilement : foncée sur un fond clair. */
+    public int teinteBarre = 0xFFFFFFFF;
 
     public Ui(Toile t) { this.t = t; }
 
@@ -223,7 +225,7 @@ public final class Ui {
         if (d.max <= 0) return;
         float l = Math.max(48, h * h / total), course = h - l, by = y + course * d.pos / d.max;
         float k = anim(id, curseurVertical(id, x - 8, y, 22, h, l, d));
-        t.rond(x, by, 6, l, 3, Toile.voile(0xFFFFFFFF, .16f + .25f * k));
+        t.rond(x, by, 6, l, 3, Toile.voile(teinteBarre, .16f + .25f * k));
     }
 
     private Defile barre;

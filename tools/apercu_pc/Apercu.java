@@ -56,6 +56,15 @@ public class Apercu {
         int[] p = o.getRGB(0, 0, L, H, null, 0, L);
         for (Toile.Lot l : t.lots) for (int q = l.debut; q < l.fin; q++) {
             float x0 = t.v[q * 8], y0 = t.v[q * 8 + 1], x1 = t.v[q * 8 + 2], y1 = t.v[q * 8 + 3], u0 = t.v[q * 8 + 4], v0 = t.v[q * 8 + 5], u1 = t.v[q * 8 + 6], v1 = t.v[q * 8 + 7];
+            if (l.image instanceof BufferedImage im) {
+                Graphics2D g = o.createGraphics();
+                o.setRGB(0, 0, L, H, p, 0, L);
+                g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                g.drawImage(im, (int) x0, (int) y0, (int) x1, (int) y1, (int) (u0 * im.getWidth()), (int) (v0 * im.getHeight()), (int) (u1 * im.getWidth()), (int) (v1 * im.getHeight()), null);
+                g.dispose();
+                o.getRGB(0, 0, L, H, p, 0, L);
+                continue;
+            }
             int a = t.c[q * 4], b = t.c[q * 4 + 1], c = t.c[q * 4 + 2], d = t.c[q * 4 + 3];
             for (int y = Math.max(0, (int) y0); y < Math.min(H, y1); y++) for (int x = Math.max(0, (int) x0); x < Math.min(L, x1); x++) {
                 float fx = (x + .5f - x0) / (x1 - x0), fy = (y + .5f - y0) / (y1 - y0);
@@ -86,7 +95,7 @@ public class Apercu {
         return t;
     }
 
-    static final List<String> ENVOIS = new ArrayList<>();
+    static final List<String> ENVOIS = com.minephone.network.Net.ENVOIS;
 
     static GpsStudio.Monde monde() {
         CompoundTag t = new CompoundTag();
@@ -168,7 +177,88 @@ public class Apercu {
         return t;
     }
 
+    static CompoundTag nbt(Object... kv) {
+        CompoundTag t = new CompoundTag();
+        for (int i = 0; i < kv.length; i += 2) {
+            String k = (String) kv[i];
+            Object v = kv[i + 1];
+            if (v instanceof String x) t.putString(k, x); else if (v instanceof Boolean x) t.putBoolean(k, x); else if (v instanceof Integer x) t.putInt(k, x); else if (v instanceof Long x) t.putLong(k, x); else t.put(k, (Tag) v);
+        }
+        return t;
+    }
+
+    static ListTag liste(CompoundTag... l) { ListTag r = new ListTag(); r.addAll(List.of(l)); return r; }
+
+    /** Données inventées pour les sites. */
+    static void donnees(boolean connecte) {
+        ListTag h = new ListTag();
+        long[] m = {250000, -4550, -1290, 15000, -25000, -899, 15000, -6400, 15000, -1999};
+        String[] n = {"Aide à l'installation", "Station du Port", "Boulangerie", "Salaire Policier", "Permis de conduire", "MineGram", "Salaire Policier", "Le Grand Rex", "Salaire Policier", "Kebab de la place"};
+        long bal = 0;
+        for (int i = 0; i < m.length; i++) { h.add(nbt("amt", m[i], "label", n[i], "ts", (long) i)); bal += m[i]; }
+        com.minephone.client.ClientEco.bank = nbt("bal", bal, "iban", "FR76 3000 4028 3798 7654 3210 943", "hist", h);
+        com.minephone.client.ClientEco.player = "Bready";
+        com.minephone.client.ClientEco.loaded = true;
+        com.minephone.client.ClientEco.admin = true;
+        com.minephone.client.ClientEco.allowed = "op";
+        com.minephone.client.ClientEco.email = connecte ? "bready@minemail.fr" : "";
+        com.minephone.client.ClientEco.role = connecte ? "agent" : "";
+        com.minephone.client.ClientEco.id = nbt("nom", "Martin", "prenom", "Bready", "sexe", "X", "naissance", "14/07/1998", "lieu", "Los Peritos", "taille", "178 cm", "numero", "20 1003 4412", "delivre", 1L);
+        com.minephone.client.ClientEco.permit = nbt("nom", "Martin", "prenom", "Bready", "naissance", "14/07/1998", "lieu", "Los Peritos", "numero", "13AA00442", "delivre", 1L, "valid", true, "points", 9, "log", liste(nbt("pts", -3, "reason", "Excès de vitesse de 32 km/h", "ts", 1L)));
+        var e = com.minephone.client.ClientEco.vfines;
+        e.clear();
+        e.add(nbt("id", 412L, "open", true, "plate", "AB-123-CD", "speed", 82, "limit", 50, "ts", 1L, "model", "Peugeot 208", "label", "Rue de la Paix", "amt", 13500L));
+        e.add(nbt("id", 398L, "open", false, "plate", "AB-123-CD", "speed", 58, "limit", 50, "ts", 1L, "model", "Peugeot 208", "label", "Avenue du Casino", "amt", 6800L));
+        var f = com.minephone.client.ClientEco.fines;
+        f.clear();
+        f.add(nbt("id", 1L, "motif", "Stationnement gênant", "ts", 1L, "agent", "Yahiito", "amt", 3500L, "paid", false));
+        com.minephone.client.ClientEco.agent = nbt("vfines", liste(e.get(0).copy()), "people", liste(nbt("name", "Yahiito", "uuid", "u1", "id", com.minephone.client.ClientEco.id, "fines", liste(f.get(0).copy()))));
+        com.minephone.client.ClientEco.cg = nbt("veh", true, "list", liste(nbt("plate", "AB-123-CD", "model", "Peugeot 208", "owner", "Bready", "date", 1L)));
+        var in = com.minephone.client.ClientEco.inbox;
+        in.clear();
+        in.add(nbt("id", 1L, "from", "mairie@losperitos.fr", "subj", "Ta candidature est acceptée", "body", "Bonjour Bready,\n\nTa candidature au poste de policier est acceptée. Présente-toi demain matin au commissariat avec ta carte d'identité.\n\nLa mairie", "ts", 1L, "read", false));
+        in.add(nbt("id", 2L, "from", "yahiito@minemail.fr", "subj", "Ce soir au cinéma ?", "body", "Séance de 20 h au Grand Rex, tu viens ?", "ts", 1L, "read", true));
+        in.add(nbt("id", 3L, "from", "conseiller@creditcraft.fr", "subj", "Bienvenue chez CréditCraft", "body", "Ton compte est ouvert.", "ts", 1L, "read", true));
+        var J = com.minephone.client.ClientJobs.offers;
+        J.clear();
+        J.add(nbt("id", 1L, "name", "Policier", "tag", "Police", "salary", 15000L, "desc", "Patrouille, contrôles de vitesse et aide aux habitants. Uniforme et véhicule fournis. Permis obligatoire et bonne présentation.", "place", "Commissariat", "places", 6, "taken", 4, "open", true));
+        J.add(nbt("id", 2L, "name", "Électricien", "tag", "Énergie", "salary", 18000L, "desc", "Entretien des postes électriques, des TGBT et des lignes de la ville.", "company", "Volt & Co", "biz", "b1", "place", "Rue de la Paix", "places", 0, "taken", 1, "open", true));
+        J.add(nbt("id", 3L, "name", "Projectionniste", "tag", "Cinéma", "salary", 9000L, "desc", "Lancement des séances et accueil du public.", "company", "Le Grand Rex", "biz", "b2", "place", "Avenue du Casino", "places", 1, "taken", 1, "open", true));
+        com.minephone.client.ClientJobs.loaded = com.minephone.client.ClientJobs.admin = true;
+        com.minephone.client.ClientJobs.companies.clear();
+        com.minephone.client.ClientJobs.companies.add(nbt("id", "b1", "name", "Volt & Co", "act", "Électricité", "addr", "12 Rue de la Paix", "bal", 1250000L));
+        com.minephone.client.ClientJobs.apps.clear();
+        com.minephone.client.ClientJobs.apps.add(nbt("id", 9L, "job", 2L, "status", "wait", "name", "Yahiito", "email", "yahiito@minemail.fr", "text", "J'ai fini la formation d'électricien et je connais bien le réseau de la ville.", "ts", 1L));
+        com.minephone.client.ClientJobs.myApps.clear();
+        com.minephone.client.ClientJobs.myApps.add(nbt("id", 8L, "job", 1L, "status", "wait"));
+        com.minephone.client.ClientPhone.gramMe = connecte ? "bready" : "";
+        com.minephone.client.ClientPhone.gramKey = "k1";
+        com.minephone.client.ClientPhone.gramNames = nbt("k1", "bready", "k2", "yahiito", "k3", "mairie_losperitos", "k4", "legrandrex");
+        com.minephone.client.ClientPhone.gramFollowing.add("k2");
+        com.minephone.client.ClientPhone.gramPosts.clear();
+        ListTag likes = new ListTag(); likes.add(StringTag.valueOf("k1")); likes.add(StringTag.valueOf("k3"));
+        com.minephone.client.ClientPhone.gramPosts.add(nbt("id", 5L, "f", "k2", "p", 3L, "cap", "Coucher de soleil depuis le toit de la tour du Port, la ville s'allume poste par poste.", "likes", likes, "com", liste(nbt("name", "bready", "tx", "Magnifique !"))));
+        com.minephone.client.ClientWifi.pcPhotos = new long[]{1, 2, 3, 4, 5, 6, 7};
+        com.minephone.client.ClientWifi.box = new CompoundTag();
+        com.minephone.client.Lumi.admin = true;
+        com.minephone.client.Lumi.CUSTOM.clear();
+        com.minephone.client.Lumi.CUSTOM.add(nbt("id", 1L, "name", "Météo", "phrases", "quel temps fait-il | la météo", "replies", "Il fait beau, {joueur}.", "actions", "app:meteo ; dire:Prends un parapluie"));
+    }
+
     static Planche planche(String nom) {
+        if (nom.startsWith("web") || nom.startsWith("tel")) {
+            donnees(!nom.contains("-"));
+            return new com.minephone.client.pc.Navigateur(nom.substring(3).replace("-", ""), nom.startsWith("tel"));
+        }
+        if (nom.startsWith("pc") || nom.startsWith("clair")) {
+            donnees(true);
+            String[] l = nom.split("[+]");
+            return new com.minephone.client.pc.Ecran(nom.startsWith("clair"), java.util.Arrays.copyOfRange(l, 1, l.length));
+        }
+        if (nom.equals("carte") || nom.equals("permis")) {
+            donnees(true);
+            return new com.minephone.client.pc.Papiers(nom.equals("carte") ? com.minephone.client.ClientEco.id : com.minephone.client.ClientEco.permit, nom.equals("permis"));
+        }
         if (nom.startsWith("store")) {
             java.util.Set<String> pris = new java.util.HashSet<>(List.of("gps"));
             return new com.minephone.client.pc.Store(new com.minephone.client.pc.Store.Poste() {
@@ -196,9 +286,10 @@ public class Apercu {
         Toile t = new Toile(Toile.class::getResourceAsStream);
         int L = Integer.parseInt(a[1].split("x")[0]), H = Integer.parseInt(a[1].split("x")[1]);
         for (int i = 2; i < a.length; i++) {
-            String[] s = a[i].split("="), q = s[1].split(":", 2);
+            String[] s = a[i].split("=", 2), q = s[1].split(":", 2);
             ENVOIS.clear();
-            Planche p = planche(q[0]);
+            Planche.theme(!q[0].endsWith("~"), Planche.BLEU_DEPART); // ~ : thème clair
+            Planche p = planche(q[0].replace("~", ""));
             Ui ui = new Ui(t);
             BufferedImage o = null;
             String[] clics = q.length > 1 && !q[1].isEmpty() ? q[1].split(";") : new String[0];
@@ -207,7 +298,7 @@ public class Apercu {
                 for (int f = 0; f < 25; f++) {
                     ui.debut(L, H, mx, my, .05f);
                     o = new BufferedImage(L, H, BufferedImage.TYPE_INT_RGB);
-                    p.rend(ui, new Plume(o, t.u), 0, 24 / t.u, t.w, t.h - 24 / t.u);
+                    p.rend(ui, new Plume(o, t.u), 0, 0, q[0].startsWith("tel") ? 410 : t.w, q[0].startsWith("tel") ? 800 : t.h);
                 }
                 if (c == clics.length) break;
                 String k = clics[c];
@@ -224,7 +315,7 @@ public class Apercu {
                 mx = Float.parseFloat(xy[0]);
                 my = Float.parseFloat(xy[1]);
                 ui.debut(L, H, mx, my, .05f);
-                p.rend(ui, new Plume(new BufferedImage(L, H, BufferedImage.TYPE_INT_RGB), t.u), 0, 24 / t.u, t.w, t.h - 24 / t.u);
+                p.rend(ui, new Plume(new BufferedImage(L, H, BufferedImage.TYPE_INT_RGB), t.u), 0, 0, q[0].startsWith("tel") ? 410 : t.w, q[0].startsWith("tel") ? 800 : t.h);
                 if (b != 9) {
                     p.clic(mx, my, b);
                     ui.relache();

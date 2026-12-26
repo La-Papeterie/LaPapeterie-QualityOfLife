@@ -247,7 +247,7 @@ public final class GpsStudio extends Planche {
             float x = v.ex(c[0]), y = v.ez(c[2]), l = t.largeur(w.name, 16, 600) / 2 + 14;
             if (noms.stream().anyMatch(n -> Math.abs(n[0] - x) < n[2] + l && Math.abs(n[1] - y) < 28)) continue;
             noms.add(new float[]{x, y, l});
-            etiquette(w.name, x, y, w.id == id ? JAUNE : TEXTE);
+            etiquette(w.name, x, y, w.id == id ? JAUNE : 0xFFFFFFFF);
         }
         if (m.admin() && ouvrage == null) for (int i = 0; i < pts.size(); i++) {
             float x = v.ex(pts.get(i)[0]), y = v.ez(pts.get(i)[2]);
@@ -261,14 +261,14 @@ public final class GpsStudio extends Planche {
             float x = v.ex((double) j[1] - .5), y = v.ez((double) j[2] - .5);
             t.disque(x, y, 9, 0xFFFFFFFF);
             t.disque(x, y, 7, VERT);
-            etiquette((String) j[0], x, y - 24, TEXTE);
+            etiquette((String) j[0], x, y - 24, 0xFFFFFFFF);
         }
         double[] moi = m.moi();
         t.disque(v.ex(moi[0] - .5), v.ez(moi[2] - .5), 10, 0xFFFFFFFF);
         t.disque(v.ex(moi[0] - .5), v.ez(moi[2] - .5), 7.5f, BLEU);
         // Position et consigne
         String ici = v.dans(ui.mx, ui.my) ? "X " + (int) Math.floor(v.mx(ui.mx)) + "   Z " + (int) Math.floor(v.mz(ui.my)) : "";
-        if (!ici.isEmpty()) etiquette(ici, v.x + 24 + t.largeur(ici, 16, 600) / 2, v.y + v.h - 26, DOUX);
+        if (!ici.isEmpty()) etiquette(ici, v.x + 24 + t.largeur(ici, 16, 600) / 2, v.y + v.h - 26, 0xFFC8D2E0);
         String aide = consigne();
         if (!aide.isEmpty()) {
             float l = t.largeur(aide, 19, 500) + 44;
@@ -316,7 +316,7 @@ public final class GpsStudio extends Planche {
             boolean on = modele == r && id == 0 && ouvrage == null;
             float k = ui.anim("m" + i, ui.zone("m" + i, x + 12, ly, w - 32, 64, () -> prend(r)));
             t.rond(x + 12, ly, w - 32, 64, 11, on ? BLEU : Toile.melange(CARTE, CARTE2, k));
-            if (on) t.rond(x + 14, ly + 2, w - 36, 60, 9, 0xFF1C3358);
+            if (on) t.rond(x + 14, ly + 2, w - 36, 60, 9, SELECT);
             vignette(r, x + 20, ly + 10);
             t.texte(t.coupe(r.nom, 19, 600, w - 134), x + 104, ly + 22, 19, 600, TEXTE);
             t.texte(t.coupe(r.detail, 16, 400, w - 134), x + 104, ly + 44, 16, 400, DOUX);
@@ -330,7 +330,7 @@ public final class GpsStudio extends Planche {
     private void outil(String cle, String icone, String label, String droite, float x, float y, float w, boolean on, int couleur, Runnable r) {
         float k = ui.anim("o/" + cle, ui.zone("o/" + cle, x, y, w, 50, r));
         t.rond(x, y, w, 50, 11, on ? BLEU : Toile.melange(CARTE, CARTE2, k));
-        if (on) t.rond(x + 2, y + 2, w - 4, 46, 9, 0xFF1C3358);
+        if (on) t.rond(x + 2, y + 2, w - 4, 46, 9, SELECT);
         t.icone(icone, x + 30, y + 25, 28, 2.2f, couleur);
         t.texte(label, x + 58, y + 25, 19, 600, TEXTE);
         if (droite != null) t.droite(droite, x + w - 14, y + 25, 17, 500, DOUX);
@@ -506,7 +506,7 @@ public final class GpsStudio extends Planche {
             t.rond(ix, cy, iw, 44, 10, CARTE);
             t.icone(pont ? "pont" : "tunnel", ix + 24, cy + 22, 26, 2.2f, pont ? C_PONT : C_TUNNEL);
             t.texte(t.coupe((pont ? "Pont" : "Tunnel") + ", " + (o.b() - o.a()) + " blocs, à " + o.a() + " m", 17, 500, iw - 96), ix + 46, cy + 22, 17, 500, TEXTE);
-            icone("ov-" + i, "poubelle", ix + iw - 24, cy + 22, 16, 0xFFFFA3A3, () -> {
+            icone("ov-" + i, "poubelle", ix + iw - 24, cy + 22, 16, ROUGE, () -> {
                 ov.remove(n);
                 enregistre(true);
             });
@@ -834,7 +834,7 @@ public final class GpsStudio extends Planche {
                 ecris(lPos, new int[]{p.getInt("x"), p.getInt("y"), p.getInt("z")});
                 erreur = p.getBoolean("biz") ? "Adresse d'une entreprise : son patron la change dans MineBusiness" : "";
             }));
-            t.rond(X + 12, ly, w - 20, 48, 10, lieu == n ? 0xFF24406B : Toile.melange(PANNEAU, CARTE2, k));
+            t.rond(X + 12, ly, w - 20, 48, 10, lieu == n ? SELECT : Toile.melange(PANNEAU, CARTE2, k));
             t.icone(p.getBoolean("biz") ? "immeuble" : "maison", X + 38, ly + 24, 24, 2, 0xFFA78BFA);
             t.texte(t.coupe(p.getString("name"), 19, 600, c[1] - c[0] - 14), c[0], ly + 24, 19, 600, TEXTE);
             t.texte(t.coupe(p.getString("cat").isEmpty() ? "—" : p.getString("cat"), 18, 400, c[2] - c[1] - 14), c[1], ly + 24, 18, 400, DOUX);
