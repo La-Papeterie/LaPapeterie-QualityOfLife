@@ -18,7 +18,7 @@ Un seul mod, un seul jar. Il réunit six mods La Papeterie, qui n'existent plus 
 
 | Module | En bref | Version | Guide complet |
 |---|---|---|---|
-| 📱 **Multimédia and More** | Téléphones, ordinateurs, télévisions, cinéma, boîte de nuit, métiers, compétences, sport, urgences, santé, immobilier, police, taxi, livraison, journal, hygiène et quêtes d'accueil | 1.24.0 | [multimedia](multimedia/README.md) |
+| 📱 **Multimédia and More** | Téléphones, ordinateurs, télévisions, cinéma, boîte de nuit, métiers, compétences, sport, urgences, santé, immobilier, police, taxi, livraison, journal, hygiène et quêtes d'accueil | 1.24.1 | [multimedia](multimedia/README.md) |
 | 🧍 **PersoManager** | Création du personnage, coiffures, vêtements, armoire et boutiques | 1.17.4 | [persomanager](persomanager/README.md) |
 | 💶 **Économie** | Euros, comptes, cartes bancaires, distributeurs et magasins | 1.7.1 | [economie](economie/README.md) |
 | 🚗 **Véhicules** | CarPlay, Clio, motos et vélos, stations-service, radars, amendes, cartes grises, engins de chantier et pompiers pour Immersive Vehicles | 1.12.2 | [vehicules](vehicules/README.md) |
