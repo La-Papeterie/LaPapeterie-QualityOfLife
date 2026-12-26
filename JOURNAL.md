@@ -2,8 +2,9 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
-## À publier (Bready, avec Claude) : GPS Studio refait, postes électriques, Store de l'ordinateur
+## 26/12/2026 - Version 2.29.0 (Bready, avec Claude) : réseaux d'électricité et d'eau, ordinateur refait, maison connectée, TNT
 
+- **Multimédia 1.24.0, Electricity 1.6.0. À installer avec Liquids+ 1.12.0.** Corrigé avant publication : `ServerBusiness.cleanType` refusait le type « eau ». Jamais essayé sur un serveur dédié ni à plusieurs.
 - **Multimédia et Electricity. Serveur et joueurs en même temps** (nouveaux blocs, format des routes, paquet « reseau »). Aucun identifiant ni nom de sauvegarde changé. Nouveaux blocs : `electricity:substation`, `electricity:main_switchboard`.
 - **GPS Studio** : on choisit une route toute prête et on la trace ; départ et arrivée par coordonnées. La route suit le sol (elle partait au niveau 0 quand le terrain n'était pas chargé) ; bouton pour réparer les anciennes. Ponts et tunnels sont des morceaux posés sur une route : les anciennes routes « pont » ou « tunnel » sont converties toutes seules.
 - **Electricity** : poste, TGBT, compteur par logement (`Node.in` : côtés de l'arrivée ; 0 pour un ancien tableau, qui marche comme avant). Abonnement, prix du kWh, limite, relevé. Rien n'est débité automatiquement. Ligne en haute tension avant un poste (`Node.high`) ; un poste ou un TGBT disjoncte avant que ses câbles fondent.
