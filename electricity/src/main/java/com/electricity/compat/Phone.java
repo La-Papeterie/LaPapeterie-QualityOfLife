@@ -69,7 +69,7 @@ public final class Phone {
 
     private static CompoundTag info(Connecte c) {
         CompoundTag t = c.info();
-        t.putLong("p", c.getBlockPos().asLong());
+        t.putLong("p", c.place().asLong());
         t.putString("genre", c.genre());
         t.putBoolean("live", c.alimente());
         return t;

@@ -53,7 +53,8 @@ public interface Connecte {
         return s.length() > 24 ? s.substring(0, 24) : s;
     }
 
-    BlockPos getBlockPos();
+    /** Sa place. Surtout pas « getBlockPos » : ce nom de Minecraft change dans le jar final, l'interface ne le retrouverait pas. */
+    BlockPos place();
 
     /** Peut rejoindre une box (une ampoule ordinaire ou une prise simple : non). */
     boolean connectable();
@@ -92,7 +93,7 @@ public interface Connecte {
             Connecte c = de(level, box, g.pos().asLong());
             if (c != null) out.add(c);
         }
-        out.sort(Comparator.comparingLong(c -> c.getBlockPos().asLong()));
+        out.sort(Comparator.comparingLong(c -> c.place().asLong()));
         return out;
     }
 }

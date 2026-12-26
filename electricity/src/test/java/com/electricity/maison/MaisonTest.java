@@ -68,6 +68,13 @@ class MaisonTest {
             assertNull(lit(s), s);
     }
 
+    /** Une méthode de Minecraft est renommée dans le jar final : notre interface ne doit pas compter dessus (plantage du 26/12/2026). */
+    @Test
+    void aucunNomDeMinecraft() {
+        for (var m : Connecte.class.getDeclaredMethods()) for (var v : net.minecraft.world.level.block.entity.BlockEntity.class.getMethods())
+            assertFalse(m.getName().equals(v.getName()) && java.util.Arrays.equals(m.getParameterTypes(), v.getParameterTypes()), m.getName());
+    }
+
     @Test
     void course() {
         assertEquals(1, Course.position(1, 0, 0), 1e-4);

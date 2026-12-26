@@ -61,6 +61,7 @@ public class ShutterSwitchBlockEntity extends Synced implements Connecte {
     // ---------------------------------------------------------------- box
 
     @Override public boolean connectable() { return smart(); }
+    @Override public BlockPos place() { return worldPosition; }
     @Override public String genre() { return "shutter"; }
     @Override public long box() { return lien.box; }
     @Override public int gen() { return lien.gen; }

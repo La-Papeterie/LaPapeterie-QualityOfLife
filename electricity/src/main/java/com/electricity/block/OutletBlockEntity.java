@@ -53,6 +53,7 @@ public class OutletBlockEntity extends Synced implements PowerUser, com.electric
 
     // ---------------------------------------------------------------- box
     @Override public boolean connectable() { return getBlockState().getBlock() instanceof OutletBlock.Smart; }
+    @Override public BlockPos place() { return worldPosition; }
     @Override public String genre() { return "outlet"; }
     @Override public long box() { return lien.box; }
     @Override public int gen() { return lien.gen; }

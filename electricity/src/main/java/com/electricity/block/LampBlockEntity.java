@@ -68,6 +68,7 @@ public class LampBlockEntity extends Synced implements PowerUser, com.electricit
 
     // ---------------------------------------------------------------- box
     @Override public boolean connectable() { return bulb.smart; }
+    @Override public BlockPos place() { return worldPosition; }
     @Override public String genre() { return "lamp"; }
     @Override public long box() { return box; }
     @Override public int gen() { return gen; }
