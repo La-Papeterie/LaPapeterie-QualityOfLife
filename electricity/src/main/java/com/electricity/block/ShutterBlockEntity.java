@@ -28,6 +28,8 @@ public class ShutterBlockEntity extends Synced implements PowerUser {
     public ShutterBlockEntity(BlockPos pos, BlockState state) { super(ElectricityMod.SHUTTER_ENTITY, pos, state); }
 
     public boolean live() { return volts >= Solver.MIN_VOLTS; }
+    /** Un seul câble suffit pour toute la rangée. */
+    public boolean powered() { return run().stream().anyMatch(ShutterBlockEntity::live); }
     public boolean moving() { return ticks > 0; }
     /** Ouverture demandée. */
     public float goal() { return to; }
@@ -68,12 +70,10 @@ public class ShutterBlockEntity extends Synced implements PowerUser {
 
     /** Va à cette ouverture, avec le moteur. Faux si rien n'a de courant. */
     public boolean go(float open) {
-        boolean any = false;
-        for (ShutterBlockEntity s : run()) if (s.live()) {
-            s.move(open, Course.duree(s.open(0), open, s.rows));
-            any = true;
-        }
-        return any;
+        List<ShutterBlockEntity> l = run();
+        if (l.stream().noneMatch(ShutterBlockEntity::live)) return false;
+        for (ShutterBlockEntity s : l) s.move(open, Course.duree(s.open(0), open, s.rows));
+        return true;
     }
 
     public void stop() { for (ShutterBlockEntity s : run()) if (s.moving()) s.move(s.open(0), 0); }
@@ -99,7 +99,7 @@ public class ShutterBlockEntity extends Synced implements PowerUser {
     void tick() {
         if (ticks <= 0) return;
         long t = level.getGameTime() - start;
-        if (t % 20 == 0 && first()) level.playSound(null, worldPosition, live() ? ElectricityMod.VOLET : net.minecraft.sounds.SoundEvents.CHAIN_STEP, SoundSource.BLOCKS, 0.5F, to > from ? 1.04F : 0.96F);
+        if (t % 20 == 0 && first()) level.playSound(null, worldPosition, powered() ? ElectricityMod.VOLET : net.minecraft.sounds.SoundEvents.CHAIN_STEP, SoundSource.BLOCKS, 0.5F, to > from ? 1.04F : 0.96F);
         if (t >= ticks || t < 0) {
             from = to;
             ticks = 0;
@@ -130,7 +130,7 @@ public class ShutterBlockEntity extends Synced implements PowerUser {
         boolean was = live();
         volts = n.live ? n.volts : 0;
         if (was == live()) return;
-        if (was && moving()) move(open(0), 0); // coupure en pleine course : il s'arrête là
+        if (was && moving() && !powered()) stop(); // coupure en pleine course : il s'arrête là
         else sync();
     }
 

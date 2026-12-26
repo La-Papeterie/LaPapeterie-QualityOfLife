@@ -590,6 +590,20 @@ public class WebBrowser implements Page {
 
     public void executeInFrames(String js) { for (String s : frames) send("Runtime.evaluate", o("expression", js, "userGesture", true), null, s); }
 
+    private volatile boolean framePlays;
+
+    /** Une vidéo joue-t-elle dans un cadre d'un autre site ? (En pause et prête, elle est relancée.) Réponse de la dernière question, et pose la suivante. */
+    public boolean framePlays() {
+        boolean was = framePlays;
+        framePlays = false;
+        for (String s : frames) send("Runtime.evaluate", o("expression", "(()=>{const l=[...document.querySelectorAll('video')];if(l.some(v=>!v.paused&&v.videoWidth>0&&v.readyState>2))return true;"
+                + "const v=l.sort((a,b)=>b.offsetWidth-a.offsetWidth)[0];if(v&&v.paused&&v.readyState>1){const r=v.play();if(r&&r.catch)r.catch(()=>{})}return false})()", "returnByValue", true, "userGesture", true), r -> {
+            JsonObject v = r.has("result") ? r.getAsJsonObject("result") : null;
+            if (v != null && v.has("value") && v.get("value").getAsBoolean()) framePlays = true;
+        }, s);
+        return was;
+    }
+
     /** Exécute un script et rend sa valeur (texte), ou null. La réponse arrive sur le fil réseau. */
     public void evaluate(String js, Consumer<String> then) {
         send("Runtime.evaluate", o("expression", js, "returnByValue", true, "userGesture", true), r -> {

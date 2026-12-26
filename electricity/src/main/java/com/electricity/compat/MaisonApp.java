@@ -312,7 +312,7 @@ public final class MaisonApp extends App {
     private void home(GuiGraphics g) {
         header(g, "Maison", null, null);
         if (LAMPS.isEmpty() && GROUPES.isEmpty() && !nouveau) {
-            notice(g, "home", "Aucun appareil", "Pose une ampoule LED, une prise connectée ou un bouton de volet connecté, donne-lui du courant, puis touche Ajouter.");
+            notice(g, "home", "Aucun appareil", "Pose une ampoule LED, une prise connectée ou un bouton de volet connecté (relié à un volet), avec du courant, puis touche Ajouter.");
             return;
         }
         List<CompoundTag> lampes = lampes(LAMPS);
@@ -771,7 +771,7 @@ public final class MaisonApp extends App {
             return;
         }
         if (FOUND.isEmpty()) {
-            notice(g, "wifi", "Rien de nouveau", "Ampoule LED, prise connectée ou bouton de volet connecté : sous tension et à moins de 40 blocs de la box.");
+            notice(g, "wifi", "Rien de nouveau", "À moins de 40 blocs de la box : ampoule LED ou prise connectée sous tension, bouton connecté relié à un volet sous tension.");
             return;
         }
         Ui.fit(g, FOUND.size() + (FOUND.size() > 1 ? " appareils trouvés" : " appareil trouvé"), x + 9, y + TOP + 26, w - 80, 0.8F, 0xFF9CA3AF, false);

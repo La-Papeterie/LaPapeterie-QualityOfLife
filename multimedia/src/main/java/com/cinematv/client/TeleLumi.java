@@ -37,7 +37,14 @@ final class TeleLumi {
         int vol = tv.getVolume();
         boolean on = true;
         switch (o.quoi()) {
-            case "url" -> url = o.url();
+            case "url" -> {
+                if (Tnt.de(o.url()) != null && o.url().equals(url) && tv.isPowered()) {
+                    TntVue.relance(tv.getBlockPos());
+                    Lumi.dis(o.dit());
+                    return true;
+                }
+                url = o.url();
+            }
             case "allume" -> url = "tvos:";
             case "eteins" -> on = false;
             case "pas" -> url = "tnt:" + Tnt.voisine(Tnt.de(url), o.valeur()).numero();

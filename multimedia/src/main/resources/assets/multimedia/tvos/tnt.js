@@ -51,7 +51,7 @@
   if (note) { o.style.bottom = 'auto'; o.style.top = '1.5%'; o.style.fontSize = '30px'; o.style.padding = '10px 28px'; } // en haut : les boutons du site restent visibles
   o.style.opacity = s.n < 7 || note ? 1 : 0;
   var c = null;
-  if (!joue && !compte && !choix && (f ? s.lu == 5 && !s.clics : s.clics < 3 && (s.n == 6 || s.n == 15 || s.n == 26))) {
+  if (!joue && !CH.j && !compte && !choix && s.clics < 3 && (f ? s.lu == 6 || s.lu == 24 || s.lu == 45 : s.n == 6 || s.n == 18 || s.n == 34)) {
     var p = cible || (best && visible(best) ? best : grand());
     if (p && visible(p)) { var r = p.getBoundingClientRect(); c = [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; }
   }

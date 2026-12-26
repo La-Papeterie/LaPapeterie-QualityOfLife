@@ -65,7 +65,7 @@ public class ShutterSwitchBlockEntity extends Synced implements Connecte {
     @Override public long box() { return lien.box; }
     @Override public int gen() { return lien.gen; }
     @Override public String groupe() { return lien.room; }
-    @Override public boolean alimente() { return shutters().stream().anyMatch(ShutterBlockEntity::live); }
+    @Override public boolean alimente() { return shutters().stream().anyMatch(ShutterBlockEntity::powered); }
 
     @Override
     public void associe(long box, int gen) {

@@ -42,6 +42,9 @@ class MaisonTest {
         assertEquals(22 * 60 + 30, o.heure);
         assertFalse(o.once);
         assertEquals(0, o.open);
+        assertEquals(20 * 60, lit("ferme les volets a huit heures du soir").heure);
+        assertEquals(22 * 60, lit("ferme les volets tous les soirs a dix heures").heure);
+        assertEquals(8 * 60, lit("ouvre les volets a huit heures du matin").heure);
         o = lit("allume la lumiere du salon a 7 heures");
         assertEquals(420, o.heure);
         assertTrue(o.once);

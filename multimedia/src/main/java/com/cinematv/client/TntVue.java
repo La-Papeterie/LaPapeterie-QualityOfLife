@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.regex.Pattern;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
 
 /**
  * Télé réglée sur une chaîne : une fois par seconde, un script sur la page du direct (tvos/tnt.js) refuse les cookies quand c'est gratuit,
@@ -52,7 +53,7 @@ public final class TntVue {
     /** Ce que fait la télé d'une chaîne qui demande un compte : page de connexion une fois, puis retour au direct. */
     private static final class Etat {
         String chaine = "";
-        boolean envoye, connexion, vue;
+        boolean envoye, connexion, vue, clavier;
         int attente;
     }
 
@@ -64,7 +65,7 @@ public final class TntVue {
         Etat t = ETATS.computeIfAbsent(e, k -> new Etat());
         if (!t.chaine.equals(s.getUrl())) {
             t.chaine = s.getUrl();
-            t.envoye = t.connexion = t.vue = false;
+            t.envoye = t.connexion = t.vue = t.clavier = false;
         }
         Tnt.Service v = c.service();
         if (t.connexion) {
@@ -86,6 +87,7 @@ public final class TntVue {
         o.addProperty("k", c.compte());
         o.addProperty("s", v == null ? "" : v.nom());
         o.addProperty("r", v == null || !v.nom().equals("M6+") && !v.nom().equals("TF1+")); // eux n'ouvrent pas le direct si on refuse
+        o.addProperty("j", e.browser.framePlays()); // lecteur inclus d'un autre site : le script ne voit pas dedans
         e.browser.evaluate(script().replace("__CHAINE__", o.toString()), r -> {
             if (r == null || !r.startsWith("{")) return;
             JsonObject a = JsonParser.parseString(r).getAsJsonObject();
@@ -101,6 +103,15 @@ public final class TntVue {
         });
     }
 
+    /** La chaîne déjà affichée est redemandée : on repart de zéro, sur le direct. */
+    public static void relance(BlockPos tv) {
+        BrowserManager.Entry e = BrowserManager.get().browser(tv, 0);
+        Tnt.Chaine c = e == null ? null : Tnt.de(e.loadedUrl);
+        if (c == null) return;
+        ETATS.remove(e);
+        e.browser.loadURL(c.url());
+    }
+
     private static void manque(BrowserManager.Entry e, ScreenBlockEntity s, Tnt.Chaine c, Etat t, String m) {
         if (!t.chaine.equals(s.getUrl()) || t.connexion) return;
         if (!t.envoye) {
@@ -112,8 +123,10 @@ public final class TntVue {
                 e.browser.loadURL(v.connexion());
             }
         }
-        // Télécommande en main : le clavier et la souris s'ouvrent tout seuls. Sinon le bandeau le demande.
+        // Télécommande en main : le clavier et la souris s'ouvrent tout seuls, une fois par chaîne pour laisser zapper. Sinon le bandeau le demande.
         var mc = Minecraft.getInstance();
-        if (mc.screen instanceof RemoteScreen) mc.setScreen(new BrowserControlScreen(mc.screen, s, true));
+        if (t.clavier || !(mc.screen instanceof RemoteScreen)) return;
+        t.clavier = true;
+        mc.setScreen(new BrowserControlScreen(mc.screen, s, true));
     }
 }

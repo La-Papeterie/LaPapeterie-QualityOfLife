@@ -66,8 +66,11 @@ public final class Ordre {
             String r = m.group(2);
             if (r != null) min = r.startsWith("et demi") ? 30 : r.equals("et quart") ? 15 : r.equals("moins le quart") ? -15 : nombre(r);
             if (h < 0 || h > 24 || min > 59) return null;
-            o.heure = Math.floorMod(h * 60 + min, 1440);
             s = s.substring(0, m.start()) + " " + s.substring(m.end());
+            // « 8 heures du soir », « 3 heures de l'après-midi », ou « tous les soirs à 10 heures »
+            if (h < 12 && s.matches(".*\\b(du soir|de l apres midi|(tous les|ce|chaque) soirs?|chaque apres midi)\\b.*")) h += 12;
+            o.heure = Math.floorMod(h * 60 + min, 1440);
+            s = s.replaceAll("\\b(du soir|du matin|de l apres midi)\\b", " ");
         }
         boolean toujours = s.matches(".*\\b(tous les|toutes les|chaque) (jours?|soirs?|matins?|nuits?)\\b.*");
         o.once = o.heure != SANS_HEURE && !toujours;

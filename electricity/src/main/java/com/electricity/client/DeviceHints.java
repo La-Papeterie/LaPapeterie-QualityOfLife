@@ -64,7 +64,7 @@ final class DeviceHints {
             for (long l : sw.links) if (v.monde().getBlockEntity(BlockPos.of(l)) instanceof ShutterBlockEntity o && o.moving()) return "Arrêter le volet";
             return ShutterSwitchBlock.up(pos, v.point()) ? "Monter le volet" : "Descendre le volet";
         }
-        if (be instanceof ShutterBlockEntity o) return o.live() ? "Volet : " + Math.round(100 * o.open(0)) + " % ouvert" : !held.isEmpty() ? null : o.moving() ? "Arrêter la manivelle" : "Manivelle (pas de courant)";
+        if (be instanceof ShutterBlockEntity o) return o.powered() ? "Volet : " + Math.round(100 * o.open(0)) + " % ouvert" : !held.isEmpty() ? null : o.moving() ? "Arrêter la manivelle" : "Manivelle (pas de courant)";
         if (be instanceof OutletBlockEntity o && o.connectable() && held.isEmpty()) return !o.live ? "Prise sans courant" : o.on ? "Couper la prise" : "Mettre la prise en marche";
         if (be instanceof OutletBlockEntity o) return o.live ? "Prise sous tension" : "Prise sans courant";
         if (s.getBlock() instanceof CableBlock) return !s.getValue(CableBlock.COVERED) && held.getItem() instanceof BlockItem i && CableBlock.looks(i.getBlock().defaultBlockState()) ? "Cacher le câble" : null;

@@ -124,7 +124,7 @@ public class ShutterBlock extends DeviceBlock implements EntityBlock {
     /** Main vide : sans courant, on manœuvre à la manivelle ; sinon c'est le bouton qui commande. */
     @Override
     public InteractionResult use(BlockState s, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (hand != InteractionHand.MAIN_HAND || !player.getItemInHand(hand).isEmpty() || !(level.getBlockEntity(pos) instanceof ShutterBlockEntity be) || be.live()) return InteractionResult.PASS;
+        if (hand != InteractionHand.MAIN_HAND || !player.getItemInHand(hand).isEmpty() || !(level.getBlockEntity(pos) instanceof ShutterBlockEntity be) || be.powered()) return InteractionResult.PASS;
         if (!level.isClientSide) be.crank();
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

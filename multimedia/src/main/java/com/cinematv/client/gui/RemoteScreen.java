@@ -96,7 +96,9 @@ public class RemoteScreen extends Screen {
     private void compose() {
         Tnt.Chaine c = Tnt.numero(Integer.parseInt(tape));
         tape = "";
-        if (c != null) go("tnt:" + c.numero());
+        if (c == null) return;
+        if (c == Tnt.de(be.getUrl())) com.cinematv.client.TntVue.relance(be.getBlockPos());
+        else go("tnt:" + c.numero());
     }
 
     private void zappe(int pas) { go("tnt:" + Tnt.voisine(Tnt.de(be.getUrl()), pas).numero()); }
@@ -233,7 +235,7 @@ public class RemoteScreen extends Screen {
         }
         g.drawCenteredString(font, "CINEMATV", cx, top + H - 14, 0xFF777777);
         Tnt.Chaine ch = Tnt.de(be.getUrl());
-        if (!tape.isEmpty() || ch != null && be.isPowered()) g.drawCenteredString(font, tape.isEmpty() ? ch.numero() + "  " + ch.nom() : tape + "_", cx, top + 104, 0xFF7FB2FF);
+        if (!tape.isEmpty() || ch != null && be.isPowered()) g.drawCenteredString(font, font.plainSubstrByWidth(tape.isEmpty() ? ch.numero() + " " + ch.nom() : tape + "_", W - 48), cx, top + 11, 0xFF7FB2FF);
         g.drawCenteredString(font, (be.isPowered() ? "● " : "○ ") + "Vol " + be.getVolume(), cx, top + H + 4,
                 be.isPowered() ? 0xFF7CFC7C : 0xFFAAAAAA);
     }
