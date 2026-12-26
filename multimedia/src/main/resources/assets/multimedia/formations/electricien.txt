@@ -49,7 +49,8 @@ Le courant suit toujours le même chemin : usine, poste, tableau général, comp
 3. electricity:electric_panel | Une maison peut se brancher directement sur le poste.
 4. Clique sur l'afficheur du compteur : puissance souscrite, prix du kWh, limite de consommation et relevé.
 5. Depuis un ordinateur, l'application Réseau électrique montre tout sur la carte et coupe un poste, un TGBT ou un compteur.
-? Le côté de l'arrivée se change dans l'écran de chaque appareil.
+! Le câble d'arrivée et ceux du logement ne doivent jamais se toucher : ils se rejoindraient.
+? Un câble porte 23 kW au plus. Avant un poste, la ligne est en haute tension : elle suffit à tout un quartier.
 == Bateaux électriques
 Le client en veut un ? C'est aussi ton métier.
 @ electricity:motor_bench | electricity:outboard_motor | electricity:marine_battery | electricity:dock_charger

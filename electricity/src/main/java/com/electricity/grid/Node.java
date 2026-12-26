@@ -70,6 +70,8 @@ public final class Node {
     List<Node> path = List.of();
     /** Un tableau de ce réseau atteint cet appareil. */
     boolean reached;
+    /** Avant un poste : la ligne est en haute tension, elle porte beaucoup de puissance pour peu de courant. */
+    public boolean high;
     /** Sens du courant pour l'affichage : le voisin vers lequel il va. */
     public Node toward;
     double drop, flow, share;

@@ -415,6 +415,59 @@ class SolverTest {
         assertTrue(v.l2.live);
     }
 
+    /** Dix logements de 3 kW derrière un tableau général et un câble de 25 mm². */
+    private void immeuble(Node poste, int side) {
+        Node tgbt = split(Kind.TGBT), last = null;
+        cable(poste, side, tgbt, UP);
+        for (int i = 0; i < 10; i++) {
+            Node p = split(Kind.PANEL), o = node(Kind.OUTLET), c = node(Kind.CABLE);
+            o.watts = 3000;
+            c.cable = CableType.MM25;
+            if (last == null) bind(tgbt, DOWN, c, 0);
+            else bind(last, 2, c, 0);
+            bind(c, 1, p, UP);
+            cable(p, DOWN, o, 1);
+            last = c;
+        }
+    }
+
+    @Test
+    void aCrowdedBuildingTripsInsteadOfMelting() {
+        Node dyn = node(Kind.DYNAMO), poste = split(Kind.POSTE);
+        dyn.watts = 200000;
+        cable(dyn, 2, poste, UP);
+        immeuble(poste, DOWN);
+        run(Solver.build(dyn), 120);
+        assertFalse(events.contains("burn"));
+        assertTrue(events.contains("trip -1"));
+    }
+
+    @Test
+    void theHighVoltageLineCarriesAWholeDistrict() {
+        Node dyn = node(Kind.DYNAMO), poste = split(Kind.POSTE);
+        dyn.watts = 200000;
+        Node c = cable(dyn, 2, poste, UP);
+        for (int side : new int[]{0, 2, 3, 4}) { // quatre départs de 20 kW : bien plus que les 23 kW d'un câble en 230 V
+            Node p = split(Kind.PANEL);
+            p.board.main.amps = 100;
+            p.near = new Node[13]; // sept circuits, un câble chacun
+            for (int i = 0; i < 7; i++) {
+                Node f = node(Kind.OUTLET);
+                f.watts = 2800;
+                cable(p, 6 + i, f, 1);
+            }
+            cable(poste, side, p, UP);
+        }
+        Net net = Solver.build(dyn);
+        for (Node l : net.loads) l.circuit = net.loads.indexOf(l) % 7;
+        run(net, 120);
+        assertTrue(c.high);
+        assertTrue(poste.out > 60000, "" + poste.out);
+        assertTrue(c.temp < Solver.SMOKE, "" + c.temp);
+        assertFalse(events.contains("burn"));
+        assertFalse(events.contains("trip -1"));
+    }
+
     @Test
     void theMapKnowsWhatFeedsTheSubstation() {
         Ville v = new Ville();

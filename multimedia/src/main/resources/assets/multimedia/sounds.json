@@ -291,18 +291,18 @@
    }
   ]
  },
- "formation.electricien.6": {
-  "sounds": [
-   {
-    "name": "multimedia:formation/electricien_6",
-    "stream": true
-   }
-  ]
- },
  "formation.electricien.7": {
   "sounds": [
    {
     "name": "multimedia:formation/electricien_7",
+    "stream": true
+   }
+  ]
+ },
+ "formation.electricien.8": {
+  "sounds": [
+   {
+    "name": "multimedia:formation/electricien_8",
     "stream": true
    }
   ]

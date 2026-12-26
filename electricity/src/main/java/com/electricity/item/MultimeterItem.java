@@ -44,7 +44,7 @@ public class MultimeterItem extends Item {
 
     public static Component report(Node n) {
         if (n == null) return Component.translatable("msg.electricity.isolated").withStyle(ChatFormatting.GRAY);
-        String v = String.format("%.1f", n.volts), a = String.format("%.2f", n.amps);
+        String v = n.high ? String.format("%,.0f", n.volts * com.electricity.grid.Solver.HT) : String.format("%.1f", n.volts), a = String.format("%.2f", n.amps);
         return switch (n.kind) {
             case CABLE -> Component.translatable("msg.electricity.meter.cable", v, a, (int) n.cable.maxAmps, Math.round(n.temp))
                     .withStyle(n.amps > n.cable.maxAmps ? ChatFormatting.RED : n.volts < 1 ? ChatFormatting.GRAY : ChatFormatting.GREEN);

@@ -15,6 +15,8 @@ import java.util.List;
  */
 public final class Solver {
     public static final double VOLTS = 230, MIN_VOLTS = 160, AMBIENT = 25;
+    /** Rapport entre la haute tension (20 kV) et le 230 V. */
+    public static final double HT = 87;
     public static final double BATTERY_WH = 10_000, BATTERY_WATTS = 5_000, BATTERY_YIELD = 0.95;
     /** L'isolant fume au-delà de SMOKE et fond à BURN (°C). */
     public static final double SMOKE = 95, BURN = 160;
@@ -109,6 +111,16 @@ public final class Solver {
                 l.circuit = Panel.circuitFor(l.kind);
             }
         }
+        // Haute tension : tout ce qui est relié à l'arrivée d'un poste
+        for (Node n : net.nodes) n.high = false;
+        ArrayDeque<Node> line = new ArrayDeque<>();
+        for (Node d : net.posts) if (d.kind == Node.Kind.POSTE) for (int i = 0; i < d.near.length; i++) if (d.near[i] != null && !d.departs(i)) line.add(d.near[i]);
+        while (!line.isEmpty()) {
+            Node n = line.poll();
+            if (n.high || n.board != null || !n.conducts()) continue;
+            n.high = true;
+            for (Node o : n.near) if (o != null) line.add(o);
+        }
         // Qui alimente qui : du poste au tableau général, puis aux compteurs
         for (Node n : net.nodes) if (n.board != null) n.up = null;
         java.util.Map<Node, Integer> far = new java.util.HashMap<>();
@@ -124,6 +136,9 @@ public final class Solver {
             }
         }
     }
+
+    /** Résistance vue en 230 V : en haute tension, le courant est HT fois plus faible. */
+    private static double line(Node n) { return n.high ? n.ohms() / (HT * HT) : n.ohms(); }
 
     /** n alimente-t-il déjà d ? */
     private static boolean loops(Node d, Node n) {
@@ -287,7 +302,7 @@ public final class Solver {
         for (Node n : net.order) {
             if (n.leaf()) continue;
             // Le courant monte vers le parent (flow > 0) : le parent est plus bas en tension.
-            n.drop = n.parent == null ? 0 : n.parent.drop + n.flow * (n.ohms() + n.parent.ohms()) / 2;
+            n.drop = n.parent == null ? 0 : n.parent.drop + n.flow * (line(n) + line(n.parent)) / 2;
             if ((n.kind.source() || n.kind == Node.Kind.BATTERY) && n.output > 0) top = Math.max(top, n.drop);
         }
         for (Node n : net.nodes) {
@@ -300,7 +315,7 @@ public final class Solver {
                 double a = Math.abs(n.flow);
                 for (Node c : n.near) if (c != null && c.parent == n && c.conducts()) a = Math.max(a, Math.abs(c.flow));
                 if (a > 0.005) {
-                    n.amps = a;
+                    n.amps = n.high ? a / HT : a;
                     n.busiest = -1;
                     n.toward = n.flow > 0 ? n.parent : biggestChild(n);
                 }
@@ -357,7 +372,10 @@ public final class Solver {
             d.board.volts = d.volts;
             d.board.load = d.out;
             d.energy += d.out * hours;
-            if (d.board.main.heatUp(d.out / Math.max(1, d.volts), seconds)) events.tripped(d, -1);
+            // Il protège aussi les câbles branchés sur lui : trop chargés, il saute avant qu'ils fondent.
+            double amps = d.out / Math.max(1, d.volts);
+            for (Node c : d.near) if (c != null && c.kind == Node.Kind.CABLE) amps = Math.max(amps, c.amps / c.cable.maxAmps * d.board.main.amps);
+            if (d.board.main.heatUp(amps, seconds)) events.tripped(d, -1);
         }
         List<Node> burned = new ArrayList<>();
         for (Node c : net.nodes) {

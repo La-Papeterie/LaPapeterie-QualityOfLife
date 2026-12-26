@@ -4,9 +4,9 @@ package com.electricity.grid;
 public final class Panel {
     public static final int CIRCUITS = 12;
     public static final int[] RATINGS = {10, 16, 20, 32};
-    public static final int MAIN_AMPS = 52, TGBT_AMPS = 400, POSTE_AMPS = 2000;
+    public static final int MAIN_AMPS = 52, TGBT_AMPS = 100, POSTE_AMPS = 400;
     /** Puissances d'abonnement (kVA) et calibres d'un tableau général (A). */
-    public static final int[] ABONNEMENTS = {3, 6, 9, 12, 18, 24, 36}, TGBT_RATINGS = {100, 160, 250, 400, 630}, POSTE_RATINGS = {630, 1000, 2000, 4000};
+    public static final int[] ABONNEMENTS = {3, 6, 9, 12, 18, 24, 36}, TGBT_RATINGS = {40, 63, 80, 100}, POSTE_RATINGS = {100, 200, 400};
     public static final int LIGHTS = 0, OUTLETS = 1, FURNACE = 2, KITCHEN = 3;
 
     public static final class Breaker {

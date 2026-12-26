@@ -28,6 +28,8 @@ Installation électrique réaliste en 230 V : production avec Create ou le solei
 - L'arrivée est en haut au départ. Elle se change dans l'écran de chaque appareil ; tous les autres côtés sont des départs.
 - **Réglages du compteur** (clic sur l'afficheur) : puissance souscrite de 3 à 36 kVA, prix du kWh, limite de consommation qui coupe le logement, relevé. Le montant s'affiche, **rien n'est débité tout seul**.
 - Couper un poste ou un TGBT coupe tout ce qui suit.
+- **Le câble d'arrivée et ceux du logement ne doivent pas se toucher** : deux câbles voisins se rejoignent toujours.
+- **Puissance** : avant un poste, la ligne est en haute tension (20 kV) et suffit à tout un quartier. Après lui, un câble de 25 mm² porte 100 A, soit 23 kW : un par immeuble, quatre départs au plus par poste. Trop chargé, le poste ou le TGBT disjoncte avant que ses câbles fondent.
 - **Tableaux posés avant cette version** : ils marchent comme avant, sans séparation. Choisir le côté de l'arrivée dans leur écran suffit à les convertir.
 - **Réseau électrique**, application de l'ordinateur (Store, Espaces Professionnels) : carte, schéma et compteurs en direct, coupures et réglages à distance, dans le monde où l'on se trouve. Réservée aux administrateurs et aux entreprises de type « Électricité ».
 
