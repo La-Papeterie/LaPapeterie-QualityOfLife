@@ -16,6 +16,9 @@ import net.minecraft.resources.ResourceLocation;
 
 import java.awt.image.BufferedImage;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /** Un compteur qui suit une voiture : à l'écran du conducteur ({@link Compteur}), sur un tableau de bord ({@link Tableau}) ou en aperçu ({@link CompteurScreen}). */
 final class Cadran {
@@ -37,9 +40,9 @@ final class Cadran {
             }
             NativeImage n = tex.getPixels();
             int[] p = b.getRGB(0, 0, l, h, null, 0, l);
-            for (int i = 0; i < p.length; i++) {
+            for (int y = 0, i = 0; y < h; y++) for (int x = 0; x < l; x++, i++) {
                 int c = p[i] >>> 24 == 0 ? bord : p[i];
-                n.setPixelRGBA(i % l, i / l, c & 0xFF00FF00 | (c & 255) << 16 | c >> 16 & 255);
+                n.setPixelRGBA(x, y, c & 0xFF00FF00 | (c & 255) << 16 | c >> 16 & 255);
             }
             tex.upload();
         }
@@ -55,13 +58,26 @@ final class Cadran {
     }
 
     private static final int NORMAL = 240, SPORT = 400;
+    /** Les images fixes d'un compteur prennent plusieurs millisecondes : celles des tableaux de bord se dessinent ici, pas sur le fil d'affichage. */
+    private static final ExecutorService FIL = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "La Papeterie - compteurs");
+        t.setDaemon(true);
+        return t;
+    });
+
+    private record Gravure(Object voulu, BufferedImage fond, BufferedImage allume, BufferedImage aiguille) {
+        static Gravure de(Object voulu, float px, CompteurArt.Modele m, CompteurArt.Grad d) {
+            return new Gravure(voulu, CompteurArt.image(px, q -> m.fond(q, d)), CompteurArt.image(px, q -> m.allume(q, d)), CompteurArt.aiguille(px, m));
+        }
+    }
 
     private final Image fond = new Image(), allume = new Image(), aiguille = new Image(), numerique = new Image();
     private EntityVehicleF_Physics voiture;
     private CompteurArt.Etat dessine;
     private CompteurArt.Modele modele = CompteurArt.DEFAUT;
     private CompteurArt.Grad grad;
-    private Object gravure;
+    private Object gravure, demande;
+    private CompletableFuture<Gravure> attente;
     private int toursMax = 7000, rouge = 6000, kmhMax = NORMAL;
     /** Valeurs visées, puis valeurs montrées par les aiguilles. */
     private float tours, kmh, aTours, aKmh, aPlein, aTemp;
@@ -149,9 +165,30 @@ final class Cadran {
         return !voulu(px).equals(gravure) || !etat.equals(dessine);
     }
 
+    /** Les aiguilles sont arrivées : redessiner donnerait la même image. */
+    boolean immobile() {
+        boolean i = Math.abs(tours - aTours) < toursMax * .0005f && Math.abs(kmh - aKmh) < .1f
+                && Math.abs(Math.max(0, etat.carburant()) - aPlein) < .001f && Math.abs(etat.temp() - aTemp) < .1f;
+        if (i) derniere = System.nanoTime(); // sinon elles sauteraient au prochain mouvement
+        return i;
+    }
+
     private Object voulu(float px) {
         if (grad == null || grad.toursMax() != toursMax || grad.rouge() != rouge || grad.kmhMax() != kmhMax) grad = new CompteurArt.Grad(toursMax, rouge, kmhMax);
         return List.of(modele, grad, px);
+    }
+
+    /** Demande les images fixes sans attendre ; vrai quand {@link #prepare} n'aura plus à les dessiner. */
+    boolean grave(float px) {
+        Object voulu = voulu(px);
+        if (voulu.equals(gravure)) return true;
+        if (!voulu.equals(demande)) {
+            CompteurArt.Modele m = modele;
+            CompteurArt.Grad d = grad;
+            demande = voulu;
+            attente = CompletableFuture.supplyAsync(() -> Gravure.de(voulu, px, m, d), FIL);
+        }
+        return attente.isDone();
     }
 
     /** Refait les images qui ont changé. @param px pixels réels par unité du dessin */
@@ -160,10 +197,13 @@ final class Cadran {
         CompteurArt.Etat e = etat;
         Object voulu = voulu(px);
         if (!voulu.equals(gravure)) {
-            CompteurArt.Grad d = grad;
-            fond.pose(CompteurArt.image(px, q -> m.fond(q, d)), 0);
-            allume.pose(CompteurArt.image(px, q -> m.allume(q, d)), 0);
-            aiguille.pose(CompteurArt.aiguille(px, m), m.couleur);
+            boolean faite = voulu.equals(demande) && attente.isDone() && !attente.isCompletedExceptionally();
+            Gravure n = faite ? attente.join() : Gravure.de(voulu, px, m, grad);
+            demande = null;
+            attente = null;
+            fond.pose(n.fond, 0);
+            allume.pose(n.allume, 0);
+            aiguille.pose(n.aiguille, m.couleur);
             dessine = null;
             gravure = voulu;
         }

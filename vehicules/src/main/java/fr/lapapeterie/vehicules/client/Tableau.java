@@ -112,7 +112,7 @@ public final class Tableau {
             double loin = MtsBridge.position(v).distanceTo(cam);
             if (loin > LOIN) continue;
             Habitacle h = Habitacle.de(v);
-            if (h == null || h.compteur == null) continue;
+            if (h == null || h.compteur == null || !visible(v)) continue;
             Habitacle.Pose p = Habitacle.Pose.de(v, c.tickDelta());
             Vec3[] q = CarPlayVue.coins(h.compteur.ecran(), p, cam);
             Vec3 n = CarPlayVue.normale(q);
@@ -136,6 +136,12 @@ public final class Tableau {
             Vec3[] i = {o.subtract(x).add(y), o.add(x).add(y), o.add(x).subtract(y), o.subtract(x).subtract(y)};
             CarPlayVue.quad(c.consumers().getBuffer(RenderType.entityCutoutNoCull(p.id)), m, i, u.n, 0xFFFFFFFF, PLEIN);
         }
+    }
+
+    /** Tri grossier, avant tout calcul de position : le véhicule entier, remorques longues comprises. */
+    static boolean visible(EntityVehicleF_Physics v) {
+        Vec3 o = MtsBridge.position(v);
+        return Champ.voit(new AABB(o, o).inflate(16));
     }
 
     private static Place place(EntityVehicleF_Physics v) {
@@ -173,6 +179,8 @@ public final class Tableau {
             if (!mienne && p.prete && t - p.image < 100) continue;
             // l'écriture du texte coûte bien plus que les aiguilles : dix fois par seconde suffisent
             boolean ecrit = !p.prete || p.cadran.perime(PX) && t - p.image >= 100;
+            if (!ecrit && p.prete && p.cadran.immobile()) continue; // voiture garée : rien ne bouge
+            if (ecrit && !p.cadran.grave(PX)) continue;
             if (ecrit && !mienne) {
                 if (fait) continue;
                 fait = true;

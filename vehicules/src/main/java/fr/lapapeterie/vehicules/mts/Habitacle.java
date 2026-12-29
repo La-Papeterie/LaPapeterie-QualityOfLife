@@ -47,6 +47,8 @@ public final class Habitacle {
     public record Compteur(Ecran ecran, Ecran fond, int[] caches) {}
 
     private static Map<String, Habitacle> tous;
+    /** Déjà cherché pour ce modèle, trouvé ou non : demandé pour chaque instrument de chaque voiture, à chaque image. */
+    private static final Map<Object, java.util.Optional<Habitacle>> PAR_MODELE = new java.util.concurrent.ConcurrentHashMap<>();
 
     public final Ecran ecran;
     /** Grand écran des places arrière, ou null ; {@code fond} : l'emplacement d'origine, à couvrir de noir. */
@@ -105,6 +107,12 @@ public final class Habitacle {
     }
 
     public static Habitacle de(EntityVehicleF_Physics v) {
+        java.util.Optional<Habitacle> h = PAR_MODELE.get(v.definition);
+        if (h == null) PAR_MODELE.put(v.definition, h = java.util.Optional.ofNullable(cherche(v.definition.packID + ":" + v.definition.systemName)));
+        return h.orElse(null);
+    }
+
+    private static synchronized Habitacle cherche(String type) {
         if (tous == null) {
             tous = new HashMap<>();
             try (var in = new InputStreamReader(Habitacle.class.getResourceAsStream("/assets/lapapeterie_vehicules/habitacles.json"), StandardCharsets.UTF_8)) {
@@ -113,7 +121,7 @@ public final class Habitacle {
                 LaPapeterieVehicules.LOGGER.warn("Habitacles illisibles : ni CarPlay ni rétroviseurs", e);
             }
         }
-        return tous.get(v.definition.packID + ":" + v.definition.systemName);
+        return tous.get(type);
     }
 
     // ------------------------------------------------------------ repère du véhicule

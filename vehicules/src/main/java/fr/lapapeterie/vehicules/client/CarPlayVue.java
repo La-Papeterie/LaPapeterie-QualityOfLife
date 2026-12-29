@@ -140,7 +140,7 @@ public final class CarPlayVue {
         for (EntityVehicleF_Physics v : MtsBridge.vehiclesClient(c.world())) {
             if (MtsBridge.position(v).distanceToSqr(cam) > 40 * 40) continue;
             Habitacle h = Habitacle.de(v);
-            if (h == null || h.ecran == null) continue;
+            if (h == null || h.ecran == null || !Tableau.visible(v)) continue;
             Habitacle.Pose p = Habitacle.Pose.de(v, c.tickDelta());
             if (h.grand != null) grand(c, v, h, p, cam);
             Vec3[] q = coins(h.ecran, p, cam);
