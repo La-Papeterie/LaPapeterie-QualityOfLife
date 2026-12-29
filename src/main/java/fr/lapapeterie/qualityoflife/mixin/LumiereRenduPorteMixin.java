@@ -20,6 +20,6 @@ abstract class LumiereRenduPorteMixin {
         Direction d = s.hasBlockEntity() ? Portes.bouche(s) : null;
         if (d == null) return pos;
         Vec3 c = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().subtract(Vec3.atCenterOf(pos));
-        return c.x * d.getStepX() + c.z * d.getStepZ() > 0.4 ? pos.relative(d) : pos;
+        return c.x * d.getStepX() + c.y * d.getStepY() + c.z * d.getStepZ() > 0.4 ? pos.relative(d) : pos;
     }
 }
