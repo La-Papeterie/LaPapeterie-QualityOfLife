@@ -55,6 +55,12 @@ public final class CarPlay {
         double plein();
         /** Largeur sur hauteur de l'écran. */
         float forme();
+        /** Ordinateur de bord, en lignes « libellé, valeur, unité » ; vide s'il n'y en a pas. */
+        List<List<String>> trajet();
+        /** Ce joueur est au volant. */
+        boolean conduit();
+        /** Remet le trajet à zéro (le serveur vérifie que c'est le conducteur). */
+        void trajetZero();
     }
 
     public static final ResourceLocation TEX = new ResourceLocation(MinePhone.MODID, "dynamic/carplay");
@@ -1068,10 +1074,33 @@ public final class CarPlay {
         Ui.fit(g, m.sky(), x + lw / 2f, 108, lw - 20, 1.2f, BLANC, true);
     }
 
+    /** Carte de l'ordinateur de bord : une ligne par valeur, et la remise à zéro pour le conducteur. */
+    private static void trajet(GuiGraphics g, List<List<String>> t, int x, int y, int cw) {
+        boolean zero = voiture.conduit();
+        Ui.roundRect(g, x, y, cw, 109, 8, CARTE);
+        int pas = zero ? 17 : 20;
+        for (int i = 0; i < t.size(); i++) {
+            List<String> l = t.get(i);
+            int ly = y + 5 + i * pas;
+            Ui.fit(g, l.get(0), x + 7, ly, cw - 14, .6f, GRIS, false);
+            Ui.fit(g, (l.get(1) + " " + l.get(2)).trim(), x + 7, ly + 7, cw - 14, .85f, BLANC, false);
+        }
+        if (!zero) return;
+        Ui.pill(g, "Remettre à zéro", x + 6, y + 92, cw - 12, 13, 0xFF33363F, BLANC);
+        zone(x + 6, y + 90, cw - 12, 17, voiture::trajetZero);
+    }
+
     private static void infos(GuiGraphics g, int x, int lw) {
         g.fillGradient(x, 0, w, H, 0xFF20242E, 0xFF0A0B0F);
-        Ui.fit(g, voiture.nom(), x + lw / 2f, 9, lw - 16, 1.1f, BLANC, true);
-        Ui.scaled(g, "" + Math.round(voiture.kmh()), x + lw / 2f, 30, 4.4f, BLANC, true);
+        int bas = lw, xBas = x;
+        List<List<String>> lignes = voiture.trajet();
+        if (!lignes.isEmpty()) {
+            int cw = lw * 52 / 100;
+            trajet(g, lignes, x + lw - cw - 5, 6, cw);
+            lw -= cw + 5;
+        }
+        Ui.fit(g, voiture.nom(), x + lw / 2f, 9, lw - 10, 1.1f, BLANC, true);
+        Ui.fit(g, "" + Math.round(voiture.kmh()), x + lw / 2f, 30, lw - 10, 4.4f, BLANC, true);
         Ui.scaled(g, "km/h", x + lw / 2f, 69, 1f, GRIS, true);
         double p = voiture.plein();
         if (p >= 0) {
@@ -1082,7 +1111,7 @@ public final class CarPlay {
             if (p > .01) Ui.round(g, bx, 89, (float) (bw * Math.min(1, p)), 6, 3, c, c);
             Ui.fit(g, Math.round(p * 100) + " %", x + lw / 2f, 100, lw - 20, .85f, GRIS, true);
         }
-        int bw = Math.min(150, lw - 20), bx = x + (lw - bw) / 2;
+        int bw = Math.min(150, bas - 20), bx = xBas + (bas - bw) / 2;
         Ui.pill(g, "Déconnecter l'iPhone", bx, 121, bw, 18, 0xFF33363F, BLANC);
         zone(bx, 121, bw, 18, () -> {
             String id = voiture.id();

@@ -15,5 +15,6 @@
   "key.lapapeterie_vehicules.cruise": "Cruise control",
   "key.lapapeterie_vehicules.limit": "Speed limiter",
   "key.lapapeterie_vehicules.speed_up": "Set speed +5 km/h",
-  "key.lapapeterie_vehicules.speed_down": "Set speed -5 km/h"
+  "key.lapapeterie_vehicules.speed_down": "Set speed -5 km/h",
+  "key.lapapeterie_vehicules.bord": "Trip computer (hold: reset)"
 }

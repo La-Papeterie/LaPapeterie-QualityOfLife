@@ -113,6 +113,9 @@ public final class CarPlayVue {
             @Override public double kmh() { return MtsBridge.speedKmh(v); }
             @Override public double plein() { return MtsBridge.fuelCapacity(v) <= 0 ? -1 : MtsBridge.fuelLevel(v) / MtsBridge.fuelCapacity(v); }
             @Override public float forme() { return forme; }
+            @Override public java.util.List<java.util.List<String>> trajet() { return BordClient.lignes(); }
+            @Override public boolean conduit() { return siege instanceof minecrafttransportsimulator.entities.instances.PartSeat s && s.placementDefinition.isController; }
+            @Override public void trajetZero() { BordClient.zero(); }
         };
     }
 

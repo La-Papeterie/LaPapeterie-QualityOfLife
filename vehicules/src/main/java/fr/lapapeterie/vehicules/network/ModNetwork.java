@@ -54,6 +54,8 @@ public final class ModNetwork {
         // Régulateur / limiteur de vitesse
         add(SpeedActionPacket.class, "speed_action", false, SpeedActionPacket::encode, SpeedActionPacket::new, SpeedActionPacket::handle);
         add(SpeedStatePacket.class, "speed_state", true, SpeedStatePacket::encode, SpeedStatePacket::new, SpeedStatePacket::handle);
+        // Ordinateur de bord
+        add(BordPacket.class, "bord", true, BordPacket::encode, BordPacket::new, BordPacket::handle);
 
         // Engins de chantier
         add(EnginPacket.class, "engin", false, EnginPacket::encode, EnginPacket::new, EnginPacket::handle);

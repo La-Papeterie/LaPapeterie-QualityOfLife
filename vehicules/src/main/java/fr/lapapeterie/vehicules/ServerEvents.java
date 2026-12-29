@@ -39,6 +39,7 @@ public final class ServerEvents {
             fr.lapapeterie.vehicules.pompiers.Pompiers.tick(server);
             VehicleTracker.onServerTick(new TickEvent.ServerTickEvent(TickEvent.Phase.END));
             fr.lapapeterie.vehicules.mts.SpeedControl.onServerTick(new TickEvent.ServerTickEvent(TickEvent.Phase.END));
+            fr.lapapeterie.vehicules.bord.Bord.tick(server);
         });
         // Crochets Forge onLoad / onChunkUnloaded des block entities.
         ServerBlockEntityEvents.BLOCK_ENTITY_LOAD.register((be, level) -> {
@@ -69,6 +70,7 @@ public final class ServerEvents {
             fr.lapapeterie.vehicules.pompiers.Pompiers.arret();
             fr.lapapeterie.vehicules.station.StationRegistry.clear();
             fr.lapapeterie.vehicules.station.StationNetworks.clear();
+            fr.lapapeterie.vehicules.bord.Bord.vide();
             VehicleTracker.onServerStopped(new ServerStoppedEvent());
             fr.lapapeterie.vehicules.mts.SpeedControl.onServerStopped(new ServerStoppedEvent());
         });

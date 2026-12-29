@@ -70,7 +70,7 @@ public final class Compteur {
     }
 
     private static final int NORMAL = 240, SPORT = 400;
-    private static final Image FOND = new Image("fond"), ALLUME = new Image("allume"), AIGUILLE = new Image("aiguille"), NUMERIQUE = new Image("numerique");
+    private static final Image FOND = new Image("fond"), ALLUME = new Image("allume"), AIGUILLE = new Image("aiguille"), NUMERIQUE = new Image("numerique"), BORD = new Image("bord");
 
     private static EntityVehicleF_Physics voiture;
     private static boolean estVoiture;
@@ -80,6 +80,7 @@ public final class Compteur {
     private static Map<String, String> choix;
     private static int toursMax, rouge, kmhMax = NORMAL;
     private static Object gravure;
+    private static List<Object> bord = List.of();
     /** Valeurs visées, puis valeurs montrées par les aiguilles. */
     private static float tours, kmh, aTours, aKmh, aPlein, aTemp;
     private static long derniere;
@@ -99,6 +100,11 @@ public final class Compteur {
         if (etat == null || mc.options.hideGui || CameraSystem.customCameraOverlay != null) return false;
         var r = ConfigSystem.client.renderingSettings;
         return InterfaceManager.clientInterface.getCameraMode() == CameraMode.FIRST_PERSON ? r.renderHUD_1P.value : r.renderHUD_3P.value;
+    }
+
+    /** De combien remonter le message d'action pour qu'il ne touche ni le compteur ni l'ordinateur de bord. */
+    public static float hausse() {
+        return !visible() ? 0 : BordClient.montre() && !BordClient.lignes().isEmpty() ? 40 : 24;
     }
 
     /** Fin de tick client, après {@link CarPlayVue#tick}. */
@@ -218,6 +224,13 @@ public final class Compteur {
         p.pushPose();
         p.scale(1 / s, 1 / s, 1);
         p.translate(Math.round((width * s - FOND.l) / 2), Math.round((height - 1) * s) - FOND.h, 0);
+        List<List<String>> lignes = BordClient.montre() ? BordClient.lignes() : List.of();
+        if (!lignes.isEmpty()) {
+            List<Object> b = List.of(lignes, px);
+            if (!b.equals(bord)) BORD.pose(CompteurArt.bandeau(px, lignes), 0);
+            bord = b;
+            BORD.dessine(g, 0, -BORD.h - Math.round(1.5f * px));
+        }
         FOND.dessine(g, 0, 0);
         for (CompteurArt.Jauge j : m.jauges) if (j.genre() != CompteurArt.Genre.AIGUILLE) decouvre(g, j, px);
         NUMERIQUE.dessine(g, 0, 0);

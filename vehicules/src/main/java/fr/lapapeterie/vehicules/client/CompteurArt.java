@@ -102,6 +102,41 @@ final class CompteurArt {
         return b;
     }
 
+    /** Hauteur du bandeau de l'ordinateur de bord. */
+    static final int BH = 13;
+
+    /** Bandeau de l'ordinateur de bord, au-dessus de tous les compteurs : lignes « libellé, valeur, unité ». */
+    static BufferedImage bandeau(float px, java.util.List<java.util.List<String>> lignes) {
+        BufferedImage b = image(L, BH, px);
+        Graphics2D g = pinceau(b, px);
+        Font petit = police(400, 4.8f), gros = police(600, 6.2f);
+        float ecart = 9, total = -ecart;
+        for (var c : lignes) total += ecart + ligne(g, c, petit, gros, Float.NaN);
+        float k = Math.min(1, (L - 12) / total), l = total * k + 12;
+        g.setColor(new Color(0xE614181E, true));
+        g.fill(new RoundRectangle2D.Float((L - l) / 2, 0, l, BH, BH, BH));
+        g.translate((L - total * k) / 2, BH / 2f + 2.1f * k);
+        g.scale(k, k);
+        float x = 0;
+        for (var c : lignes) x += ligne(g, c, petit, gros, x) + ecart;
+        g.dispose();
+        return b;
+    }
+
+    /** Écrit une ligne du bandeau en x (rien si x n'est pas un nombre) et rend sa largeur. */
+    private static float ligne(Graphics2D g, java.util.List<String> c, Font petit, Font gros, float x) {
+        float l = 0;
+        for (int i = 0; i < 3; i++) {
+            if (c.get(i).isEmpty()) continue;
+            if (l > 0) l += 2;
+            g.setFont(i == 1 ? gros : petit);
+            g.setColor(i == 1 ? BLANC : GRIS);
+            if (!Float.isNaN(x)) g.drawString(c.get(i), x + l, 0);
+            l += largeur(g, c.get(i));
+        }
+        return l;
+    }
+
     static BufferedImage aiguille(float px, Modele m) {
         BufferedImage b = image(AL, AH, px);
         Graphics2D g = pinceau(b, px);

@@ -32,7 +32,7 @@ public final class SpeedControl {
     public static final int MIN_KMH = 10, MAX_KMH = 250, STEP = 5;
 
     /** Actions envoyées par le client. */
-    public static final int ACT_TOGGLE_CRUISE = 0, ACT_TOGGLE_LIMIT = 1, ACT_ADJUST = 2;
+    public static final int ACT_TOGGLE_CRUISE = 0, ACT_TOGGLE_LIMIT = 1, ACT_ADJUST = 2, ACT_TRIP_ZERO = 3;
 
     private static final class State {
         int mode = OFF;
@@ -52,6 +52,10 @@ public final class SpeedControl {
         EntityVehicleF_Physics vehicle = drivenBy(player);
         if (vehicle == null) {
             player.displayClientMessage(Component.literal("Il faut être au volant d'un véhicule.").withStyle(ChatFormatting.RED), true);
+            return;
+        }
+        if (action == ACT_TRIP_ZERO) { // ordinateur de bord : rien à voir avec la consigne
+            if (fr.lapapeterie.vehicules.bord.Bord.zero(vehicle)) player.displayClientMessage(Component.literal("Trajet remis à zéro."), true);
             return;
         }
         if (vehicle.definition.motorized.isAircraft) {

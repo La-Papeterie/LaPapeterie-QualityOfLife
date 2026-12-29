@@ -144,6 +144,10 @@
   | Supersport | Ferrari (4), Lamborghini (4), Maserati MC20, McLaren (2) |
 
   Liste exacte, à modifier pour en changer : `assets/lapapeterie_vehicules/compteurs.json`.
+- **Ordinateur de bord**, au-dessus du compteur et dans la page « Voiture » de CarPlay : consommation instantanée et moyenne, autonomie, distance et durée du trajet. En kWh pour les électriques ; à l'arrêt, la consommation instantanée passe en L/h (ou kW).
+  - Touche **I** : appui court pour le montrer ou le cacher, appui long pour remettre le trajet à zéro. CarPlay a aussi un bouton. Seul le conducteur peut remettre à zéro.
+  - Le trajet est gardé avec chaque véhicule. L'autonomie suit la consommation des deux derniers kilomètres environ ; elle s'affiche après 100 m.
+  - Calculé par le serveur, d'après ce que le moteur prend vraiment dans le réservoir. Les moteurs des packs consomment bien plus que les vrais : `fuelUsageFactor`, dans `config/mtsconfig.json`, règle la consommation de tous les véhicules.
 - Les options d'affichage d'Immersive Vehicles (vue intérieure, vue extérieure) valent aussi pour lui. Les motos, bus, camions et engins gardent l'affichage d'origine.
 
 ### 🚦 Régulateur et limiteur de vitesse

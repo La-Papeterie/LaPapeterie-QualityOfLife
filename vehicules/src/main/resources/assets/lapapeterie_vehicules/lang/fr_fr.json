@@ -16,6 +16,7 @@
   "key.lapapeterie_vehicules.limit": "Limiteur de vitesse",
   "key.lapapeterie_vehicules.speed_up": "Consigne +5 km/h",
   "key.lapapeterie_vehicules.speed_down": "Consigne -5 km/h",
+  "key.lapapeterie_vehicules.bord": "Ordinateur de bord (maintenir : remise à zéro)",
   "block.lapapeterie_vehicules.tas_vrac": "Tas de terre",
   "key.categories.lapapeterie_engins": "La Papeterie - Engins de chantier",
   "key.lapapeterie_vehicules.tourelle_gauche": "Tourner à gauche",

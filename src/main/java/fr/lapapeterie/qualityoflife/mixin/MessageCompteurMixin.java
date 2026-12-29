@@ -11,6 +11,6 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 public abstract class MessageCompteurMixin {
     @ModifyArg(method = "render", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(FFF)V", ordinal = 0), index = 1)
     private float remonte(float y) {
-        return Compteur.visible() ? y - 24 : y;
+        return y - Compteur.hausse();
     }
 }
