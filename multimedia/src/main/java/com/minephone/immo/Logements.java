@@ -154,6 +154,18 @@ public final class Logements {
         return l != null && !occupants(l).isEmpty() && !occupants(l).contains(p.getUUID());
     }
 
+    /** Vrai si ce joueur habite le logement dont ce bloc fait partie. */
+    public static boolean habite(ServerPlayer p, BlockPos pos) {
+        CompoundTag l = autour(p.serverLevel(), pos, BOITE);
+        return l != null && occupants(l).contains(p.getUUID());
+    }
+
+    /** Nom du logement dont ce bloc fait partie, "" sinon. */
+    public static String nomDe(ServerLevel w, BlockPos pos) {
+        CompoundTag l = autour(w, pos, BOITE);
+        return l == null ? "" : l.getString("nom");
+    }
+
     /** Entreprise d'immobilier acceptée, d'après son activité. */
     private static boolean agence(BusinessApi.Business b) {
         return b != null && Normalizer.normalize(b.activity() + " " + b.name(), Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT).contains("immobili");
@@ -236,6 +248,7 @@ public final class Logements {
         boolean habite = chef(l) != null;
         l.putString("serrure", habite ? UUID.randomUUID().toString() : "");
         ServerLevel w = monde(s, l);
+        com.minephone.portes.Telecommandes.oublie(s, l.getString("dim"), zone(l));
         return PORTES && w != null ? Serrures.change(w, zone(l), habite ? l.getString("serrure") : null) : 0;
     }
 
@@ -575,7 +588,7 @@ public final class Logements {
                 if (!chef) return;
                 int n = serrures(s, l);
                 cle(p, l);
-                dit(p, n == 0 ? "Aucune porte trouvée dans le logement" : n + " porte(s) : serrures changées, les anciennes clés n'ouvrent plus");
+                dit(p, n == 0 ? "Aucune porte trouvée dans le logement" : n + " porte(s) : serrures changées, les anciennes clés et télécommandes n'ouvrent plus");
             }
             case "immo_supprime" -> {
                 if (!retirable(p, l) || loc != null) return;

@@ -268,6 +268,10 @@ public final class ServerPhone {
             ServerTableau.handle(p, t);
             return;
         }
+        if (a.startsWith("porte_")) {
+            com.minephone.portes.Telecommandes.handle(p, t);
+            return;
+        }
         if (a.startsWith("vue_")) {
             com.cinematv.vue.Vues.handle(p, t);
             return;
