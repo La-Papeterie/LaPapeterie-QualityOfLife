@@ -71,6 +71,52 @@ final class Cinematique extends Screen {
             new Chapitre(9.6f, "Tes premiers pas", "On commence ?", true, List.of(), this::debut),
             new Chapitre(7.2f, "", "", false, List.of(), this::fin));
 
+    /** Ce que dit la voix, un texte par chapitre, et le temps qu'elle y met (écarts de COUPES dans tools/accueil/voix.py). */
+    private static final String[] PAROLES = {
+            "Bonjour ! Je suis Claude, et je vais vous expliquer votre potentiel dans votre nouvelle vie ! Bienvenue à Los Peritos !",
+            "Alors, qui allez-vous devenir ? Nom, visage, coiffure, style : amusez-vous, c'est vous qui décidez !",
+            "Votre téléphone, c'est votre meilleur ami ! Appelez, repérez-vous, et gérez même votre argent !",
+            "Et oui, vous avez un vrai compte en banque, avec une carte pour vous faire plaisir !",
+            "Côté travail, vous avez le choix ! Conduisez un taxi, livrez des colis, ou lancez votre propre entreprise !",
+            "Envie de bouger ? Allez, en voiture ! Pensez juste à l'immatriculer, et souriez aux radars !",
+            "Vous voulez un chez-vous ? Achetez ou louez votre logement ! Les clés sont à vous, et personne n'entre sans votre accord !",
+            "Et le soir, quel bonheur de rentrer chez soi, dans une maison décorée exactement comme vous l'aimez !",
+            "Pensez à l'eau et au courant, sinon la soirée sera un peu sombre !",
+            "Vous aimez bricoler ? Super ! À l'établi, un livre vous guide pas à pas, et tout devient facile !",
+            "Dehors, les saisons défilent, et votre jardin change avec elles !",
+            "Et pour s'amuser, la ville ne dort jamais ! Cinéma, casino, boîte de nuit, il y en a pour tous les goûts !",
+            "Mais prenez soin de vous ! Mangez bien, dormez bien, et voyez du monde !",
+            "Un accident ? Appelez le 15, et les secours arrivent ! Et vous aussi, vous pouvez sauver des vies !",
+            "Et attention, la police veille ! Une bêtise, et ce sera l'amende, ou la garde à vue !",
+            "Et maintenant, le grand choix ! Rester vivre à Los Peritos, ou partir fonder votre propre ville !",
+            "Vous rêvez d'une colonie ? MineColonies est là pour ça ! Posez votre hôtel de ville, et des colons vous rejoindront ! Offrez-leur un toit et un métier, et ils feront grandir la ville avec vous ! Et prévoyez quelques gardes !",
+            "Pour bien démarrer, allez à la banque, puis à la mairie pour faire vos papiers ! Ensuite, explorez le monde, et faites votre choix !",
+            "Voilà, vous savez tout ! Amusez-vous bien, et très belle vie à vous !"};
+    private static final float[] VOIX = {6.3f, 6, 5.2f, 4.2f, 7.5f, 6.1f, 6, 5.3f, 3.4f, 5.5f, 3.8f, 6, 4, 5.4f, 4.9f, 5.6f, 10.9f, 6.2f, 4.2f};
+    private static final float AVANT = .6f;
+
+    /** Une phrase à la fois, en bas de l'image ; chacune reste le temps que la voix met à la dire, selon sa longueur. */
+    private void sousTitre(int i, float u) {
+        String s = PAROLES[i];
+        float v = (u - AVANT) / VOIX[i] * s.length();
+        if (v < 0 || v > s.length() * 1.1f) return;
+        int de = 0, a = 0;
+        for (int k = 1; k <= s.length(); k++) {
+            if (k < s.length() && (k - de < 35 || s.length() - k < 20 || s.charAt(k) != ' ' || "!?.".indexOf(s.charAt(k - 1)) < 0)) continue;
+            a = k;
+            if (v < k || k == s.length()) break;
+            de = k + 1;
+        }
+        List<String> l = t.lignes(s.substring(de, a), 25, 600, Math.min(980, t.w - 120));
+        float w = 0, y = t.h - 58 - 24 - l.size() * 34;
+        for (String x : l) w = Math.max(w, t.largeur(x, 25, 600));
+        t.rond((t.w - w) / 2 - 18, y - 4, w + 36, l.size() * 34 + 8, 10, 0xB0000000);
+        for (String x : l) {
+            t.centre(x, t.w / 2, y + 17, 25, 600, BLANC);
+            y += 34;
+        }
+    }
+
     private final float total;
     private final CameraType vueAvant;
     private Toile t;
@@ -161,6 +207,7 @@ final class Cinematique extends Screen {
             c.dessin.image(g, u, c.duree);
             if (!c.titre.isEmpty()) texte(c, u);
             cadre(i);
+            sousTitre(i, u);
             rideau(i, u, c.duree);
             envoie(g);
         } catch (Exception | LinkageError e) {
