@@ -35,6 +35,7 @@ public final class ServerAuto {
 
     public static void vide() {
         POS.clear();
+        Livraison.vide();
     }
 
     private static long jour(MinecraftServer s) {
@@ -61,6 +62,7 @@ public final class ServerAuto {
 
     /** Une fois par seconde : mètres roulés ; un moteur jamais entretenu cale de temps en temps. */
     public static void tick(MinecraftServer s) {
+        Livraison.tick(s);
         if (s.getTickCount() % 20 != 13) return;
         RegistrationData cg = RegistrationData.get(s);
         if (cg.all().isEmpty()) return;
@@ -175,6 +177,13 @@ public final class ServerAuto {
                     Services.dit(p, "auto", r.plate + " est assuré pour " + (fin - jour(s)) + " jours");
                 }
             }
+            case "auto_sync" -> {
+                envoie(p);
+                return;
+            }
+            case "auto_livre" -> {
+                if (mienne) Livraison.demande(p, r);
+            }
             case "auto_constat" -> {
                 if (!mienne) break;
                 ServerPlayer o = t.hasUUID("id") ? s.getPlayerList().getPlayer(t.getUUID("id")) : null;
@@ -271,11 +280,25 @@ public final class ServerAuto {
         envoie(p);
     }
 
-    private static void envoie(ServerPlayer p) {
+    static void envoie(ServerPlayer p) {
         MinecraftServer s = p.server;
         CompoundTag t = new CompoundTag();
         t.putString("a", "auto");
-        t.put("v", vehicules(s, p.getUUID()));
+        ListTag miens = new ListTag();
+        for (var r : RegistrationData.get(s).byOwner(p.getUUID())) { // la position ne va qu'au titulaire
+            CompoundTag v = vehicule(s, r);
+            if (!r.monde.isEmpty()) {
+                v.putString("dim", r.monde);
+                v.putInt("x", (int) Math.floor(r.x));
+                v.putInt("y", (int) Math.floor(r.y));
+                v.putInt("z", (int) Math.floor(r.z));
+                v.putBoolean("absent", r.absent > 3);
+            }
+            v.putInt("arrive", Livraison.attente(s, p.getUUID(), r.plate));
+            miens.add(v);
+        }
+        t.put("v", miens);
+        t.putLong("livraison", Livraison.prix());
         ListTag l = new ListTag();
         for (Tag x : constats(s)) {
             CompoundTag c = (CompoundTag) x;

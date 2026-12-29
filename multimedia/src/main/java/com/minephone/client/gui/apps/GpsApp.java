@@ -219,6 +219,7 @@ public class GpsApp extends App {
             Ui.circle(g, dx, dz - 4, 2, 0xFFFFFFFF);
             g.fill(dx - 1, dz, dx + 1, dz + 4, 0xFFEA4335);
         }
+        vehicules(g, cxs, cys, px, pz, ppb, rot, D / 2.0);
         // Point choisi en touchant la carte
         if (pin) {
             int qx = cxs + (int) ((pinX + 0.5 - px) * ppb), qz = cys + (int) ((pinZ + 0.5 - pz) * ppb);
@@ -337,6 +338,16 @@ public class GpsApp extends App {
                     pinName = pl.getString("name") + (where.isEmpty() ? "" : ", " + where);
                 }
             }
+            bestD = Math.max(3, 7 / ppb); // mon véhicule passe devant : sa pastille fait 6 pixels de rayon
+            for (var v : com.minephone.services.client.ClientServices.vehicules()) {
+                double dd = Math.hypot(v.getInt("x") + .5 - (viewX + l[0] / ppb), v.getInt("z") + .5 - (viewZ + l[1] / ppb));
+                if (dd > bestD) continue;
+                bestD = dd;
+                pinX = v.getInt("x");
+                pinY = v.getInt("y");
+                pinZ = v.getInt("z");
+                pinName = v.getString("modele") + " · " + com.minephone.services.client.ClientServices.detail(v);
+            }
             pin = true;
         }
         mapPress = false;
@@ -451,11 +462,38 @@ public class GpsApp extends App {
     /** Destination de la liste : titre, sous-titre, pastille (couleur, symbole) et coordonnées. */
     public record Dest(String title, String sub, int color, String glyph, int tx, int ty, int tz, double dist) {}
 
+    private static final int VOITURE = 0xFF34A853, ABSENTE = 0xFF8E8E93;
+
+    /** Mes véhicules sur une carte centrée en (px, pz), tournée de {@code rot} degrés ; celui où je suis assis n'est pas répété. */
+    public static void vehicules(GuiGraphics g, int cx, int cy, double px, double pz, float ppb, float rot, double limite) {
+        var moi = Minecraft.getInstance().player;
+        for (var v : com.minephone.services.client.ClientServices.vehicules()) {
+            double dx = (v.getInt("x") + .5 - px) * ppb, dy = (v.getInt("z") + .5 - pz) * ppb;
+            if (Math.hypot(dx, dy) > limite || moi.isPassenger() && Math.hypot(v.getInt("x") - moi.getX(), v.getInt("z") - moi.getZ()) < 12) continue;
+            g.pose().pushPose();
+            g.pose().translate(cx + dx, cy + dy, 0);
+            g.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees(-rot));
+            Ui.circle(g, 0, 0, 6, 0xFFFFFFFF);
+            Ui.circle(g, 0, 0, 5, v.getBoolean("absent") ? ABSENTE : VOITURE);
+            Icons.draw(g, "car", 0, 0, 7, 0xFFFFFFFF);
+            if (ppb >= .8f) {
+                Ui.roundRect(g, -20, 8, 40, 11, 3, 0xD01C1C1E);
+                Ui.fit(g, v.getString("modele"), 0, 9.5f, 37, .5f, 0xFFFFFFFF, true);
+                Ui.fit(g, v.getString("plaque"), 0, 14.5f, 37, .45f, 0xFFD1D1D6, true);
+            }
+            g.pose().popPose();
+        }
+    }
+
     public static List<Dest> destinations(String q) {
         var mc = Minecraft.getInstance();
         String dim = mc.level == null ? "" : mc.level.dimension().location().toString();
         double px = mc.player.getX(), pz = mc.player.getZ();
         List<Dest> out = new ArrayList<>();
+        for (var v : com.minephone.services.client.ClientServices.vehicules()) {
+            double d = Math.hypot(v.getInt("x") - px, v.getInt("z") - pz);
+            out.add(new Dest(v.getString("modele"), join(com.minephone.services.client.ClientServices.detail(v), Gps.distanceText((int) d)), VOITURE, "car", v.getInt("x"), v.getInt("y"), v.getInt("z"), d));
+        }
         for (var pl : Gps.PLACES) {
             if (!pl.getString("dim").isEmpty() && !pl.getString("dim").equals(dim)) continue;
             String title = com.minephone.client.Roads.address(pl);

@@ -584,6 +584,7 @@ public final class CarPlay {
             Ui.circle(g, fx, fy, 5, BLANC);
             Ui.circle(g, fx, fy, 4, Ui.RED);
         }
+        GpsApp.vehicules(g, cx, cy, px, pz, zoom, (float) Math.toDegrees(cap), d / 2.0);
         g.pose().popPose();
         Ui.circle(g, cx, cy, 8, 0x402F8BFF);
         Ui.circle(g, cx, cy, 6, BLANC);

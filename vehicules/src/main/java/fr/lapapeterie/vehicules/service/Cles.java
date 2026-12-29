@@ -56,7 +56,7 @@ public final class Cles {
     }
 
     /** Avant de copier ce véhicule. */
-    static void calme(EntityVehicleF_Physics v) {
+    public static void calme(EntityVehicleF_Physics v) {
         Clin c = CLINS.remove(MtsBridge.id(v));
         if (c != null) finit(c);
     }
@@ -136,13 +136,25 @@ public final class Cles {
         if (t % 20 == 7) serrures(s);
     }
 
-    /** Une serrure changée à la préfecture se pose dès que le véhicule est chargé, où qu'il soit. */
+    /** Position de chaque véhicule pour le GPS de son titulaire ; une serrure changée à la préfecture se pose dès qu'il est chargé. */
     private static void serrures(MinecraftServer s) {
         RegistrationData d = RegistrationData.get(s);
         if (d.all().isEmpty()) return;
+        java.util.Set<UUID> vus = new java.util.HashSet<>();
         for (ServerLevel l : s.getAllLevels()) for (EntityVehicleF_Physics v : MtsBridge.vehicles(l)) {
             RegistrationData.Registration r = d.byVehicle(MtsBridge.id(v));
             if (r == null) continue;
+            vus.add(r.vehicle);
+            r.absent = 0;
+            String monde = l.dimension().location().toString();
+            Vec3 ou = MtsBridge.position(v);
+            if (!r.monde.equals(monde) || ou.distanceToSqr(r.x, r.y, r.z) > 1) {
+                r.monde = monde;
+                r.x = ou.x;
+                r.y = ou.y;
+                r.z = ou.z;
+                d.setDirty();
+            }
             if (r.type.isEmpty()) {
                 r.type = type(v);
                 d.setDirty();
@@ -152,6 +164,11 @@ public final class Cles {
                 r.serrure = null;
                 d.setDirty();
             } else if (r.cle > 0 && v.keyUUID == null) change(v, UUID.randomUUID()); // sans elle, la première clé MTS vierge venue s'y lierait
+        }
+        for (RegistrationData.Registration r : d.all()) { // rangé dans un inventaire ou détruit : la zone est chargée, il n'y est plus
+            if (r.monde.isEmpty() || vus.contains(r.vehicle)) continue;
+            net.minecraft.core.BlockPos p = net.minecraft.core.BlockPos.containing(r.x, r.y, r.z);
+            for (ServerLevel l : s.getAllLevels()) if (l.dimension().location().toString().equals(r.monde) && l.isPositionEntityTicking(p)) r.absent++;
         }
     }
 

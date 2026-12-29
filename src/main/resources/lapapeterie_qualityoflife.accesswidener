@@ -25,3 +25,5 @@ accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScr
 # Établi : la table de craft n'est plus un cube plein
 accessible field net/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase canOcclude Z
 mutable field net/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase canOcclude Z
+# Livraison d'un véhicule : enregistrer tout de suite son départ et son arrivée
+accessible field net/minecraft/server/level/ServerLevel entityManager Lnet/minecraft/world/level/entity/PersistentEntitySectionManager;

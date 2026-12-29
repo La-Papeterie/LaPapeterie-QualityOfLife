@@ -183,6 +183,8 @@ public class RegistrationData extends SavedData {
         /** Dernière position connue ; monde vide : jamais vu. */
         public String monde = "";
         public double x, y, z;
+        /** Contrôles de suite où il n'était pas à cette position, pourtant chargée ; pas sauvegardé. */
+        public int absent;
 
         Registration(String plate, UUID vehicle, String model, UUID owner, String ownerName, long date, int serial) {
             this.plate = plate;

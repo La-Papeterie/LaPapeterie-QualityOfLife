@@ -44,6 +44,7 @@ public class VoitureApp extends PageApp {
     @Override
     public void tick() {
         if (page.equals("diag") && ++ticks % 40 == 0) ClientServices.envoie("auto_diag");
+        if (page.equals("miens")) ClientServices.vehicules(); // positions et livraison en cours
     }
 
     @Override
@@ -109,6 +110,9 @@ public class VoitureApp extends PageApp {
             listRow(g, cy, scroll, v.getInt("controle") < 0 ? Ui.RED : Ui.GREEN, "check", "Contrôle", jours(v.getInt("controle")), false, 0, null);
             cy += ROW;
             listRow(g, cy, scroll, v.getInt("usure") >= 80 ? Ui.RED : Ui.GRAY, "gear", "Usure", v.getInt("usure") + " %", false, 0, null);
+            cy += ROW;
+            boolean vu = !v.getString("dim").isEmpty();
+            listRow(g, cy, scroll, v.getBoolean("absent") ? Ui.GRAY : Ui.BLUE, "pin", v.getBoolean("absent") ? "Dernière position" : "Position", vu ? ClientServices.distance(v) : "inconnue", false, 0, null);
             cy += ROW + 5;
             int bw = (w - 20) / 2;
             button(g, "Assurer · " + ClientServices.euros(Tarifs.ASSURANCE), x + 8, cy, bw, 18, Ui.GREEN, () -> {
@@ -120,6 +124,14 @@ public class VoitureApp extends PageApp {
                 plaque = p;
                 autre = null;
                 va("constat");
+            });
+            cy += 22;
+            int arrive = v.getInt("arrive");
+            button(g, arrive > 0 ? "Arrive dans " + arrive + " s" : "Faire livrer · " + ClientServices.euros(ClientServices.etat("auto").getLong("livraison")), x + 8, cy, bw, 18, vu && arrive == 0 ? Ui.ORANGE : Ui.GRAY, () -> {
+                if (vu && arrive == 0) action("auto_livre", p);
+            });
+            button(g, "Itinéraire", x + 12 + bw, cy, bw, 18, vu ? Ui.BLUE : Ui.GRAY, () -> {
+                if (vu) ClientServices.itineraire(v, v.getString("modele") + " · " + p);
             });
             cy += 28;
         }

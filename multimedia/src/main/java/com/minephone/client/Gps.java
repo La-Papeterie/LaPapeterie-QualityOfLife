@@ -120,10 +120,7 @@ public final class Gps {
 
     /** Blocs FlenixRoads de chaussée (route, marquages, rues) — pas les trottoirs. */
     private static boolean carRoad(String id) {
-        if (!id.startsWith("flenixroads:")) return false;
-        String n = id.substring(12);
-        return n.startsWith("road_block") || n.startsWith("street_block") || n.startsWith("line_block")
-                || n.startsWith("double_line_block") || n.startsWith("icon_");
+        return fr.lapapeterie.vehicules.livraison.Places.chaussee(id);
     }
 
     private static boolean drivable(Level lv, int x, int z) {

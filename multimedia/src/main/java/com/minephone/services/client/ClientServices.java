@@ -33,6 +33,25 @@ public final class ClientServices {
         return etat(etat).getList(k, Tag.TAG_COMPOUND);
     }
 
+    private static long demande;
+
+    /** Mes véhicules immatriculés et leur dernière position, redemandés toutes les 3 secondes tant qu'une carte est affichée. */
+    public static java.util.List<CompoundTag> vehicules() {
+        long t = System.currentTimeMillis();
+        if (t - demande > 3000) {
+            demande = t;
+            envoie("auto_sync");
+        }
+        java.util.List<CompoundTag> l = new java.util.ArrayList<>();
+        for (Tag x : liste("auto", "v")) if (ici((CompoundTag) x)) l.add((CompoundTag) x);
+        return l;
+    }
+
+    /** « AB-123-CD · dernière position connue » */
+    public static String detail(CompoundTag v) {
+        return v.getString("plaque") + (v.getBoolean("absent") ? " · dernière position connue" : "");
+    }
+
     static void envoie(String a) {
         Net.toServer(ClientPhone.action(a));
     }

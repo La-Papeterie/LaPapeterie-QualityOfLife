@@ -76,6 +76,25 @@ public final class ServerRoads {
         w.put("ov", t);
     }
 
+    /** Rues ouvertes aux voitures dans ce monde. */
+    public static List<fr.lapapeterie.vehicules.livraison.Places.Voie> voies(PhoneData d, String dim) {
+        java.util.Map<Long, CompoundTag> points = new java.util.HashMap<>();
+        for (Tag x : nodes(d)) points.put(((CompoundTag) x).getLong("id"), (CompoundTag) x);
+        List<fr.lapapeterie.vehicules.livraison.Places.Voie> l = new ArrayList<>();
+        for (Tag x : ways(d)) {
+            CompoundTag w = (CompoundTag) x;
+            if (!w.getString("dim").equals(dim) || w.getBoolean("nocar")) continue;
+            List<double[]> p = new ArrayList<>();
+            for (long id : w.getLongArray("n")) {
+                CompoundTag n = points.get(id);
+                if (n != null) p.add(new double[]{n.getInt("x") + .5, n.getInt("y"), n.getInt("z") + .5});
+            }
+            int sens = w.getInt("dir"), large = w.getInt("width");
+            l.add(new fr.lapapeterie.vehicules.livraison.Places.Voie(p.toArray(new double[0][]), large > 0 ? large : sens == 0 ? 6 : 3, sens)); // largeur par défaut de Roads
+        }
+        return l;
+    }
+
     static ListTag nodes(PhoneData d) {
         return root(d).getList("nodes", Tag.TAG_COMPOUND);
     }

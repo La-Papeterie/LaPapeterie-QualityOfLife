@@ -43,6 +43,9 @@ public final class VehiclesConfig {
     public static final Supplier<Double> CLE_PERDUE_PRICE = () -> clamp(values.prefecture.prixClePerdue, 0.0, 1_000_000.0);
     public static final Supplier<Integer> CLE_DOUBLES = () -> clamp(values.prefecture.doublesClesMax, 0, 20);
     public static final Supplier<Double> CLE_PORTEE = () -> clamp(values.prefecture.porteeCle, 3.0, 128.0);
+    public static final Supplier<Double> LIVRAISON_PRICE = () -> clamp(values.livraison.prix, 0.0, 1_000_000.0);
+    public static final Supplier<Integer> LIVRAISON_DELAY = () -> clamp(values.livraison.delaiSecondes, 5, 3600);
+    public static final Supplier<Integer> LIVRAISON_RADIUS = () -> clamp(values.livraison.distanceRoute, 8, 96);
     public static final Supplier<String> PLATE_ITEM = () -> values.prefecture.piecePlaque;
 
     // Radars
@@ -68,6 +71,7 @@ public final class VehiclesConfig {
     private static final class Values {
         Station station = new Station();
         Prefecture prefecture = new Prefecture();
+        Livraison livraison = new Livraison();
         Radar radar = new Radar();
         Amendes amendes = new Amendes();
     }
@@ -96,6 +100,12 @@ public final class VehiclesConfig {
         int doublesClesMax = 3;
         double porteeCle = 30.0;
         String piecePlaque = "gvp.eu_plate";
+    }
+
+    private static final class Livraison {
+        double prix = 150.0;
+        int delaiSecondes = 60;
+        int distanceRoute = 64;
     }
 
     private static final class Radar {
