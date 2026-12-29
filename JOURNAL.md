@@ -4,7 +4,7 @@ Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de c
 
 ## À paraître - version et date à fixer à la publication (Yahiito, avec Claude) : carburants, clés, GPS, livraison, pistolet, carnet, stations
 
-- **Plantage corrigé** : le jeu avec Sodium plantait devant un colombage (Domum Ornamentum) ou une étagère (MineColonies). Correctif `TexturesHorsRenduMixin`, présent dans les deux classes ; pas encore revu en jeu.
+- **Plantage corrigé** : le jeu avec Sodium plantait devant un colombage (Domum Ornamentum) ; l'étagère de MineColonies a le même défaut. Correctif `TexturesHorsRenduMixin`, présent dans les deux classes ; pas encore revu en jeu.
 - **Moins de calcul** : une roue de véhicule ne compare plus sa position à toutes les pièces du monde (`Voisins`). Monde « Test », 51 véhicules, serveur local : 19,5 → 11,6 ms par tick, positions finales identiques. Côté affichage : compteurs des tableaux de bord dessinés hors du fil d'affichage et plus redessinés quand rien ne bouge, véhicules hors champ écartés avant tout calcul (gain non mesuré).
 - Télécommande de porte : touche L au lieu de C, qui est le klaxon d'Immersive Vehicles.
 
