@@ -34,6 +34,11 @@ public final class Champ {
         }
     }
 
+    /** Vrai sur le fil qui dessine ; les zones du monde se préparent sur d'autres. */
+    public static boolean filRendu() {
+        return com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread();
+    }
+
     /** Boîte en coordonnées du monde. */
     public static boolean voit(AABB b) {
         return champ == null || champ.isVisible(b);
