@@ -10,7 +10,7 @@ MEME.update(vip_sofa_item=('vip_sofa_base', 0, 0), vip_sofa=('vip_sofa_base', 0,
 # restent des cubes pleins, dont le jeu cache les faces entre voisins
 CUBES = {'cinema_carpet', 'polished_concrete', 'polished_concrete_slab', 'polished_concrete_slab_top', 'led_floor'}
 # modèles volontairement vides ou plats
-SANS = {'cadre_photo', 'drink_glass', 'borne_dab_haut', 'caisse_auto_haut', 'frigo_haut', 'partie_structure', 'totem_prix', 'radar_fixe'}
+SANS = {'cle', 'cadre_photo', 'drink_glass', 'borne_dab_haut', 'caisse_auto_haut', 'frigo_haut', 'partie_structure', 'totem_prix', 'radar_fixe'}
 
 
 def bornes(p):

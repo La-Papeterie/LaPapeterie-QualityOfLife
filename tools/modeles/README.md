@@ -3,7 +3,7 @@
 Tous les modèles de `multimedia`, `economie`, `vehicules` et `persomanager` viennent d'ici (les meubles, eux, de `mobilier/tools`).
 
 - `images.py` : écrans, affiches, étiquettes et textures des blocs pleins (Python + Pillow).
-- `communs.py` : matières et outils ; `ecrans`, `club`, `bar`, `cinema`, `objets`, `sport` (multimedia), `magasin` (economie), `routes` (vehicules), `dressing` (persomanager).
+- `communs.py` : matières et outils ; `ecrans`, `club`, `bar`, `cinema`, `objets`, `sport` (multimedia), `magasin` (economie), `routes` et `cles` (vehicules), `dressing` (persomanager).
 - `cuire.sh <module> <script> [--vite] [noms...]` : cuit dans Blender. Sorties : `assets/<module>/meshes/*.mesh` et `textures/block/b3d/*.png` ; aperçus dans `<module>/build/apercus`.
 - `index.py` : à lancer après chaque cuisson. Écrit `meshes/index.json` et signale les modèles sans maillage ou d'une autre taille que l'ancien.
 

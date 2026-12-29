@@ -39,6 +39,10 @@ public final class VehiclesConfig {
     public static final Supplier<Double> DUPLICATE_PRICE = () -> clamp(values.prefecture.prixDuplicata, 0.0, 1_000_000.0);
     public static final Supplier<Double> TRANSFER_PRICE = () -> clamp(values.prefecture.prixCession, 0.0, 1_000_000.0);
     public static final Supplier<Double> PREFECTURE_RANGE = () -> clamp(values.prefecture.porteeBorne, 4.0, 64.0);
+    public static final Supplier<Double> CLE_DOUBLE_PRICE = () -> clamp(values.prefecture.prixDoubleCle, 0.0, 1_000_000.0);
+    public static final Supplier<Double> CLE_PERDUE_PRICE = () -> clamp(values.prefecture.prixClePerdue, 0.0, 1_000_000.0);
+    public static final Supplier<Integer> CLE_DOUBLES = () -> clamp(values.prefecture.doublesClesMax, 0, 20);
+    public static final Supplier<Double> CLE_PORTEE = () -> clamp(values.prefecture.porteeCle, 3.0, 128.0);
     public static final Supplier<String> PLATE_ITEM = () -> values.prefecture.piecePlaque;
 
     // Radars
@@ -87,6 +91,10 @@ public final class VehiclesConfig {
         double prixDuplicata = 30.0;
         double prixCession = 50.0;
         double porteeBorne = 16.0;
+        double prixDoubleCle = 80.0;
+        double prixClePerdue = 120.0;
+        int doublesClesMax = 3;
+        double porteeCle = 30.0;
         String piecePlaque = "gvp.eu_plate";
     }
 

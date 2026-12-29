@@ -61,7 +61,65 @@ public final class PrefectureService {
                 MoneyFormat.toCents(VehiclesConfig.REGISTRATION_PRICE.get()),
                 MoneyFormat.toCents(VehiclesConfig.DUPLICATE_PRICE.get()),
                 MoneyFormat.toCents(VehiclesConfig.TRANSFER_PRICE.get()),
-                EconomyAPI.hasValidCard(player), nearbyNames(player, pos), message, error));
+                EconomyAPI.hasValidCard(player), nearbyNames(player, pos), message, error, cles(player, data),
+                MoneyFormat.toCents(VehiclesConfig.CLE_DOUBLE_PRICE.get()),
+                MoneyFormat.toCents(VehiclesConfig.CLE_PERDUE_PRICE.get()),
+                VehiclesConfig.CLE_DOUBLES.get()));
+    }
+
+    private static List<PrefectureStatePacket.Cle> cles(ServerPlayer player, RegistrationData data) {
+        return data.byOwner(player.getUUID()).stream().sorted(java.util.Comparator.comparingLong(r -> -r.date)).limit(100)
+                .map(r -> new PrefectureStatePacket.Cle(r.vehicle, r.model, r.plate, r.cle > 0, r.doubles)).toList();
+    }
+
+    /** Clés : le titulaire seulement, sans que le véhicule soit là. */
+    private static void cle(ServerPlayer player, PrefectureActionPacket packet) {
+        BlockPos pos = packet.pos;
+        RegistrationData data = RegistrationData.get(player.server);
+        RegistrationData.Registration r = data.byVehicle(packet.vehicle);
+        if (r == null || !r.owner.equals(player.getUUID())) {
+            open(player, pos, "Vous n'êtes pas le titulaire de cette carte grise.", true);
+            return;
+        }
+        String message;
+        switch (packet.action) {
+            case CLE -> {
+                if (r.cle > 0) {
+                    open(player, pos, "Votre clé a déjà été délivrée : demandez un double.", true);
+                    return;
+                }
+                // la première ne change pas la serrure : une clé MTS déjà liée continue de marcher
+                r.cle = 1;
+                data.setDirty();
+                message = "Clé de " + r.plate + " délivrée.";
+            }
+            case DOUBLE -> {
+                if (r.cle == 0 || r.doubles >= VehiclesConfig.CLE_DOUBLES.get()) {
+                    open(player, pos, r.cle == 0 ? "Demandez d'abord votre clé." : "Vous avez déjà tous vos doubles.", true);
+                    return;
+                }
+                if (!pay(player, pos, packet.pin, MoneyFormat.toCents(VehiclesConfig.CLE_DOUBLE_PRICE.get()), "Double de clé " + r.plate)) {
+                    return;
+                }
+                r.doubles++;
+                data.setDirty();
+                message = "Double de la clé de " + r.plate + " délivré : donnez-le à qui vous voulez.";
+            }
+            default -> {
+                if (r.cle == 0) {
+                    open(player, pos, "Aucune clé à annuler : demandez la vôtre.", true);
+                    return;
+                }
+                if (!pay(player, pos, packet.pin, MoneyFormat.toCents(VehiclesConfig.CLE_PERDUE_PRICE.get()), "Nouvelle serrure " + r.plate)) {
+                    return;
+                }
+                data.nouvelleCle(r);
+                message = "Toutes les anciennes clés de " + r.plate + " sont annulées. Voici la nouvelle.";
+            }
+        }
+        give(player, fr.lapapeterie.vehicules.item.CleItem.cree(r));
+        LaPapeterieVehicules.LOGGER.info("[Préfecture] {} : {} pour {}", fr.lapapeterie.economie.util.RpNames.of(player), packet.action, r.plate);
+        open(player, pos, message, false);
     }
 
     private static List<String> nearbyNames(ServerPlayer viewer, BlockPos pos) {
@@ -78,6 +136,10 @@ public final class PrefectureService {
         BlockPos pos = packet.pos;
         if (player.distanceToSqr(Vec3.atCenterOf(pos)) > MAX_PLAYER_DISTANCE_SQ
                 || !(player.level().getBlockState(pos).getBlock() instanceof PrefectureBlock)) {
+            return;
+        }
+        if (packet.action.cle) {
+            cle(player, packet);
             return;
         }
         EntityVehicleF_Physics vehicle = null;
@@ -115,9 +177,13 @@ public final class PrefectureService {
                 int fields = MtsBridge.applyPlate(vehicle, registration.plate);
                 MtsBridge.drainAll(vehicle);
                 give(player, CarteGriseItem.create(registration));
+                registration.type = Cles.type(vehicle);
+                registration.cle = 1;
+                data.setDirty();
+                give(player, fr.lapapeterie.vehicules.item.CleItem.cree(registration));
                 LaPapeterieVehicules.LOGGER.info("[Préfecture] {} immatricule {} ({})", name, registration.plate, registration.model);
                 open(player, pos, "Véhicule immatriculé " + registration.plate
-                        + (fields > 0 ? " — plaque posée sur le véhicule." : "."), false);
+                        + (fields > 0 ? " — plaque posée, voici sa clé." : ". Voici sa clé."), false);
             }
             case DUPLICATE -> {
                 if (registration == null || !(registration.owner.equals(player.getUUID()) || player.hasPermissions(2))) {
@@ -151,13 +217,15 @@ public final class PrefectureService {
                 String previous = registration.ownerName;
                 data.transfer(registration, buyer.getUUID(), fr.lapapeterie.economie.util.RpNames.of(buyer));
                 give(buyer, CarteGriseItem.create(registration));
+                give(buyer, fr.lapapeterie.vehicules.item.CleItem.cree(registration));
                 fr.lapapeterie.vehicules.util.Chat.send(buyer, Component.literal("Vous êtes désormais titulaire du véhicule " + registration.plate
-                        + " (" + registration.model + "). Votre carte grise vous a été remise.").withStyle(ChatFormatting.GREEN));
+                        + " (" + registration.model + "). Votre carte grise et sa nouvelle clé vous ont été remises.").withStyle(ChatFormatting.GREEN));
                 LaPapeterieVehicules.LOGGER.info("[Préfecture] {} cède {} de {} à {}", name, registration.plate, previous,
                         fr.lapapeterie.economie.util.RpNames.of(buyer));
                 open(player, pos, "Véhicule " + registration.plate + " cédé à " + fr.lapapeterie.economie.util.RpNames.of(buyer)
-                        + ". Les anciennes cartes grises ne sont plus valables.", false);
+                        + ". Les anciennes cartes grises et clés ne sont plus valables.", false);
             }
+            default -> {}
         }
     }
 

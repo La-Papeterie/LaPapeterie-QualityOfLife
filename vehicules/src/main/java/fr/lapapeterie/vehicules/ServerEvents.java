@@ -40,6 +40,7 @@ public final class ServerEvents {
             VehicleTracker.onServerTick(new TickEvent.ServerTickEvent(TickEvent.Phase.END));
             fr.lapapeterie.vehicules.mts.SpeedControl.onServerTick(new TickEvent.ServerTickEvent(TickEvent.Phase.END));
             fr.lapapeterie.vehicules.bord.Bord.tick(server);
+            fr.lapapeterie.vehicules.service.Cles.tick(server);
         });
         // Crochets Forge onLoad / onChunkUnloaded des block entities.
         ServerBlockEntityEvents.BLOCK_ENTITY_LOAD.register((be, level) -> {
@@ -64,6 +65,7 @@ public final class ServerEvents {
             }
             return InteractionResult.PASS;
         });
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> fr.lapapeterie.vehicules.service.Cles.vide());
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             PhotoStore.clear();
             fr.lapapeterie.vehicules.chantier.Engins.arret();

@@ -10,7 +10,17 @@ import java.util.function.Supplier;
 
 /** Client → serveur : démarche à la préfecture. */
 public class PrefectureActionPacket {
-    public enum Action { REGISTER, DUPLICATE, TRANSFER }
+    public enum Action {
+        REGISTER(false), DUPLICATE(false), TRANSFER(false),
+        /** Première clé, gratuite ; double ; clé perdue : nouvelle serrure. */
+        CLE(true), DOUBLE(true), PERDUE(true);
+
+        public final boolean cle;
+
+        Action(boolean cle) {
+            this.cle = cle;
+        }
+    }
 
     public final BlockPos pos;
     public final Action action;

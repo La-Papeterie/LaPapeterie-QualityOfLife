@@ -12,6 +12,9 @@ import java.util.function.Supplier;
 public class PrefectureStatePacket {
     public record Entry(UUID vehicle, String model, String plate, String holder, boolean canRegister, boolean isHolder) {}
 
+    /** @param faite une clé existe déjà */
+    public record Cle(UUID vehicle, String model, String plate, boolean faite, int doubles) {}
+
     public final BlockPos pos;
     public final List<Entry> entries;
     public final long registrationPrice;
@@ -22,9 +25,19 @@ public class PrefectureStatePacket {
     public final List<String> nearby;
     public final String message;
     public final boolean error;
+    /** Clés de tous les véhicules du joueur, même garés loin d'ici. */
+    public final List<Cle> cles;
+    public final long doublePrice;
+    public final long perduePrice;
+    public final int doublesMax;
 
     public PrefectureStatePacket(BlockPos pos, List<Entry> entries, long registrationPrice, long duplicatePrice,
-                                 long transferPrice, boolean hasCard, List<String> nearby, String message, boolean error) {
+                                 long transferPrice, boolean hasCard, List<String> nearby, String message, boolean error,
+                                 List<Cle> cles, long doublePrice, long perduePrice, int doublesMax) {
+        this.cles = cles;
+        this.doublePrice = doublePrice;
+        this.perduePrice = perduePrice;
+        this.doublesMax = doublesMax;
         this.nearby = nearby;
         this.pos = pos;
         this.entries = entries;
@@ -54,6 +67,10 @@ public class PrefectureStatePacket {
         }
         message = buf.readUtf();
         error = buf.readBoolean();
+        cles = buf.readList(b -> new Cle(b.readUUID(), b.readUtf(), b.readUtf(), b.readBoolean(), b.readVarInt()));
+        doublePrice = buf.readLong();
+        perduePrice = buf.readLong();
+        doublesMax = buf.readVarInt();
     }
 
     public void encode(FriendlyByteBuf buf) {
@@ -75,6 +92,16 @@ public class PrefectureStatePacket {
         nearby.forEach(buf::writeUtf);
         buf.writeUtf(message);
         buf.writeBoolean(error);
+        buf.writeCollection(cles, (b, c) -> {
+            b.writeUUID(c.vehicle());
+            b.writeUtf(c.model());
+            b.writeUtf(c.plate());
+            b.writeBoolean(c.faite());
+            b.writeVarInt(c.doubles());
+        });
+        buf.writeLong(doublePrice);
+        buf.writeLong(perduePrice);
+        buf.writeVarInt(doublesMax);
     }
 
     public void handle(Supplier<fr.lapapeterie.vehicules.fabric.PacketContext> context) {

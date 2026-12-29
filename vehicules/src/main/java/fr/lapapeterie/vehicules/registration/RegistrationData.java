@@ -74,6 +74,14 @@ public class RegistrationData extends SavedData {
         registration.ownerName = newOwnerName;
         registration.date = System.currentTimeMillis();
         registration.serial++;
+        nouvelleCle(registration);
+    }
+
+    /** Annule toutes les clés d'avant, serrure de MTS comprise, et permet d'en refaire une. */
+    public void nouvelleCle(Registration registration) {
+        registration.cle++;
+        registration.doubles = 0;
+        registration.serrure = UUID.randomUUID();
         setDirty();
     }
 
@@ -118,6 +126,16 @@ public class RegistrationData extends SavedData {
             t.putString("TitulaireNom", r.ownerName);
             t.putLong("Date", r.date);
             t.putInt("Serie", r.serial);
+            t.putString("Type", r.type);
+            t.putInt("Cle", r.cle);
+            t.putInt("Doubles", r.doubles);
+            if (r.serrure != null) t.putUUID("Serrure", r.serrure);
+            if (!r.monde.isEmpty()) {
+                t.putString("Monde", r.monde);
+                t.putDouble("X", r.x);
+                t.putDouble("Y", r.y);
+                t.putDouble("Z", r.z);
+            }
             list.add(t);
         }
         tag.put("Immatriculations", list);
@@ -131,6 +149,14 @@ public class RegistrationData extends SavedData {
             CompoundTag t = list.getCompound(i);
             Registration r = new Registration(t.getString("Plaque"), t.getUUID("Vehicule"), t.getString("Modele"),
                     t.getUUID("Titulaire"), t.getString("TitulaireNom"), t.getLong("Date"), t.getInt("Serie"));
+            r.type = t.getString("Type");
+            r.cle = t.getInt("Cle");
+            r.doubles = t.getInt("Doubles");
+            r.serrure = t.hasUUID("Serrure") ? t.getUUID("Serrure") : null;
+            r.monde = t.getString("Monde");
+            r.x = t.getDouble("X");
+            r.y = t.getDouble("Y");
+            r.z = t.getDouble("Z");
             data.byPlate.put(r.plate, r);
             data.byVehicle.put(r.vehicle, r.plate);
         }
@@ -146,6 +172,17 @@ public class RegistrationData extends SavedData {
         public String ownerName;
         public long date;
         public int serial;
+        /** Véhicule (pack:nom) ; vide tant qu'on ne l'a pas revu, pour les cartes grises d'avant les clés. */
+        public String type = "";
+        /** Numéro des clés valables ; 0 : aucune clé n'a encore été faite. */
+        public int cle;
+        public int doubles;
+        /** Nouvelle serrure MTS à poser dès que le véhicule est chargé, ou null. */
+        @Nullable
+        public UUID serrure;
+        /** Dernière position connue ; monde vide : jamais vu. */
+        public String monde = "";
+        public double x, y, z;
 
         Registration(String plate, UUID vehicle, String model, UUID owner, String ownerName, long date, int serial) {
             this.plate = plate;

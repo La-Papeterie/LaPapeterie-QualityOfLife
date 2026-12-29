@@ -26,7 +26,11 @@ public final class CompteurChoix {
     private CompteurChoix() {}
 
     /** Style de la marque ; « defaut » pour celles qui n'en ont pas. */
-    public static synchronized String marque(EntityVehicleF_Physics v) {
+    public static String marque(EntityVehicleF_Physics v) {
+        return marque(v.definition.packID + ":" + v.definition.systemName);
+    }
+
+    public static synchronized String marque(String type) {
         if (marques == null) {
             Map<String, String> m = new HashMap<>();
             try (var in = new InputStreamReader(CompteurChoix.class.getResourceAsStream("/assets/lapapeterie_vehicules/compteurs.json"), StandardCharsets.UTF_8)) {
@@ -36,7 +40,7 @@ public final class CompteurChoix {
             }
             marques = m;
         }
-        return marques.getOrDefault(v.definition.packID + ":" + v.definition.systemName, "defaut");
+        return marques.getOrDefault(type, "defaut");
     }
 
     public static int numero(EntityVehicleF_Physics v) {

@@ -151,7 +151,7 @@ public final class Tableau {
             Place p = place(u.v);
             if (p == null) {
                 for (Place q : PLACES) if (p == null || q.reste(t) > p.reste(t)) p = q;
-                if (p.reste(t) < u.loin + 3) return;
+                if (p.reste(t) < u.loin + 3) continue;
                 p.voiture = u.v;
                 p.prete = false;
                 p.cadran.lit(u.v, conduite(u.v));

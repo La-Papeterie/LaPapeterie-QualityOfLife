@@ -23,6 +23,10 @@ public class PrefectureScreen extends Screen {
     private EditBox pinBox;
     private String pinText = "";
     private String buyerText = "";
+    /** Page des clés, sa page dans la liste, et le véhicule dont on demande confirmation avant d'annuler les clés. */
+    private boolean cles;
+    private int page;
+    private java.util.UUID confirme;
     private int left;
     private int top;
 
@@ -52,6 +56,19 @@ public class PrefectureScreen extends Screen {
         top = (height - HEIGHT) / 2;
         addRenderableWidget(Button.builder(Component.literal("✕"), b -> onClose())
                 .bounds(left + WIDTH - 18, top + 3, 14, 14).build());
+
+        addRenderableWidget(Button.builder(Component.literal(cles ? "Cartes grises" : "Mes clés"), b -> {
+            cles = !cles;
+            confirme = null;
+            if (buyerBox != null) buyerText = buyerBox.getValue();
+            if (pinBox != null) pinText = pinBox.getValue();
+            rebuildWidgets();
+        }).bounds(left + WIDTH - 92, top + 20, 84, 16).build());
+        if (cles) {
+            initCles();
+            initPin();
+            return;
+        }
 
         int y = top + 40;
         for (PrefectureStatePacket.Entry entry : state.entries) {
@@ -87,9 +104,62 @@ public class PrefectureScreen extends Screen {
             nx += w + 4;
         }
 
+        initPin();
+    }
+
+    private void initPin() {
         pinBox = PinField.create(font, left + WIDTH - 66, top + HEIGHT - 50, 58, 16, "Code CB");
         pinBox.setValue(pinText);
         addRenderableWidget(pinBox);
+    }
+
+    private static final int PAR_PAGE = 6;
+
+    private java.util.List<PrefectureStatePacket.Cle> page() {
+        page = Math.max(0, Math.min(page, (state.cles.size() - 1) / PAR_PAGE));
+        return state.cles.subList(Math.min(state.cles.size(), page * PAR_PAGE), Math.min(state.cles.size(), page * PAR_PAGE + PAR_PAGE));
+    }
+
+    private void initCles() {
+        int y = top + 40;
+        for (PrefectureStatePacket.Cle c : page()) {
+            int bx = left + WIDTH - 130;
+            if (!c.faite()) {
+                addRenderableWidget(Button.builder(Component.literal("Ma clé (gratuite)"), b -> cle(PrefectureActionPacket.Action.CLE, c)).bounds(bx, y, 120, 18).build());
+            } else {
+                Button d = Button.builder(Component.literal("Double"), b -> cle(PrefectureActionPacket.Action.DOUBLE, c)).bounds(bx, y, 52, 18).build();
+                d.active = c.doubles() < state.doublesMax;
+                addRenderableWidget(d);
+                boolean sur = c.vehicle().equals(confirme);
+                addRenderableWidget(Button.builder(Component.literal(sur ? "Confirmer" : "Clé perdue"), b -> {
+                    if (sur) cle(PrefectureActionPacket.Action.PERDUE, c);
+                    else confirme = c.vehicle();
+                    pinText = pinBox.getValue();
+                    rebuildWidgets();
+                }).bounds(bx + 56, y, 64, 18).build());
+            }
+            y += ROW_HEIGHT;
+        }
+        if (state.cles.size() > PAR_PAGE) for (int s : new int[]{-1, 1}) {
+            Button b = Button.builder(Component.literal(s < 0 ? "<" : ">"), x -> {
+                page += s;
+                pinText = pinBox.getValue();
+                rebuildWidgets();
+            }).bounds(left + WIDTH / 2 + (s < 0 ? -40 : 20), top + HEIGHT - 70, 20, 16).build();
+            b.active = s < 0 ? page > 0 : (page + 1) * PAR_PAGE < state.cles.size();
+            addRenderableWidget(b);
+        }
+    }
+
+    private void cle(PrefectureActionPacket.Action action, PrefectureStatePacket.Cle c) {
+        String pin = pinBox.getValue();
+        if (action != PrefectureActionPacket.Action.CLE && pin.length() != 4) {
+            pinBox.setFocused(true);
+            setFocused(pinBox);
+            return;
+        }
+        if (action == PrefectureActionPacket.Action.PERDUE) confirme = null;
+        ModNetwork.sendToServer(new PrefectureActionPacket(state.pos, action, c.vehicle(), "", pin));
     }
 
     private void send(PrefectureActionPacket.Action action, PrefectureStatePacket.Entry entry) {
@@ -120,7 +190,12 @@ public class PrefectureScreen extends Screen {
         graphics.fill(left + third, top, left + 2 * third, top + 4, 0xFFFFFFFF);
         graphics.fill(left + 2 * third, top, left + WIDTH, top + 4, 0xFFD23A3A);
         graphics.drawString(font, "Préfecture — Certificats d'immatriculation", left + 8, top + 9, 0x1F3E8C, false);
-        graphics.drawString(font, "Véhicules à proximité de la borne :", left + 8, top + 26, 0x555555, false);
+        graphics.drawString(font, cles ? "Clés de vos véhicules, même garés ailleurs :" : "Véhicules à proximité de la borne :", left + 8, top + 26, 0x555555, false);
+        if (cles) {
+            renderCles(graphics);
+            super.render(graphics, mouseX, mouseY, partialTick);
+            return;
+        }
 
         int y = top + 40;
         if (state.entries.isEmpty()) {
@@ -149,11 +224,33 @@ public class PrefectureScreen extends Screen {
         graphics.drawString(font, font.plainSubstrByWidth(info, WIDTH - 16), left + 8, top + HEIGHT - 28,
                 state.hasCard ? 0x777777 : 0xB3261E, false);
 
+        message(graphics);
+        super.render(graphics, mouseX, mouseY, partialTick);
+    }
+
+    private void message(GuiGraphics graphics) {
         if (!state.message.isEmpty()) {
             graphics.drawCenteredString(font, font.plainSubstrByWidth(state.message, WIDTH - 10),
                     left + WIDTH / 2, top + HEIGHT - 14, state.error ? 0xD32F2F : 0x1F7A3A);
         }
-        super.render(graphics, mouseX, mouseY, partialTick);
+    }
+
+    private void renderCles(GuiGraphics graphics) {
+        int y = top + 40;
+        if (state.cles.isEmpty()) {
+            graphics.drawString(font, "Aucun véhicule à votre nom.", left + 10, y + 4, 0x999999, false);
+        }
+        for (PrefectureStatePacket.Cle c : page()) {
+            graphics.fill(left + 6, y - 2, left + WIDTH - 6, y + ROW_HEIGHT - 4, 0xFFE3E7EC);
+            graphics.drawString(font, font.plainSubstrByWidth(c.model(), WIDTH - 150), left + 10, y + 1, 0x222222, false);
+            String info = c.vehicle().equals(confirme) ? "Toutes les clés seront annulées !" : c.plate() + " · " + (c.faite() ? c.doubles() + "/" + state.doublesMax + " doubles" : "pas encore de clé");
+            graphics.drawString(font, font.plainSubstrByWidth(info, WIDTH - 150), left + 10, y + 10, c.vehicle().equals(confirme) ? 0xB3261E : 0x555555, false);
+            y += ROW_HEIGHT;
+        }
+        graphics.drawString(font, "Double : " + MoneyFormat.format(state.doublePrice) + "  •  Clé perdue : " + MoneyFormat.format(state.perduePrice), left + 8, top + HEIGHT - 46, 0x333333, false);
+        String info = "Clé perdue : les anciennes sont annulées, une neuve est remise." + (state.hasCard ? "" : " (aucune carte bancaire !)");
+        graphics.drawString(font, font.plainSubstrByWidth(info, WIDTH - 16), left + 8, top + HEIGHT - 28, state.hasCard ? 0x777777 : 0xB3261E, false);
+        message(graphics);
     }
 
     @Override

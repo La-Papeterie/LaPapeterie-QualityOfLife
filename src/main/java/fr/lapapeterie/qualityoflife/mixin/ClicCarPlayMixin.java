@@ -15,5 +15,7 @@ public abstract class ClicCarPlayMixin {
     @Inject(method = "handleClick", at = @At("HEAD"), cancellable = true, require = 1)
     private static void carplay(IWrapperPlayer p, EntityPlayerGun g, boolean gauche, boolean gaucheFin, boolean droite, boolean droiteFin, CallbackInfo c) {
         if ((gauche || droite) && CarPlayVue.clic()) c.cancel();
+        // notre clé en main : le clic la fait agir, il n'ouvre ni porte ni siège
+        else if (droite && fr.lapapeterie.vehicules.client.ClientEvents.cle()) c.cancel();
     }
 }

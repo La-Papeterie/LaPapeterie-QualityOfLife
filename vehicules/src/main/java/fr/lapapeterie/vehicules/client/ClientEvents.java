@@ -75,4 +75,10 @@ public final class ClientEvents implements ClientModInitializer {
             Retros.vide();
         });
     }
+
+    /** Une clé de véhicule dans la main principale. */
+    public static boolean cle() {
+        var p = net.minecraft.client.Minecraft.getInstance().player;
+        return p != null && p.getMainHandItem().getItem() instanceof fr.lapapeterie.vehicules.item.CleItem;
+    }
 }
