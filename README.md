@@ -51,14 +51,18 @@ Un seul mod, un seul jar. Il réunit six mods La Papeterie, qui n'existent plus 
 - **Store** avec notes et avis, navigateurs Safari et Chrome, YouTube, YouTube Music, Notes, Calculatrice, Boussole, Calendrier, Météo et trois jeux.
 - **GPS** : adresses, lieux, itinéraire en voiture ou à pied, guidage vocal, mini-carte, limitations de vitesse et péages.
 - **Lumi**, l'assistante vocale qui fonctionne hors ligne : appels, messages dictés, musique, GPS, météo, calculs. Elle lit ton solde, tes mails, tes amendes et les offres d'emploi, et répond aux questions sur la ville avec les livres de formation. « Lumi, recherche sur l'intranet : … » cherche dans les sites de la ville ; « Lumi, recherche sur Internet : … » cherche sur le vrai Internet (Wikipédia, et DuckDuckGo quand il accepte) ; sans réponse sûre, elle le dit et propose les résultats dans Chrome. Rien ne part sur Internet sans cette phrase. Elle commande aussi la maison (lumières, volets, prises, horaires) et la télé (« mets la 6 », « lance YouTube sur la télé », « baisse le son de la télé »).
+- **Conso** : l'électricité et l'eau de chaque logement en direct, avec une alerte si un disjoncteur saute ou si l'eau fuit.
+- **Sonnette** : voir qui sonne et ouvrir la porte, même de l'autre bout de la carte.
+- **Bugs** : signaler un problème aux administrateurs et lire leur réponse.
 - **Télé** : les 25 chaînes de la TNT, au numéro sur la télécommande (P+ et P- pour zapper), et les applis M6+, TF1+ et France TV. Chaque chaîne ouvre la page officielle de son éditeur dans le navigateur du joueur ; plusieurs demandent un compte gratuit. La page de connexion s'ouvre alors toute seule, puis la chaîne démarre ; la connexion vaut pour toutes les télés du joueur.
 
 **Ordinateur et internet**
 - **Store de l'ordinateur** : seules les applications de base sont installées ; les autres se prennent par catégorie, dont « Espaces Professionnels » (GPS Studio, Réseau électrique, Quêtes, Lumi Studio).
-- Ordinateur portable à fenêtres, thèmes clair et sombre, box Wi-Fi, imprimante avec photocopie.
-- Sites de jeu de rôle : banque **CréditCraft**, ANTS et Info.gouv (carte d'identité, permis à points, amendes), messagerie et réseau social.
+- Ordinateur portable à fenêtres, thèmes clair et sombre, box Wi-Fi, imprimante avec photocopie. Il garde sa session quand on le quitte, jusqu'à ce qu'on l'éteigne.
+- **Tableau de bord** des administrateurs : joueurs, métiers, argent en circulation, incidents et bugs signalés.
+- Sites de jeu de rôle : banque **CréditCraft** (dont les factures d'électricité et d'eau), ANTS et Info.gouv (carte d'identité, permis à points, amendes), messagerie et réseau social.
 - **MineBusiness** : créer une entreprise validée par la mairie, avec son adresse (ajoutée au GPS), son compte bancaire, ses membres et ses ventes.
-- **MineTravail** : offres d'emploi de la mairie et des entreprises des joueurs, candidatures, embauches et salaire versé pour chaque jour travaillé.
+- **MineTravail** : offres d'emploi de la mairie et des entreprises des joueurs, candidatures, embauches et salaire versé pour chaque jour travaillé. Les éboueurs y prennent leurs tournées.
 
 **Compétences et sport**
 - Cinq compétences de 0 à 100 : Force, Endurance, Intelligence, Sociabilité et Agilité.
@@ -74,7 +78,12 @@ Un seul mod, un seul jar. Il réunit six mods La Papeterie, qui n'existent plus 
 - Projecteurs, lyres, lasers, stroboscopes, boule à facettes, dalles et panneaux LED, fumée, flammes, confettis, CO₂.
 - Bar complet : comptoirs, 12 boissons, verres à servir et à poser, ivresse selon l'alcool bu.
 - Personnel : barman et danseuses. Billetterie : tickets, abonnements et scanner d'entrée.
-- Décor : canapés et table VIP, néons, béton ciré, panneaux à lattes, treillis, sanitaires, caméras et moniteurs.
+- Décor : canapés et table VIP, néons, béton ciré, panneaux à lattes, treillis, sanitaires.
+- **Caméras de surveillance** : leurs images côte à côte sur le moniteur, en plein écran, et dans l'appli Police si on les y relie.
+
+**Logement**
+- Maisons et appartements à vendre ou à louer, avec clés, colocataires et loyer.
+- **Télécommandes** pour portails, portes de garage, portes et trappes : plusieurs par porte, plusieurs portes par télécommande.
 
 ### 🧍 PersoManager
 
@@ -130,7 +139,7 @@ Un seul mod, un seul jar. Il réunit six mods La Papeterie, qui n'existent plus 
 - **Eau de Flowcraft** : éviers, douches et baignoires demandent une arrivée et une évacuation ; chaque bac d'un évier double a son robinet.
 - **Courant d'Electricity** : lampes avec ampoule, électroménager branché sur une prise.
 - **Jardin** : bacs, jardinières et pots où l'on plante 67 légumes, céréales et fruits au choix, et 8 fleurs à modèle 3D (aussi en pleine terre). L'arrosoir se pose sous le robinet et se remplit à vue, puis arrose ; sans eau, rien ne pousse et tout se fane, mais rien ne meurt.
-- **Borne d'accueil** : à poser au spawn, elle joue une cinématique de deux minutes et demie à chaque joueur qui entre dans sa zone. Un clic droit d'administrateur règle le rayon et la hauteur.
+- **Borne d'accueil** : à poser au spawn, elle joue une cinématique de trois minutes, sous-titrée, à chaque joueur qui entre dans sa zone. Un clic droit permet de la revoir ; un administrateur y règle aussi le rayon et la hauteur.
 - Relié à Farmer's Delight, à Croptopia et à Immersive Vehicles.
 
 ### ⚡ Electricity
@@ -155,6 +164,7 @@ Un seul mod, un seul jar. Il réunit six mods La Papeterie, qui n'existent plus 
 | Acheter un vêtement, un verre, un ticket ou de l'essence | Paiement depuis le compte bancaire d'Économie |
 | Recevoir une amende | Notification sur le téléphone, paiement dans l'appli « Amendes » |
 | Créer une entreprise | Elle encaisse les ventes de ses magasins et de ses stations-service |
+| Consommer de l'eau ou de l'électricité chez soi | Une facture tous les 7 jours joués, à payer à la banque ; l'entreprise du réseau est créditée |
 | Changer de nom RP | Le téléphone, l'adresse mail et la carte d'identité suivent |
 | Monter en voiture | La musique du téléphone sort de l'autoradio, le GPS affiche la vitesse et débite les péages |
 | Regarder l'heure ou la météo | Le téléphone affiche l'heure, la date et les prévisions du monde |
@@ -204,6 +214,8 @@ En survie, **E** ouvre le même livre : on n'y prend rien, mais un clic montre l
 | `Y` | Ouvrir le téléphone |
 | `N` | Zoom de la mini-carte du GPS |
 | `G` | Secourir un blessé, ou se soigner |
+| `L` | Télécommande de portail ou de garage |
+| `ù` | Quêtes : lancer ou arrêter le trajet |
 | `H` | Capuche |
 | `F8` | Mettre ou enlever le couvre-chef |
 | `Fin` | Régulateur de vitesse |

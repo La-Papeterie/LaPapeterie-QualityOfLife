@@ -2,6 +2,25 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## À paraître - version et date à fixer à la publication (Yahiito, avec Claude) : logement connecté, caméras, tableau de bord, éboueurs
+
+- **Joueurs ET serveur** : nouvel objet (télécommande) et nouveaux paquets. MalisisDoors n'est pas modifié, la 1.4.3 convient.
+- **Pas essayé en jeu** : aucun lancement, ni en solo ni sur un serveur. Vérifié : compilation, tests des calculs (factures, tournées, quêtes, lumière) et aperçus hors jeu du tableau de bord et de la page Factures. Les nouvelles applis du téléphone, la télécommande en main et les sous-titres n'ont jamais été vus à l'écran.
+- **Plan 3D des enceintes** (cinéma et boîte de nuit) : la pièce avec ses blocs, pour choisir la salle et la hauteur.
+- **Caméras** (`cinematv/vue/Vues`, `client/vue`) : le serveur relève les blocs et les personnes devant la caméra, le joueur dessine l'image. D'où des caméras visibles loin de tout, mais des véhicules et meubles animés en simples volumes.
+- **Ordinateur** : session gardée par joueur et par ordinateur, en mémoire chez le joueur.
+- **Tableau de bord** (`server/ServerTableau`) et **signalement de bug** (`server/ServerBugs`) : droits vérifiés à chaque demande par le serveur (permission 2).
+- **Télécommandes** (`portes/`) : l'objet porte un code, le serveur garde les codes dans `eco.portes`. Touche **L** : C est le klaxon d'Immersive Vehicles.
+- **Conso** (`immo/Conso`, `Releve`) : un compteur appartient au logement où il est posé, ou qui est à 2 blocs.
+- **Factures** (`immo/Factures`, `eco.factures`) : **la consommation d'avant la mise à jour n'est pas facturée**. Payer ne rouvre que les compteurs coupés par la facture, jamais ceux que la compagnie a coupés elle-même.
+- **Sonnette** (`immo/Sonnettes`) : rangée dans le logement ; les sonnettes déjà posées s'ajoutent quand un habitant appuie dessus.
+- **Éboueurs** (`server/Dechets`, `Tournee`) : la paie est de l'argent créé, comme les salaires de la ville. Une poubelle déjà posée s'inscrit quand sa zone est chargée.
+- **Noir complet** (`noir/Portes`) : trappes et portes de garage fermées arrêtent le jour, sauf celles en verre. **Celles déjà fermées gardent leur ancienne lumière** : les ouvrir et les refermer une fois.
+- **Urgences** : appels gardés dans `eco.urgences`, avec leur âge.
+- **Quêtes** : prochaine consigne du GPS sur la carte, alerte aux administrateurs si un lieu manque.
+- **Cinématique** : à revoir à la borne, avec sous-titres. Le texte des chapitres métier, logement, urgences, police et colonie vient d'une transcription automatique : à corriger s'il diffère de la voix.
+- **Ne pas renommer** : les clés `eco.*` ci-dessus, `eco.tableau`, `eco.bugs` et `eco.dechets`, dans `multimedia.dat`.
+
 ## À paraître - version et date à fixer à la publication (Yahiito, avec Claude) : carburants, clés, GPS, livraison, pistolet, carnet, stations
 
 - **Joueurs ET serveur.** Nouveaux objets (clés) et nouveaux paquets : les deux côtés doivent avoir la même version.
