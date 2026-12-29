@@ -37,7 +37,14 @@ public class PompeBlockEntity extends OwnedBlockEntity {
         public double targetMb;
         public double dispensedMb;
         public int mbPerUnit;
+        /** Ticks depuis la dernière étape du pistolet, et trappe du véhicule quand il a été branché. */
+        public int attente;
+        @Nullable
+        public net.minecraft.world.phys.Vec3 trappe;
     }
+
+    /** Étapes du pistolet : accroché, porté au véhicule, branché, rapporté. */
+    public static final int RANGE = 0, EN_MAIN = 1, BRANCHE = 2, RETOUR = 3;
 
     private final StationPrices ownPrices = new StationPrices();
     /** Totem de la station à laquelle la pompe est reliée (outil de liaison), ou null. */
@@ -56,6 +63,14 @@ public class PompeBlockEntity extends OwnedBlockEntity {
     private long dispUnitPrice;
     private double dispUnits;
     private long dispAmount;
+
+    // ---- Pistolet (synchronisé)
+    private int etape;
+    @Nullable
+    private UUID client;
+    @Nullable
+    private UUID vehicule;
+    private int retour;
 
     private int ticks;
     private boolean dirtyDisplay;
@@ -151,6 +166,30 @@ public class PompeBlockEntity extends OwnedBlockEntity {
         dispUnitPrice = newSession.unitPrice;
         dispUnits = 0;
         dispAmount = 0;
+        etape = EN_MAIN;
+        client = newSession.player;
+        vehicule = newSession.vehicle;
+        sync();
+    }
+
+    public int getEtape() {
+        return etape;
+    }
+
+    /** Qui tient le pistolet. */
+    @Nullable
+    public UUID getClient() {
+        return client;
+    }
+
+    @Nullable
+    public UUID getVehicule() {
+        return vehicule;
+    }
+
+    public void setEtape(int e) {
+        etape = e;
+        retour = 0;
         sync();
     }
 
@@ -164,6 +203,8 @@ public class PompeBlockEntity extends OwnedBlockEntity {
     public void endSession() {
         session = null;
         dispActive = false;
+        etape = etape == RANGE ? RANGE : RETOUR;
+        retour = 0;
         sync();
     }
 
@@ -175,6 +216,8 @@ public class PompeBlockEntity extends OwnedBlockEntity {
         }
         if (pump.session != null) {
             PumpService.tickSession(pump, pump.session);
+        } else if (pump.etape != RANGE && PumpService.rapporte(pump, pump.retour++)) {
+            pump.setEtape(RANGE);
         }
         if (pump.dirtyDisplay && pump.ticks % 2 == 0) {
             pump.dirtyDisplay = false;
@@ -277,6 +320,11 @@ public class PompeBlockEntity extends OwnedBlockEntity {
         tag.putLong("PrixUnitaire", dispUnitPrice);
         tag.putDouble("Quantite", dispUnits);
         tag.putLong("Montant", dispAmount);
+        tag.putInt("Pistolet", etape);
+        if (client != null && vehicule != null) {
+            tag.putUUID("Client", client);
+            tag.putUUID("Vehicule", vehicule);
+        }
     }
 
     @Override
@@ -294,6 +342,9 @@ public class PompeBlockEntity extends OwnedBlockEntity {
         dispUnitPrice = tag.getLong("PrixUnitaire");
         dispUnits = tag.getDouble("Quantite");
         dispAmount = tag.getLong("Montant");
+        etape = tag.getInt("Pistolet");
+        client = tag.hasUUID("Client") ? tag.getUUID("Client") : null;
+        vehicule = tag.hasUUID("Vehicule") ? tag.getUUID("Vehicule") : null;
     }
 
     /** Prix propres à la pompe (utilisés seulement sans totem). */

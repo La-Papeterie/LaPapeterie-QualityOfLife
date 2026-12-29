@@ -27,6 +27,10 @@ public final class VehiclesConfig {
     public static final Supplier<List<? extends String>> FUEL_PRODUCTS = () -> values.station.carburants;
     public static final Supplier<Integer> MB_PER_LITRE = () -> clamp(values.station.mbParLitre, 1, 1_000_000);
     public static final Supplier<Double> PUMP_RANGE = () -> clamp(values.station.porteePompe, 2.0, 32.0);
+    public static final Supplier<Integer> PUMP_WAIT = () -> clamp(values.station.attentePistolet, 10, 600);
+    public static final Supplier<Integer> RESERVE = () -> clamp(values.station.reservePourcent, 0, 50);
+    public static final Supplier<Integer> RAPPEL_JOURS = () -> clamp(values.carnet.rappelJours, 1, 600);
+    public static final Supplier<Integer> RAPPEL_DERNIER = () -> clamp(values.carnet.dernierRappelJours, 0, 600);
     public static final Supplier<Double> FUEL_FLOW = () -> clamp(values.station.debitParSeconde, 0.1, 100.0);
     public static final Supplier<Integer> STATION_RADIUS = () -> clamp(values.station.distanceMaxLiaison, 4, 512);
 
@@ -71,6 +75,7 @@ public final class VehiclesConfig {
     private static final class Values {
         Station station = new Station();
         Prefecture prefecture = new Prefecture();
+        Carnet carnet = new Carnet();
         Livraison livraison = new Livraison();
         Radar radar = new Radar();
         Amendes amendes = new Amendes();
@@ -85,6 +90,10 @@ public final class VehiclesConfig {
         int mbParLitre = 1000;
         double porteePompe = 8.0;
         double debitParSeconde = 1.5;
+        /** Secondes pour amener le pistolet au véhicule. */
+        int attentePistolet = 60;
+        /** En dessous, le téléphone propose la station la plus proche ; 0 : jamais. */
+        int reservePourcent = 15;
         int distanceMaxLiaison = 64;
         double prixConversionE85 = 800.0;
         double prixRetourEssence = 300.0;
@@ -100,6 +109,12 @@ public final class VehiclesConfig {
         int doublesClesMax = 3;
         double porteeCle = 30.0;
         String piecePlaque = "gvp.eu_plate";
+    }
+
+    private static final class Carnet {
+        /** Jours du jeu avant la fin de l'assurance ou du contrôle technique (20 jours : 24 h de serveur). */
+        int rappelJours = 20;
+        int dernierRappelJours = 5;
     }
 
     private static final class Livraison {

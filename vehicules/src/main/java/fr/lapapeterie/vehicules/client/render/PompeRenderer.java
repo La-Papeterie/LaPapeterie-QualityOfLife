@@ -26,6 +26,7 @@ public class PompeRenderer implements BlockEntityRenderer<PompeBlockEntity> {
     @Override
     public void render(PompeBlockEntity pump, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         Direction facing = pump.getBlockState().getValue(FacingEntityBlock.FACING);
+        PistoletRendu.dessine(pump, partialTick, pose, buffers, light);
         pose.pushPose();
         RenderUtil.faceFront(pose, facing);
         boolean blink = pump.getLevel() == null || pump.getLevel().getGameTime() / 10 % 2 == 0;
@@ -40,6 +41,12 @@ public class PompeRenderer implements BlockEntityRenderer<PompeBlockEntity> {
                 pump.getDispUnit(), pump.isDispensing(), blink, pump.getDispProduct(), color,
                 pump.getDisplay().stream().map(d -> new TotemArt.Row(PriceBoardRenderer.ledPrice(d.price()), d.name())).toList()));
         pose.popPose();
+    }
+
+    /** Le pistolet peut être loin de la pompe : il reste dessiné quand elle sort de l'écran. */
+    @Override
+    public boolean shouldRenderOffScreen(PompeBlockEntity pump) {
+        return true;
     }
 
     @Override

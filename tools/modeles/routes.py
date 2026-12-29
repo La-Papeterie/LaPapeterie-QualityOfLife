@@ -24,11 +24,22 @@ asset('borne_prefecture', pf, 512, (), neutre((8, 8, 8), 26))
 # pompe : carrosserie à la couleur de la station (m_corps), cuite en blanc ; affichage dessiné par PumpArt à z = 4
 pm = [slab(1, 3, 15, 13, 0, 1.4, 'beton', .8, .25), slab(1.3, 3.3, 14.7, 12.7, 1.3, 2.05, 'graphite', .6, .12)]
 pm += [box(13.95, 11.6, 5.8, 15.3, 20.4, 10.2, 'coque', .35), box(14.9, 15.6, 7.1, 15.7, 19.6, 8.9, 'graphite', .2)]
-pm += [tube(bezier((14.8, 12.4, 6.6), (17.4, 5, 5.4), (16.8, 3.4, 7.4), (15.6, 8.8, 8.4), 18) + bezier((15.6, 8.8, 8.4), (15.3, 11, 8.6), (15.4, 13, 8.2), (15.55, 14.6, 8.1), 8)[1:], .42, 'caoutchouc', 12), tube([(15.5, 14.2, 8.1), (15.6, 16.4, 8), (15.5, 18.6, 7.6)], .55, 'rouge_v', 14), tube([(15.5, 18.5, 7.6), (15.1, 19.8, 7.2), (14.5, 20.1, 7.0)], .3, 'inox', 10), tube([(15.9, 15, 7.9), (16.5, 16, 7.6), (15.9, 17.6, 7.6)], .16, 'graphite', 8)]
+# le pistolet est à part (modèle « pistolet »), dessiné par PistoletRendu ; m_tuyau : tuyau au repos
+tuyau = [tube(bezier((14.8, 12.4, 6.6), (17.6, 4.4, 5.2), (15.9, 1.2, 8.2), (15.8, 11.2, 8), 26), .42, 'caoutchouc', 12)]
 pm += [box(1.7, 30.0, 3.7, 14.3, 30.4, 12.3, 'led_b', .02), box(2.2, 31.7, 4.2, 13.8, 32, 11.8, 'peint_g', .1)]
 corps = [box(2, 2, 4.05, 14, 30, 12, 'peint', .3), box(1.5, 30.3, 3.5, 14.5, 31.85, 12.5, 'peint', .35), box(1.85, 2, 3.95, 14.15, 3.2, 12.15, 'peint', .1)]
-asset('pompe_a_essence', pm + G('m_corps', *corps), 512, ('sol',), neutre((8, 16, 8), 40))
-asset('item_pompe', pm + [box(2, 2, 4.05, 14, 30, 12, 'rouge_v', .3), box(1.5, 30.3, 3.5, 14.5, 31.85, 12.5, 'rouge_v', .35), box(2.3, 20.3, 3.95, 13.7, 29, 4.2, 'coque', .1), box(2.8, 5, 3.95, 13.2, 18.5, 4.2, 'coque', .1), box(2.7, 22.5, 3.9, 9.4, 28.4, 4.05, 'verre_noir', .05)] + devant('bandeau_pompe', 3, 29.05 - .0, 13, 29.95, 4.0), 512, ('sol',), neutre((8, 16, 8), 40))
+asset('pompe_a_essence', pm + G('m_corps', *corps) + G('m_tuyau', *tuyau), 512, ('sol',), neutre((8, 16, 8), 40))
+pi = [tube(bezier((14.8, 12.4, 6.6), (17.4, 5, 5.4), (16.8, 3.4, 7.4), (15.6, 8.8, 8.4), 18) + bezier((15.6, 8.8, 8.4), (15.3, 11, 8.6), (15.4, 13, 8.2), (15.55, 14.6, 8.1), 8)[1:], .42, 'caoutchouc', 12), tube([(15.5, 14.2, 8.1), (15.6, 16.4, 8), (15.5, 18.6, 7.6)], .55, 'rouge_v', 14), tube([(15.5, 18.5, 7.6), (15.1, 19.8, 7.2), (14.5, 20.1, 7.0)], .3, 'inox', 10), tube([(15.9, 15, 7.9), (16.5, 16, 7.6), (15.9, 17.6, 7.6)], .16, 'graphite', 8)]
+asset('item_pompe', pm + pi + [box(2, 2, 4.05, 14, 30, 12, 'rouge_v', .3), box(1.5, 30.3, 3.5, 14.5, 31.85, 12.5, 'rouge_v', .35), box(2.3, 20.3, 3.95, 13.7, 29, 4.2, 'coque', .1), box(2.8, 5, 3.95, 13.2, 18.5, 4.2, 'coque', .1), box(2.7, 22.5, 3.9, 9.4, 28.4, 4.05, 'verre_noir', .05)] + devant('bandeau_pompe', 3, 29.05 - .0, 13, 29.95, 4.0), 512, ('sol',), neutre((8, 16, 8), 40))
+# pistolet et prise de recharge, tenus en main ou branchés : autour de l'origine, bec vers le nord ; le tuyau arrive en (0, -.5, 3.4)
+pe = [tube(bezier((0, .3, -1.7), (0, .55, -3.2), (0, .3, -4.4), (0, -1.1, -5.6), 14), .29, 'inox', 14), tube([(0, .3, -2.5), (0, .3, -1.5)], .5, 'graphite', 16)]
+pe += [tube([(0, .3, -1.9), (0, .3, -.6), (0, .05, 1), (0, -.35, 2.7)], .66, 'rouge_v', 18, radii=[.55, .74, .66, .56]), tube([(0, -.32, 2.5), (0, -.5, 3.4)], .5, 'coque', 16)]
+pe += [tube(bezier((0, -.3, -1.2), (0, -2.5, -1.2), (0, -2.3, 1.6), (0, -.7, 2.6), 14), .17, 'graphite', 8), tube(bezier((0, -.4, -.9), (0, -1.5, -.4), (0, -1.5, .8), (0, -1.05, 1.6), 10), .15, 'inox', 8)]
+pr = [lathe((0, 0, -1.2), FRONT, [(0, 0), (1.15, 0), (1.2, .1), (1.2, 1.5), (1.08, 1.6), (.9, 1.6), (.9, 1.2), (0, 1.2)], 'coque', 28), lathe((0, 0, -1.25), FRONT, [(1.18, -.12), (1.27, -.08), (1.27, .08), (1.18, .12)], 'led_v', 28)]
+pr += [cyl((.42 * math.cos(k), .42 * math.sin(k), -2.35), .11, .35, 'inox', FRONT, 8, .03) for k in (0, 1.257, 2.513, 3.77, 5.027)]
+pr += [tube([(0, 0, -1.3), (0, .1, -.3), (0, .1, .9), (0, -.35, 2.7)], .8, 'blanc', 20, radii=[1.1, .95, .66, .6]), tube([(0, -.32, 2.5), (0, -.5, 3.4)], .5, 'coque', 16), box(-.25, .55, -.2, .25, .95, .8, 'graphite', .1)]
+for n, q in (('pistolet', pe), ('prise', pr)):
+    asset(n, G('m_corps', *q), 256, (), neutre((0, -.5, -1), 11, yaw=-60, pitch=12), neutre=True)
 # totem : tuiles assemblées par le moteur selon la taille choisie, autour de la case de gauche
 asset('totem', G('m_socle', box(-.02, 0, -.5, 16.02, 2.6, 16.5, 'pierre_c', 0), box(-.02, 2.5, 0, 16.02, 5.8, 16, 'beton', 0), box(0, 5.7, 1, 16, 6.1, 15, 'graphite', 0)) + G('m_corps', box(0, 0, .96, 16, 16, 15.04, 'coque_m', 0)) + G('m_montant', box(-.1, 0, .16, 1.7, 16, 15.84, 'alu', 0), box(.55, 0, .08, 1.05, 16, 15.92, 'graphite', 0))
       + G('m_corniche', box(-.02, -3.2, -.16, 16.02, -2.5, 16.16, 'coque', 0), box(0, -2.7, -.2, 16, -2.45, 16.2, 'led_b', 0)) + G('m_chapeau', box(-.02, -2.5, -.48, 16.02, -.5, 16.48, 'peint', 0), box(0, -.55, 0, 16, 0, 16, 'peint', 0)), 256, (), False, suite=[(-1, 0, 0), (1, 0, 0)])

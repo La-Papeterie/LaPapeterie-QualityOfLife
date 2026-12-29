@@ -132,22 +132,24 @@ public final class PompiersClient {
 
     /** Tuyau posé au sol entre deux points : il descend vite, suit le terrain et remonte à l'autre bout. */
     private static void tuyau(WorldRenderContext c, Level l, Vec3 a, Vec3 b) {
+        trace(c.matrixStack().last(), c.consumers().getBuffer(RenderType.entitySolid(TOILE)), l, c.camera().getPosition(), a, b, .055, -1);
+    }
+
+    /** @param cam origine du repère de {@code m}, dans le monde */
+    public static void trace(PoseStack.Pose m, VertexConsumer v, Level l, Vec3 cam, Vec3 a, Vec3 b, double rayon, int argb) {
         double d = a.distanceTo(b);
         int n = Math.max(6, Math.min(72, (int) (d * 2.5)));
         Vec3[] q = new Vec3[n + 1];
         for (int i = 0; i <= n; i++) {
             double k = (double) i / n, bord = Math.min(k, 1 - k) * d;
-            Vec3 m = a.lerp(b, k);
-            double y = m.y - Math.min(bord * 1.6, 3) * Math.min(1, d / 3);
+            Vec3 e = a.lerp(b, k);
+            double y = e.y - Math.min(bord * 1.6, 3) * Math.min(1, d / 3);
             // Un léger serpentin, nul aux bouts : un tuyau plein n'est jamais tout droit.
             double w = Math.sin(k * d * .8) * Math.min(.35, bord * .12);
             Vec3 cote = new Vec3(b.z - a.z, 0, a.x - b.x).normalize().scale(w);
-            q[i] = new Vec3(m.x + cote.x, Math.max(y, sol(l, m.x + cote.x, m.y, m.z + cote.z) + .06), m.z + cote.z);
+            q[i] = new Vec3(e.x + cote.x, Math.max(y, Math.min(sol(l, e.x + cote.x, e.y, e.z + cote.z) + rayon + .005, e.y + bord)), e.z + cote.z); // jamais soulevé à ses bouts
         }
         for (int r = 0; r < 2; r++) for (int i = 1; i < n; i++) q[i] = new Vec3(q[i].x, (q[i - 1].y + 2 * q[i].y + q[i + 1].y) / 4, q[i].z);
-        Vec3 cam = c.camera().getPosition();
-        PoseStack.Pose m = c.matrixStack().last();
-        VertexConsumer v = c.consumers().getBuffer(RenderType.entitySolid(TOILE));
         float dv = 0;
         for (int i = 0; i < n; i++) {
             Vec3 dir = q[Math.min(i + 1, n)].subtract(q[Math.max(i - 1, 0)]).normalize(), dir2 = q[Math.min(i + 2, n)].subtract(q[i]).normalize();
@@ -156,10 +158,10 @@ public final class PompiersClient {
             float dn = dv + (float) q[i].distanceTo(q[i + 1]) * 2;
             for (int k = 0; k < 6; k++) {
                 double t0 = k * Math.PI / 3, t1 = (k + 1) * Math.PI / 3;
-                sommet(v, m, q[i], u1, w1, t0, cam, k / 6f, dv, lum1);
-                sommet(v, m, q[i], u1, w1, t1, cam, (k + 1) / 6f, dv, lum1);
-                sommet(v, m, q[i + 1], u2, w2, t1, cam, (k + 1) / 6f, dn, lum2);
-                sommet(v, m, q[i + 1], u2, w2, t0, cam, k / 6f, dn, lum2);
+                sommet(v, m, q[i], u1, w1, t0, cam, k / 6f, dv, lum1, rayon, argb);
+                sommet(v, m, q[i], u1, w1, t1, cam, (k + 1) / 6f, dv, lum1, rayon, argb);
+                sommet(v, m, q[i + 1], u2, w2, t1, cam, (k + 1) / 6f, dn, lum2, rayon, argb);
+                sommet(v, m, q[i + 1], u2, w2, t0, cam, k / 6f, dn, lum2, rayon, argb);
             }
             dv = dn;
         }
@@ -170,9 +172,9 @@ public final class PompiersClient {
         return u.lengthSqr() < 1e-5 ? new Vec3(1, 0, 0) : u.normalize();
     }
 
-    private static void sommet(VertexConsumer v, PoseStack.Pose m, Vec3 p, Vec3 u, Vec3 w, double t, Vec3 cam, float tu, float tv, int lum) {
+    private static void sommet(VertexConsumer v, PoseStack.Pose m, Vec3 p, Vec3 u, Vec3 w, double t, Vec3 cam, float tu, float tv, int lum, double rayon, int argb) {
         Vec3 n = u.scale(Math.cos(t)).add(w.scale(Math.sin(t)));
-        v.vertex(m.pose(), (float) (p.x + n.x * .055 - cam.x), (float) (p.y + n.y * .055 - cam.y), (float) (p.z + n.z * .055 - cam.z)).color(255, 255, 255, 255).uv(tu, tv)
+        v.vertex(m.pose(), (float) (p.x + n.x * rayon - cam.x), (float) (p.y + n.y * rayon - cam.y), (float) (p.z + n.z * rayon - cam.z)).color(argb).uv(tu, tv)
                 .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(lum).normal(m.normal(), (float) n.x, (float) n.y, (float) n.z).endVertex();
     }
 

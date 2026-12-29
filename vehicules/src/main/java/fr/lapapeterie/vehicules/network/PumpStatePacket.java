@@ -77,6 +77,15 @@ public class PumpStatePacket {
         this.error = error;
     }
 
+    /** Ferme l'écran de cette pompe : aucun carburant dans la liste. */
+    public static PumpStatePacket ferme(BlockPos pos) {
+        return new PumpStatePacket(pos, Mode.CUSTOMER, "", "", false, List.of(), false, "", "", 0, 0, "", 1, 0, false, 0, true, true, "", false);
+    }
+
+    public boolean estFerme() {
+        return mode == Mode.CUSTOMER && products.isEmpty() && sessionMine && mbPerUnit == 1;
+    }
+
     public PumpStatePacket(FriendlyByteBuf buf) {
         pos = buf.readBlockPos();
         mode = buf.readEnum(Mode.class);

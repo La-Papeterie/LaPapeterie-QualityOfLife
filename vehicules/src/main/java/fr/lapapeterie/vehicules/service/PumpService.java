@@ -10,6 +10,7 @@ import fr.lapapeterie.vehicules.carburant.Carburant;
 import fr.lapapeterie.vehicules.carburant.Regle;
 import fr.lapapeterie.vehicules.config.VehiclesConfig;
 import fr.lapapeterie.vehicules.mts.MtsBridge;
+import fr.lapapeterie.vehicules.mts.Trappe;
 import fr.lapapeterie.vehicules.network.ModNetwork;
 import fr.lapapeterie.vehicules.network.PumpActionPacket;
 import fr.lapapeterie.vehicules.network.PumpStatePacket;
@@ -28,6 +29,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -439,8 +441,8 @@ public final class PumpService {
         session.targetMb = target;
         session.mbPerUnit = mbPerUnit;
         pump.startSession(session);
-        player.level().playSound(null, pump.getBlockPos(), SoundEvents.BUCKET_FILL, SoundSource.BLOCKS, 0.8F, 0.7F);
-        open(player, pump, "Distribution de " + product.name() + " en cours…", false);
+        player.level().playSound(null, pump.getBlockPos(), SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.5F, 1.2F);
+        ModNetwork.sendTo(player, PumpStatePacket.ferme(pump.getBlockPos())); // les mains libres : il porte le pistolet
     }
 
     // --------------------------------------------------------------- Distribution
@@ -459,6 +461,9 @@ public final class PumpService {
             finishSession(pump, session, "Ce véhicule n'accepte plus ce carburant.");
             return;
         }
+        if (!branche(level, pump, session, vehicle)) {
+            return;
+        }
         double step = VehiclesConfig.FUEL_FLOW.get() * session.mbPerUnit / 20.0;
         double remaining = session.targetMb - session.dispensedMb;
         double wanted = Math.min(step, remaining);
@@ -473,6 +478,58 @@ public final class PumpService {
         } else if (filled < wanted * 0.5) {
             finishSession(pump, session, "Réservoir plein.");
         }
+    }
+
+    /** Mène le pistolet jusqu'au véhicule. Vrai quand il est branché : le carburant peut couler. */
+    private static boolean branche(ServerLevel level, PompeBlockEntity pump, PompeBlockEntity.Session session, EntityVehicleF_Physics vehicle) {
+        Vec3 trappe = Trappe.de(vehicle, Vec3.atCenterOf(pump.getBlockPos()), 1).pos();
+        session.attente++;
+        if (pump.getEtape() == PompeBlockEntity.BRANCHE) {
+            if (session.trappe != null && session.trappe.distanceToSqr(trappe) > 1) {
+                finishSession(pump, session, "Le véhicule a bougé : pistolet débranché.");
+                return false;
+            }
+            return session.attente > 10;
+        }
+        ServerPlayer player = level.getServer().getPlayerList().getPlayer(session.player);
+        if (player == null || !player.isAlive() || player.level() != level
+                || player.distanceToSqr(Vec3.atCenterOf(pump.getBlockPos())) > Math.pow(VehiclesConfig.PUMP_RANGE.get() + 6, 2)
+                || session.attente > VehiclesConfig.PUMP_WAIT.get() * 20) {
+            finishSession(pump, session, "Pistolet reposé sans servir.");
+            return false;
+        }
+        if (session.attente > 14 && pres(player, trappe)) {
+            session.attente = 0;
+            session.trappe = trappe;
+            pump.setEtape(PompeBlockEntity.BRANCHE);
+            player.swing(InteractionHand.MAIN_HAND, true);
+            level.playSound(null, BlockPos.containing(trappe), SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.5F, 1.5F);
+        } else if (session.attente % 20 == 15) {
+            player.displayClientMessage(Component.literal("Approchez le pistolet de l'arrière du véhicule"), true);
+        }
+        return false;
+    }
+
+    /** À portée de main, sans compter la hauteur : la trappe d'un camion est haute. */
+    private static boolean pres(ServerPlayer player, Vec3 p) {
+        return Math.hypot(player.getX() - p.x, player.getZ() - p.z) < 2.6 && Math.abs(player.getY() - p.y) < 4;
+    }
+
+    /** Après le plein, le client rapporte le pistolet. Vrai quand il est à raccrocher ; il revient tout seul si personne ne le rapporte. */
+    public static boolean rapporte(PompeBlockEntity pump, int ticks) {
+        if (!(pump.getLevel() instanceof ServerLevel level)) {
+            return false;
+        }
+        ServerPlayer player = pump.getClient() == null ? null : level.getServer().getPlayerList().getPlayer(pump.getClient());
+        Vec3 pos = Vec3.atCenterOf(pump.getBlockPos());
+        boolean pose = player == null || player.level() != level || ticks > 160 || player.distanceToSqr(pos) > 256 || ticks > 14 && pres(player, pos);
+        if (pose) {
+            level.playSound(null, pump.getBlockPos(), SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.5F, 1.1F);
+            if (player != null && ticks <= 160 && player.level() == level) {
+                player.swing(InteractionHand.MAIN_HAND, true);
+            }
+        }
+        return pose;
     }
 
     /** Termine la distribution : paiement du montant servi, monnaie rendue, crédit du gérant, ticket. */
@@ -497,7 +554,7 @@ public final class PumpService {
         } else {
             long change = session.prepaidCash - cost;
             if (change > 0) {
-                if (player != null) {
+                if (player != null && player.isAlive()) { // mort : son inventaire est déjà perdu
                     CashHelper.giveCash(player, change, false);
                 } else if (level != null) {
                     dropCash(level, pump.getBlockPos(), change);
