@@ -791,7 +791,7 @@ final class Cinematique extends Screen {
             t.disque(x, y, 3 + n % 4, new int[]{0xD0F7B6CE, 0, 0xE0D9722A, 0xE6FFFFFF}[i] - (n % 3) * 0x060606);
         }
         voile(false);
-        float w = 760, x = t.w - w - 90, y = t.h - 150;
+        float w = 760, x = t.w - w - 90, y = t.h - 220; // au-dessus des sous-titres
         for (int s = 0; s < 4; s++) {
             boolean ici = s == i;
             t.rond(x + s * w / 4, y, w / 4 - 12, 50, 25, ici ? SOLEIL : 0xA012161F);
