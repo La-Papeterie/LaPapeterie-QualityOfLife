@@ -2,6 +2,14 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 29/12/2026 - Version 2.31.0 (Yahiito, avec Claude) : compteurs par marque
+
+- **Véhicules 1.14.0. Joueurs seulement** : rien ne change côté serveur.
+- **Six compteurs numériques** (`client/CompteurStyles`) : Audi, BMW, Mercedes, Porsche, Tesla et supersport (Ferrari, Lamborghini, McLaren, Maserati). Dispositions inspirées des vrais, sans logo ni nom.
+- **Véhicule → compteur** : `assets/lapapeterie_vehicules/compteurs.json` (43 véhicules) ; les autres ont le compteur par défaut. Un nouveau véhicule de pack est à y ajouter à la main.
+- Un compteur est un `CompteurArt.Modele` : un fond, une couche allumée que les barres découvrent, la partie écrite, une aiguille.
+- Vérifié : compilation, tests, aperçus hors jeu ; jar d'essai validé par Yahiito.
+
 ## 29/12/2026 - Version 2.30.0 (Yahiito, avec Claude) : compteur des voitures
 
 - **Véhicules 1.13.0. Joueurs seulement** : rien ne change côté serveur, une 2.29.2 convient au serveur.
