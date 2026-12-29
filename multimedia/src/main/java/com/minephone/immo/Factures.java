@@ -77,6 +77,10 @@ public final class Factures {
         if (nouveau) {
             for (CompoundTag f : liste(s)) if (!f.getBoolean("paye") && vus.contains(f.getString("u"))) vieillit(s, f);
         }
+        for (CompoundTag f : liste(s)) if (!f.getBoolean("paye") && f.getBoolean("coupe")) {
+            CompoundTag l = Logements.trouve(s, f.getLong("l"));
+            if (l != null && coupe(l, f)) PhoneData.get(s).setDirty();
+        }
         r.put("vus", nouveau ? new CompoundTag() : vus);
         if (nouveau || !r.contains("day")) {
             r.putLong("day", jour);
@@ -90,7 +94,7 @@ public final class Factures {
         if (!c.getString("payeur").isEmpty()) {
             UUID avant = UUID.fromString(c.getString("payeur"));
             facture(s, l, avant);
-            for (String k : new String[]{"e", "w"}) if (coupee(s, l.getLong("id"), avant, k)) coupe(s, l, k, false);
+            for (CompoundTag f : liste(s)) if (coupee(f, l.getLong("id"), avant.toString())) retablit(s, f);
         }
         for (String k : new String[]{"jf", "fe", "fl", "me", "ml"}) c.remove(k);
         c.putString("payeur", payeur);
@@ -147,22 +151,71 @@ public final class Factures {
                 CompoundTag l = Logements.trouve(s, f.getLong("l"));
                 if (l == null || !Conso.de(l).getString("payeur").equals(f.getString("u"))) return; // il n'habite plus là
                 f.putBoolean("coupe", true);
-                coupe(s, l, f.getString("k"), true);
+                coupe(l, f);
                 previent(s, f, "Coupure", titre(f) + " : impayée, " + (f.getString("k").equals("e") ? "le courant est coupé" : "l'eau est coupée") + " jusqu'au paiement");
             }
             default -> {}
         }
     }
 
-    private static boolean coupee(MinecraftServer s, long logement, UUID u, String k) {
-        return liste(s).stream().anyMatch(f -> !f.getBoolean("paye") && f.getBoolean("coupe") && f.getLong("l") == logement && f.getString("k").equals(k) && f.getString("u").equals(u.toString()));
+    private static boolean coupee(CompoundTag f, long logement, String u) {
+        return !f.getBoolean("paye") && f.getBoolean("coupe") && f.getLong("l") == logement && f.getString("u").equals(u);
     }
 
-    private static void coupe(MinecraftServer s, CompoundTag l, String k, boolean coupe) {
+    /**
+     * Coupe les compteurs du logement, et ceux posés depuis pour contourner la coupure. « m » : compteurs déjà vus et leur index (un index
+     * qui baisse : compteur changé) ; la compagnie peut donc rouvrir elle-même. « nous » : ceux que la facture a coupés, les seuls à rouvrir.
+     */
+    private static boolean coupe(CompoundTag l, CompoundTag f) {
         Conso.Compteurs c = Conso.compteurs(l);
-        if (c == null) return;
-        if (k.equals("e")) for (Node n : c.elec()) Grid.of(c.monde()).impaye(n, coupe);
-        else for (long p : c.eau().keySet()) ReseauEau.de(c.monde()).impaye(p, coupe);
+        if (c == null) return false;
+        CompoundTag m = f.getCompound("m"), nous = f.getCompound("nous");
+        int avant = m.size();
+        boolean change = false;
+        if (f.getString("k").equals("e")) {
+            for (Node n : c.elec()) if (neuf(m, n.pos, n.energy)) {
+                change = true;
+                if (Grid.of(c.monde()).impaye(n, true)) nous.putBoolean(String.valueOf(n.pos), true);
+            }
+        } else for (var e : c.eau().entrySet()) if (neuf(m, e.getKey(), e.getValue().litres)) {
+            change = true;
+            if (ReseauEau.de(c.monde()).impaye(e.getKey(), true)) nous.putBoolean(String.valueOf(e.getKey()), true);
+        }
+        f.put("m", m);
+        f.put("nous", nous);
+        return change || m.size() != avant;
+    }
+
+    private static boolean neuf(CompoundTag m, long pos, double index) {
+        String k = String.valueOf(pos);
+        if (m.contains(k) && index >= m.getDouble(k)) return false;
+        m.putDouble(k, index);
+        return true;
+    }
+
+    /** Rouvre ce que cette facture a coupé, même loin de tout joueur. Une autre facture impayée du même réseau garde la coupure et prend le relais. */
+    private static boolean retablit(MinecraftServer s, CompoundTag f) {
+        CompoundTag nous = f.getCompound("nous").copy();
+        f.remove("nous");
+        f.putBoolean("coupe", false);
+        for (CompoundTag o : liste(s)) if (coupee(o, f.getLong("l"), f.getString("u")) && o.getString("k").equals(f.getString("k"))) {
+            CompoundTag n = o.getCompound("nous");
+            n.merge(nous);
+            o.put("nous", n);
+            return false;
+        }
+        CompoundTag l = Logements.trouve(s, f.getLong("l"));
+        net.minecraft.server.level.ServerLevel w = l == null ? null : Logements.monde(s, l);
+        if (w == null) return false;
+        for (String k : nous.getAllKeys()) {
+            long p = Long.parseLong(k);
+            if (f.getString("k").equals("w")) ReseauEau.de(w).impaye(p, false);
+            else {
+                Node n = Grid.of(w).get(p);
+                if (n != null) Grid.of(w).impaye(n, false);
+            }
+        }
+        return !nous.isEmpty();
     }
 
     // ------------------------------------------------ paiement
@@ -181,9 +234,7 @@ public final class Factures {
                 BusinessApi.recordSale(s, b.id(), type + ":" + f.getString("nom"), amt, titre(f));
                 break;
             }
-            CompoundTag l = Logements.trouve(s, f.getLong("l"));
-            if (f.getBoolean("coupe") && l != null && Conso.de(l).getString("payeur").equals(u.toString()) && !coupee(s, l.getLong("id"), u, f.getString("k"))) {
-                coupe(s, l, f.getString("k"), false);
+            if (f.getBoolean("coupe") && retablit(s, f)) {
                 return "Facture payée : " + (type.equals("eau") ? "l'eau est rétablie" : "le courant est rétabli");
             }
             return "Facture payée";
