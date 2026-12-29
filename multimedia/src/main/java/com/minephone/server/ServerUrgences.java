@@ -32,13 +32,57 @@ public final class ServerUrgences {
     private record Alerte(long id, String num, UUID joueur, String nom, String tel, String motif, BlockPos pos, String dim,
                           long ts, Map<UUID, String> secours) {}
 
-    // shortcut: gardées en mémoire, perdues au redémarrage ; à enregistrer dans PhoneData si un historique est demandé
+    /** Enregistrées dans PhoneData, « urgences », avec leur âge : le délai ne court pas pendant que le serveur est arrêté. */
     private static final List<Alerte> ALERTES = new ArrayList<>();
     private static final Set<UUID> HORS_SERVICE = new HashSet<>();
     private static final Map<String, Long> DERNIER = new java.util.HashMap<>();
     private static long suite;
 
     private ServerUrgences() {}
+
+    /** Avant l'arrêt, à chaque changement et chaque minute : après un plantage, un appel n'a perdu que ce temps. */
+    public static void enregistre(MinecraftServer s) {
+        PhoneData d = PhoneData.get(s);
+        if (ALERTES.isEmpty() && !d.eco.contains("urgences")) return;
+        long now = System.currentTimeMillis();
+        ListTag l = new ListTag();
+        for (Alerte a : ALERTES) {
+            CompoundTag t = new CompoundTag(), q = new CompoundTag();
+            t.putLong("id", a.id());
+            t.putString("num", a.num());
+            t.putUUID("joueur", a.joueur());
+            t.putString("nom", a.nom());
+            t.putString("tel", a.tel());
+            t.putString("motif", a.motif());
+            t.putLong("pos", a.pos().asLong());
+            t.putString("dim", a.dim());
+            t.putLong("age", now - a.ts());
+            a.secours().forEach((u, n) -> q.putString(u.toString(), n));
+            t.put("secours", q);
+            l.add(t);
+        }
+        d.eco.put("urgences", l);
+        d.setDirty();
+    }
+
+    /** Au démarrage : reprend les appels en cours. */
+    public static void reprend(MinecraftServer s) {
+        vide();
+        long now = System.currentTimeMillis();
+        for (net.minecraft.nbt.Tag x : PhoneData.get(s).eco.getList("urgences", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+            CompoundTag t = (CompoundTag) x, q = t.getCompound("secours");
+            if (!t.hasUUID("joueur") || !Secours.TOUS.contains(t.getString("num"))) continue;
+            Map<UUID, String> secours = new LinkedHashMap<>();
+            for (String u : q.getAllKeys()) secours.put(UUID.fromString(u), q.getString(u));
+            ALERTES.add(new Alerte(t.getLong("id"), t.getString("num"), t.getUUID("joueur"), t.getString("nom"), t.getString("tel"), t.getString("motif"),
+                    BlockPos.of(t.getLong("pos")), t.getString("dim"), now - t.getLong("age"), secours));
+            suite = Math.max(suite, t.getLong("id"));
+        }
+    }
+
+    public static void tick(MinecraftServer s) {
+        if (s.getTickCount() % 1200 == 0 && !ALERTES.isEmpty()) envoie(s);
+    }
 
     public static void vide() {
         ALERTES.clear();
@@ -213,6 +257,7 @@ public final class ServerUrgences {
     private static void envoie(MinecraftServer s) {
         long now = System.currentTimeMillis();
         ALERTES.removeIf(a -> now - a.ts() > DUREE);
+        enregistre(s);
         CompoundTag dispo = new CompoundTag();
         for (String n : Secours.TOUS) dispo.putInt(n, agents(s, n).size());
         for (ServerPlayer p : s.getPlayerList().getPlayers()) {

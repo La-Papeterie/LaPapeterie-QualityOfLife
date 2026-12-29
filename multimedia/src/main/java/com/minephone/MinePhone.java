@@ -165,6 +165,7 @@ public class MinePhone implements net.fabricmc.api.ModInitializer {
             com.minephone.server.ServerTableau.tick(s);
             com.minephone.immo.Conso.tick(s);
             com.minephone.server.Dechets.tick(s);
+            com.minephone.server.ServerUrgences.tick(s);
             com.minephone.skills.ServerSkills.tick(s);
             com.minephone.sante.ServerSante.tick(s);
             com.minephone.immo.Logements.tick(s);
@@ -175,8 +176,10 @@ public class MinePhone implements net.fabricmc.api.ModInitializer {
             com.minephone.quetes.ServerQuetes.tick(s);
         });
         net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((d, ctx, env) -> commands(d));
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(com.minephone.server.ServerUrgences::reprend);
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(s -> {
             com.minephone.server.ServerTorch.stopAll();
+            com.minephone.server.ServerUrgences.enregistre(s);
             com.minephone.server.ServerUrgences.vide();
             com.minephone.sante.ServerSante.vide();
             com.minephone.justice.ServerJustice.vide();
