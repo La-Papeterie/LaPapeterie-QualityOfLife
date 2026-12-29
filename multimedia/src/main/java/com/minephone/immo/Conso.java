@@ -83,6 +83,7 @@ public final class Conso {
             Compteurs c = compteurs(l);
             if (c != null) change |= releve(l, c, jour);
         }
+        Factures.tick(s, jour);
         CompoundTag vus = vus(s);
         long now = System.currentTimeMillis();
         for (ServerPlayer p : s.getPlayerList().getPlayers()) vus.putLong(p.getUUID().toString(), now);
@@ -119,6 +120,7 @@ public final class Conso {
         }
         for (var v : Map.of("e", wh, "l", litres, "ce", ce, "cl", cl).entrySet()) q.putDouble(v.getKey(), q.getDouble(v.getKey()) + v.getValue());
         t.put("jours", j);
+        if (Logements.chef(l) != null) Factures.compte(t, wh, litres, ce, cl);
         return change;
     }
 

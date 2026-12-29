@@ -52,13 +52,14 @@ final class BankSite extends Page {
             n.initiale(ClientEco.player, x + w - m - 18, y + 36, 18, VERT);
         }
         float cy = y + 92;
-        cy = onglets("bk", new String[][]{{"comptes", "Mes comptes"}, {"virement", "Virement"}, {"pro", "Espace conseiller"}}, onglet, ix, cy, iw, this::choisit) + 6;
+        cy = onglets("bk", new String[][]{{"comptes", "Mes comptes"}, {"virement", "Virement"}, {"factures", ClientEco.impayees().isEmpty() ? "Factures" : "Factures (" + ClientEco.impayees().size() + ")"}, {"pro", "Espace conseiller"}}, onglet, ix, cy, iw, this::choisit) + 6;
         if (!ClientEco.loaded) {
             t.texte("Connexion sécurisée…", ix, cy + 20, 19, 400, Planche.DOUX);
             return cy + 200;
         }
         cy = switch (onglet) {
             case "virement" -> virement(ix, cy, Math.min(iw, 700));
+            case "factures" -> factures(ix, cy, iw);
             case "pro" -> conseiller(ix, cy, iw);
             default -> comptes(ix, cy, iw, mob);
         };
@@ -136,6 +137,30 @@ final class BankSite extends Page {
             y += lh;
         }
         return y + 26;
+    }
+
+    /** Électricité et eau de ses logements. */
+    private float factures(float x, float y, float w) {
+        gros("Mes factures", x, y + 14);
+        t.texte("Électricité et eau, tous les 7 jours joués. Impayée 7 jours : le compteur est coupé.", x, y + 44, 17, 400, Planche.DOUX);
+        y += 72;
+        if (ClientEco.factures.isEmpty()) {
+            n.bloc(x, y, w, 70);
+            t.texte("Aucune facture pour le moment.", x + 24, y + 35, 18, 400, Planche.DOUX);
+            return y + 90;
+        }
+        for (CompoundTag f : ClientEco.factures) {
+            boolean paye = f.getBoolean("paye"), elec = f.getString("k").equals("e"), coupe = !paye && f.getBoolean("coupe");
+            n.bloc(x, y, w, 78);
+            t.disque(x + 44, y + 39, 21, elec ? 0xFFFEF3C7 : 0xFFE0F2FE);
+            t.icone(elec ? "eclair" : "goutte", x + 44, y + 39, 24, 2.2f, elec ? 0xFFD97706 : 0xFF0284C7);
+            t.texte(t.coupe((elec ? "Électricité" : "Eau") + " · " + f.getString("nom"), 19, 600, w - 330), x + 80, y + 27, 19, 600, Planche.TEXTE);
+            t.texte(ClientEco.quantite(f) + ", " + (paye ? "payée le " + Jeu.date(f.getLong("payeTs")) : coupe ? elec ? "impayée : courant coupé" : "impayée : eau coupée" : "du " + Jeu.date(f.getLong("ts"))), x + 80, y + 52, 16, 400, coupe ? 0xFFC62828 : Planche.DOUX);
+            t.droite(ClientEco.money(f.getLong("amt")), x + w - (paye ? 26 : 156), y + 39, 21, 600, paye ? Planche.DOUX : Planche.TEXTE);
+            if (!paye) n.bouton("fac" + f.getLong("id"), "Payer", x + w - 138, y + 18, 114, 42, 0, () -> ClientEco.paie(f));
+            y += 88;
+        }
+        return y + 10;
     }
 
     private static String cle(CompoundTag o) { return o.getLong("ts") + "|" + o.getString("label"); }

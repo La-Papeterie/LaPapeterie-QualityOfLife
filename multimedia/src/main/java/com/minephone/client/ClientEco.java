@@ -25,6 +25,23 @@ public final class ClientEco {
     }
     /** Avis de contravention du mod Véhicules adressés au joueur. */
     public static final List<CompoundTag> vfines = new ArrayList<>();
+    /** Factures d'électricité et d'eau, la plus récente d'abord. */
+    public static final List<CompoundTag> factures = new ArrayList<>();
+
+    public static List<CompoundTag> impayees() { return factures.stream().filter(f -> !f.getBoolean("paye")).toList(); }
+
+    public static void paie(CompoundTag f) {
+        CompoundTag t = new CompoundTag();
+        t.putLong("id", f.getLong("id"));
+        send("eco_facture", t);
+    }
+
+    /** « 12,4 kWh » ou « 850 L ». */
+    public static String quantite(CompoundTag f) {
+        double q = f.getDouble("q");
+        return f.getString("k").equals("e") ? String.format("%.1f kWh", q / 1000) : q >= 10_000 ? String.format("%.1f m³", q / 1000) : Math.round(q) + " L";
+    }
+
     /** Session MineConnect / MineMail. */
     public static String email = "", role = "", allowed = "";
     public static final List<CompoundTag> inbox = new ArrayList<>(), sent = new ArrayList<>();
@@ -60,6 +77,8 @@ public final class ClientEco {
         for (Tag x : t.getList("fines", Tag.TAG_COMPOUND)) fines.add((CompoundTag) x);
         vfines.clear();
         for (Tag x : t.getList("vfines", Tag.TAG_COMPOUND)) vfines.add((CompoundTag) x);
+        factures.clear();
+        for (Tag x : t.getList("factures", Tag.TAG_COMPOUND)) factures.add((CompoundTag) x);
         ecoMod = t.getBoolean("eco");
         admin = t.getBoolean("admin");
         permit = t.getCompound("permit");

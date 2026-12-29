@@ -14,6 +14,18 @@ class ReleveTest {
     }
 
     @Test
+    void unRappelPuisUneCoupure() {
+        int rappels = 0, coupures = 0;
+        for (int j = 0; j < 30; j++) {
+            if (Releve.suite(j) == Releve.Suite.RAPPEL) rappels++;
+            if (Releve.suite(j) == Releve.Suite.COUPURE) coupures++;
+        }
+        assertEquals(1, rappels);
+        assertEquals(1, coupures);
+        assertEquals(Releve.Suite.RIEN, Releve.suite(0));
+    }
+
+    @Test
     void prixEnCentimes() {
         assertEquals(40, Releve.elec(2000, 20), 1e-9);
         assertEquals(200, Releve.eau(500, 400), 1e-9);

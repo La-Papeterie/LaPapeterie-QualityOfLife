@@ -592,6 +592,7 @@ public final class Logements {
             }
             case "immo_supprime" -> {
                 if (!retirable(p, l) || loc != null) return;
+                Factures.supprime(s, l);
                 ServerLevel w = monde(s, l);
                 if (w != null) {
                     if (PORTES) Serrures.change(w, zone(l), null);

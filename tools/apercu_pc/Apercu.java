@@ -190,7 +190,7 @@ public class Apercu {
         for (int i = 0; i < kv.length; i += 2) {
             String k = (String) kv[i];
             Object v = kv[i + 1];
-            if (v instanceof String x) t.putString(k, x); else if (v instanceof Boolean x) t.putBoolean(k, x); else if (v instanceof Integer x) t.putInt(k, x); else if (v instanceof Long x) t.putLong(k, x); else t.put(k, (Tag) v);
+            if (v instanceof String x) t.putString(k, x); else if (v instanceof Boolean x) t.putBoolean(k, x); else if (v instanceof Integer x) t.putInt(k, x); else if (v instanceof Long x) t.putLong(k, x); else if (v instanceof Double x) t.putDouble(k, x); else t.put(k, (Tag) v);
         }
         return t;
     }
@@ -222,6 +222,11 @@ public class Apercu {
         f.add(nbt("id", 1L, "motif", "Stationnement gênant", "ts", 1L, "agent", "Yahiito", "amt", 3500L, "paid", false));
         com.minephone.client.ClientEco.agent = nbt("vfines", liste(e.get(0).copy()), "people", liste(nbt("name", "Yahiito", "uuid", "u1", "id", com.minephone.client.ClientEco.id, "fines", liste(f.get(0).copy()))));
         com.minephone.client.ClientEco.cg = nbt("veh", true, "list", liste(nbt("plate", "AB-123-CD", "model", "Peugeot 208", "owner", "Bready", "date", 1L)));
+        var fa = com.minephone.client.ClientEco.factures;
+        fa.clear();
+        fa.add(nbt("id", 1L, "k", "e", "nom", "Maison de Léa", "q", 48200.0, "amt", 964L, "ts", 1L));
+        fa.add(nbt("id", 2L, "k", "w", "nom", "Maison de Léa", "q", 3150.0, "amt", 1260L, "ts", 1L, "coupe", true));
+        fa.add(nbt("id", 3L, "k", "e", "nom", "Appartement 4", "q", 21000.0, "amt", 420L, "ts", 1L, "paye", true, "payeTs", 1L));
         var in = com.minephone.client.ClientEco.inbox;
         in.clear();
         in.add(nbt("id", 1L, "from", "mairie@losperitos.fr", "subj", "Ta candidature est acceptée", "body", "Bonjour Bready,\n\nTa candidature au poste de policier est acceptée. Présente-toi demain matin au commissariat avec ta carte d'identité.\n\nLa mairie", "ts", 1L, "read", false));

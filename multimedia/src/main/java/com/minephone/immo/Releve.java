@@ -9,6 +9,14 @@ public final class Releve {
         return connu && lu > avant ? lu - avant : 0;
     }
 
+    /** Jours joués par le payeur depuis la facture : rappel, puis coupure. */
+    public static final int RAPPEL = 4, COUPURE = 7;
+
+    public enum Suite { RIEN, RAPPEL, COUPURE }
+
+    /** Ce qui arrive le jour {@code j} à une facture impayée : une seule fois chacun. */
+    public static Suite suite(int j) { return j == RAPPEL ? Suite.RAPPEL : j == COUPURE ? Suite.COUPURE : Suite.RIEN; }
+
     /** Prix en centimes de {@code wh} à {@code prix} centimes le kWh. */
     public static double elec(double wh, int prix) { return wh / 1000 * prix; }
 

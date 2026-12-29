@@ -137,6 +137,15 @@ public final class ReseauEau extends SavedData {
         Net.toPlayer(p, "eau", out);
     }
 
+    /** Facture impayée, puis payée : coupe ou remet l'eau d'un compteur. */
+    public void impaye(long pos, boolean coupe) {
+        Abonne a = compteurs.get(pos);
+        if (a == null || a.coupe == coupe) return;
+        a.coupe = coupe;
+        note(pos, a, coupe ? "reseau" : "ouvert", coupe ? "Eau coupée : facture impayée" : "Eau remise : facture payée");
+        if (monde.isLoaded(BlockPos.of(pos)) && monde.getBlockEntity(BlockPos.of(pos)) instanceof CompteurEauEntity be) be.applique();
+    }
+
     private void regle(ServerPlayer p, long pos, Abonne a, CompoundTag t) {
         double v = t.getDouble("v");
         String qui = p.getGameProfile().getName();
