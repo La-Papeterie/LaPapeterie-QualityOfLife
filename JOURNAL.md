@@ -2,6 +2,16 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 29/12/2026 - Version 2.32.0 (Yahiito, avec Claude) : ordinateur de bord
+
+- **Véhicules 1.15.0. Joueurs ET serveur** : le serveur fait les calculs et envoie un nouveau paquet (`bord`).
+- **Ordinateur de bord** (`vehicules/.../bord`) : consommation instantanée et moyenne, autonomie, distance et durée du trajet, kWh pour les électriques. Bandeau au-dessus du compteur des voitures, et page « Voiture » de CarPlay pour tous les véhicules qui ont un écran.
+- **Touche I** : court, montrer ou cacher ; long, remise à zéro (conducteur seulement, vérifié par le serveur). Pas « Page précédente » : MTS (zoom) et JEI s'en servent.
+- **Sauvegarde** : variables MTS `bord_*` du véhicule. Ne pas les renommer, les trajets en dépendent.
+- Les moteurs des packs consomment beaucoup : 60 à 100 L/100 km estimés à 90 km/h pour une RS3. Les chiffres sont ceux du réservoir ; `fuelUsageFactor` (`config/mtsconfig.json`) règle la consommation de tous les véhicules, non modifié ici.
+- Les tests du module Véhicules (`vehicules/src/test`) tournent maintenant à la compilation.
+- Vérifié : compilation, tests des calculs, aperçu du bandeau hors jeu. Accord de Yahiito, mais **pas essayé en jeu** : aucun lancement de l'instance de test depuis le 22/12, donc les compteurs des 2.30.0 et 2.31.0 non plus. À regarder en premier : la page « Voiture » de CarPlay, jamais vue à l'écran.
+
 ## 29/12/2026 - Version 2.31.0 (Yahiito, avec Claude) : compteurs par marque
 
 - **Véhicules 1.14.0. Joueurs seulement** : rien ne change côté serveur.
