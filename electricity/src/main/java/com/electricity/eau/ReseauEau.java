@@ -23,7 +23,13 @@ public final class ReseauEau extends SavedData {
     public final Map<Long, Abonne> compteurs = new HashMap<>();
     private final ListTag histoire = new ListTag();
 
-    public static ReseauEau de(ServerLevel l) { return l.getDataStorage().computeIfAbsent(ReseauEau::lit, ReseauEau::new, "electricity_eau"); }
+    private ServerLevel monde;
+
+    public static ReseauEau de(ServerLevel l) {
+        ReseauEau r = l.getDataStorage().computeIfAbsent(ReseauEau::lit, ReseauEau::new, "electricity_eau");
+        r.monde = l;
+        return r;
+    }
 
     private static ReseauEau lit(CompoundTag t) {
         ReseauEau r = new ReseauEau();
@@ -89,6 +95,7 @@ public final class ReseauEau extends SavedData {
         histoire.add(0, t);
         while (histoire.size() > HISTORIQUE) histoire.remove(histoire.size() - 1);
         setDirty();
+        if (monde != null) com.minephone.immo.Conso.eau(monde, pos, genre, texte);
     }
 
     private static boolean gere(ServerPlayer p) {

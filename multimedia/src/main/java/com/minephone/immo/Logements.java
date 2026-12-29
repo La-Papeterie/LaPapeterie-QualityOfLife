@@ -80,13 +80,13 @@ public final class Logements {
         return r;
     }
 
-    private static List<CompoundTag> liste(MinecraftServer s) {
+    static List<CompoundTag> liste(MinecraftServer s) {
         List<CompoundTag> l = new ArrayList<>();
         for (Tag t : root(PhoneData.get(s)).getList("list", Tag.TAG_COMPOUND)) l.add((CompoundTag) t);
         return l;
     }
 
-    private static CompoundTag trouve(MinecraftServer s, long id) {
+    static CompoundTag trouve(MinecraftServer s, long id) {
         for (CompoundTag l : liste(s)) if (l.getLong("id") == id) return l;
         return null;
     }
@@ -107,7 +107,7 @@ public final class Logements {
         return l.getString(k).isEmpty() ? null : UUID.fromString(l.getString(k));
     }
 
-    private static Set<UUID> occupants(CompoundTag l) {
+    static Set<UUID> occupants(CompoundTag l) {
         Set<UUID> s = new LinkedHashSet<>();
         UUID chef = chef(l);
         if (chef == null) return s;

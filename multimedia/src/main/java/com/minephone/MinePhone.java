@@ -162,6 +162,7 @@ public class MinePhone implements net.fabricmc.api.ModInitializer {
             com.minephone.server.ServerRoads.tick(s);
             com.minephone.server.ServerJobs.tick(s);
             com.minephone.server.ServerTableau.tick(s);
+            com.minephone.immo.Conso.tick(s);
             com.minephone.skills.ServerSkills.tick(s);
             com.minephone.sante.ServerSante.tick(s);
             com.minephone.immo.Logements.tick(s);
@@ -177,6 +178,7 @@ public class MinePhone implements net.fabricmc.api.ModInitializer {
             com.minephone.server.ServerUrgences.vide();
             com.minephone.sante.ServerSante.vide();
             com.minephone.justice.ServerJustice.vide();
+            com.minephone.immo.Conso.vide();
             com.cinematv.vue.Vues.vide();
             com.minephone.services.ServerTaxi.vide();
             com.minephone.services.ServerAuto.vide();
@@ -194,6 +196,7 @@ public class MinePhone implements net.fabricmc.api.ModInitializer {
             com.minephone.skills.ServerSkills.join(p);
             com.minephone.immo.Logements.envoie(p);
             com.minephone.justice.ServerJustice.join(p);
+            com.minephone.immo.Conso.join(p);
             com.minephone.quetes.ServerQuetes.envoie(p, false);
         });
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((h, server) -> logout(h.player));

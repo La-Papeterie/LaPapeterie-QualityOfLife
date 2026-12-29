@@ -386,6 +386,7 @@ public final class Grid extends SavedData implements Solver.Events {
         incidents.addFirst(i);
         while (incidents.size() > 60) incidents.removeLast();
         setDirty();
+        com.minephone.immo.Conso.courant(level, i);
         for (var p : level.getServer().getPlayerList().getPlayers()) if (Reseau.manages(p)) com.electricity.net.Net.toPlayer(p, "incident", i.copy());
     }
 
