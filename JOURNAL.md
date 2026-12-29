@@ -2,6 +2,18 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## À paraître - version et date à fixer à la publication (Yahiito, avec Claude) : carburants, clés, GPS, livraison
+
+- **Joueurs ET serveur.** Nouveaux objets (clés) et nouveaux paquets : les deux côtés doivent avoir la même version.
+- **Carburant par véhicule** (`carburant/Regle`, `Carburant`, `CarburantMtsMixin`) : le moteur monté décide, sportives au SP98 seul, conversion E85 à la station (800 €, retour 300 €). Variable MTS `carburant_e85`, à ne pas renommer.
+- **Compteur sur le tableau de bord**, au choix avec la clé ou le tournevis de MTS. Variable `compteur_style` : numéro dans `CompteurChoix.STYLES`, en ajouter à la fin seulement. Emblèmes dessinés pour les marques ; Ferrari, Lamborghini, Maserati et McLaren ont maintenant chacune leur compteur.
+- **Clés** (`service/Cles`, `item/CleItem`, modèles faits par `tools/modeles/cles.py`) : à la préfecture pour le titulaire, la première est gratuite, y compris pour les véhicules déjà immatriculés ; doubles 80 € (3 au plus), clé perdue 120 €. Une cession ou une clé perdue annule les anciennes. Portée 30 blocs.
+- **GPS** : mes véhicules sur la carte du téléphone et de CarPlay, avec leur dernière position, gardée dans les données d'immatriculation.
+- **Faire livrer** (appli « Voiture », `Livraison`, `livraison/Transfert`, `livraison/Places`) : 150 € et 60 s, débités seulement si le véhicule arrive. Réglages `livraison.prix`, `delaiSecondes`, `distanceRoute`. Le véhicule est retiré puis recréé à partir de sa sauvegarde ; en cas d'erreur il revient à sa place.
+- **À savoir** : au chargement d'un véhicule, MTS annule un carburant que son moteur n'accepte pas (par exemple de l'essence mise dans une électrique avant cette version). Ce n'est pas la livraison.
+- Vérifié sur un serveur local sans joueur réel, avec 51 véhicules : chacun déplacé avec carburant (E85 compris), dégâts, verrou et coffres identiques ; refus sans argent ou occupé ; livraison d'un véhicule jamais chargé depuis le démarrage ; erreur provoquée à l'arrivée (remis à sa place, remboursé) ; arrêt brutal du serveur puis redémarrage, 51 véhicules, aucun doublon ; clés, clignotants, clé perdue, cession ; arrivée au bord droit d'une rue du GPS.
+- **Pas essayé en jeu** : l'aspect des clés et des compteurs, l'écran de choix du compteur, les repères sur les cartes, les boutons des applis, un véhicule livré vu par un joueur. Paiement par carte à la préfecture non essayé (seul le refus sans carte l'est).
+
 ## 29/12/2026 - Version 2.32.0 (Yahiito, avec Claude) : ordinateur de bord
 
 - **Véhicules 1.15.0. Joueurs ET serveur** : le serveur fait les calculs et envoie un nouveau paquet (`bord`).
