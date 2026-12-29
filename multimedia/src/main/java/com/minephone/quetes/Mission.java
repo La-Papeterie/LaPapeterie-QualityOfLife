@@ -27,6 +27,9 @@ public record Mission(String id, boolean active, String titre, String texte, int
         return null;
     }
 
+    /** Il faut arriver quelque part, mais aucun admin n'a dit où : personne ne peut la finir. */
+    public boolean perdue() { return active && regle == LIEU && !lieu; }
+
     /** Le joueur est en (px, py, pz) ; la mission a commencé pour lui en (ox, oz), dans la dimension {@code odim}. */
     public boolean atteinte(String pdim, double px, double py, double pz, String odim, double ox, double oz) {
         return switch (regle) {

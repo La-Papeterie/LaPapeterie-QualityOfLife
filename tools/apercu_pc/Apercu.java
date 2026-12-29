@@ -190,7 +190,7 @@ public class Apercu {
         for (int i = 0; i < kv.length; i += 2) {
             String k = (String) kv[i];
             Object v = kv[i + 1];
-            if (v instanceof String x) t.putString(k, x); else if (v instanceof Boolean x) t.putBoolean(k, x); else if (v instanceof Integer x) t.putInt(k, x); else if (v instanceof Long x) t.putLong(k, x); else t.put(k, (Tag) v);
+            if (v instanceof String x) t.putString(k, x); else if (v instanceof Boolean x) t.putBoolean(k, x); else if (v instanceof Integer x) t.putInt(k, x); else if (v instanceof Long x) t.putLong(k, x); else if (v instanceof Double x) t.putDouble(k, x); else t.put(k, (Tag) v);
         }
         return t;
     }
@@ -222,6 +222,11 @@ public class Apercu {
         f.add(nbt("id", 1L, "motif", "Stationnement gênant", "ts", 1L, "agent", "Yahiito", "amt", 3500L, "paid", false));
         com.minephone.client.ClientEco.agent = nbt("vfines", liste(e.get(0).copy()), "people", liste(nbt("name", "Yahiito", "uuid", "u1", "id", com.minephone.client.ClientEco.id, "fines", liste(f.get(0).copy()))));
         com.minephone.client.ClientEco.cg = nbt("veh", true, "list", liste(nbt("plate", "AB-123-CD", "model", "Peugeot 208", "owner", "Bready", "date", 1L)));
+        var fa = com.minephone.client.ClientEco.factures;
+        fa.clear();
+        fa.add(nbt("id", 1L, "k", "e", "nom", "Maison de Léa", "q", 48200.0, "amt", 964L, "ts", 1L));
+        fa.add(nbt("id", 2L, "k", "w", "nom", "Maison de Léa", "q", 3150.0, "amt", 1260L, "ts", 1L, "coupe", true));
+        fa.add(nbt("id", 3L, "k", "e", "nom", "Appartement 4", "q", 21000.0, "amt", 420L, "ts", 1L, "paye", true, "payeTs", 1L));
         var in = com.minephone.client.ClientEco.inbox;
         in.clear();
         in.add(nbt("id", 1L, "from", "mairie@losperitos.fr", "subj", "Ta candidature est acceptée", "body", "Bonjour Bready,\n\nTa candidature au poste de policier est acceptée. Présente-toi demain matin au commissariat avec ta carte d'identité.\n\nLa mairie", "ts", 1L, "read", false));
@@ -287,6 +292,11 @@ public class Apercu {
             else for (int i = 0; i < 200; i++) r.recoit(reseau(i));
             return r;
         }
+        if (nom.startsWith("tableau")) {
+            var r = new com.minephone.client.pc.Tableau(c -> ENVOIS.add(c.toString()));
+            r.recoit(tableau());
+            return r;
+        }
         if (nom.startsWith("eau")) {
             var r = new com.electricity.client.EauPc(new com.electricity.client.ReseauPc.Monde() {
                 public double[] moi() { return new double[]{0, 0}; }
@@ -297,6 +307,25 @@ public class Apercu {
             return r;
         }
         return new GpsStudio(monde());
+    }
+
+    static CompoundTag tableau() {
+        CompoundTag t = new CompoundTag();
+        String[] n = {"Léa Martin", "Yahiito", "Bready", "Hugo Petit"}, m = {"Policière", "", "Électricien", "Éboueur"};
+        ListTag j = new ListTag(), me = new ListTag(), jo = new ListTag(), ri = new ListTag(), in = new ListTag();
+        for (int i = 0; i < 4; i++) {
+            j.add(nbt("nom", n[i], "jeu", i == 0 ? "lea_38" : n[i], "metier", m[i], "dim", i == 3 ? "the_nether" : "overworld", "p", net.minecraft.core.BlockPos.asLong(i * 240 - 300, 64, 90 * i), "solde", 184250L * (4 - i), "poche", 4500L * i, "ping", 30 + i * 70, "vie", 20 - i * 5));
+            me.add(nbt("nom", new String[]{"Policier", "Électricien", "Éboueur", "Projectionniste"}[i], "biz", i == 3 ? "Le Grand Rex" : "", "n", 3 - i, "la", i == 0 ? 1 : 0, "places", 4, "salaire", 15000L));
+            ri.add(nbt("n", n[i], "v", 184250L * (4 - i)));
+            in.add(nbt("k", new String[]{"courant", "eau", "urgence", "courant"}[i], "ts", 1798500000000L - i * 5_000_000L, "n", "Appartement " + (i + 1), "t", new String[]{"Trop d'appareils : 21,4 A sur 16 A", "Fuite possible : 1 240 L depuis hier", "15, Personne inconsciente : personne en route", "Un câble a fondu"}[i], "p", net.minecraft.core.BlockPos.asLong(100, 64, 20), "dim", "overworld"));
+        }
+        for (int i = 0; i < 24; i++) jo.add(nbt("j", String.format("2026-12-%02d", i + 5), "p", 1400000L + i * 31000L, "e", 800000L + i * 9000L));
+        t.put("joueurs", j); t.put("metiers", me); t.put("jours", jo); t.put("riches", ri); t.put("biz", ri.copy()); t.put("incidents", in);
+        ListTag bu = new ListTag();
+        for (int i = 0; i < 4; i++) bu.add(nbt("id", 12L - i, "ts", 1798500000000L - i * 9_000_000L, "nom", n[i], "genre", new String[]{"Véhicule", "Argent", "Affichage", "Plantage"}[i], "texte", "La voiture traverse le sol quand je me gare devant la mairie, il faut se reconnecter pour la retrouver.", "pos", net.minecraft.core.BlockPos.asLong(120, 64, -48), "dim", "overworld", "ips", 84, "ping", 35, "version", "2.33.0", "statut", new String[]{"Nouveau", "En cours", "Corrigé", "Pas un bug"}[i]));
+        t.put("bugs", bu);
+        t.putInt("places", 20); t.putFloat("ms", 23.4f); t.putLong("comptes", 2113000); t.putLong("entreprises", 1007000); t.putLong("billets", 27000); t.putInt("nbComptes", 17);
+        return t;
     }
 
     static CompoundTag eau(int s) {

@@ -484,12 +484,18 @@ public final class ClientPhone {
             case "biz" -> ClientBiz.update(t);
             case "cine" -> ClientCine.update(t);
             case "jobs" -> ClientJobs.update(t);
+            case "dechets" -> ClientJobs.tournee(t);
             case "urg" -> ClientUrgences.update(t);
             case "urg_new" -> ClientUrgences.nouvelle(t.getCompound("alerte"));
             case "urg_go" -> ClientUrgences.itineraire(t.getCompound("alerte"));
             case "skills", "muscles", "gym_states" -> com.minephone.skills.client.ClientSkills.receive(a, t);
             case "sante", "sante_vue", "sante_acte" -> com.minephone.sante.client.ClientSante.receive(a, t);
             case "taxi", "livraison", "auto", "auto_diag", "auto_carnet", "auto_reserve", "presse" -> com.minephone.services.client.ClientServices.receive(a, t);
+            case "conso" -> com.minephone.immo.client.ConsoApp.recoit(t);
+            case "sonnettes" -> com.minephone.immo.client.SonnetteApp.recoit(t);
+            case "bugs" -> com.minephone.client.gui.BugsApp.miens = t.getList("l", Tag.TAG_COMPOUND);
+            case "tableau" -> com.minephone.client.pc.TableauWin.recoit(t);
+            case "vue", "vue_liste" -> com.cinematv.client.vue.VueClient.receive(a, t);
             case "justice", "justice_etats", "justice_dossier", "justice_vue" -> com.minephone.justice.client.ClientJustice.receive(a, t);
             case "quetes" -> com.minephone.quetes.client.ClientQuetes.receive(t);
             case "immo" -> com.minephone.immo.client.ClientImmo.update(t);
@@ -505,7 +511,7 @@ public final class ClientPhone {
                 if (apps().contains("mail")) notify("mail", "MineMail · " + t.getString("from"), t.getString("subj"));
             }
             case "pc_open" -> {
-                var pc = new com.minephone.client.pc.ComputerScreen(
+                var pc = com.minephone.client.pc.ComputerScreen.allume(
                         net.minecraft.core.BlockPos.of(t.getLong("pos")), t.getCompound("set"), t.getBoolean("laptop"), t.getBoolean("tower"));
                 pc.online = t.getBoolean("online");
                 pc.ssid = t.getString("ssid");

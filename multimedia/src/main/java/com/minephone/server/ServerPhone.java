@@ -22,7 +22,7 @@ public final class ServerPhone {
     private static final Map<UUID, Integer> SPAM = new HashMap<>();
 
     public static final List<String> DEFAULT_APPS = List.of("messages", "phone", "internet", "camera", "photos",
-            "settings", "store", "calculator", "notes", "mail", "calendrier", "torch", "lumi", "sante", "urgences", "immobilier", "police", "taxi", "livraison", "auto", "journal");
+            "settings", "store", "calculator", "notes", "mail", "calendrier", "torch", "lumi", "sante", "urgences", "immobilier", "police", "taxi", "livraison", "auto", "journal", "bugs", "conso", "sonnette");
 
     private ServerPhone() {}
 
@@ -91,7 +91,7 @@ public final class ServerPhone {
             t.put("apps", apps);
             t.putBoolean("immoApp", true);
         }
-        for (String app : new String[]{"police", "taxi", "livraison", "auto", "journal"}) nouvelle(t, app);
+        for (String app : new String[]{"police", "taxi", "livraison", "auto", "journal", "bugs", "conso", "sonnette"}) nouvelle(t, app);
         return t.getUUID("pid");
     }
 
@@ -258,6 +258,34 @@ public final class ServerPhone {
         }
         if (a.startsWith("presse_")) {
             com.minephone.services.ServerJournal.handle(p, t);
+            return;
+        }
+        if (a.startsWith("bug_")) {
+            ServerBugs.handle(p, t);
+            return;
+        }
+        if (a.startsWith("tableau_")) {
+            ServerTableau.handle(p, t);
+            return;
+        }
+        if (a.startsWith("dechets_")) {
+            Dechets.handle(p, t);
+            return;
+        }
+        if (a.startsWith("sonnette_")) {
+            com.minephone.immo.Sonnettes.handle(p, t);
+            return;
+        }
+        if (a.startsWith("conso_")) {
+            com.minephone.immo.Conso.handle(p, t);
+            return;
+        }
+        if (a.startsWith("porte_")) {
+            com.minephone.portes.Telecommandes.handle(p, t);
+            return;
+        }
+        if (a.startsWith("vue_")) {
+            com.cinematv.vue.Vues.handle(p, t);
             return;
         }
         if (a.startsWith("justice_")) {

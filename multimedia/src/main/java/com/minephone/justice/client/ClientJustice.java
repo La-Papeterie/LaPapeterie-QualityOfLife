@@ -21,7 +21,7 @@ public final class ClientJustice {
 
     private static final Set<UUID> MENOTTES = new HashSet<>();
     public static boolean police, mairie;
-    public static ListTag plaintes = new ListTag(), gens = new ListTag(), cellules = new ListTag();
+    public static ListTag plaintes = new ListTag(), gens = new ListTag(), cellules = new ListTag(), ecrans = new ListTag();
     /** Dossier ouvert dans l'appli. */
     public static CompoundTag dossier;
 
@@ -50,6 +50,7 @@ public final class ClientJustice {
         plaintes = new ListTag();
         gens = new ListTag();
         cellules = new ListTag();
+        ecrans = new ListTag();
         dossier = null;
     }
 
@@ -61,6 +62,7 @@ public final class ClientJustice {
                 plaintes = t.getList("plaintes", Tag.TAG_COMPOUND);
                 gens = t.getList("gens", Tag.TAG_COMPOUND);
                 cellules = t.getList("cellules", Tag.TAG_COMPOUND);
+                ecrans = t.getList("ecrans", Tag.TAG_COMPOUND);
             }
             case "justice_etats" -> {
                 MENOTTES.clear();

@@ -110,7 +110,7 @@ public final class ClientQuetes {
             if (m.regle() == Mission.JOUEUR) envoie("quete_valide", m.id());
             else if (enTrajet()) Gps.stop();
             else if (m.lieu()) part(m);
-            else dit("Cette mission n'a pas de trajet.");
+            else dit(m.perdue() ? "Ce lieu n'est pas encore placé : les administrateurs sont prévenus." : "Cette mission n'a pas de trajet.");
         }
     }
 
@@ -139,7 +139,18 @@ public final class ClientQuetes {
     }
 
     private static List<String> lignes(Toile t, Mission m) {
-        return m.texte().isBlank() ? List.of() : t.lignes(m.texte(), 15, 400, L - 66);
+        String s = m.perdue() ? (m.texte() + "\nLieu pas encore placé, les administrateurs sont prévenus.").trim() : m.texte();
+        List<String> l = new ArrayList<>();
+        for (String x : s.split("\n")) if (!x.isBlank()) l.addAll(t.lignes(x, 15, 400, L - 66));
+        if (enTrajet()) l.addAll(t.lignes(etape(), 15, 600, L - 66));
+        return l;
+    }
+
+    /** Prochaine consigne du GPS, puis ce qu'il reste de route. */
+    private static String etape() {
+        int[] v = Gps.nextTurn();
+        String reste = Gps.distanceText(Gps.remaining()) + ", " + Gps.durationText(Gps.remaining());
+        return v == null ? "Trajet : " + reste : Gps.instruction(v, Gps.distTo(v[0])) + ". Reste " + reste;
     }
 
     /** Ce que fait la touche, s'il y a quelque chose à faire. */

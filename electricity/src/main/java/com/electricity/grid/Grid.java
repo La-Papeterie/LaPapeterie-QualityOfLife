@@ -381,11 +381,22 @@ public final class Grid extends SavedData implements Solver.Events {
     /** Dernières coupures, la plus récente en premier. */
     public final java.util.ArrayDeque<CompoundTag> incidents = new java.util.ArrayDeque<>();
 
+    /** Facture impayée, puis payée : coupe ou remet le courant d'un compteur. Faux s'il l'était déjà. */
+    public boolean impaye(Node n, boolean coupe) {
+        if (n.board == null || n.board.remote == coupe) return false;
+        n.board.remote = coupe;
+        if (coupe) signal(Incidents.parMain(n, -1, "la compagnie (facture impayée)", true));
+        setDirty();
+        changed();
+        return true;
+    }
+
     /** Note une coupure et la signale aux gestionnaires du réseau. */
     public void signal(CompoundTag i) {
         incidents.addFirst(i);
         while (incidents.size() > 60) incidents.removeLast();
         setDirty();
+        com.minephone.immo.Conso.courant(level, i);
         for (var p : level.getServer().getPlayerList().getPlayers()) if (Reseau.manages(p)) com.electricity.net.Net.toPlayer(p, "incident", i.copy());
     }
 

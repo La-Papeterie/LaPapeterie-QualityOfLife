@@ -378,7 +378,10 @@ public class MeubleEntity extends BaseContainerBlockEntity implements Appareil {
         regards = Math.max(0, regards - 1);
         if (regards == 0) {
             ouvrir(0);
-            if (def().jette) items.clear(); // poubelle : vidée quand on la referme
+            if (def().jette) { // poubelle : vidée quand on la referme, et l'éboueur aura de quoi faire
+                if (level instanceof net.minecraft.server.level.ServerLevel w) com.minephone.server.Dechets.jette(w, worldPosition, (int) items.stream().filter(i -> !i.isEmpty()).count());
+                items.clear();
+            }
         }
     }
 

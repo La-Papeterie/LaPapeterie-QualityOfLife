@@ -23,7 +23,13 @@ public final class ReseauEau extends SavedData {
     public final Map<Long, Abonne> compteurs = new HashMap<>();
     private final ListTag histoire = new ListTag();
 
-    public static ReseauEau de(ServerLevel l) { return l.getDataStorage().computeIfAbsent(ReseauEau::lit, ReseauEau::new, "electricity_eau"); }
+    private ServerLevel monde;
+
+    public static ReseauEau de(ServerLevel l) {
+        ReseauEau r = l.getDataStorage().computeIfAbsent(ReseauEau::lit, ReseauEau::new, "electricity_eau");
+        r.monde = l;
+        return r;
+    }
 
     private static ReseauEau lit(CompoundTag t) {
         ReseauEau r = new ReseauEau();
@@ -69,6 +75,9 @@ public final class ReseauEau extends SavedData {
 
     public Abonne de(BlockPos p) { return compteurs.computeIfAbsent(p.asLong(), k -> new Abonne()); }
 
+    /** Dernières coupures et fuites, la plus récente d'abord. */
+    public java.util.List<CompoundTag> histoire() { return histoire.stream().map(x -> (CompoundTag) x).toList(); }
+
     public void retire(BlockPos p) {
         if (compteurs.remove(p.asLong()) != null) setDirty();
     }
@@ -86,6 +95,7 @@ public final class ReseauEau extends SavedData {
         histoire.add(0, t);
         while (histoire.size() > HISTORIQUE) histoire.remove(histoire.size() - 1);
         setDirty();
+        if (monde != null) com.minephone.immo.Conso.eau(monde, pos, genre, texte);
     }
 
     private static boolean gere(ServerPlayer p) {
@@ -125,6 +135,16 @@ public final class ReseauEau extends SavedData {
         out.put("list", l);
         out.put("log", r.histoire.copy());
         Net.toPlayer(p, "eau", out);
+    }
+
+    /** Facture impayée, puis payée : coupe ou remet l'eau d'un compteur. Faux si elle l'était déjà. */
+    public boolean impaye(long pos, boolean coupe) {
+        Abonne a = compteurs.get(pos);
+        if (a == null || a.coupe == coupe) return false;
+        a.coupe = coupe;
+        note(pos, a, coupe ? "reseau" : "ouvert", coupe ? "Eau coupée : facture impayée" : "Eau remise : facture payée");
+        if (monde.isLoaded(BlockPos.of(pos)) && monde.getBlockEntity(BlockPos.of(pos)) instanceof CompteurEauEntity be) be.applique();
+        return true;
     }
 
     private void regle(ServerPlayer p, long pos, Abonne a, CompoundTag t) {

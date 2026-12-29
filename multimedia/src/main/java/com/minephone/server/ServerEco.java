@@ -178,6 +178,7 @@ public final class ServerEco {
         ServerMail.fillSession(r, d, p);
         r.put("id", identity(d, p.getUUID()).copy());
         r.put("fines", fines(d, p.getUUID()).copy());
+        r.put("factures", com.minephone.immo.Factures.de(p.server, bankUser(p)));
         r.putString("player", name(p.server, bankUser(p)));
         Net.toPlayer(p, r);
     }
@@ -266,6 +267,10 @@ public final class ServerEco {
                 if (id.getString("nom").isEmpty()) return;
                 giveCard(p, id);
                 toastAnts(p, "Duplicata de la carte d'identité remis");
+            }
+            case "eco_facture" -> {
+                toast(p, com.minephone.immo.Factures.paie(p.server, bankUser(p), t.getLong("id")));
+                sync(p);
             }
             case "eco_fine_pay" -> {
                 long id = t.getLong("id");

@@ -21,5 +21,9 @@ class NoirTest {
         assertTrue(Portes.ajouree("jail_door"));
         assertFalse(Portes.ajouree("oak_door"));
         assertFalse(Portes.ajouree("interior_door"));
+        assertTrue(Portes.garage("malisisdoors:garage_door_roller"));
+        assertFalse(Portes.garage("malisisdoors:doorbell"));
+        assertTrue(Portes.ajouree("garage_door_glass"));
+        assertFalse(Portes.ajouree("garage_door_windows"));
     }
 }

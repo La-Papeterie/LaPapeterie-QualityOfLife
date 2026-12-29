@@ -69,8 +69,56 @@ public final class AccueilVue {
         return Minecraft.getInstance().screen instanceof Cinematique c && e != null ? c.camera(e, pt) : null;
     }
 
-    public static void regle(Accueil.Entite e) {
-        Minecraft.getInstance().setScreen(new Reglage(e));
+    /** Tout le monde peut revoir la cinématique ; les admins règlent aussi la zone. */
+    public static void ouvre(Accueil.Entite e, boolean admin) {
+        if (Minecraft.getInstance().player.isPassenger()) return;
+        Minecraft.getInstance().setScreen(admin ? new Reglage(e) : new Revoir(e));
+    }
+
+    private static final class Revoir extends Screen {
+        private final Accueil.Entite borne;
+        private Ui ui;
+        private long avant;
+
+        Revoir(Accueil.Entite e) {
+            super(Component.literal("Borne d'accueil"));
+            borne = e;
+        }
+
+        @Override
+        public void render(GuiGraphics g, int mx, int my, float pt) {
+            try {
+                Toile t = Rendu.toile();
+                if (ui == null) ui = new Ui(t);
+                var f = minecraft.getWindow();
+                long n = System.nanoTime();
+                ui.debut(f.getWidth(), f.getHeight(), px(mx), px(my), Math.min(.05f, (n - avant) / 1e9f));
+                avant = n;
+                float w = 520, h = 250, x = (t.w - w) / 2, y = (t.h - h) / 2;
+                t.ombre(x, y + 8, w, h, 20, 30, 0x90000000);
+                t.rond(x, y, w, h, 20, 0xF012161F);
+                t.texte("Bienvenue à Los Peritos", x + 30, y + 46, 28, 600, Ui.BLANC);
+                float cy = y + 86;
+                for (String l : t.lignes("Revois la présentation de la ville quand tu veux. Elle dure trois minutes, avec des sous-titres.", 17, 400, w - 60)) {
+                    t.texte(l, x + 30, cy, 17, 400, Ui.GRIS);
+                    cy += 23;
+                }
+                ui.bouton("voir", "Revoir la cinématique", x + 30, y + h - 82, 290, 52, true, () -> {
+                    borne.dedans = true; // elle ne se relance pas à la fin
+                    joue();
+                });
+                ui.bouton("ferme", "Fermer", x + 336, y + h - 82, 154, 52, false, this::onClose);
+                Rendu.envoie(g, t);
+            } catch (java.io.IOException e) {
+                minecraft.execute(this::onClose);
+            }
+        }
+
+        private float px(double v) { return (float) (v * minecraft.getWindow().getGuiScale()); }
+
+        @Override public boolean mouseClicked(double x, double y, int b) { return b == 0 && ui != null && ui.clic(px(x), px(y)); }
+        @Override public boolean mouseReleased(double x, double y, int b) { return ui != null && ui.lache(); }
+        @Override public boolean isPauseScreen() { return false; }
     }
 
     // ------------------------------------------------------------------ réglage, pour les admins

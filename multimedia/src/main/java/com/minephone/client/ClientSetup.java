@@ -27,6 +27,9 @@ public final class ClientSetup implements ClientModInitializer {
     /** S'asseoir par terre, se lever, péter sur les toilettes. */
     public static final KeyMapping SIT = new KeyMapping("key.multimedia.sit", InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_X, "key.categories.minephone");
+    /** Ouvre ou ferme la porte associée la plus proche, sans sortir la télécommande (au volant). */
+    public static final KeyMapping PORTE = new KeyMapping("key.multimedia.porte", InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_C, "key.categories.minephone");
     private static boolean sideHeld;
 
     public static String keyName() {
@@ -46,6 +49,8 @@ public final class ClientSetup implements ClientModInitializer {
         KeyBindingHelper.registerKeyBinding(OPEN);
         KeyBindingHelper.registerKeyBinding(MINIMAP_ZOOM);
         KeyBindingHelper.registerKeyBinding(SIT);
+        KeyBindingHelper.registerKeyBinding(PORTE);
+        com.minephone.portes.TelecommandeItem.ouvre = () -> Minecraft.getInstance().setScreen(new com.minephone.portes.client.TelecommandeScreen());
         KeyBindingHelper.registerKeyBinding(com.minephone.quetes.client.ClientQuetes.TOUCHE);
         KeyBindingHelper.registerKeyBinding(com.minephone.sante.client.ClientSante.SECOURIR);
         // cases Trinkets sombres : au-dessus des ressources des mods, d'où le pack intégré
@@ -94,6 +99,7 @@ public final class ClientSetup implements ClientModInitializer {
             net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry.INSTANCE.register(ph.get(),
                     (stack, ctx, pose, buf, light, overlay) -> HeldPhoneScreen.renderer().renderByItem(stack, ctx, pose, buf, light, overlay));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> tick());
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> com.cinematv.client.vue.VueClient.tick());
         ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> logout());
     }
 
@@ -131,6 +137,7 @@ public final class ClientSetup implements ClientModInitializer {
         if (mc.player == null) return;
         com.minephone.sante.client.ClientSante.tick(mc);
         com.minephone.quetes.client.ClientQuetes.tick(mc);
+        while (PORTE.consumeClick()) com.minephone.network.Net.toServer(ClientPhone.action("porte_touche"));
         while (SIT.consumeClick()) sit(com.cinematv.entity.Sit.KEY);
         boolean left = mc.player.input.left, right = mc.player.input.right;
         if ((left || right) && !sideHeld && mc.player.getVehicle() instanceof com.cinematv.entity.SeatEntity s && (s.onGroundSeat() || s.lying()))
@@ -162,6 +169,7 @@ public final class ClientSetup implements ClientModInitializer {
 
     // Appelés par les mixins (com.minephone.mixin).
     public static void frameStart() {
+        com.cinematv.client.vue.VueClient.frame();
         CameraMode.frameStart();
         FaceTime.frameStart();
     }
@@ -219,6 +227,8 @@ public final class ClientSetup implements ClientModInitializer {
         CameraMode.active = false;
         Faces.reset();
         FaceTime.reset();
+        com.cinematv.client.vue.VueClient.vide();
+        com.minephone.client.pc.ComputerScreen.oublie();
         fr.lapapeterie.qualityoflife.Musculature.clearClient();
         ClientPhone.callState = "";
         ClientPhone.id = null;

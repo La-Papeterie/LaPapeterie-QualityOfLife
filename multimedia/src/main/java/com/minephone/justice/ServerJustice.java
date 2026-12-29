@@ -514,6 +514,11 @@ public final class ServerJustice {
         envoie(p);
     }
 
+    /** Un écran de surveillance vient d'être relié ou délié. */
+    public static void actualise(MinecraftServer s) {
+        envoie(s);
+    }
+
     private static void envoie(MinecraftServer s) {
         for (ServerPlayer p : s.getPlayerList().getPlayers()) envoie(p);
     }
@@ -548,6 +553,7 @@ public final class ServerJustice {
         }
         t.put("plaintes", pl);
         t.put("gens", gens);
+        if (police) t.put("ecrans", com.cinematv.vue.Vues.resume(s));
         if (mairie) t.put("cellules", liste(s, "cellules").copy());
         Net.toPlayer(p, t);
     }

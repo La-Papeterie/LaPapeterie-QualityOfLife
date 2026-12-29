@@ -129,7 +129,11 @@ public class ChromeWin extends PlancheWin {
 
         @Override
         public void ferme() {
-            if (web != null) web.close();
+            if (web != null) {
+                String u = web.getURL(); // rouverte au retour
+                if (u != null && u.startsWith("http")) attend = u;
+                web.close();
+            }
             web = null;
             if (current == this) current = null;
         }

@@ -24,6 +24,7 @@ public final class PcApps {
             new App("reseau", "Réseau électrique", PRO, "eclair", 0xFFFBBF24, 0xFFD9660B, "Postes, TGBT et compteurs en direct, avec les coupures.", false, false),
             new App("eau", "Réseau d'eau", PRO, "goutte", 0xFF38BDF8, 0xFF0369A1, "Compteurs d'eau des logements : litres, coupures et relevés.", false, false),
             new App("quetes", "Quêtes", PRO, "coche", 0xFFF59E0B, 0xFFB45309, "Les missions données aux nouveaux joueurs.", false, true),
+            new App("tableau", "Tableau de bord", PRO, "graphismes", 0xFF6366F1, 0xFF4338CA, "Joueurs, métiers, argent et incidents de la ville.", false, true),
             new App("lumi", "Lumi Studio", PRO, "discussion", 0xFFB06CF5, 0xFF6D3BD1, "Apprends de nouvelles demandes à Lumi.", false, false),
             new App("bank", "CréditCraft", "Argent", "banque", 0xFF2FA37C, 0xFF0B6B4F, "Ta banque : comptes, virements et cartes.", false, false),
             new App("chrome", "Chrome", "Internet", "site", 0xFFF2A33A, 0xFFDB4437, "Un autre navigateur pour tes sites.", false, false));

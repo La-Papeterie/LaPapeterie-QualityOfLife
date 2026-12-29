@@ -80,13 +80,13 @@ public final class Logements {
         return r;
     }
 
-    private static List<CompoundTag> liste(MinecraftServer s) {
+    static List<CompoundTag> liste(MinecraftServer s) {
         List<CompoundTag> l = new ArrayList<>();
         for (Tag t : root(PhoneData.get(s)).getList("list", Tag.TAG_COMPOUND)) l.add((CompoundTag) t);
         return l;
     }
 
-    private static CompoundTag trouve(MinecraftServer s, long id) {
+    static CompoundTag trouve(MinecraftServer s, long id) {
         for (CompoundTag l : liste(s)) if (l.getLong("id") == id) return l;
         return null;
     }
@@ -99,7 +99,7 @@ public final class Logements {
         return new BlockPos(l.getInt("px"), l.getInt("py"), l.getInt("pz"));
     }
 
-    private static ServerLevel monde(MinecraftServer s, CompoundTag l) {
+    static ServerLevel monde(MinecraftServer s, CompoundTag l) {
         return s.getLevel(ResourceKey.create(Registries.DIMENSION, new ResourceLocation(l.getString("dim"))));
     }
 
@@ -107,7 +107,7 @@ public final class Logements {
         return l.getString(k).isEmpty() ? null : UUID.fromString(l.getString(k));
     }
 
-    private static Set<UUID> occupants(CompoundTag l) {
+    static Set<UUID> occupants(CompoundTag l) {
         Set<UUID> s = new LinkedHashSet<>();
         UUID chef = chef(l);
         if (chef == null) return s;
@@ -152,6 +152,18 @@ public final class Logements {
         if (!(p instanceof ServerPlayer s)) return visiteurClient.test(pos);
         CompoundTag l = autour(s.serverLevel(), pos, BOITE);
         return l != null && !occupants(l).isEmpty() && !occupants(l).contains(p.getUUID());
+    }
+
+    /** Vrai si ce joueur habite le logement dont ce bloc fait partie. */
+    public static boolean habite(ServerPlayer p, BlockPos pos) {
+        CompoundTag l = autour(p.serverLevel(), pos, BOITE);
+        return l != null && occupants(l).contains(p.getUUID());
+    }
+
+    /** Nom du logement dont ce bloc fait partie, "" sinon. */
+    public static String nomDe(ServerLevel w, BlockPos pos) {
+        CompoundTag l = autour(w, pos, BOITE);
+        return l == null ? "" : l.getString("nom");
     }
 
     /** Entreprise d'immobilier acceptée, d'après son activité. */
@@ -236,6 +248,7 @@ public final class Logements {
         boolean habite = chef(l) != null;
         l.putString("serrure", habite ? UUID.randomUUID().toString() : "");
         ServerLevel w = monde(s, l);
+        com.minephone.portes.Telecommandes.oublie(s, l.getString("dim"), zone(l));
         return PORTES && w != null ? Serrures.change(w, zone(l), habite ? l.getString("serrure") : null) : 0;
     }
 
@@ -369,8 +382,19 @@ public final class Logements {
         if (p.distanceToSqr(pos.getCenter()) > 64 || now - SONNE.getOrDefault(p.getUUID(), 0L) < 4000) return;
         SONNE.put(p.getUUID(), now);
         CompoundTag l = autour(p.serverLevel(), pos, MARGE);
-        if (l == null || occupants(l).contains(p.getUUID())) return;
-        for (UUID u : occupants(l)) dit(p.server, u, "On sonne : " + com.minephone.compat.Names.of(p) + " est devant " + l.getString("nom"));
+        if (l == null || occupants(l).isEmpty()) return;
+        boolean visite = !occupants(l).contains(p.getUUID());
+        Sonnettes.appuie(p, l, pos, visite);
+        if (!visite) return;
+        for (UUID u : occupants(l)) {
+            ServerPlayer o = p.server.getPlayerList().getPlayer(u);
+            if (o == null) continue;
+            CompoundTag t = new CompoundTag();
+            t.putString("a", "eco_msg");
+            t.putString("app", "sonnette");
+            t.putString("text", "On sonne : " + com.minephone.compat.Names.of(p) + " est devant " + Conso.nom(l));
+            Net.toPlayer(o, t);
+        }
     }
 
     private static void poste(ServerPlayer p, BlockPos pos) {
@@ -575,10 +599,11 @@ public final class Logements {
                 if (!chef) return;
                 int n = serrures(s, l);
                 cle(p, l);
-                dit(p, n == 0 ? "Aucune porte trouvée dans le logement" : n + " porte(s) : serrures changées, les anciennes clés n'ouvrent plus");
+                dit(p, n == 0 ? "Aucune porte trouvée dans le logement" : n + " porte(s) : serrures changées, les anciennes clés et télécommandes n'ouvrent plus");
             }
             case "immo_supprime" -> {
                 if (!retirable(p, l) || loc != null) return;
+                Factures.supprime(s, l);
                 ServerLevel w = monde(s, l);
                 if (w != null) {
                     if (PORTES) Serrures.change(w, zone(l), null);

@@ -79,6 +79,7 @@ public class BankApp extends App {
             case "rib" -> rib(g);
             case "op" -> operation(g);
             case "history" -> history(g);
+            case "factures" -> factures(g);
             default -> {
                 switch (tab) {
                     case "pay" -> transfer(g);
@@ -211,6 +212,17 @@ public class BankApp extends App {
             });
         }
         cy += 42;
+        var dues = ClientEco.impayees();
+        Ui.roundRect(g, x + 8, cy, w - 16, 26, 10, card());
+        Icons.draw(g, "doc", x + 21, cy + 13, 12, dues.isEmpty() ? TEAL : RED_OUT);
+        Ui.label(g, "Factures", x + 34, cy + 5, w - 56, Ui.fg());
+        Ui.fit(g, dues.isEmpty() ? "Rien à payer" : dues.size() + " à payer : " + ClientEco.money(dues.stream().mapToLong(f -> f.getLong("amt")).sum()), x + 34, cy + 15, w - 56, Ui.SMALL, dues.isEmpty() ? Ui.sub() : RED_OUT, false);
+        Icons.draw(g, "right", x + w - 18, cy + 13, 10, Ui.sub());
+        os.hit(x + 8, cy, w - 16, 26, () -> {
+            page = "factures";
+            scroll = 0;
+        });
+        cy += 34;
         // Résumé du mois
         long in = 0, out = 0;
         long monthAgo = System.currentTimeMillis() - 30L * 24 * 3600 * 1000;
@@ -288,6 +300,35 @@ public class BankApp extends App {
         os.pushClip(g, x, top, x + w, y + h - 6);
         int cy = top + 8 - scroll;
         cy = ops(g, cy, 500);
+        int content = cy + scroll - top;
+        os.popClip(g);
+        scroll = Math.max(0, Math.min(scroll, content - (y + h - 6 - top)));
+    }
+
+    /** Électricité et eau de ses logements, à payer d'un clic. */
+    private void factures(GuiGraphics g) {
+        int top = header(g, "Factures", true);
+        os.pushClip(g, x, top, x + w, y + h - 6);
+        int cy = top + 8 - scroll;
+        if (ClientEco.factures.isEmpty()) {
+            empty(g, "doc", "Aucune facture", "Électricité et eau : une facture tous les 7 jours joués.", cy + 50);
+            cy += 90;
+        }
+        for (CompoundTag f : ClientEco.factures) {
+            boolean paye = f.getBoolean("paye"), elec = f.getString("k").equals("e");
+            int ch = paye ? 40 : 60;
+            Ui.roundRect(g, x + 8, cy, w - 16, ch, 10, card());
+            Ui.circle(g, x + 18, cy + 11, 4, elec ? 0xFFF59E0B : 0xFF0EA5E9);
+            Ui.label(g, elec ? "Électricité" : "Eau", x + 26, cy + 7, w - 90, Ui.fg());
+            String m = ClientEco.money(f.getLong("amt"));
+            int mw = (int) Math.ceil(font.width(m) * Ui.snap(g, Ui.SMALL));
+            Ui.fit(g, m, x + w - 14 - mw, cy + 8, mw, Ui.SMALL, paye ? Ui.sub() : Ui.fg(), false);
+            Ui.fit(g, f.getString("nom") + " · " + ClientEco.quantite(f), x + 16, cy + 19, w - 32, Ui.SMALL, Ui.sub(), false);
+            Ui.fit(g, paye ? "Payée le " + Ui.dateFull(f.getLong("payeTs")) : f.getBoolean("coupe") ? "Impayée : " + (elec ? "courant coupé" : "eau coupée") : "Du " + Ui.dateFull(f.getLong("ts")), x + 16, cy + 29, w - 32, Ui.SMALL,
+                    paye ? GREEN : f.getBoolean("coupe") ? RED_OUT : Ui.sub(), false);
+            if (!paye) button(g, "Payer", x + 14, cy + 40, w - 28, 15, TEAL, () -> ClientEco.paie(f));
+            cy += ch + 5;
+        }
         int content = cy + scroll - top;
         os.popClip(g);
         scroll = Math.max(0, Math.min(scroll, content - (y + h - 6 - top)));

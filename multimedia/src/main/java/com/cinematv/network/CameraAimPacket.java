@@ -27,6 +27,7 @@ public record CameraAimPacket(BlockPos pos, float yaw, float pitch) {
         if (player == null || !Float.isFinite(p.yaw) || !Float.isFinite(p.pitch)) return;
         var level = player.level();
         if (!level.isLoaded(p.pos) || player.distanceToSqr(p.pos.getCenter()) > 96 * 96) return;
+        if (!player.hasPermissions(2) && com.minephone.immo.Logements.visiteur(player, p.pos)) return; // caméra de quelqu'un d'autre
         if (level.getBlockEntity(p.pos) instanceof ClubDeviceBlockEntity be && be.kind() == ClubDeviceBlock.Kind.CAMERA) {
             be.setAim(p.yaw, p.pitch);
         }

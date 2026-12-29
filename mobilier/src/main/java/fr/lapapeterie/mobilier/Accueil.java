@@ -98,8 +98,8 @@ public final class Accueil {
 
         @Override
         public InteractionResult use(BlockState s, Level l, BlockPos p, Player pl, InteractionHand hand, BlockHitResult hit) {
-            if (!admin(pl) || !(l.getBlockEntity(p) instanceof Entite e)) return InteractionResult.PASS;
-            if (l.isClientSide) fr.lapapeterie.mobilier.client.AccueilVue.regle(e);
+            if (!(l.getBlockEntity(p) instanceof Entite e)) return InteractionResult.PASS;
+            if (l.isClientSide) fr.lapapeterie.mobilier.client.AccueilVue.ouvre(e, admin(pl));
             return InteractionResult.sidedSuccess(l.isClientSide);
         }
 

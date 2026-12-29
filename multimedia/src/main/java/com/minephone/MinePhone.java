@@ -144,6 +144,8 @@ public class MinePhone implements net.fabricmc.api.ModInitializer {
         com.minephone.sante.Sante.init();
         com.minephone.immo.Immo.init();
         com.minephone.justice.ServerJustice.init();
+        com.minephone.portes.Telecommandes.init();
+        com.minephone.server.Dechets.init();
         com.minephone.services.Auto.init();
         BLOCKS.register();
         BLOCK_ENTITIES.register();
@@ -160,20 +162,29 @@ public class MinePhone implements net.fabricmc.api.ModInitializer {
             com.minephone.server.ServerTorch.tick(s);
             com.minephone.server.ServerRoads.tick(s);
             com.minephone.server.ServerJobs.tick(s);
+            com.minephone.server.ServerTableau.tick(s);
+            com.minephone.immo.Conso.tick(s);
+            com.minephone.server.Dechets.tick(s);
+            com.minephone.server.ServerUrgences.tick(s);
             com.minephone.skills.ServerSkills.tick(s);
             com.minephone.sante.ServerSante.tick(s);
             com.minephone.immo.Logements.tick(s);
             com.minephone.justice.ServerJustice.tick(s);
+            com.cinematv.vue.Vues.tick(s);
             com.minephone.services.ServerTaxi.tick(s);
             com.minephone.services.ServerAuto.tick(s);
             com.minephone.quetes.ServerQuetes.tick(s);
         });
         net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((d, ctx, env) -> commands(d));
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(com.minephone.server.ServerUrgences::reprend);
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(s -> {
             com.minephone.server.ServerTorch.stopAll();
+            com.minephone.server.ServerUrgences.enregistre(s);
             com.minephone.server.ServerUrgences.vide();
             com.minephone.sante.ServerSante.vide();
             com.minephone.justice.ServerJustice.vide();
+            com.minephone.immo.Conso.vide();
+            com.cinematv.vue.Vues.vide();
             com.minephone.services.ServerTaxi.vide();
             com.minephone.services.ServerAuto.vide();
         });
@@ -190,7 +201,9 @@ public class MinePhone implements net.fabricmc.api.ModInitializer {
             com.minephone.skills.ServerSkills.join(p);
             com.minephone.immo.Logements.envoie(p);
             com.minephone.justice.ServerJustice.join(p);
+            com.minephone.immo.Conso.join(p);
             com.minephone.quetes.ServerQuetes.envoie(p, false);
+            com.minephone.quetes.ServerQuetes.join(p);
         });
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((h, server) -> logout(h.player));
     }

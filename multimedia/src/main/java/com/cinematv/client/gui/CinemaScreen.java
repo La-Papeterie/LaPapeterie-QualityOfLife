@@ -149,6 +149,7 @@ public class CinemaScreen extends Screen {
                     club = j.get("club").getAsBoolean();
                     if (!club && rooms().isEmpty()) ask("hello");
                 }
+                case "vox" -> blocks();
                 case "c_cfg", "c_name", "c_spk", "c_open" -> ClubPanel.handle(this, j);
                 default -> CinemaClient.send(room, j);
             }
@@ -158,6 +159,14 @@ public class CinemaScreen extends Screen {
     }
 
     // ------------------------------------------------------------------ jeu -> page
+
+    /** Les blocs autour des enceintes, à la demande de la page : trop lourds pour repartir avec chaque état. */
+    private void blocks() {
+        BlockPos from = general && club ? pc : room;
+        JsonObject o = RoomBlocks.scan(minecraft.level, from, RoomBlocks.sources(minecraft.level, from, general && club));
+        o.addProperty("k", general && club ? "club" : Long.toString(room.asLong()));
+        browser.executeJavaScript("window.pcVox&&pcVox(" + o + ")", "", 0);
+    }
 
     private JsonObject state() {
         JsonObject j = new JsonObject();
