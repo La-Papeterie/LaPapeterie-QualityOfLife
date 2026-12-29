@@ -21,7 +21,7 @@ import org.lwjgl.glfw.GLFW;
 /** Écran de l'ordinateur : bureau, fenêtres et barre des tâches. Tout est dessiné par des {@link Planche}. */
 public class ComputerScreen extends Screen {
     public final BlockPos pos;
-    public final CompoundTag set;
+    public CompoundTag set;
     public final boolean laptop, tower;
     public boolean online;
     public String ssid = "";
@@ -42,6 +42,41 @@ public class ComputerScreen extends Screen {
     /** Vitre où le bouton de la souris a été enfoncé. */
     private Vitre prise;
     private SoftwareUpdate update = SoftwareUpdate.pending("pc", "Windows La Papeterie", 0xFF3D8BFF);
+
+    /** Ordinateurs laissés allumés par ce joueur : on les retrouve comme on les a quittés, jusqu'à « Éteindre » ou la déconnexion. */
+    private static final java.util.Map<String, ComputerScreen> ALLUMES = new java.util.LinkedHashMap<>();
+    private static final int MAX_ALLUMES = 8;
+    private String place = "";
+    private boolean eteint;
+
+    /** L'ordinateur posé ici : sa session en cours, ou un démarrage. */
+    public static ComputerScreen allume(BlockPos pos, CompoundTag set, boolean laptop, boolean tower) {
+        var w = Minecraft.getInstance().level;
+        String place = (w == null ? "" : w.dimension().location()) + " " + pos.asLong();
+        ComputerScreen pc = ALLUMES.remove(place);
+        boolean meme = pc != null && pc.set.hasUUID("owner") == set.hasUUID("owner") && (!set.hasUUID("owner") || pc.set.getUUID("owner").equals(set.getUUID("owner")));
+        if (!meme) pc = new ComputerScreen(pos, set, laptop, tower);
+        else {
+            PlancheWin notes = pc.trouve("notepad");
+            if (notes != null && !pc.set.getString("notes").equals(set.getString("notes"))) pc.wins.remove(notes); // quelqu'un d'autre a écrit entre-temps
+            pc.set = set;
+            com.minephone.client.ClientWifi.pcPhotos = set.getLongArray("photos");
+            pc.prise = null;
+            pc.tenue = null;
+            ClientEco.request();
+        }
+        pc.place = place;
+        ALLUMES.put(place, pc);
+        while (ALLUMES.size() > MAX_ALLUMES) ALLUMES.remove(ALLUMES.keySet().iterator().next());
+        return pc;
+    }
+
+    public static void oublie() { ALLUMES.clear(); }
+
+    void eteins() {
+        eteint = true;
+        onClose();
+    }
 
     public ComputerScreen(BlockPos pos, CompoundTag set, boolean laptop, boolean tower) {
         super(Component.literal("Ordinateur"));
@@ -359,7 +394,8 @@ public class ComputerScreen extends Screen {
     public void removed() {
         super.removed();
         ClientEco.send("pc_close", new CompoundTag());
-        for (PlancheWin w : List.copyOf(wins)) w.closed(); // plus de son une fois l'écran quitté
+        for (PlancheWin w : List.copyOf(wins)) w.closed(); // plus de son une fois l'écran quitté ; les fenêtres restent pour le retour
+        if (eteint) ALLUMES.remove(place, this);
     }
 
     @Override public boolean isPauseScreen() { return false; }

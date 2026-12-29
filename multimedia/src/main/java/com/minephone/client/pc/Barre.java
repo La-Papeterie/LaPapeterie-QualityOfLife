@@ -134,7 +134,7 @@ final class Barre extends Planche {
         String moi = Jeu.pseudo();
         initiale(moi, x + 52, y + h - 33, 19, BLEU);
         t.texte(moi, x + 84, y + h - 33, 18, 600, TEXTE);
-        icone("menu/eteindre", "puissance", x + w - 46, y + h - 33, 20, TEXTE, os::onClose);
+        icone("menu/eteindre", "puissance", x + w - 46, y + h - 33, 20, TEXTE, os::eteins);
     }
 
     /** Virement, erreur… : une bulle en bas à droite pendant quelques secondes. */

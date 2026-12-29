@@ -506,7 +506,7 @@ public final class ClientPhone {
                 if (apps().contains("mail")) notify("mail", "MineMail · " + t.getString("from"), t.getString("subj"));
             }
             case "pc_open" -> {
-                var pc = new com.minephone.client.pc.ComputerScreen(
+                var pc = com.minephone.client.pc.ComputerScreen.allume(
                         net.minecraft.core.BlockPos.of(t.getLong("pos")), t.getCompound("set"), t.getBoolean("laptop"), t.getBoolean("tower"));
                 pc.online = t.getBoolean("online");
                 pc.ssid = t.getString("ssid");

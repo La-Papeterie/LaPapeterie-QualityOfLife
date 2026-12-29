@@ -222,6 +222,7 @@ public final class ClientSetup implements ClientModInitializer {
         Faces.reset();
         FaceTime.reset();
         com.cinematv.client.vue.VueClient.vide();
+        com.minephone.client.pc.ComputerScreen.oublie();
         fr.lapapeterie.qualityoflife.Musculature.clearClient();
         ClientPhone.callState = "";
         ClientPhone.id = null;
