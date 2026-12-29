@@ -36,6 +36,17 @@ public final class StationRegistry {
         PUMPS.clear();
     }
 
+    /** Pompes chargées de ce monde. */
+    public static List<PompeBlockEntity> pumps(Level level) {
+        List<PompeBlockEntity> result = new ArrayList<>();
+        for (BlockPos pos : new ArrayList<>(PUMPS.getOrDefault(level.dimension(), Set.of()))) {
+            if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof PompeBlockEntity pump) {
+                result.add(pump);
+            }
+        }
+        return result;
+    }
+
     /** Pompes chargées reliées à ce totem. */
     public static List<PompeBlockEntity> linkedPumps(Level level, BlockPos totem) {
         List<PompeBlockEntity> result = new ArrayList<>();

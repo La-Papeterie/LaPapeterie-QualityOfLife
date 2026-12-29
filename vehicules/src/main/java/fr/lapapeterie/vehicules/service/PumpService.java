@@ -499,6 +499,11 @@ public final class PumpService {
             return false;
         }
         if (session.attente > 14 && pres(player, trappe)) {
+            if (session.byCard && session.cardOwner != null
+                    && EconomyAPI.getBalance(session.cardOwner) < costOf(session.targetMb, session.mbPerUnit, session.unitPrice)) {
+                finishSession(pump, session, "Paiement refusé : solde insuffisant."); // dépensé en portant le pistolet
+                return false;
+            }
             session.attente = 0;
             session.trappe = trappe;
             pump.setEtape(PompeBlockEntity.BRANCHE);
@@ -513,6 +518,17 @@ public final class PumpService {
     /** À portée de main, sans compter la hauteur : la trappe d'un camion est haute. */
     private static boolean pres(ServerPlayer player, Vec3 p) {
         return Math.hypot(player.getX() - p.x, player.getZ() - p.z) < 2.6 && Math.abs(player.getY() - p.y) < 4;
+    }
+
+    /** Arrêt du serveur : tout est réglé tant que les joueurs sont là, avant leur sauvegarde. */
+    public static void ferme(net.minecraft.server.MinecraftServer server) {
+        for (ServerLevel level : server.getAllLevels()) {
+            for (PompeBlockEntity pump : StationRegistry.pumps(level)) {
+                if (pump.getSession() != null) {
+                    finishSession(pump, pump.getSession(), "Le serveur s'arrête : distribution terminée.");
+                }
+            }
+        }
     }
 
     /** Après le plein, le client rapporte le pistolet. Vrai quand il est à raccrocher ; il revient tout seul si personne ne le rapporte. */

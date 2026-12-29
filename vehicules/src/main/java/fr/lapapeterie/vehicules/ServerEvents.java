@@ -65,7 +65,10 @@ public final class ServerEvents {
             }
             return InteractionResult.PASS;
         });
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> fr.lapapeterie.vehicules.service.Cles.vide());
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            fr.lapapeterie.vehicules.service.PumpService.ferme(server);
+            fr.lapapeterie.vehicules.service.Cles.vide();
+        });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             PhotoStore.clear();
             fr.lapapeterie.vehicules.chantier.Engins.arret();
