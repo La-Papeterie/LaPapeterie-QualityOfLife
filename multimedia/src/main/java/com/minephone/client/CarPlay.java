@@ -183,8 +183,12 @@ public final class CarPlay {
         return (float) w / H;
     }
 
+    /** Autres dessins hors écran à faire au même moment. */
+    public static Runnable finImage = () -> {};
+
     /** En fin d'image, comme l'écran du téléphone tenu en main. */
     public static void refresh() {
+        finImage.run();
         long now = System.currentTimeMillis();
         Minecraft mc = Minecraft.getInstance();
         boolean ouvert = mc.screen instanceof CarPlayScreen;

@@ -10,3 +10,11 @@ Fabrique `assets/lapapeterie_vehicules/habitacles.json` : où est l'écran centr
 4. `bash pose.sh`, puis `bash zoom.sh` et `notes_zoom.txt` pour les coins précis. `cameras/` (à copier à côté, `fige_*.json`) garde les caméras de ces gros plans : ne pas les refaire sans refaire les notes.
 5. `bash retro.sh` : glaces trouvées toutes seules. `pare_brise.py` : rétroviseur intérieur pour les voitures qui n'en ont pas.
 6. `python arriere.py`, puis `python donnees.py <habitacles.json>`.
+
+## Compteur du tableau de bord
+
+Clé `compteur` du même fichier : `q` coins du compteur, `c` instruments MTS qu'il remplace, `m` fond noir plus grand que lui, `p` tablette ajoutée.
+
+1. `compteur_auto.py` : place le compteur sur les cadrans du pack (`cadran_auto.json`).
+2. `cadran_vue.py` puis `cadran_notes.txt`, `cadran_notes2.txt`, `cadran_pose.py` et `cadran_pose2.py` : relevés à la main (`cadran_main.json`).
+3. `python compteur_donnees.py <habitacles.json> <jar MTS>` : à relancer après `donnees.py`, qui réécrit le fichier sans cette clé.

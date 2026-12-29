@@ -47,6 +47,7 @@ public final class ClientEvents implements ClientModInitializer {
         net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(PointsClient::dessine);
         CarPlayVue.init();
         net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(CarPlayVue::dessine);
+        net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(Tableau::dessine);
         net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(Retros::dessine);
         fr.lapapeterie.qualityoflife.client.Visee.devant = () -> CarPlayVue.texte() != null ? CarPlayVue.texte() : PointsClient.texte();
 
@@ -56,6 +57,7 @@ public final class ClientEvents implements ClientModInitializer {
             PointsClient.tick();
             CarPlayVue.tick();
             Compteur.tick();
+            Tableau.tick();
             BordClient.tick();
             DeuxRoues.tick();
             SpeedHud.tick();
@@ -69,6 +71,7 @@ public final class ClientEvents implements ClientModInitializer {
             BordClient.oublie();
             PompiersClient.oublie();
             CarPlayVue.oublie();
+            Tableau.oublie();
             Retros.vide();
         });
     }

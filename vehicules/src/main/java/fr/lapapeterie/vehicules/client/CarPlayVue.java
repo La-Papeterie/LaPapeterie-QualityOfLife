@@ -46,6 +46,7 @@ public final class CarPlayVue {
     public static void init() {
         CarPlay.cap = () -> voiture == null ? null : (double) -voiture.orientation.angles.y;
         ClientBt.distance = CarPlayVue::distance;
+        CarPlay.finImage = Tableau::images;
     }
 
     public static void oublie() {
@@ -159,13 +160,13 @@ public final class CarPlayVue {
         }
     }
 
-    private static Vec3[] coins(Habitacle.Ecran e, Habitacle.Pose p, Vec3 cam) {
+    static Vec3[] coins(Habitacle.Ecran e, Habitacle.Pose p, Vec3 cam) {
         Vec3[] q = new Vec3[4];
         for (int i = 0; i < 4; i++) q[i] = p.monde(e.coins()[i]).subtract(cam);
         return q;
     }
 
-    private static Vec3 normale(Vec3[] q) {
+    static Vec3 normale(Vec3[] q) {
         return q[3].subtract(q[0]).cross(q[1].subtract(q[0])).normalize();
     }
 
@@ -191,7 +192,7 @@ public final class CarPlayVue {
         if (v == voiture && vise) cadre(c, q);
     }
 
-    private static void quad(VertexConsumer b, PoseStack.Pose m, Vec3[] q, Vec3 n, int rgb, int lum) {
+    static void quad(VertexConsumer b, PoseStack.Pose m, Vec3[] q, Vec3 n, int rgb, int lum) {
         quad(b, m, q, n, rgb, lum, false);
     }
 
@@ -212,7 +213,7 @@ public final class CarPlayVue {
     }
 
     /** Coque de la tablette ajoutée : un bord et un dos sombres. */
-    private static void coque(WorldRenderContext c, PoseStack.Pose m, Vec3[] q, Vec3 n, int lum) {
+    static void coque(WorldRenderContext c, PoseStack.Pose m, Vec3[] q, Vec3 n, int lum) {
         VertexConsumer b = c.consumers().getBuffer(RenderType.entitySolid(BLANC));
         Vec3 u = q[1].subtract(q[0]).normalize().scale(.009), w = q[0].subtract(q[3]).normalize().scale(.009);
         Vec3[] a = {q[0].subtract(u).add(w), q[1].add(u).add(w), q[2].add(u).subtract(w), q[3].subtract(u).subtract(w)}, d = new Vec3[4];

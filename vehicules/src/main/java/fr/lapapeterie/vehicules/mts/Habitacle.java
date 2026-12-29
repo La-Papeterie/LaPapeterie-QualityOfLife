@@ -43,11 +43,16 @@ public final class Habitacle {
         }
     }
 
+    /** Compteur du tableau de bord. @param fond emplacement d'origine plus grand que lui, à couvrir de noir, ou null ; @param caches instruments du pack qu'il remplace */
+    public record Compteur(Ecran ecran, Ecran fond, int[] caches) {}
+
     private static Map<String, Habitacle> tous;
 
     public final Ecran ecran;
     /** Grand écran des places arrière, ou null ; {@code fond} : l'emplacement d'origine, à couvrir de noir. */
     public final Ecran grand, fond;
+    /** Null : pas de compteur sur le tableau de bord. */
+    public final Compteur compteur;
     public final List<Glace> glaces = new ArrayList<>();
     /** Arrière du véhicule. */
     public final double arriere;
@@ -57,6 +62,14 @@ public final class Habitacle {
         ecran = ecran(o, "ecran");
         grand = ecran(o, "grand");
         fond = ecran(o, "fond");
+        if (o.has("compteur")) {
+            JsonObject c = o.getAsJsonObject("compteur");
+            JsonArray i = c.getAsJsonArray("c");
+            int[] caches = new int[i.size()];
+            for (int k = 0; k < caches.length; k++) caches[k] = i.get(k).getAsInt();
+            Ecran q = ecran(c, "q");
+            compteur = new Compteur(new Ecran(q.coins(), c.has("p"), q.forme()), ecran(c, "m"), caches);
+        } else compteur = null;
         for (String z : new String[]{"g", "c", "d"}) {
             if (!o.has(z)) continue;
             JsonObject q = o.getAsJsonObject(z);

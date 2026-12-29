@@ -57,6 +57,9 @@ public final class ModNetwork {
         // Ordinateur de bord
         add(BordPacket.class, "bord", true, BordPacket::encode, BordPacket::new, BordPacket::handle);
 
+        // Compteur choisi avec la clé
+        add(CompteurPacket.class, "compteur", false, CompteurPacket::encode, CompteurPacket::new, CompteurPacket::handle);
+
         // Engins de chantier
         add(EnginPacket.class, "engin", false, EnginPacket::encode, EnginPacket::new, EnginPacket::handle);
 
