@@ -88,6 +88,7 @@ Ce module réunit les anciens **MinePhone** et **CinemaTV**.
 - **Navigateurs** : Safari intégré, **Chrome** à télécharger (navigateur Chromium du joueur) et appli **Internet** (sites intranet du mod, adaptés au mobile).
 - **YouTube** et **YouTube Music** avec lecture en arrière-plan.
 - **CarPlay** dans les véhicules (voir le module Véhicules), avec une appli **Radio** : 41 stations françaises en direct.
+- **Bugs** : signaler un problème (genre et description) ; la position et la version partent avec. Le joueur voit la réponse des administrateurs.
 - Mail (MineMail), Notes, Calculatrice, Boussole (cap et coordonnées), Lampe torche, Météo, Calendrier, Réglages.
 - Jeux : **Serpent**, **Fusion** (tuiles à fusionner) et **Envol** (passer entre les tuyaux).
 - Le catalogue dépend des applis installées, des objets utilisés et des mods d'intégration présents.
@@ -132,12 +133,15 @@ Les enceintes de club (boomer et tweeter) ont leurs propres textures `speaker_co
 - **Autoradio des véhicules** : avec La Papeterie - Véhicules, les radios des véhicules MTS apparaissent aussi dans la liste et diffusent la musique en suivant le véhicule.
 
 ### 💻 Ordinateur, box et imprimante
+- **Session gardée** : quitter l'ordinateur avec Échap laisse les fenêtres en place, pour chaque joueur et chaque ordinateur. « Éteindre » ou une déconnexion du monde l'efface.
+- **Tableau de bord** (Store, administrateurs) : joueurs connectés, métiers, argent en circulation avec un point par jour réel, incidents (disjoncteurs, eau, urgences) et bugs signalés, avec réponse au joueur.
 - **Ordinateur portable** à fenêtres : navigateurs **Navigateur** et **Chrome** (Wi-Fi requis), Photos (import depuis ton vrai PC, envoi vers le téléphone par Bluetooth), Bloc-notes, Paramètres (fond d'écran personnel, police), Lumi Studio et Gestion GPS.
 - **Box Internet** pour créer un réseau Wi-Fi local, **imprimante** pour les documents et photos.
 - Sites de rôle-play : messagerie, réseau social, banque, ANTS et services publics.
 
 ### 🏦 Banque et administration
 - **CréditCraft** : connexion avec l'e-mail et le mot de passe du personnage (PersoManager), comptes, IBAN, virements, bénéficiaires enregistrés et historique.
+- **Factures d'électricité et d'eau** : une de chaque tous les 7 jours joués, envoyée au locataire (ou au propriétaire qui habite) par notification et par e-mail. Elles se paient dans l'appli CréditCraft ou sur creditcraft.fr, pas au distributeur. L'argent va à l'entreprise MineBusiness de type « Électricité » ou « Eau » ; s'il n'y en a pas, il sort de l'économie. Rappel après 4 jours joués, coupure après 7, jusqu'au paiement. Un nouvel occupant repart de zéro.
 - Cartes d'identité, permis et amendes (Info.gouv, ANTS). Avec PersoManager 1.8.3 ou plus récent, la photo de la carte d'identité et du permis montre le personnage (coiffure comprise).
 - **Titulaire sur la carte** : avec le pack de ressources **Réaliste 512x512**, la tête et le buste du skin du titulaire remplacent la photo dessinée, et ses informations sont écrites sur la carte d'identité et le permis (en main, dans l'inventaire, au sol). Le clic droit ouvre la même carte en grand, avec points et validité ou lieu de naissance. Sans ce pack, la carte reste inchangée (infobulle et clic droit). La carte d'abonnement n'affiche aucune donnée personnelle.
 - **Points de permis** : retirés seulement quand l'amende est payée ou prélevée ; rien si elle est annulée ou si le véhicule n'était pas immatriculé.
@@ -151,11 +155,15 @@ Les enceintes de club (boomer et tweeter) ont leurs propres textures `speaker_co
 - Le patron gère les **membres** ; l'onglet **Ventes** liste les ventes des stations-service reliées (mod Véhicules).
 - API serveur `com.minephone.api.BusinessApi` : entreprises d'un joueur, compte, crédit/débit et `recordSale(...)` (voir la Javadoc).
 
+### 🧭 Quêtes des premiers pas
+- Carte à droite de l'écran : missions, étape en cours et, pendant le trajet, prochaine consigne du GPS. Touche `ù` : lancer ou arrêter le trajet.
+- Réglées par les administrateurs dans l'appli **Quêtes** de l'ordinateur. Tant que la banque ou la mairie n'a pas de lieu, ils sont prévenus à leur connexion et quand un joueur y est bloqué.
+
 ### 🚨 Urgences (15, 17, 18)
 - Appli **Urgences**, présente sur tous les téléphones : SAMU, police ou pompiers, puis le motif. Marche aussi au clavier du téléphone (15, 17, 18, 112), dans CarPlay et avec Lumi (« Lumi, appelle les pompiers »). Pas besoin de carte SIM.
 - La **position** part avec l'appel. Les agents en service entendent une sirène, voient le motif, le nom et la distance, puis touchent « J'y vais » : l'itinéraire s'affiche sur le téléphone et dans CarPlay, et l'appelant est prévenu.
 - **Agents** : les métiers MineTravail **publiés par la ville** dont le nom ou le préfixe parle de police ou gendarmerie (17), de pompier (18), de SAMU, SMUR, médecin, infirmier, ambulancier, urgentiste ou chirurgien (15), et les policiers de `/amendes police`. Les postes d'entreprise ne reçoivent rien.
-- **Prise de service** dans l'onglet « Interventions ». Un appel non terminé disparaît au bout de 30 minutes ou au redémarrage du serveur.
+- **Prise de service** dans l'onglet « Interventions ». Un appel non terminé disparaît au bout de 30 minutes. Il est gardé au redémarrage, et ce délai ne court pas pendant que le serveur est arrêté.
 
 ### 🚑 Santé et SAMU
 - **Inconscient au lieu de mourir** : un coup mortel fait tomber, 5 minutes au plus. Le joueur voit le temps restant, peut appeler le 15 s'il a son téléphone, ou abandonner après 30 secondes (il meurt alors normalement). Les monstres le laissent, il ne prend plus de dégâts, et se déconnecter n'y change rien. Le vide, `/kill` et un totem gardent leur effet.
@@ -174,7 +182,9 @@ Les enceintes de club (boomer et tweeter) ont leurs propres textures `speaker_co
 - **Location** : un loyer et une caution à la signature, puis le loyer tous les 7 jours où un occupant a joué. Après 20 jours d'impayé (24 h de serveur), le propriétaire peut expulser et garde la caution ; sinon il donne congé avec 40 jours de préavis (48 h).
 - **Clés** (avec MalisisDoors) : une serrure par logement, une clé à l'arrivée. L'occupant peut refaire une clé, changer les serrures et ajouter 8 colocataires. Un logement libre n'a plus de serrure, pour les visites.
 - **Protection** (avec WorldGuard) : une région `logement_<numéro>` par logement ; seuls les occupants y construisent et ouvrent les coffres. Dans une colonie, le chef doit aussi donner des droits au locataire dans MineColonies.
-- **Sonnette** (MalisisDoors) : les occupants connectés reçoivent une notification avec le nom du visiteur.
+- **Sonnette** (MalisisDoors) : les occupants connectés reçoivent une notification avec le nom du visiteur. Appli **Sonnette** : image en direct, ouverture ou fermeture d'une porte du logement et dernières visites, à toute distance. L'habitant appuie une fois sur sa sonnette pour l'ajouter.
+- **Télécommande** (redstone, 3 fers, bouton de pierre) : accroupi, clic droit sur une porte pour l'associer (8 au plus), clic droit pour l'ouvrir ou la fermer jusqu'à 64 blocs. Portails, portes de garage, portes et trappes, dont celles de MalisisDoors. Il faut habiter le logement ou en avoir la clé pour associer ; ensuite, elle se prête. Au volant, touche **L** : la porte la plus proche. Accroupi, clic droit en l'air : liste, noms, et « tout oublier » si elle est perdue. Changer les serrures les annule aussi.
+- **Appli Conso** : puissance et débit en direct, historique par jour, nom du logement au choix. Les compteurs posés dans le logement, ou à 2 blocs, sont trouvés tout seuls. Alerte si un disjoncteur saute ou si l'eau fuit, aussi au retour d'un joueur absent.
 - **Boîte aux lettres** (Mobilier) : dans le logement ou à moins de 2 blocs, un visiteur y dépose ce qu'il tient, sans pouvoir l'ouvrir ; les occupants sont prévenus.
 - **Agence** : une entreprise MineBusiness dont le nom ou l'activité parle d'immobilier peut être choisie par le propriétaire ; elle touche 5 % des ventes et des loyers.
 - Vendre ou louer un bien de la ville ne crédite personne : l'argent sort de l'économie.
@@ -183,7 +193,7 @@ Les enceintes de club (boomer et tweeter) ont leurs propres textures `speaker_co
 - **Agents** : les mêmes que pour le 17. **Menottes** : clic droit pour les passer ou les retirer (pas sur quelqu'un qui court). Menotté, on marche lentement, sans téléphone ni objet. Elles s'ouvrent seules après 10 minutes si personne ne s'en occupe.
 - **Main vide, clic droit** sur la personne menottée (ou touche Secourir si elle est dans un véhicule) : escorter, fouiller et confisquer, installer dans un véhicule, casier, garde à vue.
 - **Garde à vue** de 5, 10 ou 20 minutes de jeu, devant une cellule définie par la mairie. Le détenu ne s'éloigne pas de plus de 5 blocs, puis ressort là où l'agent se tenait (hors de la cellule). 10 minutes de repos entre deux.
-- **Appli Police** : porter plainte et suivre le dossier ; pour les agents, plaintes à traiter, casier, permis, véhicules, contrôle d'une plaque, amende jusqu'à 5 000 € (à payer sur le site ANTS, à l'ordinateur) ou rappel à la loi.
+- **Appli Police** : porter plainte et suivre le dossier ; pour les agents, plaintes à traiter, casier, permis, véhicules, contrôle d'une plaque, amende jusqu'à 5 000 € (à payer sur le site ANTS, à l'ordinateur) ou rappel à la loi. Onglet **Caméras** : les écrans de surveillance que leurs propriétaires ont reliés à la police, même de très loin.
 
 ### 🚕 Taxi et VTC
 - Appli **Taxi** : demande avec ta position ; les métiers « taxi » ou « VTC », de la ville ou d'une entreprise, la reçoivent. Le chauffeur propose le compteur, le client l'accepte : 3 €, puis 1 € les 100 m, payés à l'arrivée au chauffeur ou à son entreprise.
@@ -207,6 +217,7 @@ Les enceintes de club (boomer et tweeter) ont leurs propres textures `speaker_co
 ### 💼 MineTravail (emplois)
 - Offres d'emploi, candidatures et suivi, depuis l'appli MineTravail (Store) ou le site de l'ordinateur ; les administrateurs publient les offres, embauchent et licencient depuis le même site.
 - **Entreprises des joueurs** : sur minetravail.fr (ordinateur), le patron retrouve ses entreprises MineBusiness, avec leur nom et leur adresse. Il publie ses postes, embauche et licencie. Les salaires sont payés par le compte de l'entreprise.
+- **Collecte des déchets** : un éboueur de la ville (offre de la mairie dont le nom contient « éboueur ») y commence ses tournées. Les « Poubelles à pédale » posées dehors se remplissent en 40 minutes, plus vite si l'on y jette ; le GPS mène de l'une à l'autre et un clic droit les vide. Il faut 3 poubelles à moitié pleines, à plus de 12 blocs l'une de l'autre. Paie : 3 € par poubelle et 2 € par 100 blocs, 60 € au plus, 3 tournées par jour du monde. Si un lieu du GPS s'appelle « Déchetterie », la tournée se paie en y arrivant.
 - Le métier s'affiche devant le pseudo (« #Policier - pseudo ») et le salaire est versé sur le compte bancaire pour chaque jour travaillé.
 
 ### 💪 Compétences, sport et HUD
@@ -252,8 +263,8 @@ Les enceintes de club (boomer et tweeter) ont leurs propres textures `speaker_co
 - Boîte de nuit : **canapés VIP** (avec accoudoir), **table VIP** en verre fumé noir poli, **tabourets de bar**, **enseignes néon** (BAR, logo, tube néon) au texte personnalisable.
 - Construction : **béton ciré** et sa dalle, **panneaux à lattes** (clair, foncé), **vitre miroir**, **gaine de ventilation**.
 - Sanitaires : **toilettes**, **urinoir**, **lavabo**.
-- **Caméras de surveillance** et **moniteurs** pour afficher leur image.
-- **Ordinateur de gestion** : applis BAR (prix) et BILLETTERIE (réglages), interface soignée.
+- **Caméras de surveillance** et **moniteurs** : les images des caméras à moins de 64 blocs, côte à côte, deux par seconde. Un clic ouvre la même vue en grand, puis une caméra en plein écran, fluide, à orienter et à zoomer. Le moniteur peut être relié à la police. Les véhicules et les meubles animés y sont de simples volumes.
+- **Ordinateur de gestion** : applis BAR (prix) et BILLETTERIE (réglages), interface soignée. **Plan 3D** des enceintes : la salle avec ses blocs, pour choisir la pièce et la hauteur couvertes par le son.
 
 #### 🍸 Bar et boissons
 - **Comptoir de bar** qui se raccorde tout seul en coin intérieur ou extérieur, comme un escalier.

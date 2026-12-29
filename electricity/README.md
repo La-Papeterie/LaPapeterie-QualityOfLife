@@ -26,7 +26,7 @@ Installation électrique réaliste en 230 V : production avec Create ou le solei
 3. **Compteur** : le tableau du logement. Il ne compte que ce qui est branché après lui. Un appareil branché avant n'est pas alimenté.
 
 - Vu de face, l'**entrée** est à gauche et en haut, la **sortie** à droite, au dos et en bas. C'est écrit sur l'appareil : 48 kV ou 400 V à l'entrée, 230 V à la sortie. Le courant ne passe que dans ce sens.
-- **Réglages du compteur** (clic sur l'afficheur) : puissance souscrite de 3 à 36 kVA, prix du kWh, limite de consommation qui coupe le logement, relevé. Le montant s'affiche, **rien n'est débité tout seul**.
+- **Réglages du compteur** (clic sur l'afficheur) : puissance souscrite de 3 à 36 kVA, prix du kWh, limite de consommation qui coupe le logement, relevé. Dans un logement habité de l'appli Immobilier, la consommation est facturée à l'occupant à ce prix ; il la paie à la banque, **rien n'est débité tout seul**. Impayée, le compteur est coupé (voir Banque, module Multimédia).
 - Couper un poste ou un TGBT coupe tout ce qui suit.
 - **Le câble d'arrivée et ceux du logement ne doivent pas se toucher** : deux câbles voisins se rejoignent toujours.
 - **Puissance** : avant un poste, la ligne est en haute tension (48 kV) et suffit à tout un quartier. Après lui, un câble de 25 mm² porte 100 A, soit 23 kW : un par immeuble, trois départs par poste. Trop chargé, le poste ou le TGBT disjoncte avant que ses câbles fondent.
@@ -70,7 +70,7 @@ La couleur teinte vraiment les murs, sans les traverser. Elle est calculée sur 
 - **Compteur d'eau** (`water_meter`) : à poser sur le tuyau d'arrivée de chaque logement, avant le premier robinet. Il s'aligne sur le tuyau et trouve seul le sens de l'eau. Un clic à main vide ouvre ou ferme sa vanne.
 - Il compte tout ce qui coule derrière lui : robinets, douches, éviers, baignoires, appareils du mobilier. Un compteur placé devant d'autres devient un compteur général.
 - Un robinet débite 12 L/min. Comme l'électricité, le volume suit l'heure du monde : une seconde de jeu compte pour 72.
-- **Logiciel « Réseau d'eau »** (Store de l'ordinateur, Espaces Professionnels) : carte, liste et historique ; couper ou remettre l'eau à distance, même loin du logement ; relevé, prix du m³, limite, alerte de fuite. Réservé aux administrateurs et aux entreprises MineBusiness de type « Eau ». Rien n'est débité automatiquement.
+- **Logiciel « Réseau d'eau »** (Store de l'ordinateur, Espaces Professionnels) : carte, liste et historique ; couper ou remettre l'eau à distance, même loin du logement ; relevé, prix du m³, limite, alerte de fuite. Réservé aux administrateurs et aux entreprises MineBusiness de type « Eau ». L'eau d'un logement habité est facturée à l'occupant, comme l'électricité ; rien n'est débité automatiquement.
 - Limites : l'eau tirée au tuyau d'arrosage n'est comptée que comme un robinet ouvert. Sur un serveur dédié, une arrivée faite seulement d'eau simulée ne se voit pas : le compteur la croit présente.
 - Données dans `electricity_eau`, par dimension. Rien n'est changé dans Liquids+ : fermé, le compteur se détache de ses tuyaux (`com.electricity.eau`).
 
