@@ -37,13 +37,15 @@
 - **Prix par station avec l'outil de liaison** : chaque totem forme une station avec ses propres prix. Avec l'**outil de liaison**, clic droit sur un totem pour le sélectionner, puis clic droit sur les pompes à relier (accroupi + clic droit sur une pompe pour la délier). Changer un prix au totem, ou depuis une pompe reliée, met à jour **le totem et toutes les pompes de cette station**, et uniquement elles. Une pompe non reliée garde ses propres prix.
 - **Totems reliés entre eux, sans limite de distance** : totem sélectionné avec l'outil de liaison, clic droit sur un autre totem (même à 1000 blocs ou plus) pour l'ajouter au réseau. Tous les totems du réseau, et leurs pompes, partagent **les mêmes prix et le même nom de station** ; la taille et la couleur restent propres à chaque totem. Un totem non chargé au moment d'un changement se met à jour au chargement de son chunk. Accroupi + clic droit sur un totem pour le retirer du réseau.
 - La pompe détecte le véhicule Immersive Vehicles le plus proche (8 blocs par défaut) et affiche son **modèle**, sa **plaque** et sa **jauge**, avec le nom du carburant contenu (SP95, Gazole... ou « Lave » pour le carburant de base d'Immersive Vehicles).
-- Carburants **Gazole, SP95-E10, SP98, E85, recharge électrique** (configurables). Les carburants que le moteur n'accepte pas sont grisés.
+- Carburants **Gazole, SP95-E10, SP98, E85, recharge électrique** (configurables). Les carburants que le véhicule n'accepte pas sont grisés.
+- **Chaque véhicule n'accepte que son carburant** : gazole (ou biodiesel), SP95-E10 et SP98, SP98 seul pour les sportives, ou électricité. Le moteur monté décide ; lave et huile sont refusées. Vaut aussi pour les pompes et chargeurs d'Immersive Vehicles, les jerricans et les citernes embarquées. Liste : [CARBURANTS.md](CARBURANTS.md). L'essence d'un jerrican n'a pas d'indice : les sportives la prennent.
+- **Conversion à l'E85** à la pompe, pour un moteur essence : 800 €, retour à l'essence 300 € (`prixConversionE85` et `prixRetourEssence`), par carte. Le réservoir est vidé, et le véhicule n'accepte plus que l'E85. Réservé au titulaire de la carte grise.
 - **Plein progressif** (1,5 L/s par défaut), arrêtable à tout moment ; on paie **uniquement ce qui a été servi** :
   - **par carte** : carte et code vérifiés avant de servir, montant réel débité à la fin ;
   - **en espèces** : l'estimation est réglée d'avance et la monnaie est rendue à la fin.
-- **Vidange** du réservoir quand il contient un autre carburant (par exemple de la lave).
+- **Vidange** du réservoir quand il contient un autre carburant (par exemple de la lave). Un véhicule immatriculé ne peut être vidangé que par son titulaire.
 - **Entreprise MineBusiness** : dans les réglages du totem, choisissez une de vos entreprises (appli MineBusiness de Multimédia and More) ; les ventes de la station vont sur le compte de l'entreprise et apparaissent dans son onglet « Ventes ». Seul le gérant qui a relié la station (ou un admin) peut changer ses prix.
-- **Écran de paiement à bulles** : une bulle par carburant compatible avec le véhicule ; en bas de la pompe, un pistolet de couleur par carburant (E85, E10, 98, B7, électrique).
+- **Écran de paiement à bulles** : une bulle par carburant de la station ; en bas de la pompe, un pistolet de couleur par carburant (E85, E10, 98, B7, électrique).
 - **Espace gérant** (accroupi + clic droit sur une pompe, ou clic droit sur son totem) : prix de la station, **nom de la station** (totem) et **chiffre d'affaires**. Chaque vente est **créditée sur le compte du gérant**.
 
 ### 👁️ Aide à la visée

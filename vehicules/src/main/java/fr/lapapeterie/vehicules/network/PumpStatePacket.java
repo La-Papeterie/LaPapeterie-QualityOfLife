@@ -44,6 +44,12 @@ public class PumpStatePacket {
     public List<String> bizIds = new ArrayList<>();
     public List<String> bizNames = new ArrayList<>();
     public String bizSelected = "";
+    /** Conversion proposée au titulaire de la carte grise. */
+    public static final int NO_CONVERSION = 0, TO_E85 = 1, TO_PETROL = 2;
+    /** Carburant accepté par le véhicule, en toutes lettres. */
+    public String accepted = "";
+    public int conversion = NO_CONVERSION;
+    public long conversionPrice;
 
     public PumpStatePacket(BlockPos pos, Mode mode, String ownerName, String stationName, boolean linked,
                            List<Product> products, boolean hasVehicle, String vehicleName, String plate, double level,
@@ -102,6 +108,9 @@ public class PumpStatePacket {
             bizNames.add(buf.readUtf());
         }
         bizSelected = buf.readUtf();
+        accepted = buf.readUtf();
+        conversion = buf.readVarInt();
+        conversionPrice = buf.readLong();
     }
 
     public void encode(FriendlyByteBuf buf) {
@@ -137,6 +146,9 @@ public class PumpStatePacket {
             buf.writeUtf(bizNames.get(i));
         }
         buf.writeUtf(bizSelected);
+        buf.writeUtf(accepted);
+        buf.writeVarInt(conversion);
+        buf.writeLong(conversionPrice);
     }
 
     public boolean isConfig() {

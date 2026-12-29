@@ -9,7 +9,7 @@ import java.util.function.Supplier;
 
 /** Client → serveur : faire le plein, l'arrêter, vidanger, ou régler les prix (gérant). */
 public class PumpActionPacket {
-    public enum Action { BUY, STOP, DRAIN, SAVE_PRICES }
+    public enum Action { BUY, STOP, DRAIN, SAVE_PRICES, CONVERT }
 
     public final BlockPos pos;
     public final Action action;
@@ -42,6 +42,11 @@ public class PumpActionPacket {
 
     public static PumpActionPacket simple(BlockPos pos, Action action) {
         return new PumpActionPacket(pos, action, -1, 0, false, new long[0], "", "");
+    }
+
+    /** Conversion à l'E85, ou retour à l'essence ; la plaque affichée au joueur, pour ne pas convertir un autre véhicule. */
+    public static PumpActionPacket convert(BlockPos pos, boolean e85, String plate, String pin) {
+        return new PumpActionPacket(pos, Action.CONVERT, e85 ? 1 : 0, 0, true, new long[0], pin, plate);
     }
 
     public static PumpActionPacket savePrices(BlockPos pos, long[] prices, String stationName, String business) {

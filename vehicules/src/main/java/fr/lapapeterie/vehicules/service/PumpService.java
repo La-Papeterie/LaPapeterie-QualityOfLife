@@ -6,6 +6,8 @@ import fr.lapapeterie.economie.money.MoneyFormat;
 import fr.lapapeterie.vehicules.LaPapeterieVehicules;
 import fr.lapapeterie.vehicules.block.PompeBlockEntity;
 import fr.lapapeterie.vehicules.block.PriceBoardBlockEntity;
+import fr.lapapeterie.vehicules.carburant.Carburant;
+import fr.lapapeterie.vehicules.carburant.Regle;
 import fr.lapapeterie.vehicules.config.VehiclesConfig;
 import fr.lapapeterie.vehicules.mts.MtsBridge;
 import fr.lapapeterie.vehicules.network.ModNetwork;
@@ -79,6 +81,21 @@ public final class PumpService {
         return FLUID_NAMES.getOrDefault(fluid, fluid);
     }
 
+    /** Compatibilité d'un produit de la station : le fluide, et le SP98 des sportives. */
+    private static MtsBridge.FuelCheck check(EntityVehicleF_Physics vehicle, VehiclesConfig.FuelProduct product) {
+        MtsBridge.FuelCheck fluid = MtsBridge.checkFuel(vehicle, product.fluid());
+        return fluid == MtsBridge.FuelCheck.NO_ENGINE || Carburant.convient(Carburant.de(vehicle), product) ? fluid : MtsBridge.FuelCheck.INCOMPATIBLE;
+    }
+
+    /** Contenu du réservoir ; l'essence d'une sportive s'appelle SP98. */
+    private static String tankLabel(EntityVehicleF_Physics vehicle) {
+        String fluid = MtsBridge.fuelFluid(vehicle);
+        if (fluid.equals("gasoline") && Carburant.de(vehicle).sp98()) {
+            for (VehiclesConfig.FuelProduct p : VehiclesConfig.fuelProducts()) if (p.fluid().equals(fluid) && Regle.estSp98(p.name())) return p.name();
+        }
+        return fluidLabel(fluid);
+    }
+
     private static long costOf(double mb, int mbPerUnit, long unitPrice) {
         return Math.round(mb / mbPerUnit * unitPrice);
     }
@@ -138,7 +155,7 @@ public final class PumpService {
         for (VehiclesConfig.FuelProduct product : VehiclesConfig.fuelProducts()) {
             int compat = PumpStatePacket.OK;
             if (vehicle != null) {
-                compat = switch (MtsBridge.checkFuel(vehicle, product.fluid())) {
+                compat = switch (check(vehicle, product)) {
                     case OK -> PumpStatePacket.OK;
                     case INCOMPATIBLE -> PumpStatePacket.INCOMPATIBLE;
                     case OTHER_FUEL_IN_TANK -> PumpStatePacket.OTHER_FUEL;
@@ -158,16 +175,30 @@ public final class PumpService {
             plate = registration != null ? registration.plate : "";
             level = MtsBridge.fuelLevel(vehicle);
             capacity = MtsBridge.fuelCapacity(vehicle);
-            tankLabel = fluidLabel(MtsBridge.fuelFluid(vehicle));
+            tankLabel = tankLabel(vehicle);
         }
         PriceBoardBlockEntity totem = pump.totem();
         PompeBlockEntity.Session session = pump.getSession();
-        ModNetwork.sendTo(player, new PumpStatePacket(
+        PumpStatePacket packet = new PumpStatePacket(
                 pump.getBlockPos(), mode, pump.getOwnerName(), totem != null ? totem.getStationName() : "",
                 totem != null, products, vehicle != null, vehicleName, plate, level, capacity, tankLabel,
                 VehiclesConfig.MB_PER_LITRE.get(), CashHelper.countCash(player), EconomyAPI.hasValidCard(player),
                 mode == PumpStatePacket.Mode.CONFIG_PUMP ? pump.getTurnover() : 0,
-                session != null, session != null && session.player.equals(player.getUUID()), message, error));
+                session != null, session != null && session.player.equals(player.getUUID()), message, error);
+        if (vehicle != null) {
+            Regle regle = Carburant.de(vehicle);
+            packet.accepted = regle.nom();
+            RegistrationData.Registration registration = RegistrationData.get(player.server).byVehicle(MtsBridge.id(vehicle));
+            if (regle.famille() == Regle.Famille.ESSENCE && registration != null && registration.owner.equals(player.getUUID())) {
+                packet.conversion = regle.e85() ? PumpStatePacket.TO_PETROL : PumpStatePacket.TO_E85;
+                packet.conversionPrice = conversionPrice(!regle.e85());
+            }
+        }
+        ModNetwork.sendTo(player, packet);
+    }
+
+    private static long conversionPrice(boolean e85) {
+        return MoneyFormat.toCents((e85 ? VehiclesConfig.E85_PRICE : VehiclesConfig.E85_BACK_PRICE).get());
     }
 
     /** Rafraîchit les afficheurs des pompes reliées à un totem (prix changés, totem posé ou retiré). */
@@ -201,6 +232,7 @@ public final class PumpService {
                 open(player, pump, "", false);
             }
             case DRAIN -> drain(player, pump);
+            case CONVERT -> convert(player, pump, packet);
             default -> {
             }
         }
@@ -266,12 +298,60 @@ public final class PumpService {
             open(player, pump, "Aucun véhicule à proximité de la pompe.", true);
             return;
         }
-        String label = fluidLabel(MtsBridge.fuelFluid(vehicle));
+        RegistrationData.Registration registration = RegistrationData.get(player.server).byVehicle(MtsBridge.id(vehicle));
+        if (registration != null && !registration.owner.equals(player.getUUID())) {
+            open(player, pump, "Vidange réservée au titulaire de la carte grise.", true);
+            return;
+        }
+        String unit = MtsBridge.fuelFluid(vehicle).equals("electricity") ? "kWh" : "L";
+        String label = tankLabel(vehicle);
         double drained = MtsBridge.drainAll(vehicle);
         player.level().playSound(null, pump.getBlockPos(), SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1.0F, 0.8F);
         open(player, pump, drained > 0
-                ? "Réservoir vidangé : " + units(drained / VehiclesConfig.MB_PER_LITRE.get(), "L") + " de " + label + " retirés."
+                ? "Réservoir vidangé : " + units(drained / VehiclesConfig.MB_PER_LITRE.get(), unit) + " de " + label + " retirés."
                 : "Le réservoir est déjà vide.", false);
+    }
+
+    /** Conversion d'un moteur essence à l'E85, ou retour : payée par carte, réservoir vidé, titulaire de la carte grise seulement. */
+    private static void convert(ServerPlayer player, PompeBlockEntity pump, PumpActionPacket packet) {
+        if (pump.getSession() != null) {
+            open(player, pump, "Attendez la fin de la distribution.", true);
+            return;
+        }
+        EntityVehicleF_Physics vehicle = nearestVehicle(pump);
+        if (vehicle == null) {
+            open(player, pump, "Aucun véhicule à proximité de la pompe.", true);
+            return;
+        }
+        RegistrationData.Registration registration = RegistrationData.get(player.server).byVehicle(MtsBridge.id(vehicle));
+        if (registration == null || !registration.owner.equals(player.getUUID())) {
+            open(player, pump, "Conversion réservée au titulaire de la carte grise.", true);
+            return;
+        }
+        if (!registration.plate.equals(packet.text)) {
+            open(player, pump, "Ce n'est plus le même véhicule : rien n'a été payé.", true);
+            return;
+        }
+        Regle regle = Carburant.de(vehicle);
+        boolean e85 = packet.productIndex == 1;
+        if (regle.famille() != Regle.Famille.ESSENCE || regle.e85() == e85) {
+            open(player, pump, regle.famille() != Regle.Famille.ESSENCE ? "Seul un moteur essence peut être converti." : "C'est déjà fait.", true);
+            return;
+        }
+        long price = conversionPrice(e85);
+        String label = (e85 ? "Conversion E85 - " : "Retour à l'essence - ") + registration.plate;
+        if (price > 0) {
+            EconomyAPI.PaymentResult result = EconomyAPI.payByCard(player, price, label, packet.pin);
+            if (result != EconomyAPI.PaymentResult.OK) {
+                open(player, pump, EconomyAPI.describe(result, player), true);
+                return;
+            }
+        }
+        Carburant.convertit(vehicle, e85);
+        MtsBridge.drainAll(vehicle);
+        player.level().playSound(null, pump.getBlockPos(), SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
+        LaPapeterieVehicules.LOGGER.info("[Station {}] {} par {} pour {}", pump.getBlockPos().toShortString(), label, player.getScoreboardName(), MoneyFormat.format(price));
+        open(player, pump, (e85 ? "Moteur converti à l'E85" : "Moteur revenu à l'essence") + ", réservoir vidé.", false);
     }
 
     private static void start(ServerPlayer player, PompeBlockEntity pump, PumpActionPacket packet) {
@@ -290,17 +370,17 @@ public final class PumpService {
             open(player, pump, "Aucun véhicule à proximité de la pompe.", true);
             return;
         }
-        switch (MtsBridge.checkFuel(vehicle, product.fluid())) {
+        switch (check(vehicle, product)) {
             case NO_ENGINE -> {
                 open(player, pump, "Ce véhicule n'a pas de moteur.", true);
                 return;
             }
             case INCOMPATIBLE -> {
-                open(player, pump, "Le moteur de ce véhicule n'accepte pas le " + product.name() + " !", true);
+                open(player, pump, "Ce véhicule n'accepte pas ce carburant.", true);
                 return;
             }
             case OTHER_FUEL_IN_TANK -> {
-                open(player, pump, "Le réservoir contient du " + fluidLabel(MtsBridge.fuelFluid(vehicle))
+                open(player, pump, "Le réservoir contient du " + tankLabel(vehicle)
                         + " : vidangez-le d'abord.", true);
                 return;
             }
@@ -373,6 +453,10 @@ public final class PumpService {
         if (vehicle == null || MtsBridge.position(vehicle).distanceTo(Vec3.atCenterOf(pump.getBlockPos()))
                 > VehiclesConfig.PUMP_RANGE.get() + 2) {
             finishSession(pump, session, "Véhicule trop loin : distribution arrêtée.");
+            return;
+        }
+        if (!Carburant.de(vehicle).accepte(session.fluid)) { // converti depuis une autre pompe pendant le plein
+            finishSession(pump, session, "Ce véhicule n'accepte plus ce carburant.");
             return;
         }
         double step = VehiclesConfig.FUEL_FLOW.get() * session.mbPerUnit / 20.0;

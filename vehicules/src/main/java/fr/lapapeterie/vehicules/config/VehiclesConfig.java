@@ -30,6 +30,10 @@ public final class VehiclesConfig {
     public static final Supplier<Double> FUEL_FLOW = () -> clamp(values.station.debitParSeconde, 0.1, 100.0);
     public static final Supplier<Integer> STATION_RADIUS = () -> clamp(values.station.distanceMaxLiaison, 4, 512);
 
+    /** Conversion d'un moteur essence à l'E85, et retour, en euros. */
+    public static final Supplier<Double> E85_PRICE = () -> clamp(values.station.prixConversionE85, 0.0, 1_000_000.0);
+    public static final Supplier<Double> E85_BACK_PRICE = () -> clamp(values.station.prixRetourEssence, 0.0, 1_000_000.0);
+
     // Carte grise
     public static final Supplier<Double> REGISTRATION_PRICE = () -> clamp(values.prefecture.prixImmatriculation, 0.0, 1_000_000.0);
     public static final Supplier<Double> DUPLICATE_PRICE = () -> clamp(values.prefecture.prixDuplicata, 0.0, 1_000_000.0);
@@ -74,6 +78,8 @@ public final class VehiclesConfig {
         double porteePompe = 8.0;
         double debitParSeconde = 1.5;
         int distanceMaxLiaison = 64;
+        double prixConversionE85 = 800.0;
+        double prixRetourEssence = 300.0;
     }
 
     private static final class Prefecture {

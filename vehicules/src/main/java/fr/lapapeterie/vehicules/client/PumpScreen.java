@@ -22,6 +22,8 @@ import java.util.Locale;
 public class PumpScreen extends Screen {
     private static final int WIDTH = 300;
     private static final int HEIGHT = 280;
+    /** Bulles, carburant accepté et bouton de conversion. */
+    private static final int FUELS_HEIGHT = 100;
 
     private PumpStatePacket state;
     private int selected = -1;
@@ -95,27 +97,30 @@ public class PumpScreen extends Screen {
     private void initCustomer() {
         int y = top + 76;
         boolean mismatch = false;
-        // Bulles : uniquement les carburants que le moteur du véhicule accepte
-        List<Integer> usable = new ArrayList<>();
         for (int i = 0; i < state.products.size(); i++) {
             int compat = state.products.get(i).compat();
             if (compat == PumpStatePacket.OTHER_FUEL) {
                 mismatch = true;
             }
-            if (compat != PumpStatePacket.INCOMPATIBLE && compat != PumpStatePacket.NO_ENGINE) {
-                usable.add(i);
-            }
         }
-        int bubble = 44;
+        // Bulles : tous les carburants de la station ; ceux que ce véhicule n'accepte pas sont grisés
+        int count = Math.max(1, state.products.size());
         int gap = 10;
-        int rowWidth = usable.size() * bubble + Math.max(0, usable.size() - 1) * gap;
-        int bx = left + (WIDTH - rowWidth) / 2;
-        for (int index : usable) {
-            PumpStatePacket.Product product = state.products.get(index);
-            addRenderableWidget(new FuelBubble(bx, y + 4, bubble, product, index));
+        int bubble = Math.min(44, (WIDTH - 20 + gap) / count - gap);
+        int bx = left + (WIDTH - count * (bubble + gap) + gap) / 2;
+        for (int i = 0; i < state.products.size(); i++) {
+            FuelBubble b = new FuelBubble(bx, y + 4, bubble, state.products.get(i), i);
+            b.active = usable(state.products.get(i));
+            if (!b.active && selected == i) {
+                selected = -1;
+            }
+            addRenderableWidget(b);
             bx += bubble + gap;
         }
-        y += state.products.size() * 20;
+        if (state.conversion != PumpStatePacket.NO_CONVERSION) {
+            initConversion(top + 153);
+        }
+        y += FUELS_HEIGHT;
 
         if (mismatch && state.hasVehicle) {
             addRenderableWidget(Button.builder(Component.literal("Vidanger le réservoir (" + state.tankLabel + ")"),
@@ -148,6 +153,32 @@ public class PumpScreen extends Screen {
                 .bounds(left + 70 + payWidth, y, payWidth, 20).build();
         cash.active = state.hasVehicle;
         addRenderableWidget(cash);
+    }
+
+    private static boolean usable(PumpStatePacket.Product product) {
+        return product.compat() != PumpStatePacket.INCOMPATIBLE && product.compat() != PumpStatePacket.NO_ENGINE;
+    }
+
+    /** Conversion du moteur : le premier clic annonce ce qui va se passer, le second paie par carte. */
+    private void initConversion(int y) {
+        boolean e85 = state.conversion == PumpStatePacket.TO_E85;
+        String price = MoneyFormat.format(state.conversionPrice);
+        boolean[] sure = {false};
+        Button button = Button.builder(Component.literal((e85 ? "Convertir à l'E85 : " : "Revenir à l'essence : ") + price), b -> {
+            if (!sure[0]) {
+                sure[0] = true;
+                b.setMessage(Component.literal("Payer " + price + " par carte et vider le réservoir ?"));
+                return;
+            }
+            if (pinBox.getValue().length() != 4) {
+                b.setMessage(Component.literal("Tapez le code de la carte, puis cliquez ici"));
+                setFocused(pinBox);
+                return;
+            }
+            send(PumpActionPacket.convert(state.pos, e85, state.plate, pinBox.getValue()));
+        }).bounds(left + 10, y, WIDTH - 20, 16).build();
+        button.active = state.hasCard;
+        addRenderableWidget(button);
     }
 
     private String bizLabel() {
@@ -298,7 +329,8 @@ public class PumpScreen extends Screen {
         double unit = Math.max(1, state.mbPerUnit);
         double level = state.level / unit;
         double capacity = state.capacity / unit;
-        String tank = String.format(Locale.FRANCE, "Réservoir : %.1f / %.1f L — %s", level, capacity, state.tankLabel);
+        String measure = state.products.stream().filter(p -> p.name().equals(state.tankLabel)).map(PumpStatePacket.Product::unit).findFirst().orElse("L");
+        String tank = String.format(Locale.FRANCE, "Réservoir : %.1f / %.1f %s — %s", level, capacity, measure, state.tankLabel);
         graphics.drawString(font, font.plainSubstrByWidth(tank, WIDTH - 24), left + 12, top + 43, 0xFFFFFF, false);
         int barWidth = WIDTH - 24;
         graphics.fill(left + 12, top + 56, left + 12 + barWidth, top + 64, 0xFF333333);
@@ -308,6 +340,10 @@ public class PumpScreen extends Screen {
 
     private void renderCustomer(GuiGraphics graphics) {
         renderVehicle(graphics);
+        if (state.hasVehicle) {
+            String accepted = "Ce véhicule accepte : " + state.accepted;
+            graphics.drawString(font, accepted, left + (WIDTH - font.width(accepted)) / 2, top + 141, 0x333333, false);
+        }
         int extra = 0;
         for (PumpStatePacket.Product product : state.products) {
             if (product.compat() == PumpStatePacket.OTHER_FUEL) {
@@ -315,7 +351,7 @@ public class PumpScreen extends Screen {
                 break;
             }
         }
-        int estimateY = top + 76 + state.products.size() * 20 + extra + 4 + 24 + 24;
+        int estimateY = top + 76 + FUELS_HEIGHT + extra + 4 + 24 + 24;
         if (selected >= 0 && selected < state.products.size()) {
             PumpStatePacket.Product product = state.products.get(selected);
             double unit = Math.max(1, state.mbPerUnit);
@@ -364,10 +400,14 @@ public class PumpScreen extends Screen {
         // Fin de distribution : on revient à l'écran normal
         if (state.sessionActive && Minecraft.getInstance().level != null
                 && Minecraft.getInstance().level.getBlockEntity(state.pos) instanceof PompeBlockEntity pump && !pump.isDispensing()) {
+            PumpStatePacket before = state;
             state = new PumpStatePacket(state.pos, state.mode, state.ownerName, state.stationName, state.linked, state.products,
                     state.hasVehicle, state.vehicleName, state.plate, state.level, state.capacity, state.tankLabel,
                     state.mbPerUnit, state.cash, state.hasCard, state.turnover, false, false,
                     "Distribution terminée — voir le ticket dans le chat.", false);
+            state.accepted = before.accepted;
+            state.conversion = before.conversion;
+            state.conversionPrice = before.conversionPrice;
             rebuildWidgets();
         }
     }
@@ -396,17 +436,18 @@ public class PumpScreen extends Screen {
             int cy = getY() + size / 2;
             int r = size / 2;
             boolean chosen = selected == index;
-            int color = colorOf(product.name());
+            int color = active ? colorOf(product.name()) : 0xFFC3C8CD;
             for (int dy = -r; dy <= r; dy++) {
                 int half = (int) Math.sqrt((double) r * r - dy * dy);
-                if (chosen || isHovered()) {
+                if (chosen || active && isHovered()) {
                     g.fill(cx - half - 2, cy + dy, cx + half + 2, cy + dy + 1, chosen ? 0xFF111111 : 0xFF888888);
                 }
                 g.fill(cx - half, cy + dy, cx + half, cy + dy + 1, color);
             }
             String shortName = shortName(product.name());
-            g.drawCenteredString(font, shortName, cx, cy - 4, 0xFFFFFF);
-            g.drawCenteredString(font, MoneyFormat.format(product.price()), cx, getY() + size + 3, chosen ? 0x111111 : 0x444444);
+            if (active) g.drawCenteredString(font, shortName, cx, cy - 4, 0xFFFFFF);
+            else g.drawString(font, shortName, cx - font.width(shortName) / 2, cy - 4, 0x8A9097, false);
+            g.drawCenteredString(font, MoneyFormat.format(product.price()), cx, getY() + size + 3, chosen ? 0x111111 : active ? 0x444444 : 0xA4AAB0);
         }
 
         @Override
