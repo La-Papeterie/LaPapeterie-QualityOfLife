@@ -44,7 +44,7 @@ public final class Secours {
         return num.equals("taxi") ? "taxi" : num.equals("depannage") ? "auto" : "urgences";
     }
 
-    private static String simple(String s) {
+    public static String simple(String s) {
         return Normalizer.normalize(s, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
     }
 

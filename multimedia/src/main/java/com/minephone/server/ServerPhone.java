@@ -268,6 +268,10 @@ public final class ServerPhone {
             ServerTableau.handle(p, t);
             return;
         }
+        if (a.startsWith("dechets_")) {
+            Dechets.handle(p, t);
+            return;
+        }
         if (a.startsWith("sonnette_")) {
             com.minephone.immo.Sonnettes.handle(p, t);
             return;

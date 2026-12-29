@@ -145,6 +145,7 @@ public class MinePhone implements net.fabricmc.api.ModInitializer {
         com.minephone.immo.Immo.init();
         com.minephone.justice.ServerJustice.init();
         com.minephone.portes.Telecommandes.init();
+        com.minephone.server.Dechets.init();
         com.minephone.services.Auto.init();
         BLOCKS.register();
         BLOCK_ENTITIES.register();
@@ -163,6 +164,7 @@ public class MinePhone implements net.fabricmc.api.ModInitializer {
             com.minephone.server.ServerJobs.tick(s);
             com.minephone.server.ServerTableau.tick(s);
             com.minephone.immo.Conso.tick(s);
+            com.minephone.server.Dechets.tick(s);
             com.minephone.skills.ServerSkills.tick(s);
             com.minephone.sante.ServerSante.tick(s);
             com.minephone.immo.Logements.tick(s);

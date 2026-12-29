@@ -100,6 +100,22 @@ public class MineTravailApp extends App {
             if (o != null) Ui.fit(g, ClientEco.money(o.getLong("salary")) + " / jour travaillé", x + 16, cy + 27, w - 24, Ui.SMALL, Ui.sub(), false);
             cy += 46;
         }
+        CompoundTag c = ClientJobs.tournee;
+        if (c.getBoolean("eboueur")) {
+            boolean route = c.contains("total");
+            card(cy, 50);
+            Ui.fit(g, "COLLECTE DES DÉCHETS", x + 16, cy + 6, w - 32, Ui.SMALL, TEAL, false);
+            int reste = c.getInt("reste");
+            Ui.fit(g, route ? c.getInt("fait") + " / " + c.getInt("total") + " poubelles · " + ClientEco.money(c.getLong("gain")) + " à la fin"
+                    : reste > 0 ? "Encore " + reste + (reste > 1 ? " tournées" : " tournée") + " aujourd'hui" : "Tournées du jour terminées", x + 16, cy + 15, w - 32, Ui.SMALL, Ui.fg(), false);
+            int bw = (w - 38) / 2;
+            if (!route) button(g, "Commencer une tournée", x + 14, cy + 28, w - 28, 16, reste > 0 ? TEAL : Ui.GRAY, () -> ClientJobs.send("dechets_part", new CompoundTag()));
+            else {
+                button(g, "Itinéraire", x + 14, cy + 28, bw, 16, TEAL, () -> com.minephone.client.Gps.start(c.getInt("x"), c.getInt("y"), c.getInt("z"), c.getString("nom")));
+                button(g, "Abandonner", x + 24 + bw, cy + 28, bw, 16, NO, () -> ClientJobs.send("dechets_stop", new CompoundTag()));
+            }
+            cy += 56;
+        }
         long n = ClientJobs.myApps.size();
         if (n > 0) {
             button(g, "Mes candidatures (" + n + ")", x + 8, cy, w - 16, 16, INK, () -> {

@@ -292,6 +292,10 @@ public class MeubleBlock extends BaseEntityBlock {
                 ((SeatEntity) pl.getVehicle()).hint(Component.keybind(com.cinematv.entity.Sit.KEY_NAME).append(" : s'allonger · ").append(Component.keybind("key.sneak")).append(" : se lever"));
             return InteractionResult.sidedSuccess(l.isClientSide);
         }
+        if (def.jette && pl instanceof ServerPlayer eboueur && com.minephone.server.Dechets.vide(eboueur, p)) {
+            e.clearContent();
+            return InteractionResult.CONSUME;
+        }
         if (def.cases > 0 && !(haut && it.getItem() instanceof BlockItem)) {
             if (!l.isClientSide) pl.openMenu(e);
             return InteractionResult.sidedSuccess(l.isClientSide);

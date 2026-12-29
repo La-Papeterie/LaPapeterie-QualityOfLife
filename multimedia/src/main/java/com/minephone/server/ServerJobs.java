@@ -432,5 +432,6 @@ public final class ServerJobs {
         }
         out.put("staff", st);
         Net.toPlayer(p, out);
+        Dechets.envoie(p, false);
     }
 }

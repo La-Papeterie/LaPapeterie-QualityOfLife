@@ -484,6 +484,7 @@ public final class ClientPhone {
             case "biz" -> ClientBiz.update(t);
             case "cine" -> ClientCine.update(t);
             case "jobs" -> ClientJobs.update(t);
+            case "dechets" -> ClientJobs.tournee(t);
             case "urg" -> ClientUrgences.update(t);
             case "urg_new" -> ClientUrgences.nouvelle(t.getCompound("alerte"));
             case "urg_go" -> ClientUrgences.itineraire(t.getCompound("alerte"));

@@ -24,6 +24,17 @@ public final class ClientJobs {
         com.minephone.network.Net.toServer(t);
     }
 
+    /** Tournée de l'éboueur : eboueur, reste ; et si elle est en cours, fait, total, gain, nom, x, y, z. */
+    public static CompoundTag tournee = new CompoundTag();
+
+    static void tournee(CompoundTag t) {
+        boolean guide = tournee.contains("total") && Gps.active && Gps.destX == tournee.getInt("x") && Gps.destZ == tournee.getInt("z");
+        tournee = t;
+        if (!t.contains("total")) {
+            if (guide) Gps.stop();
+        } else if (t.getBoolean("gps")) Gps.start(t.getInt("x"), t.getInt("y"), t.getInt("z"), t.getString("nom"));
+    }
+
     static void update(CompoundTag t) {
         admin = t.getBoolean("admin");
         logged = t.getBoolean("logged");
