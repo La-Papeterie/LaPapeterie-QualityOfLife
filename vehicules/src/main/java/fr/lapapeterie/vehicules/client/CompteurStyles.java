@@ -27,8 +27,13 @@ import static fr.lapapeterie.vehicules.client.CompteurArt.*;
  * Quel véhicule a lequel : {@code compteurs.json}.
  */
 final class CompteurStyles {
-    static final Map<String, Modele> TOUS = Map.of("defaut", DEFAUT, "audi", new Audi(), "mercedes", new Mercedes(), "bmw", new Bmw(),
-            "porsche", new Porsche(), "tesla", new Tesla(), "supersport", new Supersport());
+    static final Map<String, Modele> TOUS = Map.ofEntries(Map.entry("defaut", DEFAUT), Map.entry("audi", new Audi()), Map.entry("mercedes", new Mercedes()), Map.entry("bmw", new Bmw()),
+            Map.entry("porsche", new Porsche()), Map.entry("tesla", new Tesla()), Map.entry("supersport", new Supersport((g, x, y, r) -> {})), Map.entry("ferrari", new Supersport(Emblemes::ferrari)),
+            Map.entry("lamborghini", new Supersport(Emblemes::lamborghini)), Map.entry("maserati", new Supersport(Emblemes::maserati)), Map.entry("mclaren", new Supersport(Emblemes::mclaren)));
+
+    private interface Embleme {
+        void dessine(Graphics2D g, float x, float y, float r);
+    }
 
     private CompteurStyles() {}
 
@@ -438,8 +443,11 @@ final class CompteurStyles {
         private static final float X = 12, LARGE = L - 24, Y = 6, HAUTE = 11, VX = 12, VL = 100, VY = 66;
         private static final Color JAUNE = c(0xFFFFD21F);
 
-        Supersport() {
+        private final Embleme embleme;
+
+        Supersport(Embleme embleme) {
             super(0, new Jauge(Genre.DROITE, Valeur.TOURS, X, 0, LARGE, 22), new Jauge(Genre.DROITE, Valeur.VITESSE, VX, 56, VL, 24));
+            this.embleme = embleme;
         }
 
         /** Segments penchés de la bande de régime. */
@@ -510,7 +518,8 @@ final class CompteurStyles {
         @Override
         void numerique(Graphics2D g, Etat e) {
             ecrit(g, kmh(e), 58, 42, 700, 25, vitesse(e));
-            ecrit(g, "km/h", 95, 48, 400, 5.4f, GRIS);
+            ecrit(g, "km/h", 97, 50, 400, 5.4f, GRIS);
+            embleme.dessine(g, 97, 35, 8.5f);
             ecrit(g, e.rapport().length() > 1 ? e.rapport().replace("D", "") : e.rapport(), L / 2f, 50, 700, 32, e.moteur() ? JAUNE : GRIS);
             temoins(g, 184, 197, L - 34, L - 20, 31, e);
             if (e.reserve() || e.surchauffe()) alerte(g, 228, 39, e);

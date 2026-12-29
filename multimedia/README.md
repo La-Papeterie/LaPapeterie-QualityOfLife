@@ -192,7 +192,8 @@ Les enceintes de club (boomer et tweeter) ont leurs propres textures `speaker_co
 - Appli **Livraison** : confie l'objet tenu en main à un destinataire et paie la course d'avance. Tout le monde peut livrer : prendre le colis sur place, puis le remettre en main propre ou au logement (boîte aux lettres, sinon à retirer chez soi). L'objet ne passe jamais dans les poches du livreur.
 
 ### 🚗 Voiture : assurance, contrôle technique, dépannage
-- Appli **Voiture**, pour les véhicules avec carte grise : assurance (150 € les 140 jours de jeu, soit une semaine de serveur), contrôle technique (600 jours, soit un mois), usure.
+- **Mes véhicules** sur les cartes du téléphone et de CarPlay : modèle, plaque et dernière position connue (pastille grise si le véhicule n'y est plus). Touche la pastille, ou cherche le modèle ou la plaque, pour l'itinéraire. Chacun ne voit que les siens.
+- Appli **Voiture**, pour les véhicules avec carte grise : bouton **Faire livrer** (150 €, une minute), itinéraire, assurance (150 € les 140 jours de jeu, soit une semaine de serveur), contrôle technique (600 jours, soit un mois), usure.
 - **Usure** : après 20 km sans entretien, le moteur cale de temps en temps. Le **kit d'entretien** la remet à zéro.
 - **Garagiste** (métier « garagiste », « mécanicien » ou « dépanneur ») : reçoit les demandes de dépannage ; avec la **valise de diagnostic**, voit l'état du véhicule et accorde le contrôle technique.
 - **Constat** signé à deux : un véhicule assuré est remis à neuf gratuitement aux outils du garage, une fois, dans les 40 jours (48 h de serveur).

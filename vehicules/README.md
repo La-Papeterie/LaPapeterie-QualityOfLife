@@ -128,13 +128,27 @@
 - Anti-vol : pour immatriculer un véhicule, il faut **l'avoir conduit** (ou être admin).
 - Paiement par **carte bancaire avec code** des frais (immatriculation, duplicata, cession).
 - **Date commune** : amendes, carte grise et fichier des immatriculations affichent la date du calendrier du monde de Multimédia and More (jour/mois/année du monde, heure du jeu).
+- La **position** de chaque véhicule immatriculé est retenue par le serveur, même après un redémarrage, et montrée à son seul titulaire sur les cartes du téléphone et de CarPlay.
 - `/immat <plaque>` permet aux forces de l'ordre (admins) de consulter le **fichier des immatriculations**.
+
+### 🔑 Clés de voiture
+- Page **Mes clés** de la borne de la préfecture, réservée au titulaire de la carte grise : la première clé est gratuite, un **double** coûte 80 € (3 au plus). Un véhicule immatriculé avant les clés a droit à la sienne.
+- **Clé perdue** : 120 €, une clé neuve, et **toutes les anciennes sont annulées**. Une cession les annule aussi.
+- Clic droit, clé en main : **verrouille ou déverrouille** à 30 blocs, avec bip et clignotants. C'est le verrou d'Immersive Vehicles : portes, coffre et places.
+- Clés en 3D avec l'emblème de la marque : Audi, BMW, Mercedes, Porsche, Tesla (une carte), Renault, Ferrari, Lamborghini, Maserati, McLaren ; un modèle pour les motos et un pour les autres.
+- Prix, portée et nombre de doubles : `prixDoubleCle`, `prixClePerdue`, `porteeCle` et `doublesClesMax`.
+
+### 🚚 Se faire livrer son véhicule
+- Appli **Voiture** du téléphone, bouton **Faire livrer** : le véhicule arrive en 60 secondes au bord de la rue du GPS la plus proche ; sans rue enregistrée, sur la route FlenixRoads ou le chemin de terre le plus proche.
+- **150 €**, débités seulement à l'arrivée. Carburant, dégâts, pièces, coffre et verrou sont conservés ; il arrive frein à main serré.
+- Refusé s'il est occupé, attelé ou en train de rouler, si quelqu'un fouille son coffre, s'il est dans un autre monde, sans place libre, ou si c'est un aéronef. Une livraison à la fois.
+- Réglages : `livraison.prix`, `livraison.delaiSecondes` et `livraison.distanceRoute` (rayon de recherche, 64 blocs).
 
 ### 🏁 Compteur des voitures
 - Au volant d'une **voiture**, un compteur remplace l'affichage d'Immersive Vehicles : **compte-tours** et **vitesse** à aiguille, et au milieu la vitesse en chiffres, le rapport, le carburant ou la batterie, la température, les clignotants, les phares et le frein à main.
 - **Alertes** avec un son : réserve sous 15 %, surchauffe au-dessus de 115 °C.
 - Le cadran passe de 240 à 400 km/h quand la voiture dépasse 240.
-- **Compteurs numériques par marque**, inspirés des vrais, sans logo, avec les mêmes informations. Les autres voitures gardent le compteur par défaut :
+- **Compteurs numériques par marque**, inspirés des vrais, avec l'emblème de la marque et les mêmes informations. Les autres voitures gardent le compteur par défaut :
 
   | Compteur | Véhicules |
   |---|---|
@@ -143,7 +157,7 @@
   | Mercedes | 300 SL, GLC (2), Classe S, Sprinter, AMG GT, C63, G63, Classe V |
   | Porsche | 911 E, 911 Turbo S, Cayenne, Panamera, Taycan (2) |
   | Tesla | Model 3, Model S, Model X |
-  | Supersport | Ferrari (4), Lamborghini (4), Maserati MC20, McLaren (2) |
+  | Ferrari, Lamborghini, Maserati, McLaren | Ferrari (4), Lamborghini (4), Maserati MC20, McLaren (2) : même disposition, chacune son emblème |
 
   Liste exacte, à modifier pour en changer : `assets/lapapeterie_vehicules/compteurs.json`.
 - **Ordinateur de bord**, au-dessus du compteur et dans la page « Voiture » de CarPlay : consommation instantanée et moyenne, autonomie, distance et durée du trajet. En kWh pour les électriques ; à l'arrêt, la consommation instantanée passe en L/h (ou kW).

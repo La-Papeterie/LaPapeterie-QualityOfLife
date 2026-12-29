@@ -39,6 +39,7 @@ public final class Transfert {
         if (v.definition.motorized.isAircraft || v.definition.motorized.isBlimp) return "les aéronefs ne se livrent pas";
         if (v.rider != null) return "le véhicule est occupé";
         for (APart p : v.allParts) if (p.rider != null) return "le véhicule est occupé";
+        if (!v.playersInteracting.isEmpty() || v.allParts.stream().anyMatch(p -> !p.playersInteracting.isEmpty())) return "quelqu'un s'en sert";
         if (!v.towingConnections.isEmpty() || v.towedByConnection != null) return "le véhicule est attelé";
         if (MtsBridge.speedKmh(v) > 3) return "le véhicule roule";
         if (v.beingFueled) return "le véhicule fait le plein";
@@ -152,7 +153,7 @@ public final class Transfert {
         EntityVehicleF_Physics n;
         try {
             n = pose(l, v, item, data, new Point3D(p.x(), p.y() + g.bas(), p.z()), new Point3D(0, p.lacet(), 0));
-        } catch (RuntimeException e) {
+        } catch (Throwable e) { // même une erreur grave : il est déjà retiré, il doit revenir
             pose(l, v, item, data, avant, angles);
             throw e;
         } finally {
@@ -174,7 +175,7 @@ public final class Transfert {
             n.addPartsPostAddition(null, data);
             if (corps(l, n) == null) throw new IllegalStateException("le monde a refusé le véhicule");
             return n;
-        } catch (RuntimeException e) {
+        } catch (Throwable e) {
             retire(corps(l, n), n);
             throw e;
         }

@@ -28,8 +28,6 @@ public final class Cles {
     /** Clignotants allumés par un verrouillage : leur état d'avant revient à la fin. */
     private record Clin(ServerLevel l, EntityVehicleF_Physics v, boolean gauche, boolean droite, int fin, int bip) {}
 
-    /** Marques au compteur commun « supersport », mais qui ont chacune leur clé. */
-    private static final String[] SPORTIVES = {"ferrari", "lamborghini", "maserati", "mclaren"};
     private static final Map<UUID, Clin> CLINS = new HashMap<>();
     /** Bip aigu : il porte plus loin qu'un son ordinaire (16 blocs). */
     private static final float VOLUME = 1.6f;
@@ -41,7 +39,6 @@ public final class Cles {
         String n = type.substring(type.indexOf(':') + 1).toLowerCase(java.util.Locale.ROOT);
         if (n.startsWith("clio") || n.startsWith("renault")) return "renault";
         if (n.startsWith("moto") || n.startsWith("scooter") || n.startsWith("kawasaki") || n.startsWith("atv")) return "moto";
-        for (String s : SPORTIVES) if (n.startsWith(s)) return s;
         return CompteurChoix.marque(type);
     }
 

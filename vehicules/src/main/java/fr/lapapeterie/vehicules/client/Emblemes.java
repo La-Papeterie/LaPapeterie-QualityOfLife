@@ -16,6 +16,8 @@ final class Emblemes {
     private static final float[] CHEVAL = {-.10f, .95f, .06f, .95f, .10f, .55f, .30f, .28f, .44f, .60f, .36f, .92f, .54f, .92f, .62f, .55f, .52f, .10f, .44f, -.10f, .62f, -.34f, .80f, -.30f, .70f, -.52f, .46f, -.46f, .30f, -.24f,
             .10f, -.42f, -.02f, -.74f, -.12f, -.96f, -.20f, -.84f, -.46f, -.66f, -.42f, -.54f, -.22f, -.56f, -.24f, -.30f, -.52f, -.40f, -.66f, -.20f, -.56f, -.14f, -.44f, -.26f, -.26f, -.08f, -.52f, .02f, -.56f, .22f, -.46f, .22f,
             -.40f, .08f, -.12f, .14f, -.06f, .50f};
+    private static final float[] TAUREAU = {-0.95f, 0.35f, -0.8f, 0.42f, -0.62f, 0.18f, -0.4f, 0.22f, -0.46f, 0.62f, -0.32f, 0.62f, -0.2f, 0.24f, 0.16f, 0.18f, 0.3f, 0.62f, 0.46f, 0.62f, 0.44f, 0.2f, 0.66f, 0.4f, 0.8f, 0.7f, 0.92f, 0.62f, 0.76f, 0.1f, 0.72f, -0.24f, 0.94f, -0.56f, 0.84f, -0.66f, 0.56f, -0.4f, 0.2f, -0.44f, -0.16f, -0.62f, -0.44f, -0.46f, -0.7f, -0.3f, -0.96f, -0.34f, -0.88f, -0.16f, -0.84f, 0.02f};
+    private static final float[] VIRGULE = {1, .42f, .70f, -.06f, .20f, -.34f, -.40f, -.42f, -1, -.30f, -.50f, -.20f, .02f, -.08f, .42f, .14f, .62f, .44f};
     private static final float[] T = {0, 1, .20f, -.30f, .26f, -.52f, .50f, -.50f, .66f, -.36f, .72f, -.52f, .62f, -.66f, .30f, -.72f, 0, -.60f, -.30f, -.72f, -.62f, -.66f, -.72f, -.52f, -.66f, -.36f, -.50f, -.50f, -.26f, -.52f, -.20f, -.30f};
 
     private Emblemes() {}
@@ -81,6 +83,41 @@ final class Emblemes {
         g.draw(ecu);
         plein(g, OR, trace(ECU, x, y, r * .44f, r * .42f));
         plein(g, NOIR, trace(CHEVAL, x, y, r * .3f, r * .33f));
+    }
+
+    static void ferrari(Graphics2D g, float x, float y, float r) {
+        Path2D ecu = trace(ECU, x, y, r, r);
+        plein(g, new Color(0xFFD21F), ecu);
+        var avant = g.getClip();
+        g.clip(ecu);
+        Color[] c = {new Color(0x008C45), Color.WHITE, ROUGE};
+        for (int k = 0; k < 3; k++) plein(g, c[k], new Rectangle2D.Float(x + r * (-.78f + .52f * k), y - r, r * .53f, r * .28f));
+        g.setClip(avant);
+        plein(g, NOIR, trace(CHEVAL, x, y + r * .1f, r * .72f, r * .68f));
+    }
+
+    static void lamborghini(Graphics2D g, float x, float y, float r) {
+        plein(g, OR, trace(ECU, x, y, r * 1.08f, r));
+        plein(g, NOIR, trace(ECU, x, y, r * .96f, r * .9f));
+        plein(g, OR, trace(TAUREAU, x, y, r * .56f, r * .6f));
+    }
+
+    static void maserati(Graphics2D g, float x, float y, float r) {
+        g.setColor(CHROME);
+        g.setStroke(new BasicStroke(r * .15f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND));
+        Path2D t = new Path2D.Float();
+        t.moveTo(x, y + r);
+        t.lineTo(x, y - .5f * r);
+        t.moveTo(x - .52f * r, y - .5f * r);
+        t.curveTo(x - .64f * r, y + .5f * r, x + .64f * r, y + .5f * r, x + .52f * r, y - .5f * r);
+        t.moveTo(x - .2f * r, y + .55f * r);
+        t.lineTo(x + .2f * r, y + .55f * r);
+        g.draw(t);
+        for (int k = -1; k <= 1; k++) plein(g, CHROME, trace(new float[]{-.19f, -.42f, 0, -.34f, .19f, -.42f, 0, k == 0 ? -1 : -.92f}, x + k * .52f * r, y, r, r));
+    }
+
+    static void mclaren(Graphics2D g, float x, float y, float r) {
+        plein(g, new Color(0xFF7A00), trace(VIRGULE, x, y, r, r));
     }
 
     static void tesla(Graphics2D g, float x, float y, float r) {

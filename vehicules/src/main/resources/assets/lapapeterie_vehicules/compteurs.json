@@ -41,16 +41,22 @@
     "new_cars:tesla_s_plaid",
     "new_cars:tesla_x_plaid"
   ],
-  "supersport": [
+  "ferrari": [
     "gvp:ferrari_308gtb",
     "gvp:ferrari_testarossa",
-    "gvp:lamborghini_gallardo_lp5604",
     "new_cars:ferrari_12cilindri",
-    "new_cars:ferrari_sf90_stradale",
+    "new_cars:ferrari_sf90_stradale"
+  ],
+  "lamborghini": [
+    "gvp:lamborghini_gallardo_lp5604",
     "new_cars:lamborghini_aventador_svj",
     "new_cars:lamborghini_huracan_sterrato",
-    "new_cars:lamborghini_urus",
-    "new_cars:maserati_mc20",
+    "new_cars:lamborghini_urus"
+  ],
+  "maserati": [
+    "new_cars:maserati_mc20"
+  ],
+  "mclaren": [
     "new_cars:mclaren_600lt",
     "new_cars:mclaren_720s"
   ]

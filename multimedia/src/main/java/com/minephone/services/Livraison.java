@@ -118,7 +118,7 @@ public final class Livraison {
         if (prix > 0 && !Economy.withdraw(p.server, p.getUUID(), prix, "Livraison - " + r.plate)) return "solde insuffisant";
         try {
             Transfert.deplace(p.serverLevel(), v, o, g);
-        } catch (RuntimeException e) {
+        } catch (Throwable e) {
             LaPapeterieVehicules.LOGGER.error("Livraison de {} impossible", r.plate, e);
             if (prix > 0) Economy.deposit(p.server, p.getUUID(), prix, "Livraison annulée - " + r.plate);
             return "le livreur a eu un problème";

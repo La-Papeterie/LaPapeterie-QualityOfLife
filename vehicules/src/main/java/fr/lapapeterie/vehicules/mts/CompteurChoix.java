@@ -18,8 +18,8 @@ public final class CompteurChoix {
     /** Variable MTS sauvegardée avec le véhicule : numéro dans {@link #STYLES}. Ne jamais changer ce nom. */
     private static final String VAR = "compteur_style";
     /** Numéros sauvegardés : en ajouter à la fin, ne jamais les déplacer. 0 : le compteur d'origine. */
-    public static final String[] STYLES = {"", "defaut", "audi", "mercedes", "bmw", "porsche", "tesla", "supersport"};
-    public static final String[] NOMS = {"D'origine", "Standard", "Audi", "Mercedes", "BMW", "Porsche", "Tesla", "Supersport"};
+    public static final String[] STYLES = {"", "defaut", "audi", "mercedes", "bmw", "porsche", "tesla", "supersport", "ferrari", "lamborghini", "maserati", "mclaren"};
+    public static final String[] NOMS = {"D'origine", "Standard", "Audi", "Mercedes", "BMW", "Porsche", "Tesla", "Supersport", "Ferrari", "Lamborghini", "Maserati", "McLaren"};
     /** Véhicule (pack:nom) → style de sa marque. */
     private static Map<String, String> marques;
 

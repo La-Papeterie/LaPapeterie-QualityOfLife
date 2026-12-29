@@ -18,7 +18,7 @@ import net.minecraft.sounds.SoundEvents;
 
 /** Choix du compteur d'une voiture avec la clé d'Immersive Vehicles : celui de n'importe quelle marque, à l'écran et sur le tableau de bord. */
 public final class CompteurScreen extends Screen {
-    private static final int COLONNES = 2, ECART = 6, NOM = 11;
+    private static final int COLONNES = 3, ECART = 6, NOM = 11;
 
     private final EntityVehicleF_Physics voiture;
     private final Cadran[] apercus = new Cadran[CompteurChoix.STYLES.length];
@@ -45,9 +45,9 @@ public final class CompteurScreen extends Screen {
     protected void init() {
         int rangs = (apercus.length + COLONNES - 1) / COLONNES;
         th = Math.min(46, (height - 62) / rangs - NOM - ECART);
-        tl = Math.min(th * CompteurArt.L / CompteurArt.H, (width - 20 - ECART) / COLONNES);
+        tl = Math.min(th * CompteurArt.L / CompteurArt.H, (width - 20 - (COLONNES - 1) * ECART) / COLONNES);
         th = tl * CompteurArt.H / CompteurArt.L;
-        x0 = (width - COLONNES * tl - ECART) / 2;
+        x0 = (width - COLONNES * tl - (COLONNES - 1) * ECART) / 2;
         int haut = rangs * (th + NOM + ECART);
         y0 = Math.max(26, (height - haut - 28) / 2);
         int y = Math.min(height - 24, y0 + haut + 2);
