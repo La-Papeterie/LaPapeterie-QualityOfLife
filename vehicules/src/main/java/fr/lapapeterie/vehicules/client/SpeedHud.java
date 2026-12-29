@@ -52,15 +52,25 @@ public final class SpeedHud {
         ModNetwork.sendToServer(new SpeedActionPacket(action, value));
     }
 
+    /** Mode envoyé par le serveur ; à l'arrêt si plus rien n'arrive. */
+    static int mode() {
+        return System.currentTimeMillis() - receivedAt > 1500 ? SpeedControl.OFF : mode;
+    }
+
+    /** Consigne en km/h, montrée encore un peu après l'arrêt ; 0 : aucune. */
+    static int consigne() {
+        return System.currentTimeMillis() - receivedAt > 3000 ? 0 : target;
+    }
+
     public static void clear() {
         mode = SpeedControl.OFF;
         receivedAt = 0;
     }
 
-    /** Compteur en bas à droite : vitesse, aiguille de consigne et état. */
+    /** Compteur en bas à droite : vitesse, aiguille de consigne et état. Les voitures ont le leur : {@link Compteur}. */
     public static void render(GuiGraphics g, int width, int height) {
         long age = System.currentTimeMillis() - receivedAt;
-        if (receivedAt == 0 || age > 1500 || (mode == SpeedControl.OFF && age > 1200)) return;
+        if (Compteur.visible() || receivedAt == 0 || age > 1500 || (mode == SpeedControl.OFF && age > 1200)) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.options.hideGui) return;
         Font font = mc.font;

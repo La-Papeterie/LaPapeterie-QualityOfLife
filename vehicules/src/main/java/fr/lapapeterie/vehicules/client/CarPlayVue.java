@@ -39,6 +39,10 @@ public final class CarPlayVue {
         return voiture;
     }
 
+    static APart siege() {
+        return siege;
+    }
+
     public static void init() {
         CarPlay.cap = () -> voiture == null ? null : (double) -voiture.orientation.angles.y;
         ClientBt.distance = CarPlayVue::distance;

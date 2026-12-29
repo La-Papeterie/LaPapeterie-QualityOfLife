@@ -20,6 +20,7 @@ import minecrafttransportsimulator.items.instances.ItemPartSeat;
 import minecrafttransportsimulator.items.instances.ItemPoleComponent;
 import minecrafttransportsimulator.items.instances.ItemRoadComponent;
 import minecrafttransportsimulator.items.instances.ItemVehicle;
+import minecrafttransportsimulator.jsondefs.AJSONItem;
 import minecrafttransportsimulator.jsondefs.JSONPart;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
@@ -40,6 +41,7 @@ public final class Garage {
             Map.entry("skoda", "Škoda"), Map.entry("ssangyong", "SsangYong"), Map.entry("vmc", "VMC"), Map.entry("vw", "Volkswagen"), Map.entry("clio2", "Renault"), Map.entry("clio3", "Renault"), Map.entry("clio4", "Renault"), Map.entry("clio5", "Renault"));
 
     private static final Map<net.minecraft.world.item.Item, Rayon> RAYONS = new HashMap<>();
+    private static final Map<AJSONItem, Boolean> VOITURES = new java.util.IdentityHashMap<>();
 
     private Garage() {}
 
@@ -58,21 +60,28 @@ public final class Garage {
         return RAYONS.computeIfAbsent(s.getItem(), i -> i instanceof BuilderItem b && b.getWrappedItem() instanceof AItemPack<?> p ? classe(p) : new Rayon(ROUTE, "Stations, radars, papiers"));
     }
 
+    private static Rayon vehicule(AJSONItem p) {
+        String n = p.systemName.toLowerCase(Locale.ROOT), d = p.prefixFolders == null ? "" : p.prefixFolders.toLowerCase(Locale.ROOT);
+        String genre = d.contains("boat") ? "Bateaux"
+                : n.startsWith("velo") ? "Vélos"
+                : n.startsWith("moto") || n.startsWith("scooter") || n.startsWith("kawasaki") || n.startsWith("atv") || d.contains("motorcycle") ? "Motos et quads"
+                : n.startsWith("semi_") || d.contains("trailer") ? "Remorques"
+                : d.contains("engins") ? "Engins de chantier"
+                : d.contains("bus") || d.contains("transit") ? "Bus et cars"
+                : d.contains("truck") ? "Camions"
+                : d.contains("others") ? "Divers" : null;
+        if (genre != null) return new Rayon(AUTRES, genre);
+        String m = n.split("_")[0];
+        return new Rayon(MARQUES, NOMS.getOrDefault(m, m.substring(0, 1).toUpperCase(Locale.ROOT) + m.substring(1)));
+    }
+
+    /** Une voiture, et non une moto, un bus, un camion, un engin ou une remorque. */
+    public static boolean voiture(AJSONItem d) {
+        return VOITURES.computeIfAbsent(d, x -> vehicule(x).titre.equals(MARQUES));
+    }
+
     private static Rayon classe(AItemPack<?> p) {
-        String n = p.definition.systemName.toLowerCase(Locale.ROOT), d = p.definition.prefixFolders == null ? "" : p.definition.prefixFolders.toLowerCase(Locale.ROOT);
-        if (p instanceof ItemVehicle) {
-            String genre = d.contains("boat") ? "Bateaux"
-                    : n.startsWith("velo") ? "Vélos"
-                    : n.startsWith("moto") || n.startsWith("scooter") || n.startsWith("kawasaki") || n.startsWith("atv") || d.contains("motorcycle") ? "Motos et quads"
-                    : n.startsWith("semi_") || d.contains("trailer") ? "Remorques"
-                    : d.contains("engins") ? "Engins de chantier"
-                    : d.contains("bus") || d.contains("transit") ? "Bus et cars"
-                    : d.contains("truck") ? "Camions"
-                    : d.contains("others") ? "Divers" : null;
-            if (genre != null) return new Rayon(AUTRES, genre);
-            String m = n.split("_")[0];
-            return new Rayon(MARQUES, NOMS.getOrDefault(m, m.substring(0, 1).toUpperCase(Locale.ROOT) + m.substring(1)));
-        }
+        if (p instanceof ItemVehicle) return vehicule(p.definition);
         if (p instanceof ItemPartEngine) return new Rayon(PIECES, "Moteurs");
         if (p instanceof ItemPartGroundDevice) return new Rayon(PIECES, "Roues");
         if (p instanceof ItemPartSeat) return new Rayon(PIECES, "Sièges");

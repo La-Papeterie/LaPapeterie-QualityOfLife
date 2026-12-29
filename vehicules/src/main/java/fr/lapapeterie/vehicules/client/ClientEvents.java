@@ -33,6 +33,7 @@ public final class ClientEvents implements ClientModInitializer {
                 overlay.render(null, graphics, partialTick, graphics.guiWidth(), graphics.guiHeight())));
 
         for (var key : SpeedHud.KEYS) net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.registerKeyBinding(key);
+        HudRenderCallback.EVENT.register((graphics, partialTick) -> Compteur.render(graphics, graphics.guiWidth(), graphics.guiHeight()));
         HudRenderCallback.EVENT.register((graphics, partialTick) -> SpeedHud.render(graphics, graphics.guiWidth(), graphics.guiHeight()));
 
         for (var key : EnginsClient.KEYS) net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.registerKeyBinding(key);
@@ -53,6 +54,7 @@ public final class ClientEvents implements ClientModInitializer {
             PompiersClient.tick();
             PointsClient.tick();
             CarPlayVue.tick();
+            Compteur.tick();
             DeuxRoues.tick();
             SpeedHud.tick();
             FlashOverlay.ForgeEvents.onClientTick(new TickEvent.ClientTickEvent(TickEvent.Phase.END));
