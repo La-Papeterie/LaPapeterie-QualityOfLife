@@ -100,7 +100,7 @@ Un seul mod, un seul jar. Il réunit six mods La Papeterie, qui n'existent plus 
 
 ### 🚗 Véhicules
 
-- **Stations-service** : pompe avec écran animé, plein progressif, paiement par carte ou en espèces, totem de prix réglable en taille et en couleur, stations reliées entre elles.
+- **Stations-service** : pompe avec écran animé, pistolet à prendre en main et à brancher, plein progressif, paiement par carte ou en espèces, totem de prix réglable en taille et en couleur, stations reliées entre elles. Leurs prix sont sur le GPS, et la plus proche est proposée en réserve.
 - **Carburants** : gazole, SP95-E10, SP98, E85 et recharge électrique. Chaque station fixe ses prix et encaisse ses ventes.
 - **Radars** : fixe, tourelle, double caisson, pédagogique, et jumelles laser pour la police. Photo d'infraction et barème inspiré du barème français.
 - **Amendes** : payer, désigner le conducteur, majoration puis prélèvement automatique si on ne paie pas.

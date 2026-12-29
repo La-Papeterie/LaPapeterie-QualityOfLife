@@ -26,6 +26,7 @@
 
 ### ⛽ Station-service
 - **Pompe à essence** de 2 blocs de haut, avec un **écran animé** : prix au litre, **montant et litres qui défilent pendant le plein**, et le tableau des prix de la station. Au repos, l'écran fait défiler les carburants.
+- **Pistolet animé** : après le choix du carburant, l'écran se ferme et le pistolet passe dans la main, relié à la pompe par son tuyau. Approchez de l'**arrière du véhicule** : il se branche et le carburant coule. Rapportez-le ensuite à la pompe ; il revient seul au bout de 8 secondes. Pour les électriques, c'est une **prise de recharge**. Sans branchement en 60 secondes, il est reposé et l'argent rendu.
 - **Totem de prix** plein et **personnalisable** : 2 × 5 blocs à la pose, de **1 à 4 blocs de large** et **2 à 12 de haut** (par exemple 2 × 8), enseigne au nom de la station, une ligne lumineuse par carburant façon « 1.820 », **prix sur une face ou sur les deux** et couleur d'accent au choix (orange, bleu, rouge, vert, jaune, violet, gris).
 - **Totem et pompe détaillés** (dessinés par le mod) : socle en pierre, montants en aluminium boulonnés, chapeau de couleur, logo goutte et afficheurs encadrés ; sur la pompe, écran à visière, clavier, lecteur de carte et pistolets avec flexibles.
 - **Pompe à la couleur de la station** (celle choisie au totem) : cinq pistolets étiquetés **B7, E10, E5 (SP98), E85** et prise **électrique**, emplacement pour la **carte bancaire** à droite du prix.
@@ -182,6 +183,7 @@
 1. Garez-vous à côté d'une pompe et faites clic droit dessus.
 2. Choisissez votre carburant, la quantité (ou laissez vide pour le plein).
 3. Payez par carte (gardez-la dans l'inventaire) ou en espèces.
+4. Le pistolet en main, allez à l'arrière du véhicule, puis rapportez-le à la pompe. Un clic droit sur la pompe pendant le plein permet de l'arrêter.
 
 **Ouvrir sa station-service**
 1. Posez des pompes : vous en êtes le gérant.
@@ -225,7 +227,7 @@ Les commandes bancaires (`/solde`, `/virement`, `/eco ...`) sont fournies par *L
 
 Fichier : `config/lapapeterie_vehicules.json`. Les noms des réglages :
 
-**Station** : `carburants` (liste `"Nom|fluide|prix|unité"`), `mbParLitre` (1000 mB = 1 L par défaut), `porteePompe`, `debitParSeconde` (1,5), `distanceMaxLiaison` (64 blocs entre une pompe et son totem).
+**Station** : `carburants` (liste `"Nom|fluide|prix|unité"`), `mbParLitre` (1000 mB = 1 L par défaut), `porteePompe`, `debitParSeconde` (1,5), `attentePistolet` (60 s pour brancher le pistolet), `reservePourcent` (15 : la station la plus proche est proposée en dessous ; 0 : jamais), `distanceMaxLiaison` (64 blocs entre une pompe et son totem).
 
 ```toml
 carburants = [

@@ -194,6 +194,9 @@ Les enceintes de club (boomer et tweeter) ont leurs propres textures `speaker_co
 ### 🚗 Voiture : assurance, contrôle technique, dépannage
 - **Mes véhicules** sur les cartes du téléphone et de CarPlay : modèle, plaque et dernière position connue (pastille grise si le véhicule n'y est plus). Touche la pastille, ou cherche le modèle ou la plaque, pour l'itinéraire. Chacun ne voit que les siens.
 - Appli **Voiture**, pour les véhicules avec carte grise : bouton **Faire livrer** (150 €, une minute), itinéraire, assurance (150 € les 140 jours de jeu, soit une semaine de serveur), contrôle technique (600 jours, soit un mois), usure.
+- **Carnet d'entretien** de chaque véhicule : prochaines échéances, puis l'historique daté (assurance, contrôle technique, entretien, réparations prises en charge) avec le kilométrage. Le carnet suit la plaque.
+- **Rappels** sur le téléphone du titulaire : 20 jours de jeu avant la fin de l'assurance ou du contrôle technique, puis 5 jours, puis à l'expiration ; entretien à 80, 95 et 100 % d'usure. Un seul message par palier (`carnet.rappelJours` et `carnet.dernierRappelJours` dans la configuration des véhicules).
+- **Stations-service** : chaque totem est sur le GPS à sa propre position, avec ses prix (carte, recherche, CarPlay et appli Voiture). Sous 15 % de carburant, le conducteur se voit proposer la plus proche, avec l'itinéraire.
 - **Usure** : après 20 km sans entretien, le moteur cale de temps en temps. Le **kit d'entretien** la remet à zéro.
 - **Garagiste** (métier « garagiste », « mécanicien » ou « dépanneur ») : reçoit les demandes de dépannage ; avec la **valise de diagnostic**, voit l'état du véhicule et accorde le contrôle technique.
 - **Constat** signé à deux : un véhicule assuré est remis à neuf gratuitement aux outils du garage, une fois, dans les 40 jours (48 h de serveur).
