@@ -316,6 +316,9 @@ public class Apercu {
         }
         for (int i = 0; i < 24; i++) jo.add(nbt("j", String.format("2026-12-%02d", i + 5), "p", 1400000L + i * 31000L, "e", 800000L + i * 9000L));
         t.put("joueurs", j); t.put("metiers", me); t.put("jours", jo); t.put("riches", ri); t.put("biz", ri.copy()); t.put("incidents", in);
+        ListTag bu = new ListTag();
+        for (int i = 0; i < 4; i++) bu.add(nbt("id", 12L - i, "ts", 1798500000000L - i * 9_000_000L, "nom", n[i], "genre", new String[]{"Véhicule", "Argent", "Affichage", "Plantage"}[i], "texte", "La voiture traverse le sol quand je me gare devant la mairie, il faut se reconnecter pour la retrouver.", "pos", net.minecraft.core.BlockPos.asLong(120, 64, -48), "dim", "overworld", "ips", 84, "ping", 35, "version", "2.33.0", "statut", new String[]{"Nouveau", "En cours", "Corrigé", "Pas un bug"}[i]));
+        t.put("bugs", bu);
         t.putInt("places", 20); t.putFloat("ms", 23.4f); t.putLong("comptes", 2113000); t.putLong("entreprises", 1007000); t.putLong("billets", 27000); t.putInt("nbComptes", 17);
         return t;
     }

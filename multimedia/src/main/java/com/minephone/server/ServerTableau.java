@@ -88,7 +88,7 @@ public final class ServerTableau {
         if (t.getString("a").equals("tableau_sync")) envoie(p);
     }
 
-    private static void envoie(ServerPlayer p) {
+    static void envoie(ServerPlayer p) {
         CompoundTag t = new CompoundTag();
         t.putString("a", "tableau");
         if (!admin(p)) {
@@ -131,6 +131,7 @@ public final class ServerTableau {
         t.put("biz", biz);
         t.put("jours", root(s).getList("jours", Tag.TAG_COMPOUND).copy());
         t.put("incidents", incidents(s));
+        t.put("bugs", ServerBugs.tous(s));
         Net.toPlayer(p, t);
     }
 

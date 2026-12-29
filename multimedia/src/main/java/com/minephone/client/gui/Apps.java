@@ -58,6 +58,7 @@ public final class Apps {
         add("auto", "Voiture", "Mairie", "Assurance, contrôle technique, constats et dépannage.", "Navigation", 0, true, com.minephone.services.client.VoitureApp::new);
         add("journal", "Journal", "La Gazette", "Les nouvelles de la ville, écrites par ses journalistes.", "Actualités", 0, true, com.minephone.services.client.JournalApp::new);
         add("police", "Police", "Mairie", "Porte plainte et suis ton dossier. Agents : plaintes, casier et garde à vue.", "Utilitaires", 0, true, com.minephone.justice.client.PoliceApp::new);
+        add("bugs", "Bugs", "Mairie", "Signale un bug aux administrateurs et suis leur réponse.", "Utilitaires", 0, true, BugsApp::new);
         add("immobilier", "Immobilier", "Mairie", "Achète, loue ou mets en vente un logement ; clés, colocataires et loyers.", "Finance", 0, true, com.minephone.immo.client.ImmobilierApp::new);
         add("meteo", "Météo", "Apple", "La météo de ton monde Minecraft.", "Utilitaires", 6.3f, false, WeatherApp::new);
         add("gps", "GPS", "MineMaps", "Itinéraire jusqu'à des coordonnées : durée, distance, heure d'arrivée et guidage vocal.",

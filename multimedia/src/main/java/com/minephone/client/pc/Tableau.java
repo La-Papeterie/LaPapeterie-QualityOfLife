@@ -14,7 +14,7 @@ import java.util.function.Consumer;
 
 /** Tableau de bord des administrateurs : joueurs, métiers, argent en circulation et incidents, en direct. */
 public final class Tableau extends Planche {
-    private static final String[] ONGLETS = {"Ensemble", "Joueurs", "Métiers", "Argent", "Incidents"};
+    private static final String[] ONGLETS = {"Ensemble", "Joueurs", "Métiers", "Argent", "Incidents", "Bugs"};
     private static final int VERT = 0xFF22C55E, ORANGE = 0xFFF59E0B, ROUGE = 0xFFEF4444, VIOLET = 0xFFA855F7, EAU = 0xFF38BDF8;
     private static final DateTimeFormatter QUAND = DateTimeFormatter.ofPattern("dd/MM HH:mm").withZone(ZoneId.systemDefault());
 
@@ -22,7 +22,8 @@ public final class Tableau extends Planche {
     private CompoundTag d;
     private int onglet, tics;
     private final Ui.Defile liste = new Ui.Defile();
-    private final PcField cherche = new PcField("Rechercher…").max(40);
+    private final PcField cherche = new PcField("Rechercher…").max(40), reponse = new PcField("Réponse au joueur (facultatif)").max(200);
+    private long bug;
 
     public Tableau(Consumer<CompoundTag> serveur) {
         this.serveur = serveur;
@@ -53,6 +54,8 @@ public final class Tableau extends Planche {
             t.centre(d == null ? "Connexion…" : "Accès réservé aux administrateurs", X + W / 2, Y + H / 2, 28, 600, d == null ? DOUX : TEXTE);
             return;
         }
+        long neufs = l("bugs").stream().filter(b -> b.getString("statut").equals("Nouveau")).count();
+        if (neufs > 0) pastille(neufs + (neufs > 1 ? " nouveaux bugs" : " nouveau bug"), X + W - 14, Y + 34, ROUGE);
         onglets("onglet", ONGLETS, onglet, X + 300, Y + 14, 40, i -> {
             onglet = i;
             liste.zero();
@@ -63,6 +66,7 @@ public final class Tableau extends Planche {
             case 2 -> metiers(X + 12, y, W - 24, h);
             case 3 -> argent(X + 12, y, W - 24, h);
             case 4 -> incidents(X + 12, y, W - 24, h, l("incidents"));
+            case 5 -> bugs(X + 12, y, W - 24, h);
             default -> ensemble(X + 12, y, W - 24, h);
         }
     }
@@ -195,6 +199,52 @@ public final class Tableau extends Planche {
             jauge(x + 18, ly + 14, w - 36, 6, l.get(i).getLong("v") / (double) max, BLEU);
         }
         if (l.isEmpty()) t.centre("Aucun compte", x + w / 2, y + h / 2, 18, 400, DOUX);
+    }
+
+    private static int teinte(String statut) { return statut.equals("Nouveau") ? ROUGE : statut.equals("En cours") ? ORANGE : statut.equals("Corrigé") ? VERT : 0xFF94A3B8; }
+
+    /** Bugs signalés depuis les téléphones : liste à gauche, détail et réponse à droite. */
+    private void bugs(float x, float y, float w, float h) {
+        List<CompoundTag> l = l("bugs");
+        CompoundTag b = l.stream().filter(c -> c.getLong("id") == bug).findFirst().orElse(null);
+        float d = b == null ? 0 : Math.min(520, w * .42f), g = b == null ? w : w - d - 12;
+        tableau("bugs", x, y, g, h, new String[]{"Quand", "État", "Joueur", "Genre", "Description"}, b == null ? new float[]{.1f, .1f, .14f, .1f, .56f} : new float[]{.17f, .15f, .19f, .15f, .34f}, l.size(), "Aucun bug signalé", (i, ly, col) -> {
+            CompoundTag e = l.get(i);
+            float k = ui.anim("bug" + e.getLong("id"), ui.zone("bug" + e.getLong("id"), x + 1, ly - 22, g - 26, 44, () -> {
+                bug = e.getLong("id");
+                reponse.value = e.getString("reponse");
+            }));
+            if (k > .01f || e.getLong("id") == bug) t.rect(x + 1, ly - 22, g - 24, 44, Toile.voile(BLEU, e.getLong("id") == bug ? .22f : .1f * k));
+            c(QUAND.format(Instant.ofEpochMilli(e.getLong("ts"))), col, 0, ly, 400, DOUX);
+            puce(e.getString("statut"), col[1], ly, teinte(e.getString("statut")));
+            c(e.getString("nom"), col, 2, ly, 600, TEXTE);
+            c(e.getString("genre"), col, 3, ly, 400, DOUX);
+            c(e.getString("texte"), col, 4, ly, 400, TEXTE);
+        });
+        if (b == null) return;
+        float bx = x + g + 12, by = y + 18, bw = d - 36;
+        panneau(bx, y, d, h);
+        bx += 18;
+        t.texte(t.coupe("N° " + b.getLong("id") + " · " + b.getString("genre"), 24, 600, bw - 50), bx, by + 14, 24, 600, TEXTE);
+        icone("bug/x", "croix", bx + bw - 16, by + 14, 16, DOUX, () -> bug = 0);
+        BlockPos p = BlockPos.of(b.getLong("pos"));
+        by = texte(b.getString("nom") + ", " + QUAND.format(Instant.ofEpochMilli(b.getLong("ts"))), bx, by + 40, bw, DOUX);
+        by = texte(p.getX() + ", " + p.getY() + ", " + p.getZ() + " (" + b.getString("dim") + "), " + b.getInt("ips") + " images/s, ping " + b.getInt("ping") + " ms, version " + b.getString("version"), bx, by, bw, PALE);
+        by = texte(b.getString("texte"), bx, by + 10, bw, TEXTE) + 14;
+        by = champ("bug/rep", "Réponse", reponse, bx, by, bw) + 4;
+        String[] s = {"Nouveau", "En cours", "Corrigé", "Pas un bug"};
+        for (int i = 0; i < 4; i++) {
+            String v = s[i];
+            bouton("bug/s" + i, v, bx + i % 2 * (bw / 2 + 5), by + i / 2 * 50, bw / 2 - 5, 42, v.equals(b.getString("statut")) ? 0 : 1, () -> {
+                CompoundTag a = new CompoundTag();
+                a.putString("a", "bug_statut");
+                a.putLong("id", bug);
+                a.putString("statut", v);
+                a.putString("reponse", reponse.value);
+                serveur.accept(a);
+            });
+        }
+        texte("Un clic sur un état l'enregistre avec la réponse, et prévient le joueur s'il est connecté.", bx, by + 106, bw, PALE);
     }
 
     private void incidents(float x, float y, float w, float h, List<CompoundTag> l) {
