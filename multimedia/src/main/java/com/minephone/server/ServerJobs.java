@@ -61,6 +61,35 @@ public final class ServerJobs {
         return o == null ? "" : o.getString("name") + " " + o.getString("tag");
     }
 
+    /** Nom du métier seul, "" sans emploi. */
+    static String metierSimple(MinecraftServer s, UUID id) {
+        CompoundTag r = root(PhoneData.get(s)), o = offer(r, staff(r).getCompound(id.toString()).getLong("job"));
+        return o == null ? "" : o.getString("name");
+    }
+
+    /** Pour le tableau de bord : chaque métier, son employeur, ses postes, qui est connecté et son salaire. */
+    static ListTag resume(MinecraftServer s) {
+        PhoneData d = PhoneData.get(s);
+        CompoundTag r = root(d), st = staff(r);
+        ListTag l = new ListTag();
+        for (Tag x : list(r, "offers")) {
+            CompoundTag o = (CompoundTag) x, c = new CompoundTag();
+            int n = 0, la = 0;
+            for (String k : st.getAllKeys()) if (st.getCompound(k).getLong("job") == o.getLong("id")) {
+                n++;
+                if (s.getPlayerList().getPlayer(UUID.fromString(k)) != null) la++;
+            }
+            c.putString("nom", o.getString("name"));
+            c.putString("biz", o.contains("biz") ? com.minephone.api.BusinessApi.name(s, o.getString("biz")) : "");
+            c.putInt("n", n);
+            c.putInt("la", la);
+            c.putInt("places", o.getInt("places"));
+            c.putLong("salaire", o.getLong("salary"));
+            l.add(c);
+        }
+        return l;
+    }
+
     /** Entreprise qui emploie ce joueur, "" sinon. */
     public static String entreprise(MinecraftServer s, UUID id) {
         CompoundTag r = root(PhoneData.get(s)), o = offer(r, staff(r).getCompound(id.toString()).getLong("job"));

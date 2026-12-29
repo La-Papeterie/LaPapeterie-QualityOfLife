@@ -185,6 +185,7 @@ public class ComputerScreen extends Screen {
             }
             case "lumi" -> open(new PlancheWin("Lumi Studio", "lumi", new LumiStudio()));
             case "store" -> open(new StoreWin(this));
+            case "tableau" -> open(new TableauWin());
             case "reseau" -> open(new com.electricity.client.ReseauWin());
             case "eau" -> open(new com.electricity.client.EauWin());
             default -> {}

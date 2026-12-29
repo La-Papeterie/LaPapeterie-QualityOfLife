@@ -160,6 +160,7 @@ public class MinePhone implements net.fabricmc.api.ModInitializer {
             com.minephone.server.ServerTorch.tick(s);
             com.minephone.server.ServerRoads.tick(s);
             com.minephone.server.ServerJobs.tick(s);
+            com.minephone.server.ServerTableau.tick(s);
             com.minephone.skills.ServerSkills.tick(s);
             com.minephone.sante.ServerSante.tick(s);
             com.minephone.immo.Logements.tick(s);

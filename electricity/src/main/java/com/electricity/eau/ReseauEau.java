@@ -69,6 +69,9 @@ public final class ReseauEau extends SavedData {
 
     public Abonne de(BlockPos p) { return compteurs.computeIfAbsent(p.asLong(), k -> new Abonne()); }
 
+    /** Dernières coupures et fuites, la plus récente d'abord. */
+    public java.util.List<CompoundTag> histoire() { return histoire.stream().map(x -> (CompoundTag) x).toList(); }
+
     public void retire(BlockPos p) {
         if (compteurs.remove(p.asLong()) != null) setDirty();
     }

@@ -160,6 +160,12 @@ public final class ServerUrgences {
         envoie(p.server);
     }
 
+    /** Appels en cours, pour le tableau de bord. */
+    static List<CompoundTag> incidents() {
+        return ALERTES.stream().map(a -> ServerTableau.incident("urgence", a.ts(), a.nom(), a.num() + ", " + a.motif() + (a.secours().isEmpty() ? " : personne en route" : " : " + String.join(", ", a.secours().values()) + " en route"),
+                a.pos(), a.dim().substring(a.dim().indexOf(':') + 1))).toList();
+    }
+
     private static Alerte trouve(long id) {
         return ALERTES.stream().filter(a -> a.id() == id).findFirst().orElse(null);
     }
