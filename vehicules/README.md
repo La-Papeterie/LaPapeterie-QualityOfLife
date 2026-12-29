@@ -128,11 +128,17 @@
 - **Date commune** : amendes, carte grise et fichier des immatriculations affichent la date du calendrier du monde de Multimédia and More (jour/mois/année du monde, heure du jeu).
 - `/immat <plaque>` permet aux forces de l'ordre (admins) de consulter le **fichier des immatriculations**.
 
+### 🏁 Compteur des voitures
+- Au volant d'une **voiture**, un compteur remplace l'affichage d'Immersive Vehicles : **compte-tours** et **vitesse** à aiguille, et au milieu la vitesse en chiffres, le rapport, le carburant ou la batterie, la température, les clignotants, les phares et le frein à main.
+- **Alertes** avec un son : réserve sous 15 %, surchauffe au-dessus de 115 °C.
+- Le cadran passe de 240 à 400 km/h quand la voiture dépasse 240.
+- Les options d'affichage d'Immersive Vehicles (vue intérieure, vue extérieure) valent aussi pour lui. Les motos, bus, camions et engins gardent l'affichage d'origine.
+
 ### 🚦 Régulateur et limiteur de vitesse
 - **Régulateur** (touche `Fin`) : maintient la vitesse choisie ; il se coupe au freinage, au frein à main ou quand le conducteur descend.
 - **Limiteur** (touche `Début`) : l'accélérateur est bridé au-dessus de la vitesse choisie.
 - Consigne réglable par pas de **5 km/h** (`Inser` / `Suppr`), de 10 à 250 km/h.
-- **Compteur supplémentaire** en bas à droite : mode, consigne, vitesse et barre avec repère de consigne.
+- En voiture, le mode et la consigne sont dans le compteur. Sur les autres véhicules, un **compteur supplémentaire** s'affiche en bas à droite.
 
 ### 📻 Autoradio Bluetooth (Multimédia and More)
 - Avec Multimédia and More, chaque véhicule doté d'une radio apparaît dans *Réglages → Bluetooth* sous le nom « Autoradio · <modèle> » (à 10 blocs).

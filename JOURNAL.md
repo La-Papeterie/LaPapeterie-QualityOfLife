@@ -2,6 +2,15 @@
 
 Entrées les plus récentes en haut. Avant la fusion : voir le `JOURNAL.md` de chaque module.
 
+## 29/12/2026 - Version 2.30.0 (Yahiito, avec Claude) : compteur des voitures
+
+- **Véhicules 1.13.0. Joueurs seulement** : rien ne change côté serveur, une 2.29.2 convient au serveur.
+- **Compteur** (`vehicules/.../client/Compteur`, dessin dans `CompteurArt`, sans classe de Minecraft) : à la place du HUD de MTS au volant d'une voiture (`Garage.voiture`), caché par `CompteurMtsMixin`. Ni MTS ni les packs ne sont modifiés ; les compteurs du tableau de bord 3D restent.
+- Le régulateur et le limiteur y sont montrés ; `SpeedHud` ne sert plus qu'aux autres véhicules.
+- `MessageCompteurMixin` : les messages au-dessus de la barre d'objets passent au-dessus du compteur.
+- Première des sept étapes véhicules demandées par Yahiito (ensuite : compteurs par marque, ordinateur de bord, carburants, clés, GPS, livraison).
+- Vérifié : compilation, tests, aperçu hors jeu ; jar d'essai validé par Yahiito.
+
 ## 26/12/2026 - Version 2.29.2 (Bready, avec Claude) : le personnage d'abord, la cinématique ensuite
 
 - **PersoManager 1.17.5, Mobilier 1.5.5.** Arrivée d'un nouveau joueur : l'éditeur de personnage, puis la cinématique dès que le serveur a accepté le personnage, où que soit le joueur. Même chose pour un personnage recréé après une remise à zéro.
