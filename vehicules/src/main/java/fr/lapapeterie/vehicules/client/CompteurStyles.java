@@ -23,7 +23,7 @@ import java.util.Map;
 import static fr.lapapeterie.vehicules.client.CompteurArt.*;
 
 /**
- * Compteurs numériques inspirés des grandes marques : leur disposition et leurs couleurs, jamais leur logo ni leur nom à l'écran.
+ * Compteurs numériques inspirés des grandes marques : leur disposition, leurs couleurs et leur emblème ({@link Emblemes}).
  * Quel véhicule a lequel : {@code compteurs.json}.
  */
 final class CompteurStyles {
@@ -145,6 +145,7 @@ final class CompteurStyles {
             ecrit(g, kmh(e), B, Y - 1, 600, e.kmh() > 99 ? 13 : 16, vitesse(e));
             temoins(g, 94, 107, L - 108, L - 94, 13, e);
             if (e.reserve() || e.surchauffe()) alerte(g, m, 24, e);
+            else Emblemes.audi(g, m, 29.5f, 4.6f);
             pastille(g, m, 42, e);
             carburant(g, 88, 68, 18, e);
             temperature(g, 152, 68, 18, e);
@@ -197,6 +198,7 @@ final class CompteurStyles {
             float m = L / 2f;
             temoins(g, 90, 103, L - 104, L - 90, 11, e);
             if (e.reserve() || e.surchauffe()) alerte(g, m, 5, e);
+            else Emblemes.mercedes(g, m, 10.5f, 6);
             ecrit(g, kmh(e), m, 30, 400, 25, vitesse(e));
             ecrit(g, e.rapport(), 102, 30, 600, 9, e.moteur() ? c(0xFF9CD9FF) : GRIS);
             ecrit(g, "km/h", L - 102, 30, 400, 5.5f, GRIS);
@@ -289,6 +291,7 @@ final class CompteurStyles {
             ecrit(g, e.rapport(), L - 57, 41, 600, 19, e.moteur() ? c(0xFFFFB45C) : GRIS);
             temoins(g, 98, 111, L - 112, L - 98, 13, e);
             if (e.reserve() || e.surchauffe()) alerte(g, m, 23, e);
+            else Emblemes.bmw(g, m, 27, 7);
             pastille(g, m, 38, e);
             carburant(g, 96, 57, 60, e);
             temperature(g, 96, 68, 61, e);
@@ -356,6 +359,7 @@ final class CompteurStyles {
             fleche(g, x + 12, Y - 16, 1, e.droite() ? VERT : SOMBRE);
             frein(g, x - 6, Y + 19, e.frein() ? ROUGE : SOMBRE);
             phare(g, x + 8, Y + 19, e.feux() ? VERT : SOMBRE);
+            Emblemes.porsche(g, x + .5f, Y - 18, 7.5f);
             if (e.reserve() || e.surchauffe()) {
                 Color a = e.surchauffe() ? ROUGE : ORANGE;
                 g.setColor(a);
@@ -424,6 +428,7 @@ final class CompteurStyles {
             temoins(g, 190, 204, 226, 239, 27, e);
             if (e.reserve() || e.surchauffe()) alerte(g, 222, 35, e);
             else pastille(g, 222, 38, e);
+            Emblemes.tesla(g, 214, 57, 5.5f);
         }
     }
 

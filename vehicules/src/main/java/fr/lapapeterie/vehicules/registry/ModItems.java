@@ -29,7 +29,7 @@ public final class ModItems {
     public static final Supplier<Item> OUTIL_LIAISON = register("outil_liaison", new StationLinkerItem(new Item.Properties().stacksTo(1)));
     public static final Supplier<Item> CARTE_GRISE = register("carte_grise", new CarteGriseItem(new Item.Properties().stacksTo(1)));
     /** Style ({@link fr.lapapeterie.vehicules.service.Cles#style}) → clé. Hors de l'onglet créatif : vierges, elles ne servent à rien. */
-    public static final java.util.Map<String, Supplier<Item>> CLES = cles("defaut", "audi", "mercedes", "bmw", "porsche", "tesla", "supersport", "renault", "moto");
+    public static final java.util.Map<String, Supplier<Item>> CLES = cles("defaut", "audi", "mercedes", "bmw", "porsche", "tesla", "supersport", "ferrari", "lamborghini", "maserati", "mclaren", "renault", "moto");
     public static final Supplier<Item> RADAR_MOBILE = register("radar_mobile", new RadarMobileItem(new Item.Properties().stacksTo(1)));
 
     public static final Supplier<Item> BORNE_INCENDIE = register("borne_incendie", new BlockItem(ModBlocks.BORNE_INCENDIE.get(), new Item.Properties()));
