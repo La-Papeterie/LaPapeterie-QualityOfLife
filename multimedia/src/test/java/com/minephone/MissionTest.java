@@ -39,6 +39,9 @@ class MissionTest {
         Mission m = new Mission("m", true, "", "", Mission.LIEU, false, "", 0, 0, 0, 64, true);
         assertFalse(m.atteinte("", 0, 0, 0, "", 0, 0));
         assertFalse(m.atteinte(ICI, 0, 0, 0, ICI, 0, 0));
+        assertTrue(m.perdue());
+        assertFalse(m(true, Mission.LIEU, true, 10).perdue());
+        assertFalse(m(true, Mission.DISTANCE, false, 300).perdue());
     }
 
     @Test

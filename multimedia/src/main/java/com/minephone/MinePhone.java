@@ -203,6 +203,7 @@ public class MinePhone implements net.fabricmc.api.ModInitializer {
             com.minephone.justice.ServerJustice.join(p);
             com.minephone.immo.Conso.join(p);
             com.minephone.quetes.ServerQuetes.envoie(p, false);
+            com.minephone.quetes.ServerQuetes.join(p);
         });
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((h, server) -> logout(h.player));
     }

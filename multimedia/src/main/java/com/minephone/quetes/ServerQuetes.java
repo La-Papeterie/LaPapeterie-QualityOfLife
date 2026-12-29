@@ -77,6 +77,8 @@ public final class ServerQuetes {
         j.putDouble("x", p.getX());
         j.putDouble("z", p.getZ());
         d.setDirty();
+        if (m != null && m.perdue()) for (ServerPlayer o : p.server.getPlayerList().getPlayers())
+            if (o.hasPermissions(2)) previent(o, com.minephone.compat.Names.of(p) + " est bloqué à la quête « " + m.titre() + " » : son lieu n'est pas placé (appli Quêtes d'un ordinateur).");
         return true;
     }
 
@@ -87,6 +89,17 @@ public final class ServerQuetes {
         d.setDirty();
         suit(d, p, j, Mission.courante(l, faites(j)));
         envoie(p, true);
+    }
+
+    /** À l'arrivée d'un admin : les missions sans lieu. */
+    public static void join(ServerPlayer p) {
+        if (!p.hasPermissions(2)) return;
+        String l = String.join(", ", missions(PhoneData.get(p.server)).stream().filter(Mission::perdue).map(m -> "« " + m.titre() + " »").toList());
+        if (!l.isEmpty()) previent(p, "Quêtes sans lieu : " + l + ". Personne ne peut les finir : donne leur place dans l'appli Quêtes d'un ordinateur.");
+    }
+
+    private static void previent(ServerPlayer admin, String texte) {
+        admin.sendSystemMessage(Component.literal(texte).withStyle(net.minecraft.ChatFormatting.GOLD));
     }
 
     public static void tick(MinecraftServer s) {
