@@ -15,10 +15,15 @@ public final class ClientServices {
 
     public static void receive(String a, CompoundTag t) {
         ETATS.put(a, t);
+        if (a.equals("auto_reserve")) {
+            reserveVue = System.currentTimeMillis();
+            com.minephone.client.ClientPhone.notify("auto", "En réserve, " + t.getInt("plein") + " %", stationProche(t));
+        }
     }
 
     public static void reset() {
         ETATS.clear();
+        reserveVue = 0;
     }
 
     static CompoundTag etat(String k) {
@@ -33,7 +38,44 @@ public final class ClientServices {
         return etat(etat).getList(k, Tag.TAG_COMPOUND);
     }
 
-    private static long demande;
+    private static long demande, reserveVue;
+
+    /** Station proposée au conducteur en réserve, pendant deux minutes ; null sinon, ou une fois l'itinéraire choisi. */
+    public static CompoundTag reserve() {
+        CompoundTag t = etat("auto_reserve");
+        return System.currentTimeMillis() - reserveVue > 120_000 || !ici(t) ? null : t;
+    }
+
+    public static void reserveFermee() {
+        reserveVue = 0;
+    }
+
+    /** « TOTAL OUEST à 420 m · SP98 1,93 €/L » */
+    public static String stationProche(CompoundTag t) {
+        return t.getString("nom") + " à " + distance(t) + " · " + t.getString("produit") + " " + euros(t.getLong("cents")) + "/" + t.getString("unite");
+    }
+
+    public static void vaStation(CompoundTag t) {
+        reserveFermee();
+        itineraire(t, "Station " + t.getString("nom"));
+    }
+
+    /** Stations-service de ce monde. */
+    public static java.util.List<CompoundTag> stations() {
+        java.util.List<CompoundTag> l = new java.util.ArrayList<>();
+        for (Tag x : liste("auto", "stations")) if (ici((CompoundTag) x)) l.add((CompoundTag) x);
+        return l;
+    }
+
+    /** « SP95-E10 1,82 € · SP98 1,93 € » */
+    public static String prix(CompoundTag station) {
+        StringBuilder b = new StringBuilder();
+        for (Tag x : station.getList("prix", Tag.TAG_COMPOUND)) {
+            CompoundTag c = (CompoundTag) x;
+            b.append(b.isEmpty() ? "" : " · ").append(c.getString("n")).append(' ').append(euros(c.getLong("c")));
+        }
+        return b.toString();
+    }
 
     /** Mes véhicules immatriculés et leur dernière position, redemandés toutes les 3 secondes tant qu'une carte est affichée. */
     public static java.util.List<CompoundTag> vehicules() {

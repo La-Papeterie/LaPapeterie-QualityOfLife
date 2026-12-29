@@ -457,6 +457,27 @@ public final class CarPlay {
         if (System.currentTimeMillis() - volumeVu < 3500) bandeVolume(g);
         if (!ClientPhone.callState.isEmpty()) appel(g);
         else if (page.equals("accueil") || page.equals("ytmusic") || page.equals("radio") || page.equals("meteo")) manoeuvre(g, x, lw);
+        if (ClientPhone.callState.isEmpty()) reserve(g, x, lw);
+    }
+
+    /** En réserve : la station la plus proche, ses prix et l'itinéraire. */
+    private static void reserve(GuiGraphics g, int x, int lw) {
+        var s = com.minephone.services.client.ClientServices.reserve();
+        if (s == null) return;
+        int y = H - 44;
+        Ui.roundRect(g, x + 5, y, lw - 10, 39, 9, 0xF82A2B33);
+        zone(x + 5, y, lw - 10, 39, () -> {});
+        Icons.draw(g, "fuel", x + 17, y + 12, 15, Ui.ORANGE);
+        Ui.fit(g, "En réserve : station à proximité", x + 29, y + 5, lw - 44, .85f, GRIS, false);
+        Ui.fit(g, com.minephone.services.client.ClientServices.stationProche(s), x + 29, y + 13, lw - 42, .9f, BLANC, false);
+        int bw = (lw - 22) / 2;
+        Ui.pill(g, "Itinéraire", x + 9, y + 23, bw, 13, BLEU, BLANC);
+        zone(x + 9, y + 23, bw, 13, () -> {
+            com.minephone.services.client.ClientServices.vaStation(s);
+            va("gps");
+        });
+        Ui.pill(g, "Plus tard", x + 13 + bw, y + 23, bw, 13, 0xFF45474F, BLANC);
+        zone(x + 13 + bw, y + 23, bw, 13, com.minephone.services.client.ClientServices::reserveFermee);
     }
 
     /** Colonne de gauche : heure, réseau, dernières applis, accueil. */

@@ -338,6 +338,16 @@ public class GpsApp extends App {
                     pinName = pl.getString("name") + (where.isEmpty() ? "" : ", " + where);
                 }
             }
+            bestD = Math.max(3, 6 / ppb);
+            for (var s : com.minephone.services.client.ClientServices.stations()) {
+                double dd = Math.hypot(s.getInt("x") + .5 - (viewX + l[0] / ppb), s.getInt("z") + .5 - (viewZ + l[1] / ppb));
+                if (dd > bestD) continue;
+                bestD = dd;
+                pinX = s.getInt("x");
+                pinY = s.getInt("y");
+                pinZ = s.getInt("z");
+                pinName = "Station " + s.getString("nom") + " · " + com.minephone.services.client.ClientServices.prix(s);
+            }
             bestD = Math.max(3, 7 / ppb); // mon véhicule passe devant : sa pastille fait 6 pixels de rayon
             for (var v : com.minephone.services.client.ClientServices.vehicules()) {
                 double dd = Math.hypot(v.getInt("x") + .5 - (viewX + l[0] / ppb), v.getInt("z") + .5 - (viewZ + l[1] / ppb));
@@ -462,12 +472,24 @@ public class GpsApp extends App {
     /** Destination de la liste : titre, sous-titre, pastille (couleur, symbole) et coordonnées. */
     public record Dest(String title, String sub, int color, String glyph, int tx, int ty, int tz, double dist) {}
 
-    private static final int VOITURE = 0xFF34A853, ABSENTE = 0xFF8E8E93;
+    private static final int VOITURE = 0xFF34A853, ABSENTE = 0xFF8E8E93, STATION = 0xFFFF6B00;
 
     /** Mes véhicules sur une carte centrée en (px, pz), tournée de {@code rot} degrés ; celui où je suis assis n'est pas répété. */
     public static void vehicules(GuiGraphics g, int cx, int cy, double px, double pz, float ppb, float rot, double limite) {
         var moi = Minecraft.getInstance().player;
-        for (var v : com.minephone.services.client.ClientServices.vehicules()) {
+        var mesVehicules = com.minephone.services.client.ClientServices.vehicules(); // demande aussi les stations
+        for (var s : com.minephone.services.client.ClientServices.stations()) {
+            double dx = (s.getInt("x") + .5 - px) * ppb, dy = (s.getInt("z") + .5 - pz) * ppb;
+            if (Math.hypot(dx, dy) > limite) continue;
+            g.pose().pushPose();
+            g.pose().translate(cx + dx, cy + dy, 0);
+            g.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees(-rot));
+            Ui.circle(g, 0, 0, 5, 0xFFFFFFFF);
+            Ui.circle(g, 0, 0, 4, STATION);
+            Icons.draw(g, "fuel", 0, 0, 6, 0xFFFFFFFF);
+            g.pose().popPose();
+        }
+        for (var v : mesVehicules) {
             double dx = (v.getInt("x") + .5 - px) * ppb, dy = (v.getInt("z") + .5 - pz) * ppb;
             if (Math.hypot(dx, dy) > limite || moi.isPassenger() && Math.hypot(v.getInt("x") - moi.getX(), v.getInt("z") - moi.getZ()) < 12) continue;
             g.pose().pushPose();
@@ -493,6 +515,10 @@ public class GpsApp extends App {
         for (var v : com.minephone.services.client.ClientServices.vehicules()) {
             double d = Math.hypot(v.getInt("x") - px, v.getInt("z") - pz);
             out.add(new Dest(v.getString("modele"), join(com.minephone.services.client.ClientServices.detail(v), Gps.distanceText((int) d)), VOITURE, "car", v.getInt("x"), v.getInt("y"), v.getInt("z"), d));
+        }
+        for (var s : com.minephone.services.client.ClientServices.stations()) {
+            double d = Math.hypot(s.getInt("x") - px, s.getInt("z") - pz);
+            out.add(new Dest("Station " + s.getString("nom"), join(Gps.distanceText((int) d), com.minephone.services.client.ClientServices.prix(s)), STATION, "fuel", s.getInt("x"), s.getInt("y"), s.getInt("z"), d));
         }
         for (var pl : Gps.PLACES) {
             if (!pl.getString("dim").isEmpty() && !pl.getString("dim").equals(dim)) continue;

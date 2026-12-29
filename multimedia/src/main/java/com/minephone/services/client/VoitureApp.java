@@ -16,7 +16,7 @@ import net.minecraft.world.entity.player.Player;
 import java.util.List;
 import java.util.UUID;
 
-/** Voiture : mes véhicules (assurance, contrôle technique, usure), constats, dépannage ; diagnostic avec la valise du garagiste. */
+/** Voiture : mes véhicules (assurance, contrôle technique, usure, carnet d'entretien), stations-service, constats, dépannage ; diagnostic avec la valise du garagiste. */
 public class VoitureApp extends PageApp {
     private static final int ROUGE = 0xFFB03A2E;
     private static final List<String> PANNES = List.of("Panne moteur", "Pneu à plat", "Panne d'essence", "Accident", "Véhicule coincé");
@@ -60,6 +60,8 @@ public class VoitureApp extends PageApp {
             case "garagiste" -> "Garage";
             case "diag" -> "Diagnostic";
             case "constat" -> "Constat";
+            case "carnet" -> "Carnet";
+            case "stations" -> "Stations";
             default -> "Voiture";
         };
     }
@@ -78,11 +80,85 @@ public class VoitureApp extends PageApp {
             }
             case "diag" -> diag(g, cy);
             case "constat" -> constat(g, cy);
+            case "carnet" -> carnet(g, cy);
+            case "stations" -> stations(g, cy);
             default -> miens(g, cy);
         };
     }
 
+    private int stations(GuiGraphics g, int cy) {
+        var moi = Minecraft.getInstance().player;
+        List<CompoundTag> l = ClientServices.stations();
+        l.sort(java.util.Comparator.comparingDouble(s -> Math.hypot(s.getInt("x") - moi.getX(), s.getInt("z") - moi.getZ())));
+        if (l.isEmpty()) {
+            empty(g, "fuel", "Aucune station", "Une station apparaît ici dès que quelqu'un passe devant son totem.", cy + 45);
+            return cy + 90;
+        }
+        for (CompoundTag s : l) {
+            listRow(g, cy, scroll, Ui.ORANGE, "fuel", s.getString("nom"), ClientServices.distance(s), true, 0, () -> ClientServices.vaStation(s));
+            cy += ROW;
+            for (Tag x0 : s.getList("prix", Tag.TAG_COMPOUND)) {
+                CompoundTag c = (CompoundTag) x0;
+                Ui.small(g, c.getString("n"), x + 31, cy + 2, w - 90, Ui.sub());
+                Ui.smallRight(g, ClientServices.euros(c.getLong("c")) + "/" + c.getString("u"), x + w - 14, cy + 2, Ui.fg());
+                cy += 10;
+            }
+            cy += 6;
+        }
+        return cy;
+    }
+
+    private static String reste(CompoundTag c, String k) {
+        if (!c.contains(k)) return "jamais fait";
+        long n = c.getLong(k + "Reste");
+        return (n < 0 ? "expiré le " : "jusqu'au ") + c.getString(k);
+    }
+
+    private static int couleur(CompoundTag c, String k) {
+        long n = c.getLong(k + "Reste");
+        return !c.contains(k) || n < 0 ? Ui.RED : n <= 20 ? Ui.ORANGE : Ui.GREEN;
+    }
+
+    private int carnet(GuiGraphics g, int cy) {
+        CompoundTag c = ClientServices.etat("auto_carnet");
+        if (!c.getString("plaque").equals(plaque)) {
+            loading(g, "Lecture du carnet", cy + 40, Ui.sub());
+            return cy + 60;
+        }
+        Ui.label(g, "§l" + c.getString("modele"), x + 14, cy + 4, w - 28, Ui.fg());
+        Ui.small(g, plaque + " · " + c.getInt("total") + " km au carnet", x + 14, cy + 15, w - 28, Ui.sub());
+        cy += 27;
+        listRow(g, cy, scroll, couleur(c, "assurance"), "check", "Assurance", reste(c, "assurance"), false, 0, null);
+        cy += ROW;
+        listRow(g, cy, scroll, couleur(c, "controle"), "check", "Contrôle", reste(c, "controle"), false, 0, null);
+        cy += ROW;
+        int u = c.getInt("usure");
+        listRow(g, cy, scroll, u >= 100 ? Ui.RED : u >= 80 ? Ui.ORANGE : Ui.GREEN, "gear", "Entretien", u >= 100 ? "à faire" : "dans " + Math.max(1, c.getInt("reste")) + " km", false, 0, null);
+        cy += ROW + 8;
+        sectionTitle(g, "Historique", cy);
+        cy += 12;
+        var l = c.getList("l", Tag.TAG_COMPOUND);
+        for (Tag t : l) {
+            CompoundTag e = (CompoundTag) t;
+            Ui.label(g, e.getString("quoi"), x + 14, cy + 2, w - 28, Ui.fg());
+            Ui.small(g, e.getString("date") + " · " + e.getInt("km") + " km" + (e.getString("par").isEmpty() ? "" : " · " + e.getString("par")), x + 14, cy + 12, w - 28, Ui.sub());
+            cy += 24;
+        }
+        if (l.isEmpty()) cy += hint(g, "Rien pour l'instant : assurance, contrôle technique, entretien et réparations s'inscriront ici.", cy);
+        return cy + 8;
+    }
+
     private int miens(GuiGraphics g, int cy) {
+        CompoundTag res = ClientServices.reserve();
+        if (res != null) {
+            Ui.roundRect(g, x + 8, cy, w - 16, 46, 10, Ui.card());
+            Ui.label(g, "§lEn réserve", x + 16, cy + 6, w - 32, Ui.ORANGE);
+            Ui.small(g, ClientServices.stationProche(res), x + 16, cy + 17, w - 32, Ui.fg());
+            button(g, "Itinéraire", x + 14, cy + 28, w - 28, 14, Ui.BLUE, () -> ClientServices.vaStation(res));
+            cy += 52;
+        }
+        listRow(g, cy, scroll, Ui.ORANGE, "fuel", "Stations-service", null, true, 0, () -> va("stations"));
+        cy += ROW + 6;
         for (Tag t : ClientServices.liste("auto", "constats")) {
             CompoundTag c = (CompoundTag) t;
             if (!c.getBoolean("asigner")) continue;
@@ -113,6 +189,13 @@ public class VoitureApp extends PageApp {
             cy += ROW;
             boolean vu = !v.getString("dim").isEmpty();
             listRow(g, cy, scroll, v.getBoolean("absent") ? Ui.GRAY : Ui.BLUE, "pin", v.getBoolean("absent") ? "Dernière position" : "Position", vu ? ClientServices.distance(v) : "inconnue", false, 0, null);
+            cy += ROW;
+            listRow(g, cy, scroll, Ui.PURPLE, "list", "Carnet d'entretien", null, true, 0, () -> {
+                plaque = p;
+                ClientServices.oublie("auto_carnet");
+                action("auto_carnet", p);
+                va("carnet");
+            });
             cy += ROW + 5;
             int bw = (w - 20) / 2;
             button(g, "Assurer · " + ClientServices.euros(Tarifs.ASSURANCE), x + 8, cy, bw, 18, Ui.GREEN, () -> {

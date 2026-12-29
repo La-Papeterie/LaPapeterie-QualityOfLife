@@ -96,6 +96,7 @@ public class PriceBoardBlock extends FacingEntityBlock implements Multiblock.Mas
             super.onRemove(state, level, pos, newState, moving);
             if (!level.isClientSide) {
                 PumpService.refreshStation(level, pos);
+                fr.lapapeterie.vehicules.station.StationsGps.retire(level, pos);
             }
             return;
         }

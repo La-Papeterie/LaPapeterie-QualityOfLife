@@ -36,18 +36,21 @@ public final class ServerAuto {
     public static void vide() {
         POS.clear();
         Livraison.vide();
+        Stations.vide();
     }
 
-    private static long jour(MinecraftServer s) {
+    static long jour(MinecraftServer s) {
         return fr.lapapeterie.temps.WorldCalendar.today(s.overworld()).index();
     }
 
-    private static CompoundTag fiche(MinecraftServer s, String plaque) {
+    static CompoundTag fiche(MinecraftServer s, String plaque) {
         CompoundTag r = Services.root(s, "auto");
         if (!r.contains("v")) r.put("v", new CompoundTag());
         CompoundTag v = r.getCompound("v");
         if (!v.contains(plaque)) v.put(plaque, new CompoundTag());
-        return v.getCompound(plaque);
+        CompoundTag f = v.getCompound(plaque);
+        if (!f.contains("total")) f.putDouble("total", f.getDouble("metres")); // fiche d'avant le carnet
+        return f;
     }
 
     private static ListTag constats(MinecraftServer s) {
@@ -63,6 +66,8 @@ public final class ServerAuto {
     /** Une fois par seconde : mètres roulés ; un moteur jamais entretenu cale de temps en temps. */
     public static void tick(MinecraftServer s) {
         Livraison.tick(s);
+        Stations.tick(s);
+        Carnet.tick(s);
         if (s.getTickCount() % 20 != 13) return;
         RegistrationData cg = RegistrationData.get(s);
         if (cg.all().isEmpty()) return;
@@ -76,6 +81,7 @@ public final class ServerAuto {
             if (d < 1 || d > 150 || MtsBridge.driver(v) == null) continue; // poussé, ou téléporté
             CompoundTag f = fiche(s, r.plate);
             f.putDouble("metres", f.getDouble("metres") + d);
+            f.putDouble("total", f.getDouble("total") + d);
             if (s.getTickCount() % 1200 < 20) PhoneData.get(s).setDirty();
             if (f.getDouble("metres") < Tarifs.ENTRETIEN || MtsBridge.speedKmh(v) < 20 || l.random.nextInt(240) != 0) continue;
             for (var m : v.engines) m.magnetoVar.setTo(0, true);
@@ -97,6 +103,7 @@ public final class ServerAuto {
             if (!c.getBoolean("signe") || c.getBoolean("use" + r.plate) || jour(s) - c.getLong("jour") > Tarifs.SINISTRE_JOURS) continue;
             if (!c.getString("plaque").equals(r.plate) && !c.getString("plaqueB").equals(r.plate)) continue;
             c.putBoolean("use" + r.plate, true);
+            Carnet.note(s, fiche(s, r.plate), "Réparation prise en charge", "assurance");
             PhoneData.get(s).setDirty();
             return true;
         }
@@ -174,11 +181,16 @@ public final class ServerAuto {
                 else if (!Economy.withdraw(s, p.getUUID(), Tarifs.ASSURANCE, "Assurance - " + r.plate)) Services.dit(p, "auto", "Solde insuffisant : " + ServerEco.money(Tarifs.ASSURANCE));
                 else {
                     f.putLong("assurance", fin);
+                    Carnet.note(s, f, "Assurance, " + ServerEco.money(Tarifs.ASSURANCE), "");
                     Services.dit(p, "auto", r.plate + " est assuré pour " + (fin - jour(s)) + " jours");
                 }
             }
             case "auto_sync" -> {
                 envoie(p);
+                return;
+            }
+            case "auto_carnet" -> {
+                if (mienne) Net.toPlayer(p, Carnet.page(s, r));
                 return;
             }
             case "auto_livre" -> {
@@ -254,6 +266,7 @@ public final class ServerAuto {
                         break;
                     }
                     f.putLong("controle", jour(s) + Tarifs.CONTROLE_JOURS);
+                    Carnet.note(s, f, "Contrôle technique", Names.of(p));
                     Services.dit(p, "auto", "Contrôle technique accordé : " + r.plate);
                     if (!r.owner.equals(p.getUUID())) Services.dit(s, r.owner, "auto", "Contrôle technique accordé : " + r.plate);
                 } else {
@@ -265,6 +278,7 @@ public final class ServerAuto {
                     }
                     if (!p.getAbilities().instabuild) kit.shrink(1);
                     f.putDouble("metres", 0);
+                    Carnet.note(s, f, "Entretien", Names.of(p));
                     p.level().playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.SMITHING_TABLE_USE, net.minecraft.sounds.SoundSource.PLAYERS, .7f, 1.2f);
                     p.displayClientMessage(Component.literal("Entretien fait : " + r.plate), true);
                 }
@@ -299,6 +313,7 @@ public final class ServerAuto {
         }
         t.put("v", miens);
         t.putLong("livraison", Livraison.prix());
+        t.put("stations", Stations.liste(s));
         ListTag l = new ListTag();
         for (Tag x : constats(s)) {
             CompoundTag c = (CompoundTag) x;

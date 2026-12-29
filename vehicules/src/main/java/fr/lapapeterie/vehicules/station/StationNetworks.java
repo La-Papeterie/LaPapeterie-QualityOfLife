@@ -77,6 +77,9 @@ public class StationNetworks extends SavedData {
         state.putString("NomStation", source.getStationName());
         networks.put(id, state);
         setDirty();
+        if (source.getLevel() != null && source.getLevel().getServer() != null) {
+            StationsGps.get(source.getLevel().getServer()).reseau(id, source.getStationName(), state.getCompound("Prix"));
+        }
         for (PriceBoardBlockEntity totem : new ArrayList<>(LOADED)) {
             if (totem != source && id.equals(totem.getNetwork()) && !totem.isRemoved() && totem.getLevel() != null) {
                 totem.applyNetworkState(state);

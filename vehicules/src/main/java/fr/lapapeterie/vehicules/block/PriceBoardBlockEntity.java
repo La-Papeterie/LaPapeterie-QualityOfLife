@@ -71,6 +71,7 @@ public class PriceBoardBlockEntity extends OwnedBlockEntity {
     public void setNetwork(@org.jetbrains.annotations.Nullable java.util.UUID network) {
         this.network = network;
         setChanged();
+        fr.lapapeterie.vehicules.station.StationsGps.inscrit(this);
     }
 
     /** Reprend les prix et le nom du réseau. */
@@ -146,6 +147,7 @@ public class PriceBoardBlockEntity extends OwnedBlockEntity {
     public void refreshDisplay() {
         display = prices.displayList();
         sync();
+        fr.lapapeterie.vehicules.station.StationsGps.inscrit(this);
     }
 
     
@@ -161,6 +163,7 @@ public class PriceBoardBlockEntity extends OwnedBlockEntity {
                 // Inutile de toute façon : l'état du réseau est réappliqué à chaque chargement.
             }
             display = prices.displayList();
+            fr.lapapeterie.vehicules.station.StationsGps.inscrit(this);
         }
     }
 
