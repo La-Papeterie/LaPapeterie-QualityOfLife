@@ -519,6 +519,41 @@ public class ClubDeviceRenderer implements BlockEntityRenderer<ClubDeviceBlockEn
         pose.popPose();
     }
 
+    private static final java.util.Map<BlockPos, java.util.List<BlockPos>> CAMS = new java.util.HashMap<>();
+    private static long camsAt;
+
+    /** Images des caméras côte à côte, ou de la seule choisie pour cet écran. Faux s'il n'y a rien à montrer. */
+    private static boolean mosaique(ClubDeviceBlockEntity be, Matrix4f m, float z, MultiBufferSource buffers) {
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        long now = System.currentTimeMillis();
+        if (now - camsAt > 2000) {
+            CAMS.clear();
+            camsAt = now;
+        }
+        java.util.List<BlockPos> l = be.linkedCamera != null ? java.util.List.of(be.linkedCamera)
+                : CAMS.computeIfAbsent(be.getBlockPos().immutable(), p -> com.cinematv.client.gui.MonitorScreen.cameras(mc.level, p));
+        int n = Math.min(9, l.size()), c = com.cinematv.client.gui.MonitorScreen.colonnes(n), lignes = Math.max(1, (n + c - 1) / c);
+        var source = com.cinematv.client.vue.VueClient.Source.moniteur(be.getBlockPos());
+        float x0 = -6.5f / 16, y1 = 12.5f / 16, w = 13f / 16 / c, h = 8f / 16 / lignes, b = 0.004f;
+        boolean une = false;
+        for (int i = 0; i < n; i++) {
+            var t = com.cinematv.client.vue.VueClient.image(source, l.get(i)).texture();
+            if (t == null) continue;
+            une = true;
+            float a = x0 + i % c * w + b, d = a + w - 2 * b, haut = y1 - i / c * h - b, bas = haut - h + 2 * b;
+            VertexConsumer v = buffers.getBuffer(net.minecraft.client.renderer.RenderType.entitySolid(t));
+            coin(v, m, a, bas, z, 0, 0);
+            coin(v, m, d, bas, z, 1, 0);
+            coin(v, m, d, haut, z, 1, 1);
+            coin(v, m, a, haut, z, 0, 1);
+        }
+        return une;
+    }
+
+    private static void coin(VertexConsumer v, Matrix4f m, float x, float y, float z, float u, float w) {
+        v.vertex(m, x, y, z).color(255, 255, 255, 255).uv(u, w).overlayCoords(net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY).uv2(FULL_BRIGHT).normal(0, 1, 0).endVertex();
+    }
+
     /** Numéro de caméra (CAM n) par moniteur, recalculé toutes les 2 s. */
     private static final java.util.Map<BlockPos, Integer> CAM_NUMBERS = new java.util.HashMap<>();
     private static long camNumbersAt;
@@ -558,6 +593,11 @@ public class ClubDeviceRenderer implements BlockEntityRenderer<ClubDeviceBlockEn
         Fx.quad(glow, m, x0, scan - 0.012f, z, x1, scan - 0.012f, z, x1, scan, z, x0, scan, z, 0.3f, 1f, 0.5f, 0.0f, 0.18f);
         for (float y = y0 + 0.02f; y < y1; y += 0.03f) {    // fines lignes d'écran
             Fx.quad(glow, m, x0, y, z, x1, y, z, x1, y + 0.003f, z, x0, y + 0.003f, z, 0.2f, 0.8f, 0.4f, 0.05f, 0.05f);
+        }
+
+        if (mosaique(be, m, z + 0.0005f, buffers)) {
+            pose.popPose();
+            return;
         }
 
         // Textes

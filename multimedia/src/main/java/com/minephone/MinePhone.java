@@ -164,6 +164,7 @@ public class MinePhone implements net.fabricmc.api.ModInitializer {
             com.minephone.sante.ServerSante.tick(s);
             com.minephone.immo.Logements.tick(s);
             com.minephone.justice.ServerJustice.tick(s);
+            com.cinematv.vue.Vues.tick(s);
             com.minephone.services.ServerTaxi.tick(s);
             com.minephone.services.ServerAuto.tick(s);
             com.minephone.quetes.ServerQuetes.tick(s);
@@ -174,6 +175,7 @@ public class MinePhone implements net.fabricmc.api.ModInitializer {
             com.minephone.server.ServerUrgences.vide();
             com.minephone.sante.ServerSante.vide();
             com.minephone.justice.ServerJustice.vide();
+            com.cinematv.vue.Vues.vide();
             com.minephone.services.ServerTaxi.vide();
             com.minephone.services.ServerAuto.vide();
         });

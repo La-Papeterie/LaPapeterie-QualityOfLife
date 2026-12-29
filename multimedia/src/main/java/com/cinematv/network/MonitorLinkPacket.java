@@ -27,7 +27,7 @@ public record MonitorLinkPacket(BlockPos monitor, BlockPos camera) {
         ServerPlayer player = ctx.get().getSender();
         if (player == null) return;
         var level = player.level();
-        if (!level.isLoaded(p.monitor) || player.distanceToSqr(p.monitor.getCenter()) > 32 * 32) return;
+        if (!com.cinematv.vue.Vues.regle(player, p.monitor)) return;
         if (p.camera != null && p.camera.distSqr(p.monitor) > 64 * 64) return;
         if (level.getBlockEntity(p.monitor) instanceof ClubDeviceBlockEntity be && be.kind() == ClubDeviceBlock.Kind.MONITOR) {
             be.setLinkedCamera(p.camera);

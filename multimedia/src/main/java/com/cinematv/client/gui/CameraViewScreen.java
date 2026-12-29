@@ -31,22 +31,36 @@ public class CameraViewScreen extends Screen {
     private boolean dirty;
     private int ticks;
 
+    /** D'où on regarde (moniteur ou appli Police), monde des caméras et écran à rouvrir ; null : caméra réglée depuis le logiciel de gestion. */
+    private final com.cinematv.client.vue.VueClient.Source source;
+    private final String dim;
+    private final Screen parent;
+    /** Orientation d'une caméra éloignée pendant qu'on la tourne : la réponse du serveur arrive après. */
+    private float yaw, pitch;
+    private long tournee;
+
     public CameraViewScreen(List<BlockPos> cams, int index) {
+        this(cams, index, null, null, null);
+    }
+
+    public CameraViewScreen(List<BlockPos> cams, int index, com.cinematv.client.vue.VueClient.Source source, String dim, Screen parent) {
         super(Component.literal("Caméra"));
         this.cams = cams;
         this.index = index;
+        this.source = source;
+        this.dim = dim;
+        this.parent = parent;
     }
 
+    /** La caméra, si son chunk est chez nous : on voit alors le vrai monde. Sinon null, et l'image vient du serveur. */
     private ClubDeviceBlockEntity cam() {
-        return minecraft.level.getBlockEntity(cams.get(index)) instanceof ClubDeviceBlockEntity c
+        return (dim == null || dim.equals(minecraft.level.dimension().location().toString())) && minecraft.level.getBlockEntity(cams.get(index)) instanceof ClubDeviceBlockEntity c
                 && c.kind() == ClubDeviceBlock.Kind.CAMERA ? c : null;
     }
 
     @Override
     protected void init() {
         if (eye == null) eye = new SeatEntity(CinemaTV.SEAT.get(), minecraft.level);
-        minecraft.setCameraEntity(eye);
-        activeFov = fov;
         place(1f);
     }
 
@@ -54,9 +68,15 @@ public class CameraViewScreen extends Screen {
     private void place(float pt) {
         ClubDeviceBlockEntity c = cam();
         if (c == null) {
-            onClose();
+            if (source == null) onClose();
+            else if (activeFov != null) {
+                activeFov = null;
+                minecraft.setCameraEntity(minecraft.player);
+            }
             return;
         }
+        if (activeFov == null) minecraft.setCameraEntity(eye);
+        activeFov = fov;
         double[] v = com.cinematv.client.CameraUtil.eye(c);
         float yaw = (float) v[3], pitch = (float) v[4];
         eye.setPos(v[0], v[1] - eye.getEyeHeight(), v[2]);
@@ -67,16 +87,39 @@ public class CameraViewScreen extends Screen {
 
     @Override
     public void tick() {
-        if (++ticks % 4 == 0 && dirty) {
-            ClubDeviceBlockEntity c = cam();
-            if (c != null) ModNetwork.CHANNEL.sendToServer(new CameraAimPacket(c.getBlockPos(), c.camYaw, c.camPitch));
-            dirty = false;
-        }
+        if (++ticks % 4 == 0) vise();
+    }
+
+    private void vise() {
+        if (!dirty) return;
+        dirty = false;
+        ClubDeviceBlockEntity c = cam();
+        if (source != null) com.cinematv.client.vue.VueClient.vise(source, cams.get(index), c == null ? yaw : c.camYaw, c == null ? pitch : c.camPitch);
+        else if (c != null) ModNetwork.CHANNEL.sendToServer(new CameraAimPacket(c.getBlockPos(), c.camYaw, c.camPitch));
+    }
+
+    private com.cinematv.client.vue.VueLointaine loin() {
+        return com.cinematv.client.vue.VueClient.image(source, dim, cams.get(index), true);
     }
 
     @Override
     public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
         ClubDeviceBlockEntity c = cam();
+        if (c == null && source != null) {
+            double[] v = loin().vise();
+            if (v == null) return true;
+            long now = System.currentTimeMillis();
+            if (now - tournee > 1500) {
+                yaw = (float) v[0];
+                pitch = (float) v[1];
+            }
+            tournee = now;
+            float sens = (float) (fov / 70.0) * 0.4f;
+            yaw = Mth.clamp(yaw + (float) dx * sens, -80, 80);
+            pitch = Mth.clamp(pitch + (float) dy * sens, -60, 70);
+            dirty = true;
+            return true;
+        }
         if (c != null) {
             float sens = (float) (fov / 70.0) * 0.4f;
             c.camYaw = Mth.clamp(c.camYaw + (float) dx * sens, -80, 80);
@@ -89,11 +132,13 @@ public class CameraViewScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mx, double my, double delta) {
         fov = Mth.clamp(fov - delta * 5, 15, 90);
-        activeFov = fov;
+        if (activeFov != null) activeFov = fov;
         return true;
     }
 
     private void switchCam(int d) {
+        vise();
+        tournee = 0;
         index = Math.floorMod(index + d, cams.size());
         place(1f);
     }
@@ -108,6 +153,14 @@ public class CameraViewScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float pt) {
         place(pt); // suit la caméra (et son orientation) en continu
+        if (cam() == null) {
+            if (source == null) return;
+            var v = loin();
+            v.fov = (float) fov;
+            g.fill(0, 0, width, height, 0xFF000000);
+            int w = Math.min(width, height * 16 / 9), h = w * 9 / 16;
+            MonitorScreen.image(g, v, (width - w) / 2, (height - h) / 2, w, h);
+        }
         // Habillage "caméra de surveillance" (pas de fond : on voit le monde depuis la caméra)
         int c = 0xCCFFFFFF, m = 14, l = 18;
         g.fill(m, m, m + l, m + 1, c); g.fill(m, m, m + 1, m + l, c);
@@ -130,12 +183,14 @@ public class CameraViewScreen extends Screen {
 
     @Override
     public void removed() {
-        if (dirty) {
-            ClubDeviceBlockEntity c = cam();
-            if (c != null) ModNetwork.CHANNEL.sendToServer(new CameraAimPacket(c.getBlockPos(), c.camYaw, c.camPitch));
-        }
+        vise();
         activeFov = null;
         if (minecraft.player != null) minecraft.setCameraEntity(minecraft.player);
+    }
+
+    @Override
+    public void onClose() {
+        minecraft.setScreen(parent);
     }
 
     @Override

@@ -36,7 +36,7 @@ public class PoliceApp extends App {
         page = p;
         scroll = 0;
         os.focused = null;
-        if (List.of("plaintes", "fichier", "cellules").contains(p)) onglet = p;
+        if (List.of("plaintes", "fichier", "cameras", "cellules").contains(p)) onglet = p;
     }
 
     @Override
@@ -55,9 +55,9 @@ public class PoliceApp extends App {
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         boolean racine = page.equals(onglet), onglets = ClientJustice.police || ClientJustice.mairie;
-        if (page.equals("fichier") && !ClientJustice.police || page.equals("cellules") && !ClientJustice.mairie) va("plaintes");
+        if ((page.equals("fichier") || page.equals("cameras")) && !ClientJustice.police || page.equals("cellules") && !ClientJustice.mairie) va("plaintes");
         int top = y + TOP + (racine ? 28 : 20), bottom = racine && onglets ? y + h - TABS : y + h - 10;
-        if (racine) largeTitle(g, page.equals("fichier") ? "Casier" : page.equals("cellules") ? "Cellules" : "Police", y + TOP + 7);
+        if (racine) largeTitle(g, page.equals("fichier") ? "Casier" : page.equals("cameras") ? "Caméras" : page.equals("cellules") ? "Cellules" : "Police", y + TOP + 7);
         else navBar(g, page.equals("nouvelle") ? "Porter plainte" : "Dossier", "Retour", this::back, null, null);
         os.pushClip(g, x, top, x + w, bottom);
         int cy = top + 4 - scroll;
@@ -65,6 +65,7 @@ public class PoliceApp extends App {
             case "nouvelle" -> nouvelle(g, cy);
             case "fichier" -> fichier(g, cy);
             case "dossier" -> dossier(g, cy);
+            case "cameras" -> cameras(g, cy);
             case "cellules" -> cellules(g, cy);
             default -> plaintes(g, cy);
         };
@@ -73,7 +74,10 @@ public class PoliceApp extends App {
         if (!racine || !onglets) return;
         List<String[]> t = new java.util.ArrayList<>();
         t.add(new String[]{"plaintes", "list", "Plaintes"});
-        if (ClientJustice.police) t.add(new String[]{"fichier", "people", "Casier"});
+        if (ClientJustice.police) {
+            t.add(new String[]{"fichier", "people", "Casier"});
+            t.add(new String[]{"cameras", "camera", "Caméras"});
+        }
         if (ClientJustice.mairie) t.add(new String[]{"cellules", "lock", "Cellules"});
         tabBar(g, t.toArray(new String[0][]), page, BLEU, this::va);
     }
@@ -210,6 +214,25 @@ public class PoliceApp extends App {
             raison.value = amende.value = "";
         });
         return cy + 26;
+    }
+
+    /** Écrans de surveillance reliés à la police : ils s'ouvrent comme si on était devant. */
+    private int cameras(GuiGraphics g, int cy) {
+        if (ClientJustice.ecrans.isEmpty()) {
+            empty(g, "camera", "Aucun écran relié", "Clique sur un moniteur, puis « Relié à la police ».", cy + 40);
+            return cy + 80;
+        }
+        for (Tag x : ClientJustice.ecrans) {
+            CompoundTag c = (CompoundTag) x;
+            int n = c.getInt("n");
+            long id = c.getLong("id");
+            listRow(g, cy, scroll, BLEU, "camera", c.getString("nom"), n + (n > 1 ? " caméras" : " caméra"), true, 0, () -> {
+                var mc = net.minecraft.client.Minecraft.getInstance();
+                mc.setScreen(com.cinematv.client.gui.MonitorScreen.police(id, mc.screen));
+            });
+            cy += ROW;
+        }
+        return cy + 6;
     }
 
     private int cellules(GuiGraphics g, int cy) {

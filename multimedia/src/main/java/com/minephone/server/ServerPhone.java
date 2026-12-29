@@ -260,6 +260,10 @@ public final class ServerPhone {
             com.minephone.services.ServerJournal.handle(p, t);
             return;
         }
+        if (a.startsWith("vue_")) {
+            com.cinematv.vue.Vues.handle(p, t);
+            return;
+        }
         if (a.startsWith("justice_")) {
             com.minephone.justice.ServerJustice.handle(p, t);
             return;

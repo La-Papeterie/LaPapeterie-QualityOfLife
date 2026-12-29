@@ -94,6 +94,7 @@ public final class ClientSetup implements ClientModInitializer {
             net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry.INSTANCE.register(ph.get(),
                     (stack, ctx, pose, buf, light, overlay) -> HeldPhoneScreen.renderer().renderByItem(stack, ctx, pose, buf, light, overlay));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> tick());
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> com.cinematv.client.vue.VueClient.tick());
         ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> logout());
     }
 
@@ -162,6 +163,7 @@ public final class ClientSetup implements ClientModInitializer {
 
     // Appelés par les mixins (com.minephone.mixin).
     public static void frameStart() {
+        com.cinematv.client.vue.VueClient.frame();
         CameraMode.frameStart();
         FaceTime.frameStart();
     }
@@ -219,6 +221,7 @@ public final class ClientSetup implements ClientModInitializer {
         CameraMode.active = false;
         Faces.reset();
         FaceTime.reset();
+        com.cinematv.client.vue.VueClient.vide();
         fr.lapapeterie.qualityoflife.Musculature.clearClient();
         ClientPhone.callState = "";
         ClientPhone.id = null;
