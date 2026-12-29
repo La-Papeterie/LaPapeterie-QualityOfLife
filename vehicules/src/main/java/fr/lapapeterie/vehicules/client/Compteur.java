@@ -1,8 +1,10 @@
 package fr.lapapeterie.vehicules.client;
 
+import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.math.Axis;
+import fr.lapapeterie.vehicules.LaPapeterieVehicules;
 import fr.lapapeterie.vehicules.mts.Garage;
 import fr.lapapeterie.vehicules.mts.MtsBridge;
 import fr.lapapeterie.vehicules.mts.SpeedControl;
@@ -23,6 +25,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 
 import java.awt.image.BufferedImage;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Compteur des voitures, à la place de l'affichage d'Immersive Vehicles (caché par {@code CompteurMtsMixin}).
@@ -63,16 +70,18 @@ public final class Compteur {
     }
 
     private static final int NORMAL = 240, SPORT = 400;
-    private static final Image CADRANS = new Image("cadrans"), AIGUILLE = new Image("aiguille"), NUMERIQUE = new Image("numerique");
+    private static final Image FOND = new Image("fond"), ALLUME = new Image("allume"), AIGUILLE = new Image("aiguille"), NUMERIQUE = new Image("numerique");
 
     private static EntityVehicleF_Physics voiture;
     private static boolean estVoiture;
     private static CompteurArt.Etat etat, dessine;
+    private static CompteurArt.Modele modele = CompteurArt.DEFAUT;
+    /** Véhicule (pack:nom) → compteur ; ceux qui manquent ont le compteur par défaut. */
+    private static Map<String, String> choix;
     private static int toursMax, rouge, kmhMax = NORMAL;
-    private static String gravure = "";
-    private static float pixels;
+    private static Object gravure;
     /** Valeurs visées, puis valeurs montrées par les aiguilles. */
-    private static float tours, kmh, aTours, aKmh;
+    private static float tours, kmh, aTours, aKmh, aPlein, aTemp;
     private static long derniere;
     private static boolean reserve, surchauffe;
     private static int bips;
@@ -98,8 +107,9 @@ public final class Compteur {
         if (v != voiture) {
             voiture = v;
             estVoiture = v != null && Garage.voiture(v.definition);
+            modele = estVoiture ? modele(v) : CompteurArt.DEFAUT;
             kmhMax = NORMAL;
-            tours = kmh = aTours = aKmh = 0;
+            tours = kmh = aTours = aKmh = aPlein = aTemp = 0;
             reserve = surchauffe = false;
             bips = 0;
         }
@@ -138,6 +148,18 @@ public final class Compteur {
                 v.headLightVar.isActive || v.runningLightVar.isActive, reserve, surchauffe);
     }
 
+    private static CompteurArt.Modele modele(EntityVehicleF_Physics v) {
+        if (choix == null) {
+            choix = new HashMap<>();
+            try (var in = new InputStreamReader(Compteur.class.getResourceAsStream("/assets/lapapeterie_vehicules/compteurs.json"), StandardCharsets.UTF_8)) {
+                for (var e : JsonParser.parseReader(in).getAsJsonObject().entrySet()) for (var n : e.getValue().getAsJsonArray()) choix.put(n.getAsString(), e.getKey());
+            } catch (Exception e) {
+                LaPapeterieVehicules.LOGGER.warn("Compteurs par marque illisibles : compteur par défaut partout", e);
+            }
+        }
+        return CompteurStyles.TOUS.getOrDefault(choix.getOrDefault(v.definition.packID + ":" + v.definition.systemName, "defaut"), CompteurArt.DEFAUT);
+    }
+
     private static int mode() {
         return switch (SpeedHud.mode()) {
             case SpeedControl.CRUISE -> CompteurArt.REGULATEUR;
@@ -168,18 +190,18 @@ public final class Compteur {
         if (e == null || !visible()) return;
         float s = (float) Minecraft.getInstance().getWindow().getGuiScale();
         float px = s * Math.min(1, width * .6f / CompteurArt.L);
-        String voulu = toursMax + "/" + rouge + "/" + kmhMax;
-        if (px != pixels || !voulu.equals(gravure)) {
-            if (px != pixels) {
-                AIGUILLE.pose(CompteurArt.aiguille(px), CompteurArt.AIGUILLE);
-                dessine = null;
-            }
-            CADRANS.pose(CompteurArt.cadrans(px, toursMax, rouge, kmhMax), 0);
-            pixels = px;
+        CompteurArt.Modele m = modele;
+        CompteurArt.Grad d = new CompteurArt.Grad(toursMax, rouge, kmhMax);
+        Object voulu = List.of(m, d, px);
+        if (!voulu.equals(gravure)) {
+            FOND.pose(CompteurArt.image(px, q -> m.fond(q, d)), 0);
+            ALLUME.pose(CompteurArt.image(px, q -> m.allume(q, d)), 0);
+            AIGUILLE.pose(CompteurArt.aiguille(px, m), m.couleur);
+            dessine = null;
             gravure = voulu;
         }
         if (!e.equals(dessine)) {
-            NUMERIQUE.pose(CompteurArt.numerique(px, e), 0);
+            NUMERIQUE.pose(CompteurArt.image(px, q -> m.numerique(q, e)), 0);
             dessine = e;
         }
         long t = System.nanoTime();
@@ -187,26 +209,50 @@ public final class Compteur {
         derniere = t;
         aTours += (tours - aTours) * suit;
         aKmh += (kmh - aKmh) * suit;
+        aPlein += (Math.max(0, e.carburant()) - aPlein) * suit;
+        aTemp += (e.temp() - aTemp) * suit;
 
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         var p = g.pose();
         p.pushPose();
         p.scale(1 / s, 1 / s, 1);
-        p.translate(Math.round((width * s - CADRANS.l) / 2), Math.round((height - 1) * s) - CADRANS.h, 0);
-        CADRANS.dessine(g, 0, 0);
-        NUMERIQUE.dessine(g, Math.round(CompteurArt.NX * px), Math.round(CompteurArt.NY * px));
-        aiguille(g, CompteurArt.TOURS_X * px, px, aTours / toursMax);
-        aiguille(g, CompteurArt.VITESSE_X * px, px, aKmh / kmhMax);
+        p.translate(Math.round((width * s - FOND.l) / 2), Math.round((height - 1) * s) - FOND.h, 0);
+        FOND.dessine(g, 0, 0);
+        for (CompteurArt.Jauge j : m.jauges) if (j.genre() != CompteurArt.Genre.AIGUILLE) decouvre(g, j, px);
+        NUMERIQUE.dessine(g, 0, 0);
+        for (CompteurArt.Jauge j : m.jauges) if (j.genre() == CompteurArt.Genre.AIGUILLE) aiguille(g, j, px);
         p.popPose();
         RenderSystem.disableBlend();
     }
 
-    private static void aiguille(GuiGraphics g, float x, float px, float part) {
+    private static float part(CompteurArt.Valeur v) {
+        return Math.max(0, Math.min(1, switch (v) {
+            case TOURS -> aTours / toursMax;
+            case VITESSE -> aKmh / kmhMax;
+            case CARBURANT -> aPlein;
+            case TEMP -> CompteurArt.chaleur(aTemp);
+        }));
+    }
+
+    /** Montre la partie de la couche allumée que cette jauge a atteinte. */
+    private static void decouvre(GuiGraphics g, CompteurArt.Jauge j, float px) {
+        int x = Math.round(j.x() * px), y = Math.round(j.y() * px), l = Math.round(j.l() * px), h = Math.round(j.h() * px);
+        if (j.genre() == CompteurArt.Genre.DROITE) l = Math.round(l * part(j.valeur()));
+        else {
+            int vu = Math.round(h * part(j.valeur()));
+            y += h - vu;
+            h = vu;
+        }
+        if (l > 0 && h > 0) g.blit(ALLUME.id, x, y, x, y, l, h, ALLUME.l, ALLUME.h);
+    }
+
+    private static void aiguille(GuiGraphics g, CompteurArt.Jauge j, float px) {
         var p = g.pose();
         p.pushPose();
-        p.translate(x, CompteurArt.CY * px, 0);
-        p.mulPose(Axis.ZP.rotationDegrees(CompteurArt.angle(part)));
+        p.translate(j.x() * px, j.y() * px, 0);
+        p.mulPose(Axis.ZP.rotationDegrees(CompteurArt.angle(part(j.valeur()))));
+        p.scale(j.l(), j.l(), 1);
         p.translate(-CompteurArt.AXE * px, -CompteurArt.AH / 2f * px, 0);
         AIGUILLE.dessine(g, 0, 0);
         p.popPose();

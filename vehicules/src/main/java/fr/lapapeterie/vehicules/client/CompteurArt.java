@@ -24,12 +24,12 @@ import java.io.InputStream;
  */
 final class CompteurArt {
     static final int L = 288, H = 80;
-    /** Rayon et centres des cadrans : compte-tours à gauche, vitesse à droite. */
-    static final float R = 38, CY = 40, TOURS_X = 40, VITESSE_X = L - 40;
-    /** Place de la partie numérique, entre les cadrans. */
-    static final int NX = 78, NY = 0, NL = L - 2 * NX, NH = H;
+    /** Rayon et centres des cadrans du compteur par défaut : compte-tours à gauche, vitesse à droite. */
+    private static final float R = 38, CY = 40, TOURS_X = 40, VITESSE_X = L - 40;
+    /** Place de la partie numérique du compteur par défaut, entre les cadrans. */
+    private static final int NX = 78, NL = L - 2 * NX;
     /** Aiguille : longueur, largeur de l'image, et place de l'axe dans l'image. */
-    static final int AL = 44, AH = 8, AXE = 9;
+    static final int AL = 48, AH = 8, AXE = 9;
     /** Angle du zéro et course de l'aiguille, en degrés, dans le sens des aiguilles d'une montre à partir de la droite. */
     static final float DEBUT = 140, COURSE = 260;
 
@@ -39,19 +39,82 @@ final class CompteurArt {
     /** En dessous de cette part du réservoir, la réserve s'allume. */
     static final float RESERVE = .15f;
 
-    static final int AIGUILLE = 0xFF5A36;
-    private static final Color BLANC = new Color(0xF2F5F8), GRIS = new Color(0x8E99A6), SOMBRE = new Color(0x39424D),
+    static final Color BLANC = new Color(0xF2F5F8), GRIS = new Color(0x8E99A6), SOMBRE = new Color(0x39424D),
             VERT = new Color(0x3DDC84), ORANGE = new Color(0xFFB020), ROUGE = new Color(0xFF4438), BLEU = new Color(0x4AA3FF);
 
     /** @param carburant de 0 à 1, négatif sans réservoir ; @param consigne en km/h, 0 si jamais réglée */
     record Etat(int kmh, String rapport, float carburant, boolean electrique, int temp, int mode, int consigne, boolean moteur,
                 boolean gauche, boolean droite, boolean frein, boolean feux, boolean reserve, boolean surchauffe) {}
 
+    /** Graduations : fin du compte-tours, début de sa zone rouge, fin du compteur de vitesse. */
+    record Grad(int toursMax, int rouge, int kmhMax) {}
+
+    enum Valeur { TOURS, VITESSE, CARBURANT, TEMP }
+
+    /** Aiguille tournée autour de (x, y), ou partie de la couche allumée découverte vers la droite ou vers le haut. */
+    enum Genre { AIGUILLE, DROITE, HAUT }
+
+    /** @param l pour une aiguille : sa taille ; sinon la largeur de la zone découverte ; @param h sa hauteur */
+    record Jauge(Genre genre, Valeur valeur, float x, float y, float l, float h) {}
+
+    /** Un compteur : ce qui ne bouge pas, ce qui s'allume, ce qui s'écrit, et ses jauges. */
+    abstract static class Modele {
+        final int couleur;
+        final Jauge[] jauges;
+
+        /** @param couleur celle de l'aiguille */
+        Modele(int couleur, Jauge... jauges) {
+            this.couleur = couleur;
+            this.jauges = jauges;
+        }
+
+        abstract void fond(Graphics2D g, Grad d);
+
+        /** Couche allumée, montrée par les jauges DROITE et HAUT. */
+        void allume(Graphics2D g, Grad d) {}
+
+        abstract void numerique(Graphics2D g, Etat e);
+
+        void aiguille(Graphics2D g) {
+            CompteurArt.aiguille(g, couleur);
+        }
+    }
+
+    static final Modele DEFAUT = new Modele(0xFF5A36, new Jauge(Genre.AIGUILLE, Valeur.TOURS, TOURS_X, CY, 1, 0), new Jauge(Genre.AIGUILLE, Valeur.VITESSE, VITESSE_X, CY, 1, 0)) {
+        @Override
+        void fond(Graphics2D g, Grad d) {
+            cadrans(g, d);
+        }
+
+        @Override
+        void numerique(Graphics2D g, Etat e) {
+            g.translate(NX, 0);
+            CompteurArt.numerique(g, e);
+        }
+    };
+
+    /** Dessine une couche entière. */
+    static BufferedImage image(float px, java.util.function.Consumer<Graphics2D> dessin) {
+        BufferedImage b = image(L, H, px);
+        Graphics2D g = pinceau(b, px);
+        dessin.accept(g);
+        g.dispose();
+        return b;
+    }
+
+    static BufferedImage aiguille(float px, Modele m) {
+        BufferedImage b = image(AL, AH, px);
+        Graphics2D g = pinceau(b, px);
+        m.aiguille(g);
+        g.dispose();
+        return b;
+    }
+
     private static final Font[] POLICES = new Font[3];
 
     private CompteurArt() {}
 
-    private static synchronized Font police(int graisse, float taille) {
+    static synchronized Font police(int graisse, float taille) {
         int i = graisse >= 700 ? 2 : graisse >= 600 ? 1 : 0;
         if (POLICES[i] == null) {
             try (InputStream in = CompteurArt.class.getResourceAsStream("/assets/lapapeterie_qualityoflife/menu/outfit_" + new int[]{400, 600, 700}[i] + ".ttf")) {
@@ -79,10 +142,8 @@ final class CompteurArt {
 
     // ---------------------------------------------------------------- cadrans
 
-    /** @param px pixels par unité ; @param toursMax fin du compte-tours ; @param rouge début de la zone rouge, en tr/min */
-    static BufferedImage cadrans(float px, int toursMax, int rouge, int kmhMax) {
-        BufferedImage b = image(L, H, px);
-        Graphics2D g = pinceau(b, px);
+    private static void cadrans(Graphics2D g, Grad d) {
+        int toursMax = d.toursMax, rouge = d.rouge, kmhMax = d.kmhMax;
         // le bandeau qui relie les deux cadrans
         g.setPaint(new GradientPaint(0, 14, new Color(0xF0151A21, true), 0, H - 2, new Color(0xF00A0D11, true)));
         g.fill(new RoundRectangle2D.Float(TOURS_X, 16, VITESSE_X - TOURS_X, 60, 8, 8));
@@ -93,8 +154,6 @@ final class CompteurArt {
         int milliers = toursMax / 1000;
         cadran(g, TOURS_X, milliers, milliers > 10 ? 2 : 1, 2, 1, rouge / 1000f, "x1000 tr/min");
         cadran(g, VITESSE_X, kmhMax / 20, 2, 2, 20, Float.MAX_VALUE, "km/h");
-        g.dispose();
-        return b;
     }
 
     /** @param pas nombre de grands traits ; @param saut un nombre tous les « saut » traits ; @param unite valeur d'un grand trait ; @param rouge début du rouge, en grands traits */
@@ -138,14 +197,12 @@ final class CompteurArt {
         g.draw(new Line2D.Double(cx + Math.cos(t) * r1, CY + Math.sin(t) * r1, cx + Math.cos(t) * r2, CY + Math.sin(t) * r2));
     }
 
-    private static Ellipse2D rond(float x, float y, float r) {
+    static Ellipse2D rond(float x, float y, float r) {
         return new Ellipse2D.Float(x - r, y - r, 2 * r, 2 * r);
     }
 
     /** L'aiguille, couchée vers la droite, l'axe à {@link #AXE} du bord gauche. */
-    static BufferedImage aiguille(float px) {
-        BufferedImage b = image(AL, AH, px);
-        Graphics2D g = pinceau(b, px);
+    private static void aiguille(Graphics2D g, int couleur) {
         float y = AH / 2f;
         Path2D p = new Path2D.Float();
         p.moveTo(AXE - 7, y - 1.2f);
@@ -154,15 +211,13 @@ final class CompteurArt {
         p.lineTo(AXE + 29, y + .45f);
         p.lineTo(AXE - 7, y + 1.2f);
         p.closePath();
-        g.setColor(new Color(AIGUILLE));
+        g.setColor(new Color(couleur));
         g.fill(p);
         g.setPaint(new GradientPaint(0, 0, new Color(0x4A535E), 0, AH, new Color(0x14181D)));
         g.fill(rond(AXE, y, 3.8f));
         g.setColor(new Color(0x7D8894));
         g.setStroke(new BasicStroke(.4f));
         g.draw(rond(AXE, y, 3.6f));
-        g.dispose();
-        return b;
     }
 
     static float angle(float part) {
@@ -171,17 +226,11 @@ final class CompteurArt {
 
     // ---------------------------------------------------------------- partie numérique
 
-    static BufferedImage numerique(float px, Etat e) {
-        BufferedImage b = image(NL, NH, px);
-        Graphics2D g = pinceau(b, px);
+    private static void numerique(Graphics2D g, Etat e) {
         float m = NL / 2f;
-        alerte(g, m, e);
+        alerte(g, m, 2, e);
 
-        // témoins
-        fleche(g, 14, 24, -1, e.gauche ? VERT : SOMBRE);
-        fleche(g, NL - 14, 24, 1, e.droite ? VERT : SOMBRE);
-        frein(g, 27, 24, e.frein ? ROUGE : SOMBRE);
-        phare(g, NL - 28, 24, e.feux ? VERT : SOMBRE);
+        temoins(g, 14, 27, NL - 28, NL - 14, 24, e);
 
         // vitesse
         boolean trop = e.mode == LIMITEUR && e.kmh > e.consigne + 2;
@@ -195,54 +244,81 @@ final class CompteurArt {
         g.setColor(e.moteur ? BLANC : GRIS);
         milieu(g, e.rapport, 20, 39);
 
-        // régulateur ou limiteur
+        pastille(g, m, 52, e);
+
+        carburant(g, 9, 69, 24, e);
+        temperature(g, NL / 2f + 9, 69, 24, e);
+    }
+
+    /** Icône, barre et pourcentage. @param l longueur de la barre */
+    static void carburant(Graphics2D g, float x, float y, float l, Etat e) {
+        Color c = e.carburant < 0 ? SOMBRE : e.reserve ? ORANGE : e.electrique ? VERT : BLANC;
+        if (e.electrique) pile(g, x, y, c); else pompe(g, x, y, c);
+        barre(g, x + 7, y - 2, l, e.carburant, 0, RESERVE, c);
+        texte(g, plein(e), x + l + 10, y + 2, c);
+    }
+
+    static String plein(Etat e) {
+        return e.carburant < 0 ? "--" : Math.round(e.carburant * 100) + " %";
+    }
+
+    static void temperature(Graphics2D g, float x, float y, float l, Etat e) {
+        Color c = e.surchauffe ? ROUGE : e.temp < 60 ? BLEU : BLANC;
+        thermometre(g, x, y, c);
+        barre(g, x + 6, y - 2, l, chaleur(e.temp), chaleur(SURCHAUFFE), 1, c);
+        texte(g, e.temp + " °C", x + l + 9, y + 2, c);
+    }
+
+    /** Place de cette température entre les bornes du thermomètre. */
+    static float chaleur(float temp) {
+        return Math.max(0, Math.min(1, (temp - FROID) / (CHAUD - FROID)));
+    }
+
+    /** Clignotants, frein à main et phares. */
+    static void temoins(Graphics2D g, float gauche, float frein, float phare, float droite, float y, Etat e) {
+        fleche(g, gauche, y, -1, e.gauche ? VERT : SOMBRE);
+        fleche(g, droite, y, 1, e.droite ? VERT : SOMBRE);
+        frein(g, frein, y, e.frein ? ROUGE : SOMBRE);
+        phare(g, phare, y, e.feux ? VERT : SOMBRE);
+    }
+
+    /** Régulateur ou limiteur, avec sa consigne. */
+    static void pastille(Graphics2D g, float m, float y, Etat e) {
         Color c = e.mode == REGULATEUR ? VERT : e.mode == LIMITEUR ? ORANGE : SOMBRE;
         String nom = e.mode == REGULATEUR ? "RÉGULATEUR" : e.mode == LIMITEUR ? "LIMITEUR" : "RÉG / LIM";
         g.setFont(police(600, 5.6f));
         String val = e.mode == ARRET && e.consigne == 0 ? "arrêt" : e.consigne + " km/h";
         float l = largeur(g, nom) + largeur(g, val) + 13;
         g.setColor(new Color(c.getRed(), c.getGreen(), c.getBlue(), e.mode == ARRET ? 40 : 46));
-        g.fill(new RoundRectangle2D.Float(m - l / 2, 52, l, 9, 9, 9));
+        g.fill(new RoundRectangle2D.Float(m - l / 2, y, l, 9, 9, 9));
         g.setColor(e.mode == ARRET ? GRIS : c);
-        g.drawString(nom, m - l / 2 + 4.5f, 58.5f);
+        g.drawString(nom, m - l / 2 + 4.5f, y + 6.5f);
         g.setColor(e.mode == ARRET ? GRIS : BLANC);
-        g.drawString(val, m + l / 2 - 4.5f - largeur(g, val), 58.5f);
-
-        // carburant et température
-        Color carb = e.carburant < 0 ? SOMBRE : e.reserve ? ORANGE : e.electrique ? VERT : BLANC;
-        if (e.electrique) pile(g, 9, 69, carb); else pompe(g, 9, 69, carb);
-        barre(g, 16, 67, 24, e.carburant, 0, RESERVE, carb);
-        texte(g, e.carburant < 0 ? "--" : Math.round(e.carburant * 100) + " %", 43, 71, carb);
-        Color chaud = e.surchauffe ? ROUGE : e.temp < 60 ? BLEU : BLANC;
-        thermometre(g, NL / 2f + 9, 69, chaud);
-        barre(g, NL / 2f + 15, 67, 24, (e.temp - FROID) / (float) (CHAUD - FROID), (SURCHAUFFE - FROID) / (float) (CHAUD - FROID), 1, chaud);
-        texte(g, e.temp + " °C", NL / 2f + 42, 71, chaud);
-        g.dispose();
-        return b;
+        g.drawString(val, m + l / 2 - 4.5f - largeur(g, val), y + 6.5f);
     }
 
-    private static void alerte(Graphics2D g, float m, Etat e) {
+    static void alerte(Graphics2D g, float m, float y, Etat e) {
         String t = e.surchauffe ? "SURCHAUFFE MOTEUR" : e.reserve ? e.electrique ? "BATTERIE FAIBLE" : "RÉSERVE DE CARBURANT" : null;
         if (t == null) return;
         g.setFont(police(700, 6.2f));
         float l = largeur(g, t) + 18;
         g.setColor(e.surchauffe ? ROUGE : ORANGE);
-        g.fill(new RoundRectangle2D.Float(m - l / 2, 2, l, 11, 5, 5));
+        g.fill(new RoundRectangle2D.Float(m - l / 2, y, l, 11, 5, 5));
         g.setColor(e.surchauffe ? Color.WHITE : new Color(0x1A1205));
         Path2D p = new Path2D.Float();
         float x = m - l / 2 + 7;
-        p.moveTo(x, 4);
-        p.lineTo(x + 4, 11);
-        p.lineTo(x - 4, 11);
+        p.moveTo(x, y + 2);
+        p.lineTo(x + 4, y + 9);
+        p.lineTo(x - 4, y + 9);
         p.closePath();
         g.setStroke(new BasicStroke(.8f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g.draw(p);
-        g.draw(new Line2D.Float(x, 6.6f, x, 8.4f));
-        g.fill(rond(x, 9.8f, .5f));
-        g.drawString(t, x + 7, 9.7f);
+        g.draw(new Line2D.Float(x, y + 4.6f, x, y + 6.4f));
+        g.fill(rond(x, y + 7.8f, .5f));
+        g.drawString(t, x + 7, y + 7.7f);
     }
 
-    private static void barre(Graphics2D g, float x, float y, float l, float part, float rougeDe, float rougeA, Color c) {
+    static void barre(Graphics2D g, float x, float y, float l, float part, float rougeDe, float rougeA, Color c) {
         g.setColor(SOMBRE);
         g.fill(new RoundRectangle2D.Float(x, y, l, 4, 2, 2));
         g.setColor(new Color(rougeDe == 0 ? 0x80FFB020 : 0x80FF4438, true));
@@ -252,7 +328,7 @@ final class CompteurArt {
         g.fill(new RoundRectangle2D.Float(x, y, Math.max(2, l * Math.min(1, part)), 4, 2, 2));
     }
 
-    private static void fleche(Graphics2D g, float x, float y, int sens, Color c) {
+    static void fleche(Graphics2D g, float x, float y, int sens, Color c) {
         Path2D p = new Path2D.Float();
         p.moveTo(x + sens * 5, y);
         p.lineTo(x, y - 4.2f);
@@ -266,7 +342,7 @@ final class CompteurArt {
         g.fill(p);
     }
 
-    private static void frein(Graphics2D g, float x, float y, Color c) {
+    static void frein(Graphics2D g, float x, float y, Color c) {
         g.setColor(c);
         g.setStroke(new BasicStroke(.9f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g.draw(rond(x, y, 3.1f));
@@ -275,7 +351,7 @@ final class CompteurArt {
         milieu(g, "P", x, y);
     }
 
-    private static void phare(Graphics2D g, float x, float y, Color c) {
+    static void phare(Graphics2D g, float x, float y, Color c) {
         g.setColor(c);
         g.setStroke(new BasicStroke(.9f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         Path2D p = new Path2D.Float();
@@ -286,7 +362,7 @@ final class CompteurArt {
         for (int i = -1; i <= 1; i++) g.draw(new Line2D.Float(x - 1.6f, y + i * 2.3f, x - 5, y + i * 2.3f + .8f));
     }
 
-    private static void pompe(Graphics2D g, float x, float y, Color c) {
+    static void pompe(Graphics2D g, float x, float y, Color c) {
         g.setColor(c);
         g.fill(new RoundRectangle2D.Float(x - 3.4f, y - 3.6f, 4.6f, 7.2f, 1, 1));
         g.setColor(new Color(0x0E1217));
@@ -303,7 +379,7 @@ final class CompteurArt {
         g.draw(p);
     }
 
-    private static void pile(Graphics2D g, float x, float y, Color c) {
+    static void pile(Graphics2D g, float x, float y, Color c) {
         g.setColor(c);
         Path2D p = new Path2D.Float();
         p.moveTo(x + .9f, y - 4);
@@ -316,7 +392,7 @@ final class CompteurArt {
         g.fill(p);
     }
 
-    private static void thermometre(Graphics2D g, float x, float y, Color c) {
+    static void thermometre(Graphics2D g, float x, float y, Color c) {
         g.setColor(c);
         g.fill(rond(x, y + 2.2f, 1.7f));
         g.fill(new RoundRectangle2D.Float(x - .8f, y - 4, 1.6f, 6, 1.6f, 1.6f));
@@ -324,18 +400,18 @@ final class CompteurArt {
         for (int i = 0; i < 3; i++) g.draw(new Line2D.Float(x + 1.6f, y - 3 + i * 1.5f, x + 2.8f, y - 3 + i * 1.5f));
     }
 
-    private static void texte(Graphics2D g, String s, float x, float y, Color c) {
+    static void texte(Graphics2D g, String s, float x, float y, Color c) {
         g.setFont(police(600, 5.8f));
         g.setColor(c);
         g.drawString(s, x, y);
     }
 
-    private static float largeur(Graphics2D g, String s) {
+    static float largeur(Graphics2D g, String s) {
         return (float) g.getFont().getStringBounds(s, g.getFontRenderContext()).getWidth();
     }
 
     /** Texte centré sur ce point, d'après la forme réelle des lettres. */
-    private static void milieu(Graphics2D g, String s, float x, float y) {
+    static void milieu(Graphics2D g, String s, float x, float y) {
         GlyphVector v = g.getFont().createGlyphVector(g.getFontRenderContext(), s);
         Rectangle2D r = v.getVisualBounds();
         g.drawGlyphVector(v, (float) (x - r.getCenterX()), (float) (y - r.getCenterY()));

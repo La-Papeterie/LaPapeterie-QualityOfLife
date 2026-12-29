@@ -132,6 +132,18 @@
 - Au volant d'une **voiture**, un compteur remplace l'affichage d'Immersive Vehicles : **compte-tours** et **vitesse** à aiguille, et au milieu la vitesse en chiffres, le rapport, le carburant ou la batterie, la température, les clignotants, les phares et le frein à main.
 - **Alertes** avec un son : réserve sous 15 %, surchauffe au-dessus de 115 °C.
 - Le cadran passe de 240 à 400 km/h quand la voiture dépasse 240.
+- **Compteurs numériques par marque**, inspirés des vrais, sans logo, avec les mêmes informations. Les autres voitures gardent le compteur par défaut :
+
+  | Compteur | Véhicules |
+  |---|---|
+  | Audi | A6, Quattro, R8 (2), e-tron GT, Q8, RS3 |
+  | BMW | E36, E46 M3 et M3 GTR, Série 3, M4, X6 M, Z4 |
+  | Mercedes | 300 SL, GLC (2), Classe S, Sprinter, AMG GT, C63, G63, Classe V |
+  | Porsche | 911 E, 911 Turbo S, Cayenne, Panamera, Taycan (2) |
+  | Tesla | Model 3, Model S, Model X |
+  | Supersport | Ferrari (4), Lamborghini (4), Maserati MC20, McLaren (2) |
+
+  Liste exacte, à modifier pour en changer : `assets/lapapeterie_vehicules/compteurs.json`.
 - Les options d'affichage d'Immersive Vehicles (vue intérieure, vue extérieure) valent aussi pour lui. Les motos, bus, camions et engins gardent l'affichage d'origine.
 
 ### 🚦 Régulateur et limiteur de vitesse

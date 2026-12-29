@@ -1,0 +1,57 @@
+{
+  "audi": [
+    "gvp:audi_a6_c8a",
+    "gvp:audi_b2_quattro",
+    "gvp:audi_r8_v10",
+    "new_cars:audi_e_tron_gt",
+    "new_cars:audi_q8",
+    "new_cars:audi_r8",
+    "new_cars:audi_rs3"
+  ],
+  "bmw": [
+    "gvp:bmw_e36cp_318ti",
+    "gvp:bmw_e46_m3",
+    "gvp:bmw_e46_m3gtr",
+    "new_cars:bmw_3er",
+    "new_cars:bmw_m4",
+    "new_cars:bmw_x6m",
+    "new_cars:bmw_z4"
+  ],
+  "mercedes": [
+    "gvp:mercedes_300sl_gullwing",
+    "gvp:mercedes_glc_300",
+    "gvp:mercedes_glc_300_4matic",
+    "gvp:mercedes_sclass_z223m",
+    "gvp:mercedes_sprinter_ncv3lwb",
+    "new_cars:mercedes_amg_gt_2024",
+    "new_cars:mercedes_c63",
+    "new_cars:mercedes_g63_brabus",
+    "new_cars:mercedes_v_class"
+  ],
+  "porsche": [
+    "gvp:porsche_911e",
+    "gvp:porsche_taycan_tsc",
+    "new_cars:porsche_911_turbo_s",
+    "new_cars:porsche_cayenne_turbo_gt",
+    "new_cars:porsche_panamera",
+    "new_cars:porsche_taycan"
+  ],
+  "tesla": [
+    "new_cars:tesla_3",
+    "new_cars:tesla_s_plaid",
+    "new_cars:tesla_x_plaid"
+  ],
+  "supersport": [
+    "gvp:ferrari_308gtb",
+    "gvp:ferrari_testarossa",
+    "gvp:lamborghini_gallardo_lp5604",
+    "new_cars:ferrari_12cilindri",
+    "new_cars:ferrari_sf90_stradale",
+    "new_cars:lamborghini_aventador_svj",
+    "new_cars:lamborghini_huracan_sterrato",
+    "new_cars:lamborghini_urus",
+    "new_cars:maserati_mc20",
+    "new_cars:mclaren_600lt",
+    "new_cars:mclaren_720s"
+  ]
+}
