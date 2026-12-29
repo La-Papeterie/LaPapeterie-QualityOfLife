@@ -27,9 +27,9 @@ public final class ClientSetup implements ClientModInitializer {
     /** S'asseoir par terre, se lever, péter sur les toilettes. */
     public static final KeyMapping SIT = new KeyMapping("key.multimedia.sit", InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_X, "key.categories.minephone");
-    /** Ouvre ou ferme la porte associée la plus proche, sans sortir la télécommande (au volant). */
+    /** Ouvre ou ferme la porte associée la plus proche, sans sortir la télécommande (au volant). Pas C : c'est le klaxon de MTS. */
     public static final KeyMapping PORTE = new KeyMapping("key.multimedia.porte", InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_C, "key.categories.minephone");
+            GLFW.GLFW_KEY_L, "key.categories.minephone");
     private static boolean sideHeld;
 
     public static String keyName() {
