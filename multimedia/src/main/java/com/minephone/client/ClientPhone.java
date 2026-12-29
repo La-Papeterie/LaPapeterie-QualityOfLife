@@ -491,6 +491,7 @@ public final class ClientPhone {
             case "sante", "sante_vue", "sante_acte" -> com.minephone.sante.client.ClientSante.receive(a, t);
             case "taxi", "livraison", "auto", "auto_diag", "presse" -> com.minephone.services.client.ClientServices.receive(a, t);
             case "conso" -> com.minephone.immo.client.ConsoApp.recoit(t);
+            case "sonnettes" -> com.minephone.immo.client.SonnetteApp.recoit(t);
             case "bugs" -> com.minephone.client.gui.BugsApp.miens = t.getList("l", Tag.TAG_COMPOUND);
             case "tableau" -> com.minephone.client.pc.TableauWin.recoit(t);
             case "vue", "vue_liste" -> com.cinematv.client.vue.VueClient.receive(a, t);

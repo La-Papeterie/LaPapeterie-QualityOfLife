@@ -59,6 +59,7 @@ public final class Apps {
         add("journal", "Journal", "La Gazette", "Les nouvelles de la ville, écrites par ses journalistes.", "Actualités", 0, true, com.minephone.services.client.JournalApp::new);
         add("police", "Police", "Mairie", "Porte plainte et suis ton dossier. Agents : plaintes, casier et garde à vue.", "Utilitaires", 0, true, com.minephone.justice.client.PoliceApp::new);
         add("conso", "Conso", "Mairie", "L'électricité et l'eau de tes logements, avec des alertes en cas de panne ou de fuite.", "Utilitaires", 0, true, com.minephone.immo.client.ConsoApp::new);
+        add("sonnette", "Sonnette", "Mairie", "Vois qui sonne chez toi et ouvre la porte, même de loin.", "Utilitaires", 0, true, com.minephone.immo.client.SonnetteApp::new);
         add("bugs", "Bugs", "Mairie", "Signale un bug aux administrateurs et suis leur réponse.", "Utilitaires", 0, true, BugsApp::new);
         add("immobilier", "Immobilier", "Mairie", "Achète, loue ou mets en vente un logement ; clés, colocataires et loyers.", "Finance", 0, true, com.minephone.immo.client.ImmobilierApp::new);
         add("meteo", "Météo", "Apple", "La météo de ton monde Minecraft.", "Utilitaires", 6.3f, false, WeatherApp::new);

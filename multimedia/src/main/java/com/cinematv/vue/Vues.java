@@ -5,6 +5,7 @@ import com.cinematv.block.ClubDeviceBlockEntity;
 import com.cinematv.client.CameraUtil;
 import com.minephone.server.PhoneData;
 import com.minephone.immo.Logements;
+import com.minephone.immo.Sonnettes;
 import com.minephone.justice.ServerJustice;
 import com.minephone.network.Net;
 import com.minephone.server.ServerBusiness;
@@ -198,6 +199,11 @@ public final class Vues {
     // ------------------------------------------------ demandes « vue_* »
 
     public static void handle(ServerPlayer p, CompoundTag t) {
+        if (t.contains("s")) { // sonnette de chez soi : regarder, rien d'autre
+            ServerLevel w = t.getString("a").equals("vue_voir") ? Sonnettes.monde(p, t.getLong("s")) : null;
+            if (w != null) for (long c : t.getLongArray("cams")) if (Sonnettes.voit(p, t.getLong("s"), BlockPos.of(c))) regarde(p, t, new Cle(w.dimension(), BlockPos.of(c)));
+            return;
+        }
         Cle s = source(p, t);
         if (s == null) return;
         ServerLevel w = p.server.getLevel(s.dim);
@@ -208,11 +214,7 @@ public final class Vues {
                 long[] l = t.getLongArray("cams");
                 for (int i = 0; i < l.length && i < PAR_JOUEUR; i++) {
                     BlockPos c = BlockPos.of(l[i]);
-                    if (!voit(p, t, s, c)) continue;
-                    Spectateur v = CAMERAS.computeIfAbsent(new Cle(s.dim, c), k -> new Camera()).gens.computeIfAbsent(p.getUUID(), k -> new Spectateur());
-                    v.fin = p.server.getTickCount() + 50;
-                    v.vif = t.getBoolean("vif");
-                    if (t.getBoolean("neuf")) v.version = -1;
+                    if (voit(p, t, s, c)) regarde(p, t, new Cle(s.dim, c));
                 }
             }
             case "vue_vise" -> {
@@ -266,10 +268,28 @@ public final class Vues {
         if (!t.contains("r")) liste(p, t, w, m);
     }
 
+    private static void regarde(ServerPlayer p, CompoundTag t, Cle c) {
+        Spectateur v = CAMERAS.computeIfAbsent(c, k -> new Camera()).gens.computeIfAbsent(p.getUUID(), k -> new Spectateur());
+        v.fin = p.server.getTickCount() + 50;
+        v.vif = t.getBoolean("vif");
+        if (t.getBoolean("neuf")) v.version = -1;
+    }
+
+    /** Charge ce coin du monde quelques secondes, pour agir de loin (une porte doit finir de s'ouvrir). */
+    public static void charge(ServerLevel w, BlockPos p) {
+        w.getChunkSource().addRegionTicket(TICKET, new ChunkPos(p), 3, p);
+        w.getChunk(p);
+    }
+
     // ------------------------------------------------ images
 
     /** Place et direction de l'objectif {x, y, z, lacet, tangage} ; null si rien ne filme ici. */
     private static double[] oeil(ServerLevel w, BlockPos pos) {
+        BlockState s = w.getBlockState(pos);
+        if (Sonnettes.sonnette(s)) {
+            Direction f = s.getValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING);
+            return new double[]{pos.getX() + .5 - f.getStepX() * .3, pos.getY() + .62, pos.getZ() + .5 - f.getStepZ() * .3, f.toYRot(), 0};
+        }
         if (!(w.getBlockEntity(pos) instanceof ClubDeviceBlockEntity b) || b.kind() != ClubDeviceBlock.Kind.CAMERA) return null;
         return b.getBlockState().getValue(ClubDeviceBlock.POWERED) ? CameraUtil.eye(b) : null;
     }

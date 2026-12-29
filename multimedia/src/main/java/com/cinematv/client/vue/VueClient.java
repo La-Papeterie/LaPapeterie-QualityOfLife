@@ -17,7 +17,7 @@ import java.util.Map;
 public final class VueClient {
     private VueClient() {}
 
-    /** D'où on regarde : un moniteur devant soi (« e ») ou un écran relié à la police (« r »). */
+    /** D'où on regarde : un moniteur devant soi (« e »), un écran relié à la police (« r ») ou une sonnette de chez soi (« s »). */
     public record Source(String cle, long id) {
         public CompoundTag action(String a) {
             CompoundTag t = ClientPhone.action(a);
@@ -27,6 +27,8 @@ public final class VueClient {
 
         public static Source moniteur(BlockPos p) { return new Source("e", p.asLong()); }
         public static Source police(long id) { return new Source("r", id); }
+        /** Sonnette d'un logement habité. */
+        public static Source sonnette(long logement) { return new Source("s", logement); }
     }
 
     private record Groupe(Source source, boolean vif, boolean neuf) {}

@@ -178,7 +178,7 @@ public class MonitorScreen extends Screen {
     }
 
     /** Image d'une caméra, ou ce qui l'empêche. */
-    static void image(GuiGraphics g, VueLointaine v, int x, int y, int w, int h) {
+    public static void image(GuiGraphics g, VueLointaine v, int x, int y, int w, int h) {
         g.fill(x, y, x + w, y + h, 0xFF05070B);
         var t = v.texture();
         if (t == null) {

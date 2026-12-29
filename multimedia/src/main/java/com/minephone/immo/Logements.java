@@ -99,7 +99,7 @@ public final class Logements {
         return new BlockPos(l.getInt("px"), l.getInt("py"), l.getInt("pz"));
     }
 
-    private static ServerLevel monde(MinecraftServer s, CompoundTag l) {
+    static ServerLevel monde(MinecraftServer s, CompoundTag l) {
         return s.getLevel(ResourceKey.create(Registries.DIMENSION, new ResourceLocation(l.getString("dim"))));
     }
 
@@ -382,8 +382,19 @@ public final class Logements {
         if (p.distanceToSqr(pos.getCenter()) > 64 || now - SONNE.getOrDefault(p.getUUID(), 0L) < 4000) return;
         SONNE.put(p.getUUID(), now);
         CompoundTag l = autour(p.serverLevel(), pos, MARGE);
-        if (l == null || occupants(l).contains(p.getUUID())) return;
-        for (UUID u : occupants(l)) dit(p.server, u, "On sonne : " + com.minephone.compat.Names.of(p) + " est devant " + l.getString("nom"));
+        if (l == null || occupants(l).isEmpty()) return;
+        boolean visite = !occupants(l).contains(p.getUUID());
+        Sonnettes.appuie(p, l, pos, visite);
+        if (!visite) return;
+        for (UUID u : occupants(l)) {
+            ServerPlayer o = p.server.getPlayerList().getPlayer(u);
+            if (o == null) continue;
+            CompoundTag t = new CompoundTag();
+            t.putString("a", "eco_msg");
+            t.putString("app", "sonnette");
+            t.putString("text", "On sonne : " + com.minephone.compat.Names.of(p) + " est devant " + Conso.nom(l));
+            Net.toPlayer(o, t);
+        }
     }
 
     private static void poste(ServerPlayer p, BlockPos pos) {
